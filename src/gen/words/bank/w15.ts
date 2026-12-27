@@ -7,9 +7,9 @@ culprit|n|KUL-prit|the person or thing responsible for something bad
 .Crumbs on the cat’s whiskers pointed to the {culprit}.
 .The power went out, and a squirrel turned out to be the {culprit}.
 ?Someone had eaten the pie, and a trail of blueberry prints led to the {culprit}.|adage,mediator,platitude
-?The engine wouldn’t start; the {culprit} was a loose wire.|impetus,antidote,remedy
+?The engine wouldn’t start; the {culprit} was a loose wire.|impetus,antidote,endeavor
 ?Detectives questioned six people before they caught the real {culprit}.|benefactor,archetype,bystander
-?If your essay sounds dull, the usual {culprit} is a page of long sentences.|antidote,benchmark,remedy
+?If your essay sounds dull, the usual {culprit} is a page of long sentences.|antidote,benchmark,paradox
 #guilty one|lucky one,first one,missing one
 
 intermittent|adj|in-tur-MIT-unt|stopping and starting again, over and over
@@ -20,7 +20,7 @@ intermittent|adj|in-tur-MIT-unt|stopping and starting again, over and over
 .The forecast is for {intermittent} showers all afternoon.
 .An {intermittent} buzz came from the old speaker.
 ?The signal was {intermittent}, so we heard every third word.|seamless,incessant,homogeneous
-?The {intermittent} rain gave us just enough dry spells to finish painting.|incessant,relentless,archaic
+?The {intermittent} rain gave us just enough dry spells to finish painting.|incessant,rhetorical,archaic
 ?A fault that is {intermittent} is hard to fix, because the car behaves perfectly at the garage.|melodious,incessant,explicit
 ?From the woods came the {intermittent} tapping of a woodpecker: tap, silence, tap-tap, silence.|incessant,hierarchical,imaginary
 #on and off|here and gone,up and running,safe and sound
@@ -44,7 +44,7 @@ buoyant|adj|BOY-unt|able to float, or cheerful and full of hope
 =floating, light, cheerful, lighthearted, upbeat, happy, jubilant
 .Cork is so {buoyant} that it was once used in life jackets.
 .After the good news, the whole family was in a {buoyant} mood.
-?A life vest is filled with {buoyant} foam that keeps your head above the water.|dense,opaque,porous
+?A life vest is filled with {buoyant} foam that keeps your head above the water.|dense,poignant,porous
 ?The mood in the locker room was {buoyant} after the surprise win.|somber,vindictive,dormant
 ?Salt water is denser than fresh, so swimmers are more {buoyant} in the sea.|vigilant,autonomous,porous
 ?Even in the rain, the {buoyant} guide joked and sang the whole way.|lethargic,somber,apprehensive
@@ -57,10 +57,10 @@ folly|n|FOL-ee|foolishness, or a foolish act or idea
 .It would be {folly} to cross the desert without water.
 .The king saw the {folly} of building a palace on a swamp.
 ?Spending every dollar we had on paper umbrellas was pure {folly}.|acumen,foresight,integrity
-?Setting out in a leaky boat with a storm coming is an act of {folly}.|prudence,acumen,foresight
+?Setting out in a leaky boat with a storm coming is an act of {folly}.|prudence,acumen,rebuttal
 ?Years later, the inventor laughed at the {folly} of trying to fly with a pair of umbrellas.|foresight,prowess,acumen
 ?It’s {folly} to paint the floor starting from the door, since you’ll end up trapped in the corner.|empathy,foresight,ingenuity
-#foolishness|loneliness,happiness,laziness
+#foolishness|loneliness,cheerfulness,laziness
 
 suppress|v|suh-PRESS|to stop something from being shown, known, or done, often by force
 <sup-:down, under + press:press
@@ -71,7 +71,7 @@ suppress|v|suh-PRESS|to stop something from being shown, known, or done, often b
 ?During the serious speech, I tried hard to {suppress} a giggle.|elicit,articulate,amplify
 ?The king {suppressed} the news of the defeat, but the sailors told everyone.|disseminated,elucidated,divulged
 ?If you {suppress} a sneeze, only a small squeak gets out.|dissuade,elucidate,compile
-?The memo had been {suppressed}; no one outside the office knew it existed.|disseminated,publicized,enumerated
+?The memo had been {suppressed}; no one outside the office knew it existed.|disseminated,surmounted,enumerated
 #hold back|print out,press on,hand in
 
 quaint|adj|kwaynt|pleasantly old-fashioned or unusual
@@ -91,10 +91,10 @@ barrage|n|buh-RAHZH|a great many things, such as questions or complaints, coming
 =flood, storm, stream, hail, torrent, onslaught
 .The mayor faced a {barrage} of questions about the bridge.
 .After the ad ran, a {barrage} of calls jammed the phones.
-?The child greeted the astronaut with a {barrage} of questions, one after another without a pause.|dearth,modicum,shortage
+?The child greeted the astronaut with a {barrage} of questions, one after another without a pause.|platitude,modicum,shortage
 ?The new rule was met with a {barrage} of complaints, six hundred in one day.|dearth,modicum,vestige
 ?A {barrage} of snowballs hit us the moment we stepped outside.|dearth,spectrum,semblance
-?My inbox was hit by a {barrage} of messages, and I couldn’t answer a tenth of them.|shortage,dearth,modicum
+?My inbox was hit by a {barrage} of messages, and I couldn’t answer a tenth of them.|shortage,juncture,modicum
 #flood|shortage,parade,puddle
 
 reminisce|v|rem-uh-NISS|to think or talk happily about the past
@@ -119,8 +119,8 @@ inquisitive|adj|in-KWIZ-ih-tiv|always wanting to find things out
 ?The {inquisitive} toddler asked “Why?” forty times before lunch.|aloof,inaudible,oblivious
 ?A museum is heaven for an {inquisitive} mind.|careless,rigid,stagnant
 ?Kittens are {inquisitive} and will poke at anything new to see what it does.|aloof,inert,sedentary
-?The reporter’s {inquisitive} nature led to a hundred questions and one great story.|indifferent,timid,lethargic
-#curious|quiet,furious,careless
+?The reporter’s {inquisitive} nature led to a hundred questions and one great story.|sullen,brittle,lethargic
+#curious|quiet,furious,inexpensive
 
 divert|v|dih-VURT|to make something change direction, or to draw attention away
 <di-:aside, apart + vert:turn
@@ -130,9 +130,9 @@ divert|v|dih-VURT|to make something change direction, or to draw attention away
 .The magician’s left hand {diverts} our eyes while the right hand does the trick.
 ?Engineers {diverted} the stream around the town to stop the flooding.|debunked,corroborated,nominated
 ?A loud crash outside {diverted} my attention from the exam.|exerted,substantiated,enumerated
-?The pilot {diverted} the flight to another airport because of the snow.|condensed,persuaded,exonerated
+?The pilot {diverted} the flight to another airport because of the snow.|condensed,synthesized,exerted
 ?The guide told jokes to {divert} the children during the long wait.|coerce,corroborate,circumvent
-#turn aside|turn off,turn up,turn over
+#turn aside|turn off,turn up,turn upside down
 
 preposterous|adj|prih-POSS-tur-us|completely unreasonable and hard to believe
 <pre-:before + poster:coming after + -ous:having
@@ -141,10 +141,10 @@ preposterous|adj|prih-POSS-tur-us|completely unreasonable and hard to believe
 =absurd, ridiculous, ludicrous, outrageous, laughable, unbelievable
 .The {preposterous} tale had a whale, a tuba, and a wedding on the moon.
 .Charging a dollar for a glass of tap water is {preposterous}.
-?The claim that the dog had driven the car was {preposterous}.|plausible,credible,prudent
-?It’s {preposterous} to expect one person to do the work of twenty.|prudent,pragmatic,equitable
-?The villain’s plan to steal the ocean is {preposterous}, which is why the film is so funny.|feasible,modest,plausible
-?“You want me to walk to Alaska by Friday? That’s {preposterous}.”|feasible,prudent,pragmatic
+?The claim that the dog had driven the car was {preposterous}.|plausible,nimble,prudent
+?It’s {preposterous} to expect one person to do the work of twenty.|gradual,pragmatic,equitable
+?The villain’s plan to steal the ocean is {preposterous}, which is why the film is so funny.|tedious,modest,plausible
+?“You want me to walk to Alaska by Friday? That’s {preposterous}.”|feasible,prudent,coherent
 #ridiculous|dangerous,mysterious,delicious
 
 refuge|n|REF-yooj|a place that gives safety or shelter
@@ -166,10 +166,10 @@ callous|adj|KAL-us|not caring at all about other people’s feelings
 =heartless, unfeeling, hard, cold, uncaring, insensitive, cruel
 .Laughing at the lost child was a {callous} thing to do.
 .The landlord’s {callous} answer was, “Then buy a blanket.”
-?It was {callous} to fire forty people by text message on a holiday.|benevolent,altruistic,conscientious
-?The {callous} driver splashed the people at the bus stop and never looked back.|benevolent,conscientious,altruistic
-?The report showed a {callous} disregard for the workers’ safety.|judicious,vigilant,prudent
-?Only a {callous} person could step over someone who had fallen and keep walking.|benevolent,altruistic,magnanimous
+?It was {callous} to fire forty people by text message on a holiday.|laborious,altruistic,conscientious
+?The {callous} driver splashed the people at the bus stop and never looked back.|scholarly,conscientious,altruistic
+?The report showed a {callous} disregard for the workers’ safety.|judicious,vigilant,tedious
+?Only a {callous} person could step over someone who had fallen and keep walking.|industrious,inquisitive,magnanimous
 #unfeeling|untidy,unlucky,unsure
 
 solicit|v|suh-LISS-it|to ask people for something, such as money, help, or opinions
@@ -195,7 +195,7 @@ subsequent|adj|SUB-sih-kwunt|coming after something else in time or order
 ?The storm did some harm; the {subsequent} flood did far more.|hypothetical,latent,preliminary
 ?Your first visit is free, and each {subsequent} one costs five dollars.|preliminary,inaugural,antique
 ?The band’s {subsequent} albums never matched the success of the first.|inaugural,nascent,preliminary
-#later|lesser,better,secret
+#later|lesser,better,urgent
 
 gusto|nm|GUSS-toh|great energy and enjoyment
 >Italian for “taste”.
@@ -207,7 +207,7 @@ gusto|nm|GUSS-toh|great energy and enjoyment
 ?Hungry after the hike, we attacked the sandwiches with {gusto}.|empathy,tact,candor
 ?The crowd belted out the chorus with {gusto}, and you could hear it six blocks away.|inertia,discretion,composure
 ?My sister hates cleaning but sweeps with {gusto} when the music is loud.|trepidation,inertia,contempt
-#enthusiasm|sadness,suspicion,patience
+#enthusiasm|sadness,suspicion,carelessness
 
 arid|adj|AIR-id|very dry, with too little rain for most plants
 <ar:be dry + -id:being
@@ -218,7 +218,7 @@ arid|adj|AIR-id|very dry, with too little rain for most plants
 ?The {arid} plain gets less than ten inches of rain a year.|verdant,turbulent,populous
 ?Few crops grow in this {arid} region without water brought from elsewhere.|verdant,luminous,contemporary
 ?As we drove inland, the green hills gave way to {arid} desert.|verdant,luminous,subterranean
-?Many plants in {arid} places have a waxy coat that keeps their water in.|humid,festive,solitary
+?Many plants in {arid} places have a waxy coat that keeps their water in.|humid,populous,solitary
 #dry|sharp,crowded,level
 
 reinforce|v|ree-in-FORSS|to make something stronger
@@ -227,11 +227,11 @@ reinforce|v|ree-in-FORSS|to make something stronger
 =strengthen, support, bolster, fortify, brace, back up
 .Steel rods {reinforce} the concrete.
 .A quick review the next day {reinforces} what you learned.
-?The builders {reinforced} the old bridge with steel beams so that trucks could cross it.|undermined,dismantled,eroded
-?Patches of leather {reinforce} the elbows of the jacket.|undermine,implore,jeopardize
-?The second experiment {reinforced} the results of the first, so now we trust them more.|negated,contradicted,undermined
+?The builders {reinforced} the old bridge with steel beams so that trucks could cross it.|reconciled,dismantled,eroded
+?Patches of leather {reinforce} the elbows of the jacket.|disseminate,implore,jeopardize
+?The second experiment {reinforced} the results of the first, so now we trust them more.|negated,imposed,undermined
 ?Good examples {reinforce} the main point of your essay.|undermine,contradict,tarnish
-#strengthen|stretch,repeat,replace
+#strengthen|stretch,reintroduce,rescue
 
 omen|n|OH-mun|a sign that something good or bad is going to happen
 +a good omen, a bad omen, take it as an omen
@@ -239,7 +239,7 @@ omen|n|OH-mun|a sign that something good or bad is going to happen
 =sign, warning, portent, harbinger, foreshadowing, premonition
 .We took the rainbow as a good {omen} for the trip.
 .In the play, a crow on the roof is an {omen} of trouble.
-?Seeing a dolphin on the first day at sea was thought to be a good {omen}.|rebuttal,retort,rationale
+?Seeing a dolphin on the first day at sea was thought to be a good {omen}.|rebuttal,hindrance,rationale
 ?The black clouds over the finish line seemed like a bad {omen}.|consensus,trait,prerequisite
 ?When the clock stopped at the very start of the speech, the superstitious mayor called it an {omen}.|asset,incentive,antidote
 ?My uncle says a cat on your doorstep is an {omen} that guests are coming.|obligation,itinerary,amenity
@@ -267,7 +267,7 @@ assess|v|uh-SESS|to judge the quality, amount, or importance of something
 ?The coach watched one practice to {assess} each player’s strengths.|jeopardize,dismantle,deride
 ?The team {assessed} the damage to the roof and said it would take a month to fix.|persuaded,articulated,exemplified
 ?It’s too early to {assess} whether the plan has worked.|coax,evoke,retaliate
-#judge|repair,increase,permit
+#judge|possess,increase,permit
 
 exorbitant|adj|ig-ZOR-bih-tunt|far higher in price or amount than is reasonable
 <ex-:out of + orbit:track, path + -ant:being
@@ -289,7 +289,7 @@ revert|v|rih-VURT|to go back to an earlier state, habit, or owner
 =return, go back, relapse, backslide
 .After a week of going to bed early, I {reverted} to my old habits.
 .If nobody claims the land, it {reverts} to the city.
-?The abandoned field slowly {reverted} to forest.|consented,acquiesced,contributed
+?The abandoned field slowly {reverted} to forest.|catered,acquiesced,contributed
 ?The new menu was a flop, so the restaurant {reverted} to the old one.|alluded,acquiesced,contributed
 ?When nervous, the actor {reverts} to a childhood stammer.|contributes,alludes,objects
 ?The app crashed and {reverted} to last week’s version.|contributed,catered,objected
@@ -304,7 +304,7 @@ platitude|n|PLAT-ih-tood|a remark that sounds wise but has been said so often th
 .The speech was one {platitude} after another.
 ?“Follow your dreams” is a {platitude} heard at every graduation.|paradox,stipulation,discrepancy
 ?We wanted a real plan, not another {platitude} about working together.|prototype,incentive,souvenir
-?The card offered only a {platitude}: “Time heals all wounds.”|stipulation,caveat,discrepancy
+?The card offered only a {platitude}: “Time heals all wounds.”|dichotomy,caveat,discrepancy
 ?The coach skipped the usual {platitudes} about doing your best and told us exactly what to fix.|heirlooms,mirages,hypotheses
 #overused remark|clever riddle,broken promise,secret message
 
@@ -328,7 +328,7 @@ entice|v|en-TYSS|to attract someone by offering something they want
 .The shop {entices} new customers with a free cookie.
 ?A trail of peanuts {enticed} the squirrel right up to the porch.|deterred,repelled,reprimanded
 ?The company offered a big salary to {entice} the chef away from an old job.|deter,reprimand,discredit
-?Not even a warm bath could {entice} me out of bed that morning.|dissuade,repel,deter
+?Not even a warm bath could {entice} me out of bed that morning.|synthesize,repel,surmount
 ?Bright flowers {entice} bees with color and scent.|repel,deter,alienate
 #tempt|trick,notice,entrust
 
@@ -339,8 +339,8 @@ caustic|adj|KAW-stik|able to burn by chemical action, or bitterly critical and h
 =biting, sharp, stinging, cutting, bitter, corrosive, scathing, harsh
 .The critic’s {caustic} review made the author swear never to read reviews again.
 .Wear gloves with that oven cleaner; it’s {caustic}.
-?The judge’s {caustic} remarks left two of the singers in tears.|benevolent,supportive,benign
-?Some drain cleaners are {caustic} and can burn your hands, so handle them with care.|inert,benign,innocuous
+?The judge’s {caustic} remarks left two of the singers in tears.|benevolent,supportive,eclectic
+?Some drain cleaners are {caustic} and can burn your hands, so handle them with care.|elated,benign,sincere
 ?Known for a {caustic} wit, the writer could ruin a rival in one sentence.|benign,timid,magnanimous
 ?The comment was so {caustic} that the room went silent.|innocuous,amicable,benevolent
 #biting|sweet,sticky,foreign
@@ -354,7 +354,7 @@ stamina|nm|STAM-uh-nuh|the strength to keep doing something hard for a long time
 ?To build {stamina}, add a few minutes to your swim each week.|nostalgia,rhetoric,jargon
 ?It takes real {stamina} to play three matches in one day.|altruism,indignation,brevity
 ?Three hours into the exam, my {stamina} ran out, and I could barely read the questions.|solidarity,altruism,nostalgia
-#endurance|patience,balance,talent
+#endurance|patience,balance,intelligence
 
 futile|adj|FYOO-tul|having no chance of working
 +a futile attempt, a futile effort, it’s futile to argue
@@ -362,10 +362,10 @@ futile|adj|FYOO-tul|having no chance of working
 =useless, pointless, hopeless, vain, in vain, fruitless, ineffective
 .It’s {futile} to argue with a parking meter.
 .I made one last {futile} grab as my hat sailed over the cliff.
-?Trying to sweep the beach clean of sand is {futile}.|viable,feasible,indispensable
+?Trying to sweep the beach clean of sand is {futile}.|judicious,feasible,indispensable
 ?After an hour of {futile} pushing, we admitted that the truck was stuck for good.|efficient,optimal,exemplary
-?The king’s order for the tide to stop was {futile}, and the water came in as usual.|feasible,definitive,viable
-?All attempts to wake my brother before noon are {futile}.|feasible,optimal,viable
+?The king’s order for the tide to stop was {futile}, and the water came in as usual.|wary,definitive,viable
+?All attempts to wake my brother before noon are {futile}.|feasible,optimal,intact
 #pointless|painful,playful,helpful
 
 discretion|nm|dih-SKRESH-un|good judgment about what to do or say, and what to keep private
@@ -387,9 +387,9 @@ jarring|adj|JAR-ing|unpleasantly surprising because it clashes with everything a
 =harsh, grating, clashing, discordant, disturbing
 .The {jarring} orange chair ruined the calm blue room.
 .A {jarring} clang broke the quiet of the library.
-?In the middle of the soft lullaby came one {jarring} wrong note.|melodious,soothing,inaudible
+?In the middle of the soft lullaby came one {jarring} wrong note.|judicious,cumbersome,complementary
 ?The jump from the funny opening to the tragic second scene is {jarring}.|seamless,serene,gradual
 ?It was {jarring} to see a neon sign on the ancient stone wall.|soothing,punctual,conventional
-?The {jarring} ring of the phone at three in the morning made us all sit up.|melodious,inaudible,soothing
+?The {jarring} ring of the phone at three in the morning made us all sit up.|melodious,astute,contrite
 #clashing|charming,missing,pleasing
 `

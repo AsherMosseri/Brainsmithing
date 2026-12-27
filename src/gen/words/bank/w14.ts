@@ -8,7 +8,7 @@ renovate|v|REN-uh-vayt|to repair and update something old, especially a building
 .The {renovated} station kept its old clock and gained new elevators.
 ?The theater closed for a year so that workers could {renovate} its leaky roof and torn seats.|ostracize,debunk,dissuade
 ?My aunt {renovates} old apartments and sells them.|deciphers,exerts,entices
-?The kitchen was {renovated} last spring, with new pipes and a brighter window.|reminisced,impersonated,coaxed
+?The kitchen was {renovated} last spring, with new pipes and a brighter window.|inhibited,mediated,coaxed
 ?It costs less to {renovate} the old school than to build a new one.|reprimand,exonerate,articulate
 #make like new|make a list of,make fun of,make room for
 
@@ -29,10 +29,10 @@ imperceptible|adj|im-pur-SEP-tuh-bul|so small or gradual that it can hardly be n
 =undetectable, unnoticeable, invisible, faint, slight, subtle, negligible
 .The change from one day to the next is {imperceptible}, but in a month the plant is twice as tall.
 .With an almost {imperceptible} nod, the bidder bought the painting.
-?The tremor was so slight that it was {imperceptible} to everyone but the machines.|conspicuous,daunting,blatant
+?The tremor was so slight that it was {imperceptible} to everyone but the machines.|inevitable,daunting,blatant
 ?The clock’s hour hand moves at an {imperceptible} speed; stare as long as you like, and it seems to stand still.|erratic,conspicuous,formidable
-?To the untrained ear, the difference between the two violins is {imperceptible}.|blatant,overt,conspicuous
-?The crack was {imperceptible} at first; a year later you could put a hand in it.|daunting,blatant,conspicuous
+?To the untrained ear, the difference between the two violins is {imperceptible}.|industrious,arduous,conspicuous
+?The crack was {imperceptible} at first; a year later you could put a hand in it.|daunting,blatant,proficient
 #too slight to notice|too heavy to lift,too good to miss,too late to change
 
 jeopardize|v|JEP-ur-dyz|to put something at risk of being lost, harmed, or spoiled
@@ -41,10 +41,10 @@ jeopardize|v|JEP-ur-dyz|to put something at risk of being lost, harmed, or spoil
 =endanger, risk, threaten, imperil, undermine
 .One careless post could {jeopardize} the whole surprise.
 .The leak {jeopardized} the books on the lowest shelves.
-?Don’t {jeopardize} your chance at the job by arriving late to the interview.|bolster,exaggerate,enumerate
+?Don’t {jeopardize} your chance at the job by arriving late to the interview.|bolster,assess,enumerate
 ?A single loose bolt could {jeopardize} the mission.|facilitate,bolster,entice
 ?Building on the marsh would {jeopardize} the birds that nest there.|integrate,simulate,implore
-?Skipping practice all week {jeopardized} our place in the final.|bolstered,replicated,augmented
+?Skipping practice all week {jeopardized} our place in the final.|conveyed,transcended,augmented
 #put at risk|put in charge,put on show,put to rest
 
 affinity|n|uh-FIN-ih-tee|a natural liking for, or closeness to, someone or something
@@ -67,11 +67,11 @@ cursory|adj|KUR-suh-ree|quick and not thorough
 =quick, hasty, brief, superficial, passing, careless
 .The guard gave my ticket a {cursory} glance and waved me through.
 .Even a {cursory} reading shows that the two reports disagree.
-?After a {cursory} look at the map, we set off, and within an hour we were lost.|voluntary,rigorous,painstaking
-?A {cursory} inspection missed the crack; a careful one found it in minutes.|exhaustive,thorough,painstaking
-?I gave the instructions only a {cursory} read, which is why the shelf is upside down.|rigorous,thorough,conscientious
-?The mechanic’s {cursory} check took thirty seconds and found nothing.|exhaustive,thorough,comprehensive
-#hasty|rude,careful,secret
+?After a {cursory} look at the map, we set off, and within an hour we were lost.|voluntary,rigorous,radical
+?A {cursory} inspection missed the crack; a careful one found it in minutes.|coherent,ornate,painstaking
+?I gave the instructions only a {cursory} read, which is why the shelf is upside down.|stringent,thorough,innate
+?The mechanic’s {cursory} check took thirty seconds and found nothing.|jarring,thorough,elaborate
+#hasty|rude,careful,curved
 
 vindicate|v|VIN-dih-kayt|to show that someone or something was right or free of blame after all
 <vindic:claim, defend + -ate:verb ending
@@ -80,7 +80,7 @@ vindicate|v|VIN-dih-kayt|to show that someone or something was right or free of 
 =justify, prove right, clear, exonerate, acquit, uphold, support
 .Everyone laughed at the plan, but the results {vindicated} it.
 .The photograph {vindicated} the hiker who swore there was a second waterfall.
-?For years no one believed the inventor, and then one test flight {vindicated} every claim.|repudiated,disparaged,contradicted
+?For years no one believed the inventor, and then one test flight {vindicated} every claim.|repudiated,disparaged,exhausted
 ?The report {vindicates} the captain: turning back was the right decision.|denounces,reprimands,ostracizes
 ?When the storm hit exactly as predicted, the forecaster felt {vindicated}.|tarnished,deprived,alienated
 ?Time will {vindicate} us, and someday people will see that we were right.|renovate,omit,confound
@@ -91,10 +91,10 @@ rift|n|rift|a crack, or a serious break in a friendship or a group
 =split, break, crack, breach, division, falling-out, gap, quarrel
 .A quarrel over a borrowed bike caused a {rift} between the brothers.
 .The earthquake opened a {rift} in the valley floor.
-?The argument caused a {rift} in the band, and two members left.|consensus,satire,truce
+?The argument caused a {rift} in the band, and two members left.|consensus,satire,curator
 ?It took years to heal the {rift} between the two neighbors.|prelude,adage,inkling
 ?A {rift} opened in the ice, and the dogs jumped across it.|qualm,rationale,testimony
-?What began as a small disagreement grew into a {rift} that split the club in two.|premonition,truce,proponent
+?What began as a small disagreement grew into a {rift} that split the club in two.|premonition,correlation,proponent
 #split|gift,treaty,river
 
 languish|v|LANG-gwish|to be left forgotten and stuck, growing weaker with no progress
@@ -103,11 +103,11 @@ languish|v|LANG-gwish|to be left forgotten and stuck, growing weaker with no pro
 =weaken, fade, decline, wither, stagnate, be neglected, droop
 .The plans {languished} in a drawer for ten years.
 .The team {languished} in last place until the new coach arrived.
-?The proposal {languished} for months because nobody on the committee would read it.|surpassed,flourished,proliferated
-?A great song can {languish} unheard until the right film uses it.|flourish,amass,surpass
+?The proposal {languished} for months because nobody on the committee would read it.|prevailed,objected,proliferated
+?A great song can {languish} unheard until the right film uses it.|ensue,contend,recoil
 ?My bike {languishes} in the garage all winter, gathering dust.|hastens,concurs,evolves
-?The package {languished} in a warehouse while I checked the porch every day.|flourished,improvised,proliferated
-#waste away|speak up,speed off,cool down
+?The package {languished} in a warehouse while I checked the porch every day.|wondered,improvised,proliferated
+#waste away|speak up,speed off,finish quickly
 
 pompous|adj|POM-pus|acting or speaking as if you’re more important than other people
 <pomp:grand show + -ous:full of
@@ -144,7 +144,7 @@ contentious|adj|kun-TEN-shus|causing argument, or fond of arguing
 ?The most {contentious} item, whether to cut down the oak, drew two hundred angry letters.|soothing,innate,melodious
 ?Pineapple on pizza is a {contentious} subject in our house, and dinner has been known to end in shouting.|benign,innate,homogeneous
 ?The rule change was {contentious}: half the players loved it, and half threatened to quit.|unanimous,innocuous,latent
-?The call at home plate was so {contentious} that people still argue about it.|definitive,timid,seamless
+?The call at home plate was so {contentious} that people still argue about it.|definitive,prudent,concise
 #causing argument|causing sleep,full of joy,out of date
 
 poise|nm|poyz|calm confidence, or graceful control of the way you hold yourself
@@ -152,7 +152,7 @@ poise|nm|poyz|calm confidence, or graceful control of the way you hold yourself
 =composure, grace, balance, self-assurance, calm, dignity
 .The youngest speaker had more {poise} than the rest of us put together.
 .With perfect {poise}, the dancer held still on one foot.
-?When the lights failed, the singer showed great {poise}, laughed, and went on in the dark.|frugality,indignation,nostalgia
+?When the lights failed, the singer showed great {poise}, laughed, and went on in the dark.|bias,indignation,impetus
 ?It takes {poise} to answer a trick question in front of a full room.|proximity,turmoil,debris
 ?Two years of ballet gave the skater strength and {poise}.|jargon,rhetoric,indignation
 ?The young witness answered every question with {poise}, calm from the first to the last.|trepidation,indignation,turmoil
@@ -177,7 +177,7 @@ concoct|v|kun-KOKT|to make something by mixing things together, or to invent a s
 .The twins {concocted} an excuse involving a goose and a flat tire.
 .With leftovers and a lot of nerve, my uncle {concocts} a new soup every Friday.
 ?Late for the third time, I {concocted} a story about a runaway horse.|convened,extrapolated,forfeited
-?The cook {concocted} a sauce from whatever was left in the fridge.|coerced,persuaded,exonerated
+?The cook {concocted} a sauce from whatever was left in the fridge.|coerced,delineated,inhibited
 ?It took the crew all night to {concoct} a plan to get the piano out of the window.|depict,dissuade,impersonate
 ?Don’t {concoct} a complicated excuse when the truth will do.|erode,surpass,thwart
 #cook up|break up,add up,warm up
@@ -226,7 +226,7 @@ rekindle|v|ree-KIN-dul|to bring a feeling, a friendship, or a fire back to life
 .A chance meeting at the airport {rekindled} their friendship.
 .We blew on the coals to {rekindle} the fire.
 ?The film {rekindled} interest in a singer that everyone had forgotten.|omitted,confiscated,mitigated
-?Finding my old sketchbook {rekindled} my love of drawing.|deterred,tarnished,undermined
+?Finding my old sketchbook {rekindled} my love of drawing.|attributed,tarnished,undermined
 ?After ten silent years, one letter was enough to {rekindle} the friendship.|sabotage,erode,forbid
 ?A visit to the planetarium {rekindled} my childhood dream of becoming an astronaut.|thwarted,circumvented,confiscated
 #bring back to life|put to the test,take for granted,keep at a distance
@@ -265,8 +265,8 @@ adorn|v|uh-DORN|to decorate, or to make something more beautiful
 ?The gate was {adorned} with ribbons for the wedding.|hastened,reconciled,reprimanded
 ?Family photographs {adorn} the walls of the stairway.|elude,reiterate,contradict
 ?The baker {adorned} the cake with sugar roses.|exonerated,extrapolated,alienated
-?Carved vines {adorn} the arms of the old chair.|speculate,contradict,allude
-#decorate|admire,measure,remove
+?Carved vines {adorn} the arms of the old chair.|orchestrate,contradict,disseminate
+#decorate|advertise,measure,remove
 
 oblivious|adj|uh-BLIV-ee-us|not noticing what is happening around you
 <oblivi:forget + -ous:having
@@ -323,10 +323,10 @@ exploit|v|ik-SPLOYT|to use something fully, or to use someone unfairly for your 
 .The company was fined for {exploiting} its youngest workers.
 ?The smaller team {exploited} its speed and ran circles around the giants.|lamented,forfeited,omitted
 ?The hacker {exploited} a flaw in the software to get in.|rectified,impersonated,alleviated
-?Some shops {exploit} a shortage by doubling their prices.|alleviate,mitigate,rectify
+?Some shops {exploit} a shortage by doubling their prices.|delineate,mitigate,rectify
 ?It’s wrong to {exploit} a friend’s kindness by borrowing money you’ll never pay back.|validate,articulate,commemorate
 #take advantage of|take care of,take leave of,take pride in
-@The book tells of the pilot’s daring [exploits] in the Arctic.|bold and exciting acts|unfair tricks;long illnesses;useful tools
+@The book tells of the pilot’s daring [exploits] in the Arctic.|bold and exciting acts|unfair tricks;long illnesses;useful tools and machines
 
 reluctant|adj|rih-LUK-tunt|not wanting to do something, and so slow to do it
 <re-:against + luct:struggle + -ant:being
@@ -337,7 +337,7 @@ reluctant|adj|rih-LUK-tunt|not wanting to do something, and so slow to do it
 .The film’s {reluctant} hero wants nothing but a quiet life.
 ?The witness was {reluctant} to speak until the reporter promised to use no names.|eager,amenable,oblivious
 ?The family was {reluctant} to sell the farm, and turned down four good offers.|oblivious,susceptible,eager
-?The cat gave one {reluctant} hop onto the scale after ten minutes of refusing to budge.|avid,eager,industrious
+?The cat gave one {reluctant} hop onto the scale after ten minutes of refusing to budge.|avid,symmetrical,industrious
 ?Most of the class was {reluctant} to go first, so the teacher drew a name from a hat.|eager,impartial,amenable
 #unwilling|unable,relaxed,forgetful
 
@@ -361,9 +361,9 @@ erode|v|ih-ROHD|to wear away little by little
 =wear away, wear down, eat away, weaken, undermine, diminish, deteriorate
 .Waves have {eroded} the cliff until the path hangs over the edge.
 .Broken promises {erode} trust.
-?Wind and rain slowly {eroded} the stone face until its nose was gone.|bolstered,conveyed,articulated
+?Wind and rain slowly {eroded} the stone face until its nose was gone.|bolstered,conveyed,isolated
 ?Plant grass on the hillside so that the rain won’t {erode} the soil.|renovate,articulate,authenticate
-?Small lies {erode} a friendship the way water wears down rock.|foster,commence,cultivate
-?Support for the plan {eroded} month by month until hardly anyone was for it.|flourished,amplified,proliferated
+?Small lies {erode} a friendship the way water wears down rock.|foster,assess,encompass
+?Support for the plan {eroded} month by month until hardly anyone was for it.|ventured,amplified,resolved
 #wear away|give away,run away,send away
 `

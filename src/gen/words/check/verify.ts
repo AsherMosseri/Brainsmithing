@@ -39,7 +39,7 @@ export interface Lexicon { words: ReadonlyMap<string, Word>; pos: (word: string)
 export function isForm(printed: string, word: string): 'base' | 's' | 'ed' | 'ing' | null {
   const p = printed.toLowerCase()
   if (p === word) return 'base'
-  const odd: Record<string, [string, 's' | 'ed']> = { withstood: ['withstand', 'ed'], upheld: ['uphold', 'ed'], criteria: ['criterion', 's'], hypotheses: ['hypothesis', 's'] }
+  const odd: Record<string, [string, 's' | 'ed']> = { withstood: ['withstand', 'ed'], upheld: ['uphold', 'ed'], forbade: ['forbid', 'ed'], criteria: ['criterion', 's'], hypotheses: ['hypothesis', 's'] }
   if (odd[p]) return odd[p][0] === word ? odd[p][1] : null
   for (const [end, form] of [['s', 's'], ['ed', 'ed'], ['ing', 'ing']] as const) {
     if (!p.endsWith(end)) continue
@@ -56,11 +56,11 @@ function wellMade(p: string, word: string, form: 's' | 'ed' | 'ing'): boolean {
   if (form === 'ed' && /[^aeiou]y$/.test(word)) return p.endsWith('ied')
   // The last consonant doubles after a short stressed vowel.
   const doubled = p.length === word.length + 1 + form.length
-  return doubled === /^(infer|defer|refer|confer|compel|dispel|repel|deter|omit|abet)$/.test(word)
+  return doubled === /^(infer|defer|refer|confer|compel|dispel|repel|deter|omit|abet|concur|stem|forbid)$/.test(word)
 }
 const lemmas = (lex: Lexicon, printed: string): { word: string; form: string }[] => {
   const out: { word: string; form: string }[] = [], p = printed.toLowerCase()
-  for (let n = 2; n <= p.length + 1; n++) for (const word of [p.slice(0, n), `${p.slice(0, n)}e`, `${p.slice(0, n)}y`, `${p.slice(0, n)}ion`, `${p.slice(0, n)}is`, p.replace('oo', 'a') + 'd', 'withstand', 'uphold', 'criterion']) {
+  for (let n = 2; n <= p.length + 1; n++) for (const word of [p.slice(0, n), `${p.slice(0, n)}e`, `${p.slice(0, n)}y`, `${p.slice(0, n)}ion`, `${p.slice(0, n)}is`, p.replace('oo', 'a') + 'd', 'withstand', 'uphold', 'forbid', 'criterion']) {
     if (!lex.pos(word).length || out.some((x) => x.word === word)) continue
     const form = isForm(printed, word)
     if (form) out.push({ word, form })
@@ -80,6 +80,25 @@ function wants(before: string): 'one' | 'some' | 'either' {
     if (/^(the|this|that|my|your|our|their|its|no|any|some|such|what|whose|which|of)$/.test(w)) return 'either'
   }
   return 'some'
+}
+
+/** Verbs that never take an object ("the noise procrastinated"), and verbs that go with or without one. The rest need one. */
+const NO_OBJECT = new Set('abstain acquiesce adhere allude aspire capitulate cater collaborate comply concur conform congregate consent contend converge culminate deteriorate detract deviate differ dissent diverge dwindle elapse emanate empathize ensue falter flounder flourish fluctuate hesitate interfere intervene languish linger meander object oscillate persevere plummet prevail procrastinate proliferate recoil refrain reminisce retaliate revert speculate stagnate subscribe subside succumb wane waver wonder yearn'.split(' '))
+const EITHER_WAY = new Set('advocate assimilate benefit commence compensate concede condense contribute convene decline defer delegate differentiate diminish disperse dissipate elucidate embellish endure erode escalate evolve exaggerate extrapolate hasten improvise impose intensify lament mediate plagiarize ponder probe profit reconcile recover refuse resolve revive solicit stem tarnish unravel venture yield'.split(' '))
+/** Verbs a clause with "that" can follow. */
+const WITH_THAT = new Set('anticipate ascertain assert conceal concede concur contend deduce exaggerate forbid infer lament object proclaim reiterate resent resolve speculate wonder'.split(' '))
+/** Whether a verb's gap needs an object, has none, or can't tell, from the answer and the words around it. */
+function objectAfter(word: string, key: string, text: string): 'needed' | 'none' | 'open' {
+  const [front, after] = text.split(BLANK)
+  if (/^ (that|how|whether|what|why)\b/.test(after)) return 'open'
+  if (NO_OBJECT.has(word)) return 'none'
+  if (!EITHER_WAY.has(word) || /^ (the|an?|my|your|our|their|its|this|these|those|each|any|no)\b/i.test(after)) return 'needed'
+  return key.endsWith('ed') && /\b(was|were|been|is|are|be|being|get|got)( \w+){0,2} $/i.test(front) ? 'needed' : 'open'
+}
+/** Two words so close that a reader who knows neither fits can cross out both: one is listed as near the other, or they share two near words. */
+const same = (lex: Lexicon, a: string, b: string) => {
+  const [x, y] = [a, b].map((w) => lex.words.get(`vo.${w}`)?.near ?? [])
+  return x.includes(b) || y.includes(a) || x.filter((w) => y.includes(w)).length > 1
 }
 
 const tokens = (s: string) => s.toLowerCase().match(/[a-z]+/g) ?? []
@@ -137,6 +156,13 @@ export function verifyWord(p: WordProblem, lex: Lexicon): string[] {
         const need = w.pos === 'n' && form === 'base' ? wants(before(text)) : 'either'
         if (!BOTH.has(word) && ((need === 'one' && lex.mass(word)) || (need === 'some' && !lex.mass(word)))) say(`${t} is told apart by whether it can be counted`)
       }
+    }
+    const bases = wrong.map((t) => lemmas(lex, t).find((x) => x.form === form && lex.pos(x.word).includes(w.pos))?.word ?? t)
+    for (const [i, a] of bases.entries()) for (const b of bases.slice(i + 1)) if (same(lex, a, b)) say(`${a} and ${b} mean the same, so neither can be right`)
+    if (w.pos === 'v') {
+      const need = objectAfter(w.word, key, text)
+      for (const x of bases) if (need === 'needed' ? NO_OBJECT.has(x) : need === 'none' && !NO_OBJECT.has(x) && !EITHER_WAY.has(x)) say(`${x} is told apart by whether it takes an object`)
+      if (/^ that\b/.test(text.split(BLANK)[1]) && WITH_THAT.has(w.word) && !bases.some((x) => WITH_THAT.has(x))) say('only the answer can go before “that”')
     }
     const art = /\b(an?(\(n\))?) $/i.exec(before(text))?.[1].toLowerCase()
     if (art && art !== 'a(n)') for (const t of texts) if (startsWithVowelSound(t) !== (art === 'an')) say(`"${art} ${t}" gives it away`)

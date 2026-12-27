@@ -22,8 +22,8 @@ luminous|adj|LOO-muh-nus|giving off light, or shining brightly
 ?Some jellyfish are {luminous} and glow blue in the black water.|opaque,inaudible,dormant
 ?A strip of {luminous} paint marks the stairs, so you can find them when the lights go out.|opaque,tepid,somber
 ?The painter gave the sky a {luminous} quality, as if a lamp were behind it.|somber,opaque,austere
-?The watch has {luminous} numbers for reading the time at night.|opaque,cryptic,antique
-#glowing|gloomy,enormous,noisy
+?The watch has {luminous} numbers for reading the time at night.|nomadic,cryptic,antique
+#glowing|gloomy,enormous,limitless
 
 etiquette|nm|ET-ih-kut|the rules of polite behavior in a certain group or situation
 +proper etiquette, table etiquette, a breach of etiquette
@@ -55,11 +55,11 @@ diverse|adj|dih-VURSS|made up of many different kinds
 =varied, different, mixed, assorted, wide-ranging, eclectic, disparate
 .The reef is home to a {diverse} collection of fish.
 .People gave {diverse} answers to the question.
-?The city is {diverse}, with a hundred languages spoken in its schools.|homogeneous,uniform,identical
-?The jobs in the hospital are {diverse}: nurse, cook, engineer, librarian, and plumber.|uniform,inert,homogeneous
-?In a forest with {diverse} trees, a blight on one kind leaves all the other kinds standing.|homogeneous,uniform,identical
+?The city is {diverse}, with a hundred languages spoken in its schools.|wary,obtuse,concise
+?The jobs in the hospital are {diverse}: nurse, cook, engineer, librarian, and plumber.|brittle,shrewd,homogeneous
+?In a forest with {diverse} trees, a blight on one kind leaves all the other kinds standing.|shrewd,uniform,identical
 ?My friends have {diverse} tastes, so we can never agree on a film.|identical,uniform,unanimous
-#varied|divided,wealthy,distant
+#varied|divided,deserved,distant
 
 conviction|n|kun-VIK-shun|a strong belief, or the certainty in your voice or manner when you hold one
 <con-:completely + vict:conquer + -ion:act, result
@@ -69,7 +69,7 @@ conviction|n|kun-VIK-shun|a strong belief, or the certainty in your voice or man
 .It’s my {conviction} that dogs understand more than they let on.
 .The actor said the line with such {conviction} that I believed every word.
 ?The lawyer spoke with {conviction}, never once glancing at the notes on the table.|reciprocity,inertia,debris
-?A person of strong {convictions}, my aunt has never once changed sides in an argument.|heirlooms,respites,itineraries
+?A person of strong {convictions}, my aunt has never once changed sides in an argument.|inklings,respites,onsets
 ?“We’ll win,” said the captain, but without much {conviction}.|debris,hindsight,reciprocity
 ?It was the inventor’s firm {conviction} that the machine would fly.|repertoire,itinerary,aftermath
 #strong belief|short trip,free choice,bad habit
@@ -94,10 +94,10 @@ steadfast|adj|STED-fast|loyal, firm, and not changing
 =loyal, faithful, firm, constant, unwavering, resolute, staunch, tenacious
 .Through every move and mistake, Ana has been a {steadfast} friend.
 .The team was {steadfast} in its belief that the bridge would hold.
-?A {steadfast} supporter, my grandmother has come to every single game for ten years.|fickle,capricious,ambivalent
+?A {steadfast} supporter, my grandmother has come to every single game for ten years.|fickle,condescending,ambivalent
 ?Others changed their minds, but the captain stayed {steadfast}.|ambivalent,fickle,flippant
 ?The owner’s {steadfast} refusal to sell the land saved the forest.|sheepish,fickle,inadvertent
-?The {steadfast} dog waited at the station every evening for its owner.|fickle,capricious,menacing
+?The {steadfast} dog waited at the station every evening for its owner.|fickle,radical,menacing
 #loyal|early,rapid,muscular
 
 metaphor|n|MET-uh-for|a way of describing one thing by calling it something else
@@ -122,8 +122,8 @@ enhance|v|en-HANSS|to make something better, stronger, or more attractive
 ?A squeeze of lemon {enhances} the flavor of the fish.|undermines,negates,suppresses
 ?Knowing the history of the castle {enhanced} our visit.|impeded,undermined,tarnished
 ?The new speakers {enhance} the sound so much that you hear every drumstick.|distort,suppress,impair
-?Volunteer work can {enhance} your chances of getting the job.|jeopardize,forfeit,undermine
-#improve|describe,finish,reduce
+?Volunteer work can {enhance} your chances of getting the job.|jeopardize,isolate,surmount
+#improve|entertain,finish,reduce
 
 devoid|adj|dih-VOYD|completely without something
 <de-:apart, away + void:empty
@@ -146,7 +146,7 @@ abridge|v|uh-BRIJ|to make a book or other text shorter while keeping the main pa
 .I listened to the {abridged} recording and missed the best chapter.
 ?For the radio, the editors {abridged} the book from twelve hours to three.|perpetuated,exaggerated,transcribed
 ?If you {abridge} the story, please keep the part with the whale.|simulate,embellish,anticipate
-?The {abridged} dictionary fits in a pocket; the full one fills a shelf.|embellished,augmented,amplified
+?The {abridged} dictionary fits in a pocket; the full one fills a shelf.|imposed,compelled,amplified
 ?The play was {abridged} for the school stage, and two whole scenes are gone.|embellished,replicated,prolonged
 #shorten|connect,build,translate
 
@@ -156,11 +156,11 @@ ominous|adj|OM-uh-nus|making you feel that something bad is about to happen
 =threatening, menacing, foreboding, sinister, dark, grim
 .{Ominous} clouds were gathering over the picnic tables.
 .An {ominous} creak came from the ice under our feet.
-?The {ominous} music told us that something was hiding behind the door.|festive,nostalgic,whimsical
-?There was an {ominous} silence, the kind that comes just before something terrible.|benign,festive,serene
+?The {ominous} music told us that something was hiding behind the door.|eager,nostalgic,whimsical
+?There was an {ominous} silence, the kind that comes just before something terrible.|benign,ornate,serene
 ?The note was {ominous}: “You were warned.”|benevolent,amicable,festive
 ?The dark, {ominous} sky sent everyone running for the car.|idyllic,benign,festive
-#threatening|hungry,promising,famous
+#threatening|hungry,promising,overflowing
 
 satire|n|SAT-yr|writing or art that uses humor to criticize people or ideas
 +political satire, a biting satire, a satire on
@@ -168,7 +168,7 @@ satire|n|SAT-yr|writing or art that uses humor to criticize people or ideas
 =mockery, parody, ridicule, spoof
 .The show is a {satire} of life in a big office.
 .The writer used {satire} to attack the greed of the landlords.
-?In the {satire}, a king spends the whole treasury on hats while the castle leaks.|truce,prerequisite,itinerary
+?In the {satire}, a king spends the whole treasury on hats while the castle leaks.|component,prerequisite,fallacy
 ?The cartoon is a {satire} on people who photograph every meal.|refuge,rift,culprit
 ?Some readers missed the {satire} and believed the writer really wanted to tax sunshine.|itinerary,juncture,amenity
 ?As a {satire} of game shows, the film gives away a refrigerator every four minutes.|nuisance,rebuttal,consensus
@@ -180,7 +180,7 @@ surmount|v|sur-MOWNT|to deal with a problem successfully, or get over something 
 =overcome, conquer, get over, master, defeat
 .The team {surmounted} every difficulty but the last one: the weather.
 .With ropes and patience, the hikers {surmounted} the cliff.
-?The runner {surmounted} a bad start and went on to win.|instigated,provoked,savored
+?The runner {surmounted} a bad start and went on to win.|inhibited,provoked,savored
 ?There are still two problems to {surmount} before the machine can be sold.|fabricate,perpetuate,embellish
 ?The horse {surmounted} the final fence with inches to spare.|deciphered,deployed,commemorated
 ?Learning to read music at sixty was an obstacle, but my grandfather {surmounted} it.|embellished,instigated,exacerbated
@@ -205,7 +205,7 @@ protagonist|n|proh-TAG-uh-nist|the main character in a story, a play, or a film
 =main character, hero, lead, central character
 .The novel’s {protagonist} is a girl who can talk to clocks.
 .By the end, the {protagonist} has forgiven the brother who left.
-?The {protagonist} appears on page one, and we follow the same character to the last line.|epilogue,synopsis,genre
+?The {protagonist} appears on page one, and we follow the same character to the last line.|backlash,repertoire,genre
 ?The story’s {protagonist} is a thief, but you hope the thief gets away.|epilogue,allegory,motif
 ?In this film the {protagonist} is a dog, and every scene is shot from dog height.|motif,setback,epilogue
 ?What does the {protagonist} want most, and what stands in the way?|synopsis,vicinity,genre
@@ -218,7 +218,7 @@ implore|v|im-PLOR|to beg someone for something in a serious, emotional way
 =beg, plead with, beseech, urge, appeal to
 .“Please don’t sell the piano,” the children {implored}.
 .The guide {implored} us not to feed the bears.
-?With tears in both eyes, the child {implored} the vet to save the puppy.|reprimanded,nominated,deterred
+?With tears in both eyes, the child {implored} the vet to save the puppy.|reprimanded,accentuated,unraveled
 ?I {implore} you to read the letter before you burn it.|forfeit,integrate,debunk
 ?The villagers {implored} the king to lower the tax, but the king only yawned.|condemned,adorned,reprimanded
 ?“Give me one more chance,” the driver {implored}.|eroded,omitted,impeded
@@ -233,7 +233,7 @@ contrite|adj|kun-TRYT|truly sorry for something wrong that you did
 ?The dog looked {contrite}, head down, beside the torn pillow.|smug,defiant,invincible
 ?After reading what the cruel joke had done, the class was {contrite} and wrote a letter of apology.|smug,indifferent,callous
 ?A {contrite} note, “I’m so sorry, I was wrong,” ended the quarrel.|callous,smug,belligerent
-?The mayor wasn’t {contrite} at all and said, “I’d do it again.”|defiant,callous,obstinate
+?The mayor wasn’t {contrite} at all and said, “I’d do it again.”|defiant,callous,rigid
 #sorry|jealous,content,tired
 
 morale|nm|muh-RAL|the confidence and spirits of a group of people

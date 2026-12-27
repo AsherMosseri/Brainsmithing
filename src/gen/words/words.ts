@@ -36,9 +36,16 @@ export const findPart = (id: string): Part | undefined => bank().parts.get(id)
 const theWord = (id: string): Word => { const w = findWord(id); if (!w) throw new Error(`no word ${id}`); return w }
 const thePart = (id: string): Part => { const p = findPart(id); if (!p) throw new Error(`no word part ${id}`); return p }
 
-/** Bump a word's or part's version when one of its questions changes. Anything not listed is at 1. */
-const VERSIONS: Readonly<Record<string, number>> = { 'vo.ironic': 2 }
-export const wordVersion = (id: string): number => VERSIONS[id] ?? 1
+/** Bump a word's or part's version when one of its questions changes: a word to one more than `wordVersion` gives it now. */
+const VERSIONS: Readonly<Record<string, number>> = { 'vo.ironic': 3 }
+/**
+ * Most words got new wrong choices at once (decision 500), so a word not named
+ * above is at 2, except these, which kept theirs. A word added since starts at 2.
+ */
+const KEPT = new Set('lucid mundane negligible analogy stringent comply spurious transient contingent exemplary zenith interlude eminent perspective intact concise compatible premonition instill hypocritical mandatory prodigy panacea accentuate debris impose jargon lament nonchalant scapegoat threadbare plight affinity pompous synopsis abolish amenity susceptible mirage laborious pretense oblivious repertoire warrant sheepish itinerary aspire quaint reminisce refuge solicit smug exorbitant unanimous discretion antidote naive impromptu simultaneous improvise condescending adage proximity forfeit relegate turbulent excerpt yield thorough recluse unravel ploy intervene etiquette aggravate meander metaphor devoid spontaneous morale justify mutual predecessor refine indigenous assert marginal respite flippant faction detract wry colloquial pitfall vicinity longevity solace bleak bestow equilibrium'.split(' '))
+/** The word parts that changed with them. */
+const CHANGED_PARTS = new Set('able ize ence duc pos ced mot tend clud bio log tele phon path circum contra mal syn uni multi semi micro ten serv sens gen cur plic flu val equ nym hydr ist ism'.split(' '))
+export const wordVersion = (id: string): number => VERSIONS[id] ?? ((id.startsWith('vo.p.') ? CHANGED_PARTS.has(id.slice(5)) : !KEPT.has(id.slice(3))) ? 2 : 1)
 
 /**
  * The questions a word or part can ask, by the end of their item id
