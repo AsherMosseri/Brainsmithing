@@ -56,6 +56,9 @@ function spread(st: State, n: number): State {
   return { m }
 }
 
+/** What's left for a letter, said the shorter way: what it is, or what it isn't. */
+const leaves = (letter: string, was: Mask, to: Mask) => { const gone = digits(was & ~to), kept = digits(to); return kept.length <= gone.length || kept.length < 4 ? `${letter} is ${orList(kept)}` : `${letter} isn’t ${orList(gone)}` }
+
 const orList = (xs: readonly (string | number)[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`)
 
 /** Every step there is from here, plainest first. */
@@ -88,8 +91,7 @@ function stepsFrom(p: SumOf, st: State, upTo: Grade): SumStep[] {
     const said = (of: number, to: Mask) => {
       if (of === c.in) return to === 1 ? `nothing was carried into the ${c.name}` : `1 was carried into the ${c.name}`
       if (of === c.out) return to === 1 ? `the ${c.name} carry nothing` : `the ${c.name} carry 1`
-      const gone = digits(m[of] & ~to), kept = digits(to)
-      return kept.length <= gone.length || kept.length < 4 ? `${p.letters[of]} is ${orList(kept)}` : `${p.letters[of]} isn’t ${orList(gone)}`
+      return leaves(p.letters[of], m[of], to)
     }
     if (c.a === -1 && c.b === -1) { put(c.r, m[c.r] & 2, `The answer is longer than both words, so it starts with a 1 that was carried: two digits can’t carry more. So ${p.letters[c.r]} is 1.`, 0, 1); put(c.in, 2, `The answer is longer than both words, so 1 was carried into the ${c.name}.`, 0, 1); continue }
     if (c.b === -1 || c.a === -1) {
@@ -104,7 +106,7 @@ function stepsFrom(p: SumOf, st: State, upTo: Grade): SumStep[] {
   }
   if (upTo >= 3) for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
     if (m[a] !== m[b] || count(m[a]) !== 2) continue
-    for (let o = 0; o < n; o++) if (o !== a && o !== b && m[o] & m[a]) out.push({ s: { grade: 3, of: o, to: m[o] & ~m[a], uses: [a, b], col: null, why: `${p.letters[a]} and ${p.letters[b]} take ${digits(m[a]).join(' and ')} between them, so ${p.letters[o]} is neither.` }, tries: 99 })
+    for (let o = 0; o < n; o++) if (o !== a && o !== b && m[o] & m[a]) out.push({ s: { grade: 3, of: o, to: m[o] & ~m[a], uses: [a, b], col: null, why: `${p.letters[a]} and ${p.letters[b]} take ${digits(m[a]).join(' and ')} between them. So ${leaves(p.letters[o], m[o], m[o] & ~m[a])}.` }, tries: 99 })
   }
   // The plainest first, then the one with the least to try.
   return out.sort((x, y) => x.s.grade - y.s.grade || x.tries - y.tries).map((x) => x.s)
@@ -116,13 +118,15 @@ export interface Found { letter: number; digit: number; steps: SumStep[] }
 export function nextLetter(p: SumOf, known: readonly (number | null)[], upTo: Grade = 3): Found | null {
   const n = p.letters.length, done: SumStep[] = []
   let st = begin(p, known)
+  // Taken digits can leave a letter with one.
+  const last = [...p.letters].findIndex((_, l) => known[l] === null && count(st.m[l]) === 1)
+  if (last !== -1) return { letter: last, digit: lone(st.m[last]), steps: [] }
   for (;;) {
-    // Taken digits can leave a letter with one.
-    const by = [...p.letters].findIndex((_, l) => known[l] === null && count(st.m[l]) === 1)
-    if (by !== -1) return { letter: by, digit: lone(st.m[by]), steps: needed(done, by) }
     const s = stepsFrom(p, st, upTo).at(0)
     if (!s) return null
     done.push(s)
+    // The letter the step is about, and not another that its digit leaves with one.
+    if (s.of < n && count(s.to) === 1) return { letter: s.of, digit: lone(s.to), steps: needed(done, s.of) }
     st = spread({ m: st.m.map((x, v) => (v === s.of ? s.to : x)) }, n)
   }
 }

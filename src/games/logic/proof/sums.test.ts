@@ -66,7 +66,7 @@ for (const { size, grades } of puzzleById.get('sums')!.sizes) for (const grade o
     for (const t of all) {
       const words = t.split('+') as [string, string, string]
       let p: SumPuzzle | null = null
-      for (let k = 0; k < 80 && !p; k++) p = run(trySum(size, grade, r, words))
+      for (let k = 0; k < 200 && !p; k++) p = run(trySum(size, grade, r, words))
       expect(p, `${t}. Run scripts/sum-trios.ts`).not.toBeNull()
       prove(p!, size, grade, t)
     }

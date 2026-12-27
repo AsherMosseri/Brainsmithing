@@ -74,7 +74,7 @@ describe('a cryptarithm’s board', () => {
       const html = draw(<SumPlaying g={g} title="Cryptarithms" onChange={nothing} onStop={nothing} />), all = squares(html)
       expect(all.length).toBe(p.words.join('').length)
       expect(new Set(all.map((x) => x.name.split(',').slice(0, 2).join())).size).toBe(all.length)
-      for (const { name, seen } of all) for (const word of seen) expect(name.replace(/\D*of [A-Z]+/, ''), name).toContain(word)
+      for (const { name, seen } of all) for (const word of seen) expect(name.split(/,? /), name).toContain(word)
       expect(all.filter((x) => /tabindex="0"/i.test(x.attrs)).length).toBe(1)
       expect(html).toContain(`aria-label="${p.words[0]} + ${p.words[1]} = ${p.words[2]}"`)
       expect(all.some((x) => x.name.endsWith(', given'))).toBe(true)
