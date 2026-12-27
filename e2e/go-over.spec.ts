@@ -1,12 +1,17 @@
 import { expect, test, type Page } from '@playwright/test'
-import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
+import { afterASession, fits, logOf, MONDAY, targets, writerOf } from './after-session'
 import { headingOf, scan, unfold } from './helpers'
+import { give, SUBJECTS, wrongTo } from './lessons-answers'
+import { keyAnswer } from '../src/gen/plain/problem.ts'
+import { plainPage } from '../src/subjects/plain/course.ts'
 import { TITLES } from '../src/ui/lessons/titles.ts'
 
 // "Go over a few", from its row on Today: not there with nothing ready, a sitting
-// with a miss and the lesson behind it, stopping part-way, one with no network,
-// and how it fits a phone at twice the text size. Which questions come up is
-// for the unit tests; nothing is kept on the device to read them from.
+// with a miss and the lesson behind it, one right and one wrong, stopping
+// part-way, one that ends in the evening, one with no network, and how it fits a
+// phone at twice the text size. Which questions come up is for the unit tests.
+// Nothing is kept on the device to read them from, so where the answer is needed
+// the clock stands still: a sitting is named by the device and the time.
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, ...(typeof name === 'string' ? { exact: true } : {}) })
 const row = (page: Page) => button(page, 'Go over a few')
@@ -89,6 +94,67 @@ for (const scheme of ['light', 'dark'] as const) test.describe(`a phone, ${schem
     await expect(button(page, 'Lessons')).toBeVisible()
     await expect(row(page)).toHaveCount(0)
     expect(errors).toEqual([])
+  })
+
+  test('one right and one wrong: only the wrong one comes back, and only its lesson is named', async ({ page }) => {
+    await seeded(page, { money: 1, thinking: 1 })
+    const at = MONDAY(17, 5).getTime()
+    await page.clock.setFixedTime(at)
+    const name = `${await writerOf(page)}:${at}`
+    await row(page).click()
+    /** The question on screen, made again from the sitting's name. */
+    const question = async () => {
+      const shown = await from(page).textContent(), x = SUBJECTS.find((s) => s.name === shown)!, [a] = plainPage(x.screen, x.bank).sit.startReview([TITLES[x.screen][0].id], name).asks
+      const p = x.bank.problem(a.skill, a.kind, a.seed)
+      await expect(headingOf(page)).toHaveText(p.ask.replaceAll('`', ''))
+      return { x, p }
+    }
+    await expect(page.locator('.count')).toHaveText('1 of 2')
+    const right = await question()
+    await give(page, right.p, keyAnswer(right.p))
+    await button(page, /^Check/).click()
+    await expect(page.locator('.verdict')).toHaveText('Right.')
+    await expect(button(page, 'See the lesson')).toHaveCount(0)
+    await expect(page.getByText('Another one like it comes at the end.')).toHaveCount(0)
+    await look(page, 'a right one')
+    await next(page).click()
+
+    await expect(page.locator('.count')).toHaveText('2 of 2')
+    const wrong = await question()
+    expect(wrong.x.name).not.toBe(right.x.name)
+    await give(page, wrong.p, wrongTo(wrong.p))
+    await button(page, /^Check/).click()
+    // A pick shows the answer at once, something typed gets one more try.
+    if (wrong.p.kind === 'number' || wrong.p.kind === 'word') await button(page, 'Show me').click()
+    await expect(button(page, 'See the lesson')).toBeVisible()
+    await expect(page.getByText('Another one like it comes at the end.')).toBeVisible()
+    await look(page, 'a wrong one')
+    await next(page).click()
+
+    await expect(page.locator('.count')).toHaveText('3 of 3')
+    await expect(from(page)).toHaveText(wrong.x.name)
+    await giveUp(page)
+    await next(page).click()
+    await expect(headingOf(page)).toHaveText('That’s a few gone over.')
+    await expect(button(page, TITLES[wrong.x.screen][0].title)).toBeVisible()
+    await expect(button(page, TITLES[right.x.screen][0].title)).toHaveCount(0)
+    const id = (x: { screen: Screen }) => TITLES[x.screen][0].id
+    expect((await reviews(page)).map((e) => [e.skill, e.blk, e.ok])).toEqual([[id(right.x), 'review', true], [id(wrong.x), 'review', false], [id(wrong.x), 'retry', false]])
+  })
+
+  test('one that ends after wind-down starts names no lesson to open', async ({ page }) => {
+    await seeded(page, { money: 1, thinking: 1 }, { bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '08:30' }, windDown: 30 }, MONDAY(21, 20))
+    await row(page).click()
+    await giveUp(page)
+    await page.clock.setFixedTime(MONDAY(21, 40))
+    for (let i = 0; i < 3; i++) { await next(page).click(); await giveUp(page) }
+    await next(page).click()
+    await expect(headingOf(page)).toHaveText('That’s a few gone over.')
+    await expect(page.getByText('They come back another day.')).toBeVisible()
+    await expect(page.locator('.jv-subject')).toHaveCount(0)
+    await button(page, /^Back to today/).click()
+    await expect(page.locator('.plan-line')).toBeVisible()
+    await expect(row(page)).toHaveCount(0)
   })
 
   test('stopped part-way, what’s answered is kept and the rest is still there', async ({ page }) => {

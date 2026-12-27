@@ -36,9 +36,19 @@ export const logOf = (page: Page) => page.evaluate(() => new Promise<Logged[]>((
   }
 }))
 
-/** Nothing wider than the window. */
+/** Nothing wider than the window, or than the box a question or a program scrolls in: what's too wide there scrolls sideways inside it, and the page never knows. */
 export const fits = async (page: Page, where: string) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), where).toBeLessThanOrEqual(0)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth - window.innerWidth, ...[...document.querySelectorAll('.jv-scroll')].map((e) => e.scrollWidth - e.clientWidth))), where).toBeLessThanOrEqual(0)
+/** This device's name in the log, which its sittings' names start with. */
+export const writerOf = (page: Page) => page.evaluate(() => new Promise<string>((resolve, reject) => {
+  const open = indexedDB.open('brainsmithing')
+  open.onerror = () => reject(open.error)
+  open.onsuccess = () => {
+    const q = open.result.transaction('meta').objectStore('meta').get('writer')
+    q.onsuccess = () => { resolve(q.result as string); open.result.close() }
+    q.onerror = () => reject(q.error)
+  }
+}))
 
 /** Every button on screen is at least 44 px each way, once motion is over: one still unfolding measures small. */
 export async function targets(page: Page, where: string) {
