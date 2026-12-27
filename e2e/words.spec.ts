@@ -1,6 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
+import { WORDS } from '../src/gen/words/bank/index.ts'
 import { fits, targets } from './after-session'
 import { ENGLISH } from './grammar'
 import { blockOf, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
@@ -203,6 +204,29 @@ for (const c of CELLS) test.describe(c.name, () => {
     await expect(page.locator('.plan-line')).toBeVisible()
     await expect(page.getByText(/new word/)).toHaveCount(0)
     expect(errors).toEqual([])
+  })
+})
+
+for (const colorScheme of ['light', 'dark'] as const) test.describe(`the words added later, ${colorScheme}`, () => {
+  test.use({ viewport: { width: 320, height: 568 }, colorScheme, hasTouch: true })
+
+  test('come next for someone who has met all of the first 393', async ({ page }) => {
+    test.setTimeout(180_000)
+    // One met yesterday, and the other 392 known.
+    await start(page, placed(WORDS.slice(1, 393).map((w) => w.id)))
+    await begin(page)
+    await goTo(page, isBlock(page, 'Word of the day'))
+    await expect(headingOf(page)).toHaveText(WORDS[393].word)
+    await expect(page.getByText(WORDS[393].means).first()).toBeVisible()
+    await look(page, 'a word added later')
+    await page.getByRole('button', { name: /^One quick question/ }).click()
+    await expect(page.getByRole('group', { name: 'Your answer' }).getByRole('button')).toHaveCount(4)
+    await look(page, 'its quick question')
+    expect(await enterRight(page), await promptOf(page)).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.verdict')).toHaveText('Right.')
+    await goOn(page)
+    await expect(headingOf(page)).toHaveText('Done for today.')
   })
 })
 

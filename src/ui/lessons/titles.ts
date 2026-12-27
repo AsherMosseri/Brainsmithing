@@ -83,7 +83,36 @@ bulk-read|Read once a loop
 match-telemetry|Telemetry for a match
 who-calls|What calls what
 where-from|Where a value comes from
-what-if|If this line went`),
+what-if|If this line went
+grid|Rows and columns
+grid-loop|Every square, row by row
+grid-lines|One row, one column, a diagonal
+grid-neighbors|Neighbors, without falling off
+map|A map: find it by name
+map-missing|When the key isn’t there
+map-count|Counting with a map
+set|A set: seen it before?
+sort|Putting things in order
+halves|Search in halves
+sort-by-hand|Sorting by hand, once
+recursion|The case that stops it
+recursion-trust|Trust the smaller answer
+recursion-trace|Following the calls
+recursion-or-loop|When a loop is better
+try|try and catch
+throw|Stopping with a message that helps
+check-input|Checking what comes in
+catch-which|Catch only what you expect
+lambda|A lambda fills a gap
+runnable|Do this later
+lambda-locals|What a lambda can see
+sort-by|Sorting by your own rule
+wait-until|Wait until
+count-steps|Counting the steps
+nested-cost|A loop in a loop
+pick-structure|Picking what holds it
+catching-case|The case that catches it
+own-tests|Testing your own method`),
   spanish: read('es.g.', `present|Hablo, comes, vive
 stems|Quiero, puedo, pido
 yo|Hago, salgo, conozco
@@ -186,7 +215,30 @@ sunk|What’s spent is spent
 anchor|The first number you hear
 confirm|Looking for a yes
 choose|What you’d give up, and what you can undo
-sure|As sure as you should be`),
+sure|As sure as you should be
+follows|True isn’t enough
+backward|“If” run backward
+some|All, some and none
+two-jobs|One word, two jobs
+explain|The better explanation
+clue|What a clue is worth
+update|Moving by the right amount
+small|Small groups swing
+luck|Could luck do that?
+many|One study, or many
+times-what|“Twice as likely” as what?
+who-paid|Who paid, and what got counted
+rough|Could that number be right?
+rare|Rare things happen all the time
+late|Why plans run late
+look-back|It’s gone wrong. Why?
+get-around|Rules people get around
+feed|What a feed is for
+smooth|Smooth, sure and wrong
+wrong-place|Right picture, wrong place
+crux|The one thing you disagree on
+enough|Good enough, and stop
+know-how|Knowing it, and having heard of it`),
   computers: read('cs.how.', `binary|Binary
 hex|Hex
 text|Text

@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { CODE, hints, judge, wanted } from './judge.ts'
-import { COMING, EVERY, kindsOf, problem, shows, UNITS } from './index.ts'
+import { kindsOf, problem, shows, SKILLS, UNITS } from './index.ts'
 import type { Skill } from './kit.ts'
 import { filled, isLong, keyAnswer, programOf, textOf, whole, type Problem } from './program.ts'
 import { read } from './read.ts'
@@ -11,7 +11,6 @@ import { run } from './run.ts'
 
 const SEEDS = 24
 /** Those on the page, and those written for it since. */
-const ALL = [...UNITS, ...COMING]
 const made = new Map<string, Problem[]>()
 const all = (s: Skill): Problem[] => { let ps = made.get(s.id); if (!ps) made.set(s.id, ps = kindsOf(s).flatMap((k) => Array.from({ length: SEEDS }, (_, i) => problem(s.id, k, i)))); return ps }
 const wordsIn = (s: Skill): string[] => [s.title, s.idea, s.hint, ...s.example.notes]
@@ -20,18 +19,18 @@ const OFF = /—|(?<=\w)!(?=\s|$)|\bgreat (job|work)|\bawesome|\bwell done|\bdel
 
 describe('the units', () => {
   it('has 24 units and 109 skills, each under its own name', () => {
-    expect(ALL).toHaveLength(24)
-    expect(EVERY).toHaveLength(109)
-    expect(new Set(EVERY.map((s) => s.id)).size).toBe(109)
-    expect(new Set(EVERY.map((s) => s.title)).size).toBe(109)
-    for (const s of EVERY) expect(s.id).toMatch(/^cs\.java\.[a-z-]+$/)
+    expect(UNITS).toHaveLength(24)
+    expect(SKILLS).toHaveLength(109)
+    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(109)
+    expect(new Set(SKILLS.map((s) => s.title)).size).toBe(109)
+    for (const s of SKILLS) expect(s.id).toMatch(/^cs\.java\.[a-z-]+$/)
   })
 })
 
 describe('code words in a sentence', () => {
   it('are between backticks where it’s shown, and plain where it’s judged, logged and counted', () => {
     let marked = 0
-    for (const s of EVERY) {
+    for (const s of SKILLS) {
       expect(s.idea.split('`').length % 2, s.id).toBe(1)
       for (const p of all(s)) { expect(p.asks.split('`').length % 2, s.id).toBe(1); expect(p.asks.replaceAll('`', ''), s.id).toBe(p.draft.ask); if (p.asks !== p.draft.ask) marked++ }
     }
@@ -42,8 +41,8 @@ describe('code words in a sentence', () => {
 
 describe('nothing is used before it’s taught', () => {
   /** All the code a skill shows, its answers filled in. */
-  const code = new Map(EVERY.map((s) => [s.id.slice(8), [`${s.example.code}\n${s.example.beside ?? ''}`, ...all(s).map((p) => `${filled(p, keyAnswer(p)).join('\n')}\n${p.draft.beside ?? ''}\n${(p.draft.parts ?? []).map((x) => x.code).join('\n')}`)]]))
-  const order = EVERY.map((s) => s.id.slice(8))
+  const code = new Map(SKILLS.map((s) => [s.id.slice(8), [`${s.example.code}\n${s.example.beside ?? ''}`, ...all(s).map((p) => `${filled(p, keyAnswer(p)).join('\n')}\n${p.draft.beside ?? ''}\n${(p.draft.parts ?? []).map((x) => x.code).join('\n')}`)]]))
+  const order = SKILLS.map((s) => s.id.slice(8))
   // Each thing, the lesson that brings it in, and any earlier one that explains it on the spot.
   const FIRST: [string, RegExp, string, string[]?][] = [
     ['if', /\bif \(/, 'if'], ['else', /\belse\b/, 'if'], ['while', /\bwhile \(/, 'while'], ['for', /\bfor \(/, 'for'], ['&&, || and !', /&&|\|\||!\w/, 'logic', ['equals']], ['== and !=', /[=!]=/, 'compare', ['remainder', 'equals']],
@@ -62,7 +61,7 @@ describe('nothing is used before it’s taught', () => {
   })
   it('no robot lift or arm is run with nothing to stop it: the motors turn wheels, an intake or a roller', () => {
     let lifts = 0
-    for (const u of ALL.slice(10)) for (const s of u.skills) for (const c of [s.example, ...all(s).map((p) => ({ ...p.draft, code: filled(p, keyAnswer(p)).join('\n') }))]) {
+    for (const u of UNITS.slice(10)) for (const s of u.skills) for (const c of [s.example, ...all(s).map((p) => ({ ...p.draft, code: filled(p, keyAnswer(p)).join('\n') }))]) {
       const seen = `${c.code}\n${c.beside ?? ''}`, whole = [...(c.inside ?? []), seen, c.run].join('\n')
       if (!/\b(lift|arm)\w*\.(setPower|setTarget)/.test(whole)) continue
       // The one lesson with a lift: it goes to a place inside its limits, and has a time limit.
@@ -74,16 +73,16 @@ describe('nothing is used before it’s taught', () => {
     expect(lifts).toBeGreaterThan(80)
   }, 60_000)
   it('says what the first printing line does, where it first shows', () => {
-    expect(wordsIn(EVERY[0]).join(' ')).toMatch(/println/)
+    expect(wordsIn(SKILLS[0]).join(' ')).toMatch(/println/)
   })
 })
 
-for (const u of ALL) {
+for (const u of UNITS) {
   describe(u.title, () => {
     for (const s of u.skills) {
       it(`${s.id}: a short idea, and an example with a note for each line, that runs`, () => {
         // Sixty words is as much as one look takes in. The first eleven units came before that was settled.
-        expect(s.idea.split(/\s+/).length).toBeLessThanOrEqual(ALL.indexOf(u) < 11 ? 80 : 60)
+        expect(s.idea.split(/\s+/).length).toBeLessThanOrEqual(UNITS.indexOf(u) < 11 ? 80 : 60)
         expect(s.hint.split(/\s+/).length).toBeLessThanOrEqual(30)
         expect(s.example.notes).toHaveLength(s.example.code.split('\n').length)
         expect(s.example.notes.filter(Boolean).length).toBeGreaterThan(0)

@@ -3,7 +3,7 @@
 // comes to the same as the key on every input there could be.
 
 import { describe, expect, it } from 'vitest'
-import { kindsOf, problem, EVERY } from '../src/gen/java/index.ts'
+import { kindsOf, problem, SKILLS } from '../src/gen/java/index.ts'
 import { judge } from '../src/gen/java/judge.ts'
 import { keyAnswer } from '../src/gen/java/program.ts'
 import { read } from '../src/gen/java/read.ts'
@@ -37,7 +37,7 @@ describe('a sign turned the wrong way', () => {
   }, 120_000)
   it('and == in place of equals is never right either', () => {
     let tried = 0
-    for (const s of EVERY) for (const kind of kindsOf(s)) for (let i = 0; i < 24; i++) {
+    for (const s of SKILLS) for (const kind of kindsOf(s)) for (let i = 0; i < 24; i++) {
       if (kind === 'says') continue
       const p = problem(s.id, kind, i), swap = (x: string) => x.replace(/(!?)(\w+)\.equals\(("[^"]*"|\w+)\)/, (_, not: string, a: string, b: string) => `${a} ${not ? '!=' : '=='} ${b}`)
       const key = keyAnswer(p), a = p.bug ? { typed: [], edit: { line: p.bug.line, text: swap(p.bug.right) } } : { ...key, typed: p.key.map(swap) }

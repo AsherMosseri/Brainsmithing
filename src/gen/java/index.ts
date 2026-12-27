@@ -32,13 +32,9 @@ import { U23 } from './units/u23.ts'
 import { U24 } from './units/u24.ts'
 
 export { answerText }
-export const UNITS: readonly Unit[] = [U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12, U13, U14, U15, U16]
+export const UNITS: readonly Unit[] = [U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12, U13, U14, U15, U16, U17, U18, U19, U20, U21, U22, U23, U24]
 export const SKILLS: readonly Skill[] = UNITS.flatMap((u) => u.skills)
-/** Written and checked, and not on the page yet. A unit goes on it when it moves up into UNITS. */
-export const COMING: readonly Unit[] = [U17, U18, U19, U20, U21, U22, U23, U24]
-/** Those as well, for the checks. */
-export const EVERY: readonly Skill[] = [...UNITS, ...COMING].flatMap((u) => u.skills)
-const byId = new Map(EVERY.map((s) => [s.id, s]))
+const byId = new Map(SKILLS.map((s) => [s.id, s]))
 export const skillOf = (id: string): Skill | undefined => byId.get(id)
 export const kindsOf = (s: Skill): Kind[] => KINDS.filter((k) => s.make[k]?.length)
 

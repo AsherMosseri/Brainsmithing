@@ -2,7 +2,7 @@
 // Real Java runs the same programs in scripts/java-truth.ts.
 
 import { describe, expect, it } from 'vitest'
-import { EVERY } from '../src/gen/java/index.ts'
+import { SKILLS } from '../src/gen/java/index.ts'
 import { judge } from '../src/gen/java/judge.ts'
 import { answers } from './java-check/answers.ts'
 
@@ -10,7 +10,7 @@ describe('answers typed by hand', () => {
   const all = answers()
   it('come from every skill', () => {
     expect(all.length).toBeGreaterThan(2000)
-    expect(EVERY.map((s) => s.id).filter((id) => !all.some((x) => x.p.skill === id))).toEqual([])
+    expect(SKILLS.map((s) => s.id).filter((id) => !all.some((x) => x.p.skill === id))).toEqual([])
   })
   it('each get the verdict they should, quickly', () => {
     let slowest = 0

@@ -8,7 +8,7 @@ import { PART_ONE, THINKING } from './index.ts'
 import { PART_TWO } from './two.ts'
 
 // Each part is as big as a subject, and is held to what a subject is.
-const ONE = bankOf(PART_ONE), TWO = bankOf(PART_TWO), BOTH = bankOf([...PART_ONE, ...PART_TWO])
+const ONE = bankOf(PART_ONE), TWO = bankOf(PART_TWO), BOTH = THINKING
 describe('part one', () => checkBank(ONE, 'logic.', CHECK_THINKING, { choose: 33 }))
 describe('part two', () => checkBank(TWO, 'logic.', CHECK_TWO, { choose: 33 }))
 
@@ -21,12 +21,14 @@ describe('the two parts together', () => {
     expect(twice).toEqual([])
   })
   it('keep an idea of part two to 60 words', () => { for (const s of TWO.skills) expect(s.idea.split(/\s+/).length, s.id).toBeLessThanOrEqual(60) })
-  it('have a source for every fact that part two names, and none that nothing names', () => {
-    // The new ones wait under "two", until part two is on the page (docs/thinking.md).
-    const { facts, two = {} } = sources as unknown as Record<'facts' | 'two', Record<string, { says: string; pages: string[] }>>, all = { ...facts, ...two }, named = new Set<string>()
+  it('are 46 lessons in twelve units, part one where it was', () => {
+    expect([BOTH.units.length, BOTH.skills.length]).toEqual([12, 46]); expect(BOTH.skills.slice(0, 23).map((s) => s.id)).toEqual(ONE.skills.map((s) => s.id))
+  })
+  it('have a source for every fact they name, and none that nothing names', () => {
+    const { facts } = sources as unknown as { facts: Record<string, { says: string; pages: string[] }> }, named = new Set<string>()
     for (const s of BOTH.skills) { for (const f of s.facts) named.add(f); for (const [q, cites] of Object.entries(s.cites)) for (const f of cites) if (f !== 'own') expect(s.facts, `${s.id}/${q}`).toContain(f) }
-    named.delete('own'); expect(Object.keys(all).sort()).toEqual([...named].sort())
-    for (const [id, f] of Object.entries(two)) { expect(facts[id], id).toBeUndefined(); expect(f.says.split(' ').length, id).toBeLessThanOrEqual(60); for (const url of f.pages) expect(url, id).toMatch(/^https:\/\/[a-z0-9.-]+\/[^ ]*$/) }
+    named.delete('own'); expect(Object.keys(facts).sort()).toEqual([...named].sort())
+    for (const [id, f] of Object.entries(facts)) { expect(f.says.split(' ').length, id).toBeLessThanOrEqual(60); for (const url of f.pages) expect(url, id).toMatch(/^https:\/\/[a-z0-9.-]+\/[^ ]*$/) }
   })
 })
 

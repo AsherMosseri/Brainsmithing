@@ -111,6 +111,18 @@ describe('a question', () => {
     for (const x of problemNow(big).draft.parts!) { expect(words(html)).toContain(x.title); for (const l of x.code.split('\n')) expect(flat(words(html))).toContain(flat(l)) }
     expect(problemNow(big).draft.parts).toHaveLength(3)
   })
+  it('keeps each row of a grid in one piece, in code and printed, and short enough for the smallest phone', () => {
+    // At 320 px a line of code has 25 characters of 16 px, two fewer from its second line on, and a printed line has 27.
+    const seen = { code: 0, out: 0 }
+    for (const s of UNITS[16].skills) for (const k of kindsOf(s)) for (let seed = 0; seed < 6; seed++) {
+      const st = on(s.id, k, seed), p = problemNow(st)
+      const html = ask(check(typing(st, k === 'says' ? { typed: [answerText(p)] } : keyAnswer(p)), TOOK))
+      const bare = html.replace(/<span class="jv-row">(.*?(?:<span[^>]*>[^<]*<\/span>[^<]*)*)<\/span>/g, (_, row: string) => { const text = words(row); expect(text.length, `${s.id}: ${text}`).toBeLessThanOrEqual(22); seen[text[0] === '{' ? 'code' : 'out']++; return text.replace(/ /g, '') })
+      // With its rows closed up, no grid has a space left inside one.
+      expect(words(bare), s.id).not.toMatch(/\[\[[^\]]* |\{\{[^}]* /)
+    }
+    expect(seen.code).toBeGreaterThan(20); expect(seen.out).toBeGreaterThan(20)
+  })
   it('says what came of a try, and shows an answer that works after the second miss', () => {
     for (const k of KINDS) {
       const s = SKILLS.find((x) => kindsOf(x).includes(k))!, st = on(s.id, k, 1), p = problemNow(st)

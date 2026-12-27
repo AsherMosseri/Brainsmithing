@@ -2,7 +2,7 @@
 // types it has the question wrong, so a problem's inputs have to tell it apart,
 // or it has to come to the same whatever the input.
 
-import { kindsOf, problem, EVERY } from '../../src/gen/java/index.ts'
+import { kindsOf, problem, SKILLS } from '../../src/gen/java/index.ts'
 import { keyAnswer, programOf, splitArgs, type Answer, type Problem, type Whole } from '../../src/gen/java/program.ts'
 
 const TURNS: Readonly<Record<string, readonly string[]>> = { '<=': ['<'], '>=': ['>'], '==': ['<=', '>='], '!=': ['<', '>'], '<': ['<='], '>': ['>='], '&&': ['||'], '||': ['&&'], '+': ['-'], '-': ['+'] }
@@ -16,7 +16,7 @@ function turned(line: string): string[] {
 }
 export function flips(seeds: number, from = 0): Flip[] {
   const out: Flip[] = []
-  for (const s of EVERY) for (const kind of kindsOf(s)) for (let i = from; i < from + seeds; i++) {
+  for (const s of SKILLS) for (const kind of kindsOf(s)) for (let i = from; i < from + seeds; i++) {
     if (kind === 'says') continue
     const p = problem(s.id, kind, i), key = keyAnswer(p), name = `${s.id} ${kind} ${i}`
     if (p.bug) for (const text of turned(p.bug.right)) out.push({ p, name, text: text.trim(), a: { typed: [], edit: { line: p.bug.line, text } } })

@@ -36,14 +36,23 @@ export const wordFits = (w: Word): boolean => w.means.length <= ROOM.meaning
  * It's mixed because the app teaches in the bank's order: the learner's next word
  * is left for the app, but for a rare chance.
  */
-function mixed<T>(what: string, all: readonly T[]): (day: number) => T {
+function mixed<T>(what: string, all: readonly T[], order = rng(`widget:${what}`).shuffle(all), from = 0): (day: number) => T {
   if (all.length < DAYS) throw new Error(`widget.json: the bank has ${all.length} ${what} to show, and it takes ${DAYS}`)
-  const order = rng(`widget:${what}`).shuffle(all)
-  return (day) => order[day % order.length]
+  return (day) => order[(day - from) % order.length]
+}
+/**
+ * The bank had 393 words when a phone was last given its days, up to February
+ * 24, 2027. Those days keep their words. From then on the words added since are
+ * mixed in with the old ones that hadn't had their turn.
+ */
+const FIRST_WORDS = 393, TURN = 20_590, GIVEN = 284
+function wordOrder(words: readonly Word[]): Word[] {
+  const given = rng('widget:words').shuffle(words.slice(0, FIRST_WORDS).filter(wordFits)).slice(0, GIVEN), had = new Set(given)
+  return [...given, ...rng('widget:more words').shuffle(words.filter((w) => wordFits(w) && !had.has(w)))]
 }
 
 export function makeWidget({ words, facts, subjects, news }: Banks, built: Date): Widget {
-  const word = mixed('words', words.filter(wordFits)), fact = mixed('questions', facts.filter(fits)), first = dayNumber(built) - 1
+  const word = mixed('words', words.filter(wordFits), wordOrder(words), TURN), fact = mixed('questions', facts.filter(fits)), first = dayNumber(built) - 1
   return {
     v: 1, app: 'Brainsmithing', url: APP_URL, built: built.toISOString(), note: NOTE,
     subjects: subjects.map(({ name, count, unit, line, screen }) => ({ name, count, unit, line, url: urlOf(screen) })),

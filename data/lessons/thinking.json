@@ -1,6 +1,6 @@
 {
-  "about": "What each fact in src/gen/thinking rests on, in our own words, with the page it was read on. Questions name facts by these ids. Not part of the app, and nothing is copied from these pages.",
-  "read": "2026-12-25",
+  "about": "What each fact in src/gen/thinking rests on, in our own words, with the page it was read on: part one’s on 2026-12-25, and from “valid” on, part two’s on 2026-12-27. Questions name facts by these ids. Not part of the app, and nothing is copied from these pages.",
+  "read": "2026-12-27",
   "facts": {
     "wason": { "says": "In the 2-4-6 problem, published by Peter Wason in 1960, the rule was any rising three. People mostly tried threes that fit their own guess, and announced narrower rules.", "pages": ["https://en.wikipedia.org/wiki/2-4-6_problem"] },
     "fallacies": { "says": "Ad hominem, tu quoque, appeal to authority or the crowd, false dilemma, slippery slope, straw man, red herring, circular reasoning, and splitting the difference.", "pages": ["https://en.wikipedia.org/wiki/List_of_fallacies"] },
@@ -29,10 +29,7 @@
     "iceberg": { "says": "Ninety percent of an iceberg is below the waterline.", "pages": ["https://www.usgs.gov/media/images/ninety-percent-iceberg-below-waterline"] },
     "water": { "says": "Over 68% of fresh water is in ice and glaciers and about 30% is in the ground.", "pages": ["https://www.usgs.gov/water-science-school/science/how-much-water-there-earth"] },
     "seasons": { "says": "Earth is closest to the Sun in January. The seasons come from its tilt.", "pages": ["https://spaceplace.nasa.gov/seasons/en/"] },
-    "states": { "says": "Alaska has 665,384 square miles and Texas 268,596.", "pages": ["https://www.census.gov/geographies/reference-files/2010/geo/state-area.html"] }
-  },
-  "two-about": "The facts of part two, read on 2026-12-27. They go in with the others when part two is on the page.",
-  "two": {
+    "states": { "says": "Alaska has 665,384 square miles and Texas 268,596.", "pages": ["https://www.census.gov/geographies/reference-files/2010/geo/state-area.html"] },
     "valid": { "says": "An argument is valid when its reasons can’t all be true and its conclusion false. It can be valid with a false reason, and a valid argument with a false conclusion has at least one false reason.", "pages": ["https://iep.utm.edu/val-snd/"] },
     "converse": { "says": "From “if P then Q” and Q, P doesn’t follow, since Q may have another cause. From “if P then Q” and not Q, not P does follow.", "pages": ["https://en.wikipedia.org/wiki/Affirming_the_consequent"] },
     "cards": { "says": "In the four-card puzzle, from 1966, fewer than 10% turned the even card and the color that breaks the rule. A version about a drinking age is easy for most people.", "pages": ["https://en.wikipedia.org/wiki/Wason_selection_task"] },

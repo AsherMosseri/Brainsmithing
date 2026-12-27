@@ -1,5 +1,4 @@
-// Part two of Clear thinking: six more units. The page doesn't show them until
-// index.ts puts them after the first six (docs/thinking.md, "Part two").
+// Part two of Clear thinking: six more units, after the first six (docs/thinking.md).
 
 import type { Unit } from '../plain/kit.ts'
 import { FOLLOW } from './units/f.ts'

@@ -122,6 +122,16 @@ describe('the word of the day', () => {
     expect(new Set(keys).size).toBe(keys.length)
   })
 
+  it('goes on to the words added since for someone who has met the first 393, and changes nothing for anyone before that', async () => {
+    const w = new World(), ids = allWords().map((x) => x.id)
+    for (const [i, id] of ids.slice(0, 392).entries()) await w.record({ k: 'mk', skill: id, mark: i % 5 ? 'started' : 'placed' })
+    w.clock += DAY
+    expect(nextWord(w.d)).toBe(ids[392]); expect(ids[392]).toBe('vo.stipulation')
+    await w.record({ k: 'mk', skill: ids[392], mark: 'started' })
+    w.clock += DAY
+    expect(meetsToday(w.d, w.today)).toBe(true); expect(nextWord(w.d)).toBe(ids[393])
+    expect(await w.run([closeBlock()]).start()).toMatchObject({ type: 'meet', word: ids[393] })
+  })
   it('skips itself when there’s no word left', async () => {
     const w = new World()
     for (const x of allWords()) await w.record({ k: 'mk', skill: x.id, mark: 'placed' })

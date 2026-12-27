@@ -1,6 +1,6 @@
 # Java
 
-A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 80 skills in 16 units, each with a lesson, five kinds of problem and spaced review. 29 more in 8 units are written and checked, and not on the page yet (below). No Java from a course or a book is in it: every idea, example and problem was written for this app.
+A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 109 skills in 24 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
 
 It never touches the day's session: no plan reads its cards, and no setting turns it on.
 
@@ -19,7 +19,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/ui/java/CodeBox.tsx` | The box for several lines |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 533 KB (148 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
+The content, reader and page are one file of 762 KB (212 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 
@@ -33,8 +33,9 @@ Nothing is used before the lesson that teaches it, or it's explained on the spot
 
 ## Units 17 to 24
 
-Grids; looking things up (`HashMap`, `HashSet`); sorting and searching; methods that call themselves; when things go wrong (`try`, `throw`, checking what comes in); code you can hand over (lambdas, `Runnable`, sorting by a rule, waiting until something's true); how slow it is; and testing your own method. In `src/gen/java/index.ts` they're in `COMING`. The page shows `UNITS`, and the tests and the check against real Java go over `EVERY`, which is both. To put them on the page, move them from `COMING` to `UNITS`. With them in it, the page's file is 762 KB (212 compressed).
+Grids; looking things up (`HashMap`, `HashSet`); sorting and searching; methods that call themselves; when things go wrong (`try`, `throw`, checking what comes in); code you can hand over (lambdas, `Runnable`, sorting by a rule, waiting until something's true); how slow it is; and testing your own method.
 
+- **A grid breaks between its rows on a phone, never inside one,** in code, in what's printed and in words (`src/ui/java/Code.tsx`). At 320 px a line of code has room for 25 characters and a printed one for 27, and a grid of three rows is up to 45. A row is 22 at most. A printed map is 26 at most, so it fits on a line.
 - **Counting is by steps, never by time.** A question about speed says what one step is, and the answer is a number the program prints. `halves` and `nested-cost` count the looks or the calls, so a slow answer that gets the right result is still told apart.
 - **A method that has to call itself** is asked for as "with no loop", and a loop that works gets "it works, and here's what was asked for", which costs nothing.
 - **In the testing unit the answer is a case,** and what's checked is whether it tells the right method from the broken one. Any case that does is right.

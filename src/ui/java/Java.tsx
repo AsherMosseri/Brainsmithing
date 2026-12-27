@@ -12,7 +12,7 @@ import { JAVA_COURSE } from '../../subjects/java/course.ts'
 import { javaSittings } from '../../subjects/java/sitting.ts'
 import { catalogOf } from '../../subjects/lessons/catalog.ts'
 import { LessonsPage, type Lessons } from '../lessons/Lessons.tsx'
-import { Lines, Marked } from './Code.tsx'
+import { Lines, Marked, Plain, Printed } from './Code.tsx'
 import { Question } from './Question.tsx'
 import './java.css'
 
@@ -34,7 +34,7 @@ function Example({ skill }: { skill: Skill }) {
       {x.parts?.map((c) => <div key={c.title}><p className="skill">{c.title}</p><Lines label={c.title} code={c.code.split('\n')} /></div>)}
       {usedBy(x).length > 0 && <><p className="skill">Some code that uses it</p><Lines label="Some code that uses it" code={usedBy(x)} /></>}
       <div className="jv-runs">
-        {runs.filter((r) => r.lines.length).map((r, i) => <div key={i}><p className="jv-label">{r.given ? `With ${r.given}` : usedBy(x).length ? 'It prints' : 'When it runs'}</p><p className="jv-out">{r.lines.join('\n')}</p></div>)}
+        {runs.filter((r) => r.lines.length).map((r, i) => <div key={i}><p className="jv-label">{r.given ? <Plain>{`With ${r.given}`}</Plain> : usedBy(x).length ? 'It prints' : 'When it runs'}</p><Printed>{r.lines.join('\n')}</Printed></div>)}
       </div>
     </div>
   )

@@ -1407,3 +1407,32 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 - **A refresher waits a day when it would make ten minutes thirteen.** A new order of skills brought up one day in 24,000 with a full review, a refresher and a long calculus lesson that goes on. The plan's own limit is two minutes over.
 - **What spelling costs the other subjects is measured over twenty learners, not ten.** The new order made ten of them fail a limit by luck. Over 130 it's 1.8 more tricks not started, give or take 0.9, and it was 0.6 fewer before. The limit is still 2. Writing's is taken over sixteen, not eight: one eight in ten was over by luck, and over 80 it costs nothing.
 - **FOLD_VERSION stays 19,** which had never been live. The edges of version 18 are untouched.
+
+## More Java, the rest of clear thinking, and more words
+
+**428. Java has 29 more skills in eight units, 109 in 24.** Grids, looking things up, sorting and searching, methods that call themselves, when things go wrong, code you can hand over, how slow it is, and testing your own method. This is most of what decision 395 left out. The first 80 are where they were, so the next lesson is the one it was going to be.
+
+**429. The Java page stays one file, 762 KB (212 compressed).** The last eight units are 229 KB of it (64 compressed). A second file would save little: the offline copy fetches every file on the first visit either way. And practice, "I know this", and a lesson left half done all make their questions on the spot, so each would have to learn to wait for it.
+
+**430. A grid breaks between its rows on a phone, and never inside one,** in code and in what's printed. At 320 px a line of code has room for 25 characters, so `int[][] g = {{9, 6}, {8, 3}, {5, 1}};` was cut inside its second row, and so were 119 of 159 grids tried.
+
+**431. Clear thinking has 46 lessons in twelve units.** The new half comes after the old one, and starts with whether something follows, then explanations, studies, rough numbers and plans, what you're shown, and settling a disagreement. The limit of 24 skills a subject still holds, for each half on its own: it's there to keep a check's numbers fair, and the lists are folded (decision 419).
+
+**432. The word bank has 693 words and 100 word parts.** These are the new numbers for decisions 180, 186 and 189. It's a file of 686 KB (271 compressed), fetched only by a session, the word list, or a flagged word.
+- **The new words come after the first 393,** and someone who has met all of those gets the next one the same day. No old word has moved. One old question reads differently ("ironic", now at version 2: "an" where it said "a(n)"), and no card changes for it. Wrong choices that are now taught words say what they mean.
+- **The simulated year is the same at ten minutes,** as before: 298 words met, 4.7 typed a day in the last quarter, 2.5 minutes on words, 11 waiting at most, 8.8 minutes for the middle session. The old bank ran out only in the second year:
+
+| Session | Words met after one year, and two | Word parts | Typed a day, last quarter and last half-year | Session, median and 95th percentile, over two years | The same with 393 words |
+|---|---|---|---|---|---|
+| 10 minutes | 298, 532 | 43, 87 | 4.7, 5.4 | 9.1 and 12.2 | 9.0 and 12.1 |
+| 20 minutes | 364, 693 | 90, 100 | 6.3, 7.4 | 18.2 and 22.7 | 17.9 and 21.9 |
+
+- **Word parts go on longer.** At twenty minutes the sixty were done in the third quarter, and a hundred take until early in the second year. In the first year that takes 6 math skills of 138.
+
+**433. The widget keeps the words of the days it has given out.** Its order is mixed from the whole bank, so more words would have changed today's. The days up to February 24, 2027 keep theirs, and from then on the new words are mixed with the old ones that hadn't come up. Nothing comes twice until all have.
+
+**434. FOLD_VERSION stays 19.** The fold, the graph and everything they read are the same files, byte for byte, so an old log can't come out another way. New skills use prefixes the engine already knew (`cs.`, `logic.`, `vo.`).
+
+**435. A unit test may take 30 seconds, where Vitest's own limit is 5.** The recent false alarms were a slow machine going past 5, and nothing tests speed by that limit. Tests with a longer limit keep it.
+
+**436. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How grids fit at 320 px is worked out from the markup and from measured lengths.

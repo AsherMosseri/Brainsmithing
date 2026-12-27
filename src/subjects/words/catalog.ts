@@ -20,7 +20,7 @@ export const isPart = (id: string) => id.startsWith('vo.p.')
 export const isWord = (id: string) => isVocab(id) && !isPart(id) && id !== WORDS_SKILL
 
 /** How many words the bank has (checked by a test), so the plan knows when they have run out without fetching it. */
-export const WORD_COUNT = 393
+export const WORD_COUNT = 693
 /** Seconds to read a sentence, type its word and read what's said about it; to choose one; to read about a word part; and for the close. */
 export const WORD_S = 20, CHOICE_S = 20, PART_S = 25, CLOSE_S = 45
 /** Words a day that can be passed over as known already. */

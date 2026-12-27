@@ -11,7 +11,7 @@ import { javaSittings, problemNow, type Sitting } from '../../subjects/java/sitt
 import { Arrow } from '../icons.tsx'
 import type { Key } from '../lessons/Keys.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
-import { Blank, Colored, Line, LineBox, Lines, Marked } from './Code.tsx'
+import { Blank, Colored, Line, LineBox, Lines, Marked, Plain, Printed } from './Code.tsx'
 import { CodeBox } from './CodeBox.tsx'
 import { CHECK_KEY } from './typing.ts'
 import { indentOf } from '../lessons/field.ts'
@@ -20,7 +20,7 @@ const HINTS = ['The idea', 'One run, a step at a time', 'Where to look']
 /** For several lines: the way through, one run, then the lines one by one. */
 const longHint = (i: number, runs: boolean) => (i === 0 ? 'One way to go about it' : i === 1 && runs ? HINTS[1] : i === (runs ? 2 : 1) ? 'The first line' : 'And then')
 /** A hint's own words, or a line of code in it. */
-const hinted = (x: string) => (x.startsWith(CODE) ? <code className="jv-lines"><Colored>{x.slice(1)}</Colored></code> : x)
+const hinted = (x: string) => (x.startsWith(CODE) ? <code className="jv-lines"><Colored>{x.slice(1)}</Colored></code> : <Plain>{x}</Plain>)
 /** The signs Java needs, which a phone's keyboard keeps two taps away. */
 const KEYS: readonly Key[] = [
   [';', 'semicolon'], ['(', 'open parenthesis'], [')', 'close parenthesis'], ['{', 'open brace'], ['}', 'close brace'], ['"', 'quotation mark'], ['.', 'period'], ['=', 'equals'],
@@ -39,7 +39,7 @@ export function Question(props: QuestionProps<Kind, Answer>) {
       before={used.length > 0 && <Used code={used} />} end={<Over p={p} s={s} />}
       body={(f) => (
         <>
-          {p.draft.told && <div className="jv-beside"><p className="skill">{p.draft.toldBy ?? 'What Java said'}</p><p className="jv-out">{p.draft.told}</p></div>}
+          {p.draft.told && <div className="jv-beside"><p className="skill">{p.draft.toldBy ?? 'What Java said'}</p><Printed>{p.draft.told}</Printed></div>}
           {given && (p.draft.level ?? 'body') === 'body' && <p className="jv-given">Already there: <code><Colored>{given}</Colored></code></p>}
           <CodeToFill key={`${p.skill}${p.kind}${p.seed}`} p={p} {...f} />
           {p.draft.parts?.map((x) => <div key={x.title} className="jv-beside"><p className="skill">{x.title}</p><Lines label={x.title} code={x.code.split('\n')} /></div>)}
@@ -57,13 +57,13 @@ function Over({ p, s }: { p: Problem; s: Sitting }) {
     <>
       <RightNow now={now} />
       {right && p.kind !== 'says' && <Checked p={p} printed={now.printed} />}
-      {!right && (p.kind === 'says' ? <><p className="jv-label">It prints</p><p className="jv-out">{answerText(p)}</p></> : <><p className="jv-label">One that works</p><Lines label="One that works" code={all.flatMap((x) => x.split('\n'))} marked={marked} /></>)}
+      {!right && (p.kind === 'says' ? <><p className="jv-label">It prints</p><Printed>{answerText(p)}</Printed></> : <><p className="jv-label">One that works</p><Lines label="One that works" code={all.flatMap((x) => x.split('\n'))} marked={marked} /></>)}
       {p.draft.why && <p className="slip">{p.draft.why}</p>}
     </>
   )
 }
 /** The code that called it, for a method or a class. */
-const Used = ({ code }: { code: readonly string[] }) => <><p className="jv-label">Tried with</p><p className="jv-out">{code.join('\n')}</p></>
+const Used = ({ code }: { code: readonly string[] }) => <><p className="jv-label">Tried with</p><Printed>{code.join('\n')}</Printed></>
 /** What it did with the values it was tried on: three at most. */
 function Checked({ p, printed }: { p: Problem; printed: readonly string[] }) {
   const runs = printed.slice(0, 3).map((o, i) => ({ given: inputs(p.draft, i), lines: o.trimEnd().split('\n').filter(Boolean).slice(0, 6) })).filter((x) => x.lines.length)
@@ -72,7 +72,7 @@ function Checked({ p, printed }: { p: Problem; printed: readonly string[] }) {
   return (
     <div className="jv-runs">
       {used.length > 0 && <Used code={used} />}
-      {runs.map((x, i) => <div key={i}><p className="jv-label">{x.given ? `With ${x.given}` : used.length ? 'It prints' : 'When it runs'}</p><p className="jv-out">{x.lines.join('\n')}</p></div>)}
+      {runs.map((x, i) => <div key={i}><p className="jv-label">{x.given ? <Plain>{`With ${x.given}`}</Plain> : used.length ? 'It prints' : 'When it runs'}</p><Printed>{x.lines.join('\n')}</Printed></div>)}
     </div>
   )
 }

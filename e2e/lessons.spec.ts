@@ -219,6 +219,32 @@ for (const c of [
       }
       expect(seen.size).toBeGreaterThanOrEqual(6)
     })
+    if (c.hasTouch) test('Clear thinking: a lesson from its second half fits and passes axe, and so does each of its questions', async ({ page }) => {
+      test.setTimeout(180_000)
+      const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
+      const x = EARLIER[1], title = 'What a clue is worth'
+      await afterASession(page, MONDAY(17))
+      await open(page, x)
+      await unfold(page)
+      await look('twelve units unfolded')
+      await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
+      await expect(headingOf(page)).toHaveText(title)
+      await look(title)
+      await page.getByRole('button', { name: /^Start the problems/ }).click()
+      const many = (await sittingOf(page, x)).asks.length
+      for (let i = 0; i < many; i++) {
+        await expect(page.locator('.count')).toHaveText(`${i + 1} of ${many}`)
+        const p = await giveRight(page, x)
+        await expect(check(page)).toBeInViewport({ ratio: 1 })
+        await look(`${title}: a ${p.kind} question`)
+        await check(page).click()
+        await expect(verdict(page)).toHaveText('Right.')
+        await look(`${title}: a ${p.kind} question, answered`)
+        await next(page).click()
+        await expect(verdict(page)).toHaveCount(0)
+      }
+      await expect(headingOf(page)).toHaveText('That’s the lesson done.')
+    })
     for (const x of [...SCIENCE, ...PEOPLE, ...WORLD, ...LANGS]) test(`${x.name}: a lesson starts, and what it draws fits and passes axe`, async ({ page }) => {
       test.setTimeout(180_000)
       const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }

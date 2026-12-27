@@ -1,6 +1,6 @@
 # Clear thinking
 
-Part one, which is on the page: 23 skills in six units: claims and reasons, numbers about groups, causes and picked numbers, arguments that slip, checking a source, and deciding. What the lesson pages share is in `docs/lessons.md`.
+46 skills in twelve units. The first six are claims and reasons, numbers about groups, causes and picked numbers, arguments that slip, checking a source, and deciding. The other six are below, as part two. What the lesson pages share is in `docs/lessons.md`.
 
 ## What it's made of
 
@@ -16,7 +16,7 @@ Most of it is written, not made: two short people talking, a poster, a post, a p
 
 ## Part two
 
-23 more skills in six more units. **They're written and tested, and not on the page yet.**
+23 skills in the last six units. They come after the first six, so someone partway through finds the same lesson next. They lean on part one, too: whether a small group swings comes after who was asked.
 
 | Unit | Its skills |
 |---|---|
@@ -37,13 +37,7 @@ Most of it is written, not made: two short people talking, a poster, a post, a p
 - **Made questions don't always come out the same way.** In "which fix saves more", the small cut in the common thing wins most times, and not each time. The same goes for which hospital, which clue, and which chain of jobs.
 - **The checkers don't use the makers' sums.** They try every world that fits the words, count a hundred cases one by one, run the jobs a day at a time, or add up the odds of a coin for each number of heads.
 
-To turn it on:
-
-1. In `index.ts`, `THINKING = bankOf([...PART_ONE, ...PART_TWO])`, with `PART_TWO` from `two.ts`.
-2. In `data/lessons/thinking.json`, move what's under `two` into `facts`, and take `two` and `two-about` out.
-3. In `src/ui/lessons/titles.ts`, add the 23 names after `sure`. `docs/lessons.md` has the sizes to bring up to date.
-
-The page's own tests (scenes, list, sources, course) were run on a copy with those three done, and passed.
+The two parts are checked one at a time (`thinking.test.ts`), since `checkBank` holds a subject to 24 skills and to a mix of kinds, and each part is as big as a subject.
 
 ## Checking a source
 

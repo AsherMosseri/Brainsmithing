@@ -123,7 +123,7 @@ What follows from these:
 - The learner has finished the first four exercises of Unit 0, so the track starts at **Unit 0 #05**.
 - The team's robot code is a fork of FTC SDK v12.0, which still compiles at Java 8.
 
-**In the app now (D254 to D270, D393 to D396):** 80 skills in 16 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
+**In the app now (D254 to D270, D393 to D396, D428):** 109 skills in 24 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, then grids, maps, sorting, recursion, errors, lambdas, counting steps and testing, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
 
 **Running Java: CheerpJ 5.0 in the browser, $0.**
 - A real JDK 8 javac (tools.jar) plus the OpenJDK 8 class library, the same setup as JavaFiddle and BrowserCode.
@@ -1256,10 +1256,10 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
 
 **Phase 6:**
-- Java/FTC coding with CheerpJ. A first part, up to whole methods and without CheerpJ, is in the app already (D254, D393).
+- Java/FTC coding with CheerpJ. A first part, up to recursion, lambdas and testing your own methods and without CheerpJ, is in the app already (D254, D393, D428).
 - The optional contest and research tracks the learner picks.
 - Money and all taxes. A first part, a page of 24 lessons with federal income tax for one adult filing alone, is in the app already (D299).
-- Critical thinking has a page of 23 lessons in the app already (D299). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Still to come: the rest of critical thinking, and speaking out loud, with recordings and feedback on them.
+- Critical thinking has a page of 46 lessons in the app already (D299, D431). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Still to come: speaking out loud, with recordings and feedback on them.
 
 ## Verification
 
@@ -1642,3 +1642,12 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D424: Pictures to pick from can be called "Picture A" where they aren't graphs.
 - D425: A proof's lines are a size smaller on a phone, so its figure shows with them or nearly.
 - D426: Nobody has seen any of this on a real phone, and its browser tests were written without being run.
+- D428: Java has 29 more skills, 109 in 24 units: grids, maps, sorting, recursion, errors, lambdas, counting steps and testing.
+- D429: The Java page stays one file.
+- D430: A grid breaks between its rows on a phone, never inside one.
+- D431: Clear thinking has 46 lessons, the second half after the first.
+- D432: The word bank has 693 words and 100 word parts. Someone who has met the first 393 goes straight on.
+- D433: The widget keeps the words of the days it has given out, and new ones come from February 25, 2027.
+- D434: FOLD_VERSION stays 19.
+- D435: A unit test may take 30 seconds, not 5.
+- D436: Nobody has seen any of this on a real phone, and its browser tests were written without being run.

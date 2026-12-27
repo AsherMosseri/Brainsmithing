@@ -3,7 +3,7 @@
 // robot whose loop went round once more.
 
 import { describe, expect, it } from 'vitest'
-import { problem, EVERY } from './index.ts'
+import { problem, SKILLS } from './index.ts'
 import { CODE, hints, judge, type Verdict } from './judge.ts'
 import type { Draft, Skill } from './kit.ts'
 import { filled, inputs, isLong, keyAnswer, makeProblem, programOf, type Problem } from './program.ts'
@@ -51,7 +51,7 @@ describe('several lines in one box', () => {
   })
   it('every one in the lessons has a step in its way through for nearly every line, and no more than ten lines', () => {
     let many = 0
-    for (const s of EVERY) for (let i = 0; i < (s.make.write?.length ?? 0); i++) {
+    for (const s of SKILLS) for (let i = 0; i < (s.make.write?.length ?? 0); i++) {
       const p = problem(s.id, 'write', i)
       if (!isLong(p)) continue
       many++

@@ -2,7 +2,7 @@
 // the one the broken program gets, on that line, and a trace has to name the
 // error the program stops with and the line it stops on.
 
-import { kindsOf, problem, EVERY } from '../../src/gen/java/index.ts'
+import { kindsOf, problem, SKILLS } from '../../src/gen/java/index.ts'
 import { programOf, type Problem, type Whole } from '../../src/gen/java/program.ts'
 import { read } from '../../src/gen/java/read.ts'
 import { run } from '../../src/gen/java/run.ts'
@@ -10,7 +10,7 @@ import { truth, type Prog } from './truth.ts'
 
 /** Each question that quotes Java and can be put back as it was: with its bug, or with nothing where its missing line goes. */
 function quoting(seeds: number): { p: Problem; w: Whole; name: string }[] {
-  return EVERY.flatMap((s) => (['fix', 'write'] as const).filter((k) => kindsOf(s).includes(k)).flatMap((k) => Array.from({ length: seeds }, (_, i) => problem(s.id, k, i))))
+  return SKILLS.flatMap((s) => (['fix', 'write'] as const).filter((k) => kindsOf(s).includes(k)).flatMap((k) => Array.from({ length: seeds }, (_, i) => problem(s.id, k, i))))
     .filter((p) => p.draft.told && !p.draft.toldBy && !/^(Write|Fix) .*again|won’t compile. Write/.test(p.draft.ask) && !/ again, | and it won’t compile/.test(p.draft.ask))
     .map((p) => ({ p, w: programOf(p, { typed: p.key.map(() => '') }), name: `${p.skill} ${p.kind} ${p.seed}` }))
 }

@@ -3,7 +3,7 @@
 // lists of answers are in scripts/java-check/answers.txt.
 
 import { describe, expect, it } from 'vitest'
-import { kindsOf, problem, EVERY } from './index.ts'
+import { kindsOf, problem, SKILLS } from './index.ts'
 import { judge, type Verdict, wanted } from './judge.ts'
 import type { Draft, Kind, Skill } from './kit.ts'
 import { keyAnswer, makeProblem, type Problem } from './program.ts'
@@ -143,7 +143,7 @@ describe('wrong answers', () => {
     expect(say(p, 'waitForStart();')).toBe('right')
     expect(say(p, 'claw.setPosition(0.2); waitForStart();')).toMatch(/^miss/)
     let tried = 0
-    for (const s of EVERY) {
+    for (const s of SKILLS) {
       if (!kindsOf(s).includes('order')) continue
       for (let i = 0; i < 4; i++) {
         const q = problem(s.id, 'order', i), rows = q.lines.map((r) => r.map((x) => (typeof x === 'string' ? x : q.key[x.hole])).join(''))
@@ -234,6 +234,6 @@ describe('messages', () => {
 
 describe('every question', () => {
   it('has a key that ends, stops where it says, and prints something to tell it by', () => {
-    for (const s of EVERY) for (const k of kindsOf(s)) for (const r of wanted(problem(s.id, k, 5))) { expect(r.endless, `${s.id} ${k}`).toBeUndefined(); expect(r.big, `${s.id} ${k}`).toBeUndefined() }
+    for (const s of SKILLS) for (const k of kindsOf(s)) for (const r of wanted(problem(s.id, k, 5))) { expect(r.endless, `${s.id} ${k}`).toBeUndefined(); expect(r.big, `${s.id} ${k}`).toBeUndefined() }
   })
 })

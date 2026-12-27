@@ -22,8 +22,8 @@ It's about 40 KB (12 compressed), and never over 48.
 
 - **They start the day before the build,** in UTC, so there's one for wherever the reader is. The reader looks up its own date.
 - **After the last day they start over:** `days[(whole days since days[0].date) mod days.length]`. A new build comes sooner than that, most of the time.
-- **A date keeps its word and question** from one build to the next. Its place comes from the date alone, in one mixed order of the bank. When words or facts are added, the order changes, and so can today's.
-- **Nothing comes twice** until the whole bank has: the 390 or so words and 200 or so facts that are short enough.
+- **A date keeps its word and question** from one build to the next. Its place comes from the date alone, in one mixed order of the bank. When facts are added, the order changes, and so can today's. The words added in December 2026 left the days already given out alone, up to February 24, 2027, and are mixed in from then on (`wordOrder` in `make.ts`).
+- **Nothing comes twice** until the whole bank has: the 580 or so words and 200 or so facts that are short enough.
 - **It isn't the order the app teaches in,** so the word on the widget is only now and then the one the learner would meet next.
 
 ## Adding to it

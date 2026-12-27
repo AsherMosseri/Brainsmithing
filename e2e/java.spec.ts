@@ -353,6 +353,35 @@ for (const colorScheme of ['light', 'dark'] as const) test.describe(`several lin
     await look('several lines, right')
   })
 
+  test('grids: the lesson and each of its questions fit, and a grid breaks between its rows, never inside one', async ({ page }) => {
+    test.setTimeout(180_000)
+    const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
+    /** Rows of a grid, in code or printed, that are on more than one line. */
+    const broken = () => page.locator('.jv-row').evaluateAll((all) => all.filter((el) => new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size > 1).map((el) => el.textContent))
+    await afterASession(page, MONDAY(17))
+    await openJava(page)
+    await unfold(page)
+    await page.getByRole('button', { name: /^Rows and columns/ }).click()
+    await expect(headingOf(page)).toHaveText('Rows and columns')
+    await look('a lesson on grids')
+    await expect(page.locator('.jv-row').first()).toBeVisible()
+    expect(await broken()).toEqual([])
+    await page.getByRole('button', { name: /^Start the problems/ }).click()
+    const many = (await sittingOf(page)).asks.length
+    for (let i = 0; i < many; i++) {
+      await expect(page.locator('.count')).toHaveText(`${i + 1} of ${many}`)
+      const { p } = await questionOf(page)
+      await look(`grids: a ${p.kind} question`)
+      await answerRight(page)
+      await expect(verdict(page)).toHaveText('Right.')
+      expect(await broken()).toEqual([])
+      await look(`grids: a ${p.kind} question, right`)
+      await next(page).click()
+      await expect(verdict(page)).toHaveCount(0)
+    }
+    await expect(headingOf(page)).toHaveText('That’s the lesson done.')
+  })
+
   test('a bigger program is shown in parts, each under its name', async ({ page }) => {
     await afterASession(page, MONDAY(17))
     await beginAt(page, 'What calls what')

@@ -41,6 +41,9 @@
 .jv-fix .jv-back { grid-column: 2; justify-self: start; }
 @media (hover: hover) and (pointer: fine) { .jv-pick:hover code { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; } }
 
+/* One row of a grid. */
+.jv-row { white-space: nowrap; }
+
 /* What it did. */
 .jv-out { padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--mono); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (forced-colors: active) { .jv-marked { border-left: 3px solid; } }

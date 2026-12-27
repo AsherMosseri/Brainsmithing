@@ -58,6 +58,12 @@ describe('/widget.json', () => {
     gap(words, kept.length)
     gap(asks, facts.length)
   })
+  it('keeps the words of the days given out before the bank grew, and has new ones after', () => {
+    // As the 393 words gave them: the first day, the day before the change, and the last two days a phone was told.
+    const at = (date: string) => read(new Date(`${date}T12:00:00Z`)).days[1].word.word, old = new Set(allWords().slice(0, 393).map((x) => x.word))
+    expect(['2026-12-26', '2026-12-27', '2026-12-28', '2027-02-23', '2027-02-24'].map(at)).toEqual(['embody', 'dormant', 'feign', 'innocuous', 'volatile'])
+    expect(read(new Date('2027-02-25T12:00:00Z')).days.slice(1).filter((d) => !old.has(d.word.word)).length).toBeGreaterThan(DAYS / 2)
+  })
   it('isn’t in the order the app teaches words', () => {
     const at = new Map(allWords().map((x, i) => [x.word, i])), order = w.days.map((d) => at.get(d.word.word)!)
     expect(order.slice(1).filter((x, i) => x === order[i] + 1).length).toBeLessThanOrEqual(2)
@@ -77,9 +83,9 @@ describe('/widget.json', () => {
     // The answer isn't always in one place.
     expect(new Set(w.days.map((d) => d.question.answer)).size).toBeGreaterThan(2)
   })
-  it('has half a year of facts and a year of words short enough to show', () => {
+  it('has half a year of facts and over a year of words short enough to show', () => {
     expect(allFacts().filter(fits).length).toBeGreaterThan(183)
-    expect(allWords().filter(wordFits).length).toBeGreaterThan(300)
+    expect(allWords().filter(wordFits).length).toBeGreaterThan(550)
   })
   it('opens real pages', () => {
     const urls = [...w.subjects.map((s) => s.url), ...w.news.map((n) => n.url), ...w.days.flatMap((d) => [d.word.url, d.question.url]), ...NEWS_LINES.map((n) => APP_URL + pathOf(n.screen))]

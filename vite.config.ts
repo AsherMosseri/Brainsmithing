@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -75,6 +76,8 @@ export default defineConfig({
   build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) },
   // The fold worker is an ES module (iOS 15+ supports module workers).
   worker: { format: 'es' },
+  // Vitest gives a test 5 seconds, and a slow machine can take longer. Nothing tests speed by this. A test may set a longer one.
+  test: { testTimeout: 30_000 },
   server: { proxy: PROXY },
   preview: { proxy: PROXY, headers: SECURITY_HEADERS },
 })
