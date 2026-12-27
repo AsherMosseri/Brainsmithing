@@ -107,7 +107,7 @@ public class Truth {
 
   static List<Source> sources(List<Prog> progs) {
     List<Source> out = new ArrayList<>();
-    for (Prog p : progs) out.add(new Source("p" + p.id, p.id, "package p" + p.id + "; import java.util.*;" + (p.robot ? " import robot.*;" : "") + " " + p.text));
+    for (Prog p : progs) out.add(new Source("p" + p.id, p.id, "package p" + p.id + "; import java.util.*; import java.util.function.*;" + (p.robot ? " import robot.*;" : "") + " " + p.text));
     return out;
   }
 

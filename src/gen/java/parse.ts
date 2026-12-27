@@ -20,7 +20,7 @@ interface Mods { vis: Vis; has: Set<string>; notes: string[]; p: number }
 
 export function parse(src: string, lib = false): Program {
   const toks = lex(src)
-  let i = 0, switches = 0
+  let i = 0, switches = 0, inCase = false
   const classes: Class[] = []
 
   const at = (n = 0): Tok => toks[Math.min(i + n, toks.length - 1)]
@@ -382,7 +382,8 @@ export function parse(src: string, lib = false): Program {
         case 'break': case 'continue': { i++; if (at().k === 'id' && together(toks[i - 1], at())) fail(later('labels'), 'beyond'); semi(); return { k: t.v, p } }
         case 'else': return fail('This else has no if just before it. A semicolon or a } may have ended the if early.')
         case 'case': case 'default': return fail(`${t.v} only goes inside a switch.`)
-        case 'try': case 'catch': case 'finally': return fail(later('try and catch'), 'beyond')
+        case 'try': { i++; return attempt(p) }
+        case 'catch': case 'finally': return fail(`This ${t.v} has no try just before it.`)
         case 'synchronized': case 'assert': return fail(later(t.v), 'beyond')
         case 'final': {
           if (alone) fail('A variable can’t be declared here without { } around it.')
@@ -404,6 +405,7 @@ export function parse(src: string, lib = false): Program {
     if (t.k === 'kw' && PRIMITIVES.has(t.v) && !is('.', 1)) { type(); ident('the variable’s name') }
     if (t.k === 'id' && is(':', 1)) fail(near(t.v, 'default') ? `${t.v} isn’t default. Java would take it for a label and say nothing.` : switches ? `To Java, ${t.v}: is a label, not a case. A case starts with the word case, and the one for everything else is default.` : later('labels'), 'beyond')
     const x = expr()
+    if (x.k === 'lambda') fail('This line makes a lambda and does nothing with it. Something inside an object comes after a dot, and a value is stored with =.', 'semi', p)
     if (x.wrap && ['set', 'step', 'call', 'new'].includes(x.k)) fail('A whole statement can’t be inside ( ).', 'error', p)
     if (!['set', 'step', 'call', 'new'].includes(x.k)) {
       if (x.k === 'name' && ['id', 'num', 'kw', 'str'].includes(at().k)) fail(KEYWORDS.has(x.id.toLowerCase()) ? `Java writes ${x.id.toLowerCase()} in small letters.` : `Java can’t read ${x.id} followed by ${seen(at())}.`, KEYWORDS.has(x.id.toLowerCase()) ? 'name' : 'error', p)
@@ -412,6 +414,29 @@ export function parse(src: string, lib = false): Program {
     }
     semi()
     return { k: 'expr', p, x }
+  }
+
+  function attempt(p: number): Stmt {
+    if (is('(')) fail(later('try with ( ) after it'), 'beyond')
+    if (!is('{')) fail('What try holds goes in { }.', 'pair', before())
+    const body = block(), catches: Extract<Stmt, { k: 'try' }>['catches'] = []
+    while (is('catch')) {
+      i++
+      if (!is('(')) fail('catch needs the kind of error and a name in ( ), like (NumberFormatException e).', 'error', before())
+      i++
+      eat('final')
+      const q = at().pos, types = [type('the kind of error')]
+      while (eat('|')) types.push(type('the kind of error'))
+      if (is(')')) fail(`This catch needs a name for the error after ${types.at(-1)}, like e.`)
+      const name = ident('a name for the error')
+      need(')', 'after the error’s name')
+      if (!is('{')) fail('What catch does goes in { }.', 'pair', before())
+      catches.push({ types, name, p: q, body: block() })
+    }
+    let last: Extract<Stmt, { k: 'block' }> | null = null
+    if (eat('finally')) { if (!is('{')) fail('What finally does goes in { }.', 'pair', before()); last = block() }
+    if (!catches.length && !last) fail('A try needs a catch after its }, or a finally.', 'error', before())
+    return { k: 'try', p, body, catches, last }
   }
 
   /** An else with a ( straight after it: nearly always a question that can't go there. */
@@ -434,8 +459,13 @@ export function parse(src: string, lib = false): Program {
     need('(', 'after for')
     // for (int x : xs)
     const j = is('final') ? i + 1 : i, k = typeEnd(j)
-    if (k > 0 && toks[k]?.k === 'id' && toks[k + 1]?.v === ':') {
-      const final = eat('final'), t = type(), name = ident('a name')
+    let after = k + 1
+    while (toks[after]?.v === '[' && toks[after + 1]?.v === ']') after += 2
+    if (k > 0 && toks[k]?.k === 'id' && toks[after]?.v === ':') {
+      const final = eat('final')
+      let t = type()
+      const name = ident('a name')
+      while (is('[')) { i += 2; t += '[]' }
       i++
       const over = expr()
       need(')', 'after for')
@@ -477,7 +507,7 @@ export function parse(src: string, lib = false): Program {
     while (!eat('}')) {
       const q = at().pos, labels: (Expr | null)[] = []
       while (is('case') || is('default')) {
-        if (eat('default')) { if (fallback) fail('A switch has one default at most.', 'error', q); fallback = true; labels.push(null) } else { i++; labels.push(ternary()) }
+        if (eat('default')) { if (fallback) fail('A switch has one default at most.', 'error', q); fallback = true; labels.push(null) } else { i++; inCase = true; labels.push(ternary()); inCase = false }
         if (is('->')) fail('case with -> came to Java after version 8. Use a colon.')
         if (is(',')) fail('Each case has one value in Java 8. Write case twice.')
         if (!eat(':')) fail('There’s no colon after the case.', 'error', before())
@@ -498,13 +528,15 @@ export function parse(src: string, lib = false): Program {
 
   function expr(): Expr {
     const a = ternary(), t = at()
-    let op = t.k === 'op' ? t.v : ''
-    if (op === '>' && is('>', 1) && adjacent(1)) { const three = is('>', 2) && adjacent(2); if (is('=', three ? 3 : 2)) op = '' }
-    if (op === '->' || op === '::') fail(later(op === '->' ? 'lambdas' : 'method references'), 'beyond')
-    if (!SETS.has(op)) return a
+    let sign = t.k === 'op' ? t.v : ''
+    // x >>= 1 comes in as single signs.
+    if (sign === '>') { const [v, n] = op(); if (SETS.has(v)) { sign = v; i += n - 1 } }
+    if (sign === '::') fail(later('method references'), 'beyond')
+    if (sign === '->') fail('Java didn’t expect -> here. Something inside an object comes after a dot.', 'semi')
+    if (!SETS.has(sign)) return a
     if (a.k !== 'name' && a.k !== 'field' && a.k !== 'index') fail('Only a variable can be on the left of =.', 'error', a.p)
     i++
-    return { k: 'set', p: a.p, t: '', op, to: a, x: is('{') ? fail('A list in { } only works where the array is declared. Here it needs new int[] first, or its own type.') : expr() }
+    return { k: 'set', p: a.p, t: '', op: sign, to: a, x: is('{') ? fail('A list in { } only works where the array is declared. Here it needs new int[] first, or its own type.') : expr() }
   }
   const adjacent = (n: number) => at(n).pos === at(n - 1).end
 
@@ -536,7 +568,7 @@ export function parse(src: string, lib = false): Program {
       const [v, n] = op()
       if (!LEVELS[level].includes(v)) {
         if (level === 6 && v === '=' && is('<', 1) && adjacent(1)) fail('Java writes it <=, with the = second.', 'error')
-        if (level === 6 && v === '=' && is('>', 1) && adjacent(1)) fail('Java writes it >=, with the = second.', 'error')
+        if (level === 6 && v === '=' && is('>', 1) && adjacent(1)) fail('Java writes it >=, with the = second. A lambda’s arrow is ->, with a minus.', 'error')
         return a
       }
       i += n
@@ -545,8 +577,37 @@ export function parse(src: string, lib = false): Program {
     }
   }
 
+  /** Whether a lambda starts here: a name and ->, or ( ) and ->. */
+  function arrow(): boolean {
+    if (inCase) return false
+    if (at().k === 'id') return is('->', 1)
+    if (!is('(')) return false
+    let to = 0
+    for (let depth = 0; at(to).k !== 'end'; to++) { if (is('(', to)) depth++; else if (is(')', to) && --depth === 0) break }
+    return is('->', to + 1)
+  }
+  function lambda(): Expr {
+    const p = at().pos, params: Extract<Expr, { k: 'lambda' }>['params'] = []
+    if (at().k === 'id') { params.push({ name: at().v, t: null, p }); i++ } else {
+      need('(', 'here')
+      if (is(',')) fail(later('a lambda with a gap where a parameter goes'), 'beyond')
+      while (!is(')')) {
+        const final = eat('final'), q = at().pos, j = typeEnd(i)
+        const typed = final || (j > 0 && toks[j]?.k === 'id')
+        const t = typed ? type() : null
+        if (params.length && (params[0].t === null) !== (t === null)) fail('In a lambda, either every parameter has its type or none has.', 'error', q)
+        params.push({ t, name: ident('a parameter’s name'), p: q })
+        if (!eat(',')) break
+      }
+      need(')', 'after the lambda’s parameters')
+    }
+    i++
+    return { k: 'lambda', p, t: '', params, body: is('{') ? block() : expr() }
+  }
+
   function unary(): Expr {
     const t = at(), p = t.pos
+    if (arrow()) return lambda()
     if (t.k === 'op' && (t.v === '++' || t.v === '--')) {
       i++
       const x = unary()
@@ -610,11 +671,8 @@ export function parse(src: string, lib = false): Program {
     if (t.k === 'str') { i++; return { k: 'lit', p, t: '', of: 'String', v: t.v } }
     if (t.k === 'char') { i++; return { k: 'lit', p, t: '', of: 'char', v: t.v.charCodeAt(0) } }
     if (is('(')) {
-      let to = 0
-      for (let depth = 0; at(to).k !== 'end'; to++) { if (is('(', to)) depth++; else if (is(')', to) && --depth === 0) break }
-      if (is('->', to + 1)) fail(later('lambdas'), 'beyond')
       i++
-      if (is(')')) fail('There’s nothing in these ( ).')
+      if (is(')')) fail(is('=', 1) && is('>', 2) ? 'A lambda’s arrow is ->, with a minus.' : 'There’s nothing in these ( ).', is('=', 1) && is('>', 2) ? 'semi' : 'error')
       const x = expr()
       need(')', 'to close this (')
       x.wrap = true
@@ -673,6 +731,7 @@ export function parse(src: string, lib = false): Program {
         if (of.endsWith('[]')) fail('The sizes come first, then the empty [ ].')
         i++
         dims.push(expr())
+        if (is(',')) fail('Each size goes in its own [ ], one after the other.', 'semi')
         need(']', 'after the size')
       }
       if (is('{')) fail('An array with its values in { } has no size in [ ].')
@@ -701,6 +760,7 @@ export function parse(src: string, lib = false): Program {
         i++
         if (is(']')) fail('There’s no position in these [ ].')
         const n = expr()
+        if (is(',')) fail('Each position goes in its own [ ], one after the other: the row, then the column.', 'semi')
         need(']', 'after the position')
         x = { k: 'index', p: x.p, t: '', on: x, i: n }
       } else if (is('++') || is('--')) {

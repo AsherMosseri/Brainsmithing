@@ -1010,7 +1010,7 @@ slip if power > 83 power = 83;
 slip power = 83 if power > 83;
 miss if (power > 83) return 83;
 slip if (power > 83) {power = 83;
-beyond if(power > 83) power -> 83;
+slip if(power > 83) power -> 83;
 ## if fix 0
 right if (level > 31) {
 right if (level >= 32) {
@@ -1907,14 +1907,14 @@ miss shelf.setHeight(9);
 slip int shelf.height = 9;
 slip shelf.Height = 9;
 miss shelf.height(9);
-beyond shelf->height = 9;
+slip shelf->height = 9;
 miss this.height = 9;
 ## constructor blank 0
 right this.height
 right (this).height
 miss height
 miss Shelf.height
-beyond this->height
+slip this->height
 miss self.height
 miss int height
 slip This.height
@@ -1950,7 +1950,7 @@ miss color = color;
 miss Badge.color = color;
 miss String this.color = color;
 miss self.color = color;
-beyond this->color = color;
+slip this->color = color;
 slip this.Color = color;
 slip this.color = Color;
 ## constructor fix 0
@@ -3940,3 +3940,1137 @@ right setUp(); telemetry.addData("Status", "ready");
 right telemetry.addData("Status", "ready"); setUp();
 miss telemetry.addData("Status", "on");
 miss setUp;
+
+# The second half: grids to testing your own method.
+
+## grid write 0
+right int[][] board = new int [8][7];
+miss int[][] board = new int[7][8];
+miss int[] board = new int[8][7];
+slip int[][] board = new int[8, 7];
+miss int[][] board = new int[][];
+right int board[][] = new int[8][7];
+slip int[][] Board = new int[8][7];
+slip int[][] board = new int[8][7;
+## grid write 1
+right g[0][2] = g[0][2] + 8;
+right int[] row = g[0]; row[2] += 8;
+miss g[2][0] += 8;
+miss g[0][2] = 8;
+slip g[0,2] += 8;
+miss g[0] += 8;
+miss g[1][3] += 8;
+slip g[0][2] += 8
+## grid write 2
+right int[] row = g[g.length - 1]; int last = row[row.length - 1];
+right int last = g[g.length-1][g[g.length-1].length-1];
+miss int last = g[g.length][g[0].length];
+miss int last = g[g.length - 1];
+miss int last = g[g[0].length - 1][g.length - 1];
+miss int last = g[g.length - 1][g.length - 1];
+## grid write 3
+right int[] r = {3, 4, 5}; g[0] = r;
+miss g[0] = {3, 4, 5};
+slip g[0] = 3, 4, 5;
+miss g[1] = new int[] {3, 4, 5};
+miss g[0][0] = new int[] {3, 4, 5};
+## grid fix 0
+right int x = g[row][col];
+right int[] r = g[row]; int x = r[col];
+slip int x = g[row, col];
+miss int x = g[col - 1][row - 1];
+slip int x = g[row]col];
+## grid fix 1
+right int cols = g[1].length;
+miss int cols = g[0].length();
+miss int cols = g.length[0];
+slip int cols = g[0].lenght;
+## grid blank 0
+right seats[row][col]
+miss seats[col][row]
+miss seats[row]
+slip seats[row, col]
+miss row
+## grid blank 1
+right map[0].length
+right map[map.length - 1].length
+miss map.length
+miss map[0]
+miss map[0].size()
+## grid-loop write 0
+right int m = g[0][0];⏎for (int r = 0; r < g.length; r++) {⏎for (int c = 0; c < g[r].length; c++) {⏎m = Math.max(m, g[r][c]);⏎}⏎}⏎return m;
+right int m = Integer.MIN_VALUE;⏎for (int[] r : g) for (int x : r) m = Math.max(m, x);⏎return m;
+miss int m = 0;⏎for (int[] r : g) {⏎for (int x : r) {⏎if (x > m) { m = x; }⏎}⏎}⏎return m;
+miss int m = g[0][0];⏎for (int x : g) {⏎if (x > m) { m = x; }⏎}⏎return m;
+miss int m = g[0][0];⏎for (int r = 0; r < g.length; r++) {⏎for (int c = 0; c < g.length; c++) {⏎m = Math.max(m, g[r][c]);⏎}⏎}⏎return m;
+## grid-loop write 1
+right int n = 0;⏎for (int r = 0; r < g.length; r++) {⏎  for (int c = 0; c < g[r].length; c++) {⏎    if (g[r][c] > 8) n++;⏎  }⏎}⏎return n;
+miss int n = 0;⏎for (int[] row : g) {⏎for (int x : row) {⏎if (x >= 8) { n++; }⏎}⏎}⏎return n;
+miss for (int[] row : g) {⏎int n = 0;⏎for (int x : row) {⏎if (x > 8) { n++; }⏎}⏎}⏎return n;
+miss int n = 0;⏎for (int r = 0; r < g.length; r++) {⏎for (int c = 0; c < g[0].length; c++) {⏎if (g[r][c] > 8) { n++; }⏎}⏎}⏎return n;
+slip int n = 0;⏎for (int[] row : g) {⏎for (int x : row) {⏎if (x > 8) { n++; }⏎}⏎return n;
+## grid-loop write 2
+right int[][] out = new int[rows][cols];⏎for (int r = 0; r < rows; r++)⏎for (int c = 0; c < cols; c++)⏎out[r][c] = r * cols + c + 1;⏎return out;
+miss int[][] out = new int[rows][cols];⏎for (int r = 0; r < rows; r++)⏎for (int c = 0; c < cols; c++)⏎out[r][c] = r * rows + c + 1;⏎return out;
+miss int[][] out = new int[cols][rows];⏎int n = 1;⏎for (int r = 0; r < rows; r++) {⏎for (int c = 0; c < cols; c++) {⏎out[r][c] = n++;⏎}⏎}⏎return out;
+## grid-loop write 3
+right String out = "none";⏎for (int r = g.length - 1; r >= 0; r--) {⏎for (int c = g[r].length - 1; c >= 0; c--) {⏎if (g[r][c] == k) { out = r + "," + c; }⏎}⏎}⏎return out;
+miss for (int r = 0; r < g.length; r++) {⏎for (int c = 0; c < g[r].length; c++) {⏎if (g[r][c] == k) { return r + c; }⏎}⏎}⏎return "none";
+miss for (int r = 0; r < g.length; r++) {⏎for (int c = 0; c < g[r].length; c++) {⏎if (g[r][c] == k) { return r + "," + c; }⏎return "none";⏎}⏎}⏎return "none";
+miss for (int r = 0; r < g.length; r++) {⏎for (int c = 0; c < g[r].length; c++) {⏎if (g[r][c] == k) { return c + "," + r; }⏎}⏎}⏎return "none";
+## grid-loop fix 0
+right for (int c = 0; c <= g[r].length - 1; c++) {
+right for (int c = 0; c < g[0].length; c++) {
+miss for (int c = 0; c < g[c].length; c++) {
+miss for (int c = 0; c < g.length - 1; c++) {
+## grid-loop fix 1
+right for (int c = 0; c < g[r].length; c++) {
+miss for (int c = 0; c < g[c].length; c++) {
+miss for (int r = 0; c < g[r].length; c++) {
+## grid-loop fix 2
+right if (!(x < 10)) { return false; }
+right if (x > 9) { return false; }
+miss if (x > 10) { return false; }
+miss if (x < 10) { return false; }
+## grid-loop blank 1
+right int[] row
+right int row[]
+miss int row
+miss int[][] row
+miss row
+## grid-lines write 0
+right int sum = 0;⏎for (int[] row : g) { sum += row[col]; }⏎return sum;
+miss int sum = 0;⏎for (int c = 0; c < g[0].length; c++) { sum += g[c][col]; }⏎return sum;
+miss int sum = 0;⏎for (int r = 0; r < g.length; r++) { sum += g[col][r]; }⏎return sum;
+miss int sum = 0;⏎for (int x : g[col]) { sum += x; }⏎return sum;
+## grid-lines write 1
+right for (int c = 0; c < g[row].length; c++) {⏎if (g[row][c] == 0) return false;⏎}⏎return true;
+miss for (int c = 0; c < g.length; c++) {⏎if (g[row][c] == 0) { return false; }⏎}⏎return true;
+miss for (int x : g[row]) {⏎if (x != 0) { return true; }⏎}⏎return false;
+miss return g[row] != 0;
+## grid-lines write 2
+right int s = 0;⏎int c = g.length - 1;⏎for (int[] row : g) { s += row[c]; c--; }⏎return s;
+miss int s = 0;⏎for (int i = 0; i < g.length; i++) { s += g[i][i]; }⏎return s;
+miss int s = 0;⏎for (int i = 0; i < g.length; i++) { s += g[i][g.length - i]; }⏎return s;
+## grid-lines write 3
+right int[] best = new int[g[0].length];⏎for (int c = 0; c < best.length; c++) {⏎best[c] = g[0][c];⏎for (int r = 1; r < g.length; r++) {⏎if (g[r][c] > best[c]) { best[c] = g[r][c]; }⏎}⏎}⏎return best;
+miss int[] best = new int[g[0].length];⏎for (int[] row : g) {⏎for (int c = 0; c < row.length; c++) {⏎if (row[c] > best[c]) { best[c] = row[c]; }⏎}⏎}⏎return best;
+beyond int[] best = g[0].clone();⏎return best;
+## grid-lines blank 1
+right g.length - i - 1
+right g[i].length - 1 - i
+miss g.length - i
+miss i
+## grid-neighbors write 0
+right return r >= 0 && c >= 0 && r < g.length && c < g[r].length;
+right return !(r < 0 || r >= g.length || c < 0 || c >= g[r].length);
+miss return r >= 0 && r < g.length && c >= 0 && c < g[0].length;
+miss return c >= 0 && c < g[r].length && r >= 0 && r < g.length;
+miss return r > 0 && r < g.length && c > 0 && c < g[r].length;
+miss return r >= 0 && r <= g.length && c >= 0 && c <= g[r].length;
+miss return 0 <= r < g.length && 0 <= c < g[r].length;
+right if (r < 0 || r >= g.length) return false; return c >= 0 && c < g[r].length;
+## grid-neighbors write 1
+right return r >= 0 && r < map.length && c >= 0 && c < map[r].length && map[r][c] != '#';
+right if (r < 0 || c < 0 || r >= map.length || c >= map[0].length) {⏎return false;⏎}⏎if (map[r][c] == '#') return false;⏎return true;
+miss if (map[r][c] == '#') { return false; }⏎return r >= 0 && r < map.length && c >= 0 && c < map[r].length;
+miss return r >= 0 && r < map.length && c >= 0 && c < map[r].length && map[r][c] != "#";
+miss return r >= 0 && r < map.length && c >= 0 && c < map[r].length && map[r][c] == '#';
+## grid-neighbors write 2
+right int n = 0;⏎for (int i = Math.max(0, r - 1); i <= Math.min(g.length - 1, r + 1); i++) {⏎for (int j = Math.max(0, c - 1); j <= Math.min(g[i].length - 1, c + 1); j++) {⏎if ((i != r || j != c) && g[i][j] == 1) { n++; }⏎}⏎}⏎return n;
+miss int n = 0;⏎for (int i = r - 1; i <= r + 1; i++) {⏎for (int j = c - 1; j <= c + 1; j++) {⏎if (inside(g, i, j)) { n += g[i][j]; }⏎}⏎}⏎return n;
+miss int n = 0;⏎for (int i = r - 1; i <= r + 1; i++) {⏎for (int j = c - 1; j <= c + 1; j++) {⏎n += g[i][j];⏎}⏎}⏎return n - g[r][c];
+miss int n = 0;⏎for (int i = r - 1; i < r + 1; i++) {⏎for (int j = c - 1; j < c + 1; j++) {⏎if (inside(g, i, j)) { n += g[i][j]; }⏎}⏎}⏎return n - g[r][c];
+## grid-neighbors fix 0
+right if (r == 0) return false; return g[r - 1][c] == 1;
+right return r != 0 && g[r - 1][c] == 1;
+miss return r > 0 || g[r - 1][c] == 1;
+miss return r >= 0 && g[r - 1][c] == 1;
+## grid-neighbors blank 1
+right r < g.length - 1
+right r != g.length - 1
+miss r < g.length
+miss r + 1 <= g.length
+miss r > 0
+## map write 0
+right HashMap<String, Double> length = new HashMap<String, Double>();
+right Map<String, Double> length = new HashMap<>();
+slip Map<String, Double> length = new HashMap<String, Double>()
+miss HashMap<String, double> length = new HashMap<>();
+miss HashMap<Double, String> length = new HashMap<>();
+miss HashMap<String> length = new HashMap<>();
+miss Map<String, Double> length = new Map<>();
+beyond HashMap length = new HashMap();
+slip Hashmap<String, Double> length = new HashMap<>();
+miss HashMap<String, Integer> length = new HashMap<>();
+miss HashMap<String, Double> length;
+beyond TreeMap<String, Double> length = new TreeMap<>();
+beyond Map<String, Double> length = new LinkedHashMap<>();
+## map write 1
+right int n = stock.get(item); stock.put(item, n + 5);
+right stock.put(item, 5 + stock.get(item));
+right stock.put(item, stock.getOrDefault(item, 0) + 5);
+miss stock.put(item, 5);
+miss stock.get(item) += 5;
+miss stock[item] += 5;
+miss stock.put(stock.get(item) + 5, item);
+miss stock.put("item", stock.get(item) + 5);
+beyond stock.merge(item, 5, Integer::sum);
+beyond stock.replace(item, stock.get(item) + 5);
+miss stock.add(item, 5);
+miss stock.put(item, item + 5);
+## map write 2
+right String t = team.get(name); return score.get(t);
+miss return score.get(name);
+miss return team.get(score.get(name));
+miss return team.get(name);
+miss return score.get(team(name));
+slip return score.get(team.get(name);
+## map write 3
+right Map<String, Integer> m = new HashMap<>();⏎int i = 0;⏎for (String w : line) { m.put(w, i++); }⏎return (HashMap<String, Integer>) m;
+miss HashMap<String, Integer> m = new HashMap<>();⏎for (int i = 0; i < line.length; i++) { m.put(i, line[i]); }⏎return m;
+miss HashMap<String, Integer> m = new HashMap<>();⏎for (int i = 0; i < line.length; i++) { m.put(line[i], i + 1); }⏎return m;
+miss for (int i = 0; i < line.length; i++) {⏎HashMap<String, Integer> m = new HashMap<>();⏎m.put(line[i], i);⏎}⏎return m;
+## map fix 0
+right int cost = 9;
+right int cost = price.getOrDefault("belt", 0);
+miss int cost = price.get(belt);
+miss int cost = price("belt");
+miss int cost = price["belt"];
+## map fix 1
+right seat.putIfAbsent("Sam", 13);
+miss seat.put("Sam");
+miss seat.put("Sam", "13");
+## map fix 2
+right stock.put(item, -1 + stock.get(item));
+miss stock.put(item, stock.get(item) + 1);
+miss stock.put(item, stock - 1);
+## map-missing write 0
+right int cost = price.containsKey(item) ? price.get(item) : 0;
+right int cost = 0; if (price.containsKey(item)) { cost = price.get(item); }
+right Integer c = price.get(item); int cost = c == null ? 0 : c;
+miss int cost = price.get(item);
+miss int cost = price.getOrDefault(0, item);
+miss int cost = price.getOrDefault(item);
+miss int cost = price.contains(item) ? price.get(item) : 0;
+miss int cost = price.getOrDefault(item, 1);
+right Integer cost = price.getOrDefault(item, 0);
+## map-missing write 1
+right int sum = 0;⏎for (String s : cart) {⏎if (price.containsKey(s)) { sum += price.get(s); }⏎}⏎return sum;
+right int sum = 0;⏎for (int i = 0; i < cart.length; i++) {⏎Integer p = price.get(cart[i]);⏎if (p != null) sum += p;⏎}⏎return sum;
+miss int sum = 0;⏎for (String s : cart) { sum += price.get(s); }⏎return sum;
+miss int sum = 0;⏎for (String s : price.keySet()) { sum += price.get(s); }⏎return sum;
+miss int sum = 0;⏎for (String s : cart) { sum = price.getOrDefault(s, 0); }⏎return sum;
+## map-missing write 3
+right int n = 0;⏎for (String s : list) { if (seats.get(s) == null) { n++; } }⏎return n;
+miss int n = 0;⏎for (String s : list) { if (seats.getOrDefault(s, 0) == 0) { n++; } }⏎return n;
+miss int n = 0;⏎for (String s : list) { if (seats.containsKey(s)) { n++; } }⏎return n;
+miss return list.length - seats.size();
+## map-missing fix 0
+right Integer n = stock.get(item); if (n == null) { n = 0; }
+right int n; try { n = stock.get(item); } catch (NullPointerException e) { n = 0; }
+miss Integer n = stock.get(item);
+miss int n = stock.getOrDefault(item, null);
+## map-missing fix 1
+right if (seats.get(name) == null) {
+right if (seats.containsKey(name) == false) {
+miss if (!seats.containsValue(name)) {
+slip if !seats.containsKey(name) {
+## map-missing fix 2
+right return price.get(item) != null;
+right return price.getOrDefault(item, -1) != -1;
+miss return !price.containsKey(item);
+## map-count write 0
+right if (found.containsKey(part)) { found.put(part, found.get(part) + 1); } else { found.put(part, 1); }
+right int n = found.getOrDefault(part, 0); found.put(part, n + 1);
+right found.putIfAbsent(part, 0); found.put(part, found.get(part) + 1);
+miss found.put(part, found.get(part) + 1);
+miss found.put(part, 1);
+miss found.put(part, found.getOrDefault(part, 0));
+miss found.put(part, found.getOrDefault(part, 0)++);
+miss found.put(part, found.getOrDefault(part, 1));
+beyond found.merge(part, 1, Integer::sum);
+beyond found.merge(part, 1, (a, b) -> a + b);
+beyond found.compute(part, (k, v) -> v == null ? 1 : v + 1);
+## map-count write 1
+right HashMap<Character, Integer> m = new HashMap<>();⏎for (char c : text.toCharArray()) {⏎m.put(c, m.getOrDefault(c, 0) + 1);⏎}⏎return m;
+miss HashMap<char, int> m = new HashMap<>();⏎for (char c : text.toCharArray()) {⏎m.put(c, m.getOrDefault(c, 0) + 1);⏎}⏎return m;
+miss HashMap<Character, Integer> m = new HashMap<>();⏎for (char c : text) {⏎m.put(c, m.getOrDefault(c, 0) + 1);⏎}⏎return m;
+miss HashMap<Character, Integer> m = new HashMap<>();⏎for (int i = 0; i < text.length(); i++) {⏎m.put(i, m.getOrDefault(i, 0) + 1);⏎}⏎return m;
+miss HashMap<Character, Integer> m = new HashMap<>();⏎for (int i = 0; i <= text.length(); i++) {⏎char c = text.charAt(i);⏎m.put(c, m.getOrDefault(c, 0) + 1);⏎}⏎return m;
+## map-count write 2
+right HashMap<String, Integer> m = new HashMap<>();⏎for (int i = 0; i < points.length; i++) {⏎String t = team[i];⏎int old = m.containsKey(t) ? m.get(t) : 0;⏎m.put(t, old + points[i]);⏎}⏎return m;
+miss HashMap<String, Integer> m = new HashMap<>();⏎for (int i = 0; i < points.length; i++) {⏎m.put(team[i], points[i]);⏎}⏎return m;
+miss HashMap<String, Integer> m = new HashMap<>();⏎for (String t : team) {⏎for (int p : points) { m.put(t, m.getOrDefault(t, 0) + p); }⏎}⏎return m;
+## map-count write 3
+right HashMap<String, Integer> m = new HashMap<>();⏎for (String s : list) { m.put(s, m.getOrDefault(s, 0) + 1); }⏎int best = 0;⏎for (int n : m.values()) { best = Math.max(best, n); }⏎return best;
+right if (list.length == 0) return 0;⏎HashMap<String, Integer> m = new HashMap<>();⏎for (String s : list) { m.put(s, m.getOrDefault(s, 0) + 1); }⏎return Collections.max(m.values());
+right int best = 0;⏎for (String a : list) {⏎int n = 0;⏎for (String b : list) { if (a.equals(b)) n++; }⏎if (n > best) best = n;⏎}⏎return best;
+miss HashMap<String, Integer> m = new HashMap<>();⏎for (String s : list) { m.put(s, m.getOrDefault(s, 0) + 1); }⏎return m.size();
+miss HashMap<String, Integer> m = new HashMap<>();⏎for (String s : list) { m.put(s, m.getOrDefault(s, 0) + 1); }⏎return Collections.max(m.values());
+miss HashMap<String, Integer> m = new HashMap<>();⏎for (String s : list) { m.put(s, m.getOrDefault(s, 0) + 1); }⏎int best = 0;⏎for (String k : m) { best = Math.max(best, m.get(k)); }⏎return best;
+## map-count fix 2
+right if (count.get(x) >= 2) { n++; }
+right if (count.get(x) != 1) { n++; }
+miss if (count.get(x) >= 1) { n++; }
+miss if (count.get(n) > 1) { n++; }
+miss if (x > 1) { n++; }
+## map-count blank 1
+right count.keySet()
+right new ArrayList<>(count.keySet())
+miss count
+miss count.values()
+miss count.keys()
+miss count.keySet
+beyond count.entrySet()
+## set write 0
+slip taken.add(29)
+right taken.addAll(Arrays.asList(29));
+miss taken.put(29);
+miss taken = 29;
+miss taken.contains(29);
+miss taken.add("29");
+miss add(29);
+## set write 1
+right Set<Integer> s = new HashSet<>();⏎for (int x : xs) { s.add(x); }⏎return s.size();
+right Arrays.sort(xs);⏎int n = 0;⏎for (int i = 0; i < xs.length; i++) {⏎if (i == 0 || xs[i] != xs[i - 1]) { n++; }⏎}⏎return n;
+beyond HashSet<Integer> s = new HashSet<>(Arrays.asList(xs));⏎return s.size();
+miss HashSet<int> s = new HashSet<>();⏎for (int x : xs) { s.add(x); }⏎return s.size();
+miss ArrayList<Integer> s = new ArrayList<>();⏎for (int x : xs) { s.add(x); }⏎return s.size();
+miss HashSet<Integer> s = new HashSet<>();⏎for (int x : xs) { s.add(x); }⏎return s.length;
+beyond TreeSet<Integer> s = new TreeSet<>();⏎for (int x : xs) { s.add(x); }⏎return s.size();
+## set write 2
+right HashSet<Integer> s = new HashSet<>();⏎for (int x : a) { s.add(x); }⏎int n = 0;⏎for (int x : b) {⏎if (s.remove(x)) { n++; }⏎}⏎return n;
+miss HashSet<Integer> s = new HashSet<>();⏎for (int x : a) { s.add(x); }⏎int n = 0;⏎for (int x : b) {⏎if (s.contains(x)) { n++; }⏎}⏎return n;
+beyond HashSet<Integer> s = new HashSet<>();⏎for (int x : a) { s.add(x); }⏎HashSet<Integer> t = new HashSet<>();⏎for (int x : b) { t.add(x); }⏎s.retainAll(t);⏎return s.size();
+## set write 3
+right for (int s = 1; ; s++) {⏎boolean used = false;⏎for (int t : taken) { if (t == s) used = true; }⏎if (!used) return s;⏎}
+right HashSet<Integer> all = new HashSet<>();⏎for (int t : taken) all.add(t);⏎for (int s = 1; s <= taken.length + 1; s++) {⏎if (!all.contains(s)) return s;⏎}⏎return -1;
+miss HashSet<Integer> all = new HashSet<>();⏎for (int t : taken) { all.add(t); }⏎return all.size() + 1;
+miss HashSet<Integer> all = new HashSet<>();⏎for (int t : taken) { all.add(t); }⏎int s = 0;⏎while (all.contains(s)) { s++; }⏎return s;
+## set fix 0
+right if (seen.contains(x)) { return x; } seen.add(x);
+right if (seen.add(x) == false) { return x; }
+miss if (seen.contains(x)) { return x; }
+miss if (!seen.contains(x)) { return x; }
+## set blank 0
+right seen.contains(x)
+right !seen.add(x)
+miss seen.add(x)
+miss seen == x
+miss seen.has(x)
+miss contains(x)
+## set blank 1
+right Integer
+miss int
+slip integer
+miss String
+right Object
+## sort write 0
+right names.sort(null);
+slip Collections.sort(names)
+right names.sort((a, b) -> a.compareTo(b));
+right names.sort(Comparator.naturalOrder());
+miss Arrays.sort(names);
+miss names.sort();
+miss names = Collections.sort(names);
+miss Collections.sort(names, Collections.reverseOrder());
+slip Collection.sort(names);
+slip collections.sort(names);
+## sort write 1
+right HashSet<Integer> s = new HashSet<>();⏎for (int x : xs) { if (!s.add(x)) { return true; } }⏎return false;
+right Arrays.sort(xs);⏎for (int i = 0; i < xs.length - 1; i++) {⏎if (xs[i] == xs[i + 1]) return true;⏎}⏎return false;
+miss Arrays.sort(xs);⏎for (int i = 0; i < xs.length; i++) {⏎if (xs[i] == xs[i + 1]) { return true; }⏎}⏎return false;
+miss for (int i = 1; i < xs.length; i++) {⏎if (xs[i] == xs[i - 1]) { return true; }⏎}⏎return false;
+miss xs = Arrays.sort(xs);⏎return xs[0] == xs[1];
+## sort write 2
+right int best = Integer.MAX_VALUE;⏎for (int i = 0; i < xs.length; i++) {⏎for (int j = i + 1; j < xs.length; j++) {⏎best = Math.min(best, Math.abs(xs[i] - xs[j]));⏎}⏎}⏎return best;
+miss Arrays.sort(xs);⏎int best = 0;⏎for (int i = 1; i < xs.length; i++) {⏎best = Math.min(best, xs[i] - xs[i - 1]);⏎}⏎return best;
+miss Arrays.sort(xs);⏎return xs[1] - xs[0];
+## sort write 3
+right Arrays.sort(xs);⏎return xs[xs.length - 1] + xs[xs.length - 2];
+miss Arrays.sort(xs);⏎return xs[0] + xs[1];
+miss Arrays.sort(xs);⏎return xs[xs.length] + xs[xs.length - 1];
+## sort fix 1
+right int best = 0; for (int s : scores) { best = Math.max(best, s); }
+miss int best = scores[scores.length];
+miss int best = scores.length - 1;
+miss int best = scores[-1];
+## sort fix 2
+right xs.sort(null);
+miss xs.sort();
+miss Collections.reverse(xs);
+## sort blank 0
+right Arrays.sort(xs);
+slip Arrays.sort(xs)
+miss xs.sort();
+miss sort(xs);
+miss Collections.sort(xs);
+miss xs = Arrays.sort(xs);
+slip arrays.sort(xs);
+## halves write 0
+right int mid = left + (right - left) / 2;
+right int mid = (right + left) / 2;
+miss int mid = left + right / 2;
+miss int mid = (right - left) / 2;
+miss int mid = (left + right) / 2.0;
+miss int mid = (left + right + 1) / 2;
+## halves write 1
+right int mid = low + (high - low) / 2;⏎if (xs[mid] > k) { high = mid - 1; }⏎else if (xs[mid] < k) { low = mid + 1; }⏎else { return mid; }
+right int m = (low + high) / 2;⏎if (xs[m] == k) return m;⏎if (xs[m] < k) low = m + 1;⏎else high = m - 1;
+miss int mid = (low + high) / 2;⏎if (xs[mid] == k) { return k; }⏎if (xs[mid] < k) { low = mid + 1; } else { high = mid - 1; }
+miss int mid = (low + high) / 2;⏎if (xs[mid] < k) { low = mid + 1; } else { high = mid - 1; }
+miss int mid = (low + high) / 2;⏎if (mid == k) { return mid; }⏎if (mid < k) { low = mid + 1; } else { high = mid - 1; }
+miss int mid = (low + high) / 2;⏎if (xs[mid] == k) { return mid; }⏎if (xs[mid] < k) { low = mid; } else { high = mid; }
+## halves write 2
+right int low = 0;⏎int high = xs.length - 1;⏎while (low <= high) {⏎int mid = (low + high) / 2;⏎if (xs[mid] >= k) { high = mid - 1; } else { low = mid + 1; }⏎}⏎return low;
+right for (int i = 0; i < xs.length; i++) { if (xs[i] >= k) return i; }⏎return xs.length;
+miss int low = 0;⏎int high = xs.length;⏎while (low < high) {⏎int mid = (low + high) / 2;⏎if (xs[mid] <= k) { low = mid + 1; } else { high = mid; }⏎}⏎return low;
+miss int low = 0;⏎int high = xs.length;⏎while (low < high) {⏎int mid = (low + high) / 2;⏎if (xs[mid] < k) { low = mid; } else { high = mid; }⏎}⏎return low;
+## halves write 3
+right int low = 0;⏎int high = shelf.size();⏎while (low < high) {⏎int mid = (low + high) / 2;⏎int x = shelf.at(mid);⏎if (x == k) return true;⏎if (x < k) low = mid + 1; else high = mid;⏎}⏎return false;
+miss for (int i = 0; i < shelf.size(); i++) {⏎if (shelf.at(i) == k) { return true; }⏎}⏎return false;
+miss int low = 0;⏎int high = shelf.size() - 1;⏎while (low <= high) {⏎int mid = (low + high) / 2;⏎if (shelf.at(mid) == k) { return true; }⏎if (shelf.at(mid) < k) { low = mid + 1; } else { high = mid - 1; }⏎}⏎return false;
+## halves fix 1
+right while (high >= low) {
+right while (!(low > high)) {
+miss while (low != high) {
+miss while (low > high) {
+miss while (true) {
+## halves blank 0
+right mid + 1
+right 1 + mid
+miss mid
+form low + 1
+miss mid - 1
+miss xs[mid] + 1
+## sort-by-hand write 0
+right int a = xs[i], b = xs[j];⏎xs[i] = b;⏎xs[j] = a;
+right int keep = xs[j];⏎xs[j] = xs[i];⏎xs[i] = keep;
+miss xs[i] = xs[j];⏎xs[j] = xs[i];
+miss int keep = i;⏎i = j;⏎j = keep;
+miss int keep = xs[i];⏎xs[j] = xs[i];⏎xs[i] = keep;
+## sort-by-hand write 1
+right int at = from;⏎for (int j = from; j < xs.length; j++) {⏎if (xs[at] > xs[j]) at = j;⏎}⏎return at;
+miss int at = 0;⏎for (int j = from; j < xs.length; j++) {⏎if (xs[j] < xs[at]) { at = j; }⏎}⏎return at;
+miss int at = from;⏎for (int j = from; j < xs.length; j++) {⏎if (xs[j] <= xs[at]) { at = j; }⏎}⏎return at;
+miss int best = xs[from];⏎for (int j = from; j < xs.length; j++) {⏎best = Math.min(best, xs[j]);⏎}⏎return best;
+## sort-by-hand write 2
+right for (int k = i; k > 0; k--) {⏎if (xs[k] >= xs[k - 1]) break;⏎swap(xs, k, k - 1);⏎}
+right int x = xs[i];⏎while (i > 0 && xs[i - 1] > x) {⏎xs[i] = xs[i - 1];⏎i--;⏎}⏎xs[i] = x;
+miss while (xs[i] < xs[i - 1] && i > 0) {⏎swap(xs, i, i - 1);⏎i--;⏎}
+miss while (i > 0 && xs[i] < xs[i - 1]) {⏎swap(xs, i, i - 1);⏎}
+miss if (xs[i] < xs[i - 1]) { swap(xs, i, i - 1); }
+## sort-by-hand write 3
+right for (int i = 0; i < xs.length - 1; i++) {⏎if (xs[i] > xs[i + 1]) return false;⏎}⏎return true;
+miss for (int i = 1; i < xs.length; i++) {⏎if (xs[i] <= xs[i - 1]) { return false; }⏎}⏎return true;
+miss for (int i = 1; i < xs.length; i++) {⏎if (xs[i] >= xs[i - 1]) { return true; }⏎}⏎return false;
+right int[] c = Arrays.copyOf(xs, xs.length);⏎Arrays.sort(c);⏎return Arrays.equals(c, xs);
+## recursion write 0
+right return grow(by, years - 1) * by;
+right int less = grow(by, years - 1); return less * by;
+miss return grow(by, years - 1);
+miss return by * grow(by, years);
+miss return by * years;
+miss return by + grow(by, years - 1);
+miss by * grow(by, years - 1);
+miss return by * grow(by - 1, years);
+miss return by * grow(years - 1);
+beyond return (int) Math.pow(by, years) * StrictMath.abs(1);
+## recursion write 1
+right if (n <= 0) return "";⏎return dots(n - 1) + ".";
+right return n == 0 ? "" : "." + dots(n - 1);
+form String s = "";⏎for (int i = 0; i < n; i++) { s += "."; }⏎return s;
+miss return "." + dots(n - 1);
+miss if (n == 0) { return ""; }⏎return dots(n - 1);
+miss if (n == 1) { return "."; }⏎return "." + dots(n - 1);
+miss if (n == 0) { return "."; }⏎return "." + dots(n - 1);
+## recursion write 2
+right if (n < 2) return 0;⏎return halvings(n / 2) + 1;
+miss if (n == 1) { return 0; }⏎return 1 + halvings(n / 2);
+miss if (n <= 1) { return 1; }⏎return 1 + halvings(n / 2);
+miss if (n <= 1) { return 0; }⏎return halvings(n / 2);
+form int c = 0;⏎while (n > 1) { n /= 2; c++; }⏎return c;
+## recursion write 3
+right if (n <= 0) { return 0; }⏎return n + odds(n - 2);
+miss if (n == 0) { return 0; }⏎return n + odds(n - 2);
+miss if (n == 1) { return 1; }⏎return n + odds(n - 1);
+## recursion fix 1
+right if (n < 1) { return 0; }
+miss if (n < 0) { return 0; }
+miss if (n == 1) { return 1; }
+miss while (n > 0) { return 0; }
+## recursion blank 0
+right n == 0
+right n <= 0
+miss n == 1
+miss n = 0
+miss n > 0
+## recursion-trust write 0
+right return mirror(s.substring(1)) + s.substring(0, 1);
+right return s.charAt(s.length() - 1) + mirror(s.substring(0, s.length() - 1));
+miss return s.charAt(0) + mirror(s.substring(1));
+miss return mirror(s.substring(1));
+miss return mirror(s) + s.charAt(0);
+miss return mirror(s.substring(0)) + s.charAt(0);
+beyond return new StringBuilder(s).reverse().toString();
+## recursion-trust write 1
+right int sum = 0;⏎for (int i = 0; i < f.inside.size(); i++) {⏎sum += total(f.inside.get(i));⏎}⏎return sum + f.files;
+miss int sum = 0;⏎for (Folder sub : f.inside) { sum += total(sub); }⏎return sum;
+miss int sum = f.files;⏎for (Folder sub : f.inside) { sum += sub.files; }⏎return sum;
+miss int sum = f.files;⏎for (Folder sub : f.inside) { return sum + total(sub); }⏎return sum;
+miss int sum = f.files;⏎for (Folder sub : f.inside) { sum += total(f); }⏎return sum;
+## recursion-trust write 2
+right if (f.inside.isEmpty()) { return 1; }⏎int best = 0;⏎for (Folder s : f.inside) {⏎int d = depth(s);⏎if (d > best) { best = d; }⏎}⏎return 1 + best;
+miss int d = 1;⏎for (Folder s : f.inside) { d += depth(s); }⏎return d;
+miss int best = 0;⏎for (Folder s : f.inside) { best = Math.max(best, depth(s)); }⏎return best;
+## recursion-trust write 3
+right if (s.length() <= 1) return true;⏎return s.charAt(0) == s.charAt(s.length() - 1) && same(s.substring(1, s.length() - 1));
+form for (int i = 0; i < s.length(); i++) {⏎if (s.charAt(i) != s.charAt(s.length() - 1 - i)) { return false; }⏎}⏎return true;
+miss if (s.length() < 2) { return true; }⏎return s.charAt(0) == s.charAt(s.length() - 1);
+miss if (s.isEmpty()) { return true; }⏎return s.charAt(0) == s.charAt(s.length() - 1) && same(s.substring(1, s.length() - 1));
+miss if (s.length() < 2) { return true; }⏎same(s.substring(1, s.length() - 1));⏎return s.charAt(0) == s.charAt(s.length() - 1);
+## recursion-trust blank 1
+right rest + 1
+right ++rest
+miss rest++
+miss rest
+miss 1
+miss count(s, c) + 1
+## recursion-trace write 0
+right if (n <= 0) return "";⏎return "(" + nest(n - 1) + ")";
+miss if (n == 0) { return ""; }⏎return "()" + nest(n - 1);
+miss if (n == 0) { return "()"; }⏎return "(" + nest(n - 1) + ")";
+miss if (n == 0) { return ""; }⏎return nest(n - 1) + "(" + ")";
+## recursion-trace write 1
+right if (n == 0) return "0";⏎if (n == 1) return "1";⏎return bits(n / 2) + (n % 2);
+form String s = "";⏎do { s = n % 2 + s; n /= 2; } while (n > 0);⏎return s;
+miss if (n == 0) { return ""; }⏎return bits(n / 2) + n % 2;
+miss if (n < 2) { return n; }⏎return bits(n / 2) + n % 2;
+miss if (n < 2) { return "" + n; }⏎return n % 2 + bits(n / 2);
+beyond return Integer.toBinaryString(n);
+## recursion-trace write 2
+right if (n > 0) {⏎System.out.print(n + " ");⏎ends(n - 1);⏎System.out.print(n + " ");⏎}
+miss if (n == 0) { return; }⏎System.out.print(n + " ");⏎System.out.print(n + " ");⏎ends(n - 1);
+miss if (n == 0) { return; }⏎System.out.print(n + " ");⏎ends(n--);⏎System.out.print(n + " ");
+miss if (n == 0) { return 0; }⏎System.out.print(n + " ");⏎ends(n - 1);⏎System.out.print(n + " ");
+## recursion-trace fix 1
+right if (n == 0) { return; }
+right if (n < 1) { return; }
+miss if (n < 0) { return; }
+miss if (n == 1) { return; }
+## recursion-trace blank 0
+right up(n - 1);
+slip up(n - 1)
+miss up(n);
+miss return up(n - 1);
+miss up(n + 1);
+miss n--;
+miss for (int i = 1; i <= n; i++) { System.out.print(i + " "); }
+## recursion-or-loop write 0
+right while (b > 0 || b < 0) {⏎int t = b;⏎b = a % b;⏎a = t;⏎}⏎return a;
+form return old(a, b);
+form if (b == 0) { return a; }⏎return gcd(b, a % b);
+miss while (b != 0) {⏎a = b;⏎b = a % b;⏎}⏎return a;
+miss while (a != 0) {⏎int t = a % b;⏎a = b;⏎b = t;⏎}⏎return a;
+## recursion-or-loop write 1
+right int c = 0;⏎for (; n > 1; c++) { n = n % 2 == 0 ? n / 2 : 3 * n + 1; }⏎return c;
+form return old(n);
+miss int c = 0;⏎while (n != 1) {⏎if (n % 2 == 0) { n /= 2; } else { n = 3 * n + 1; }⏎c++;⏎}⏎return c;
+miss int c = 0;⏎while (n > 1) {⏎if (n % 2 == 0) { n /= 2; }⏎if (n % 2 == 1) { n = 3 * n + 1; }⏎c++;⏎}⏎return c;
+## recursion-or-loop write 2
+right if (n < 0) return 0;⏎if (n == 0) return 1;⏎if (!known.containsKey(n)) {⏎known.put(n, ways(n - 1) + ways(n - 2) + ways(n - 3));⏎}⏎return known.get(n);
+right int a = 0, b = 0, c = 1;⏎for (int i = 0; i < n; i++) {⏎int d = a + b + c;⏎a = b;⏎b = c;⏎c = d;⏎}⏎return n < 0 ? 0 : c;
+miss if (n < 0) { return 0; }⏎if (n == 0) { return 1; }⏎return ways(n - 1) + ways(n - 2) + ways(n - 3);
+miss if (n <= 0) { return 1; }⏎if (known.containsKey(n)) { return known.get(n); }⏎int w = ways(n - 1) + ways(n - 2) + ways(n - 3);⏎known.put(n, w);⏎return w;
+## recursion-or-loop write 3
+right done.putIfAbsent(n, w);
+miss done.put(w, n);
+miss done.add(n, w);
+miss known.put(n, w);
+miss done.get(n);
+## recursion-or-loop fix 1
+right int out = n - n + 1;
+miss int out = x;
+miss int out;
+
+## try write 0
+right } catch(NumberFormatException e){
+right } catch (IllegalArgumentException e) {
+right } catch (Exception e) {
+miss } catch (ArithmeticException e) {
+miss } catch (NumberFormatException) {
+miss } catch {
+miss catch (NumberFormatException e) {
+slip } catch (NumberFormatExeption e) {
+slip } Catch (NumberFormatException e) {
+miss } catch (e) {
+slip } catch (NumberFormatException e)
+miss } finally {
+miss } else {
+beyond } catch (Throwable e) {
+## try write 1
+right int n;⏎try {⏎  n = Integer.parseInt(s);⏎} catch (NumberFormatException e) {⏎  n = other;⏎}⏎return n;
+right int n = other;⏎try { n = Integer.parseInt(s); } catch (NumberFormatException e) { }⏎return n;
+right try {⏎  return Integer.parseInt(s);⏎} catch (Exception ex) {⏎}⏎return other;
+miss return Integer.parseInt(s);
+miss try {⏎  int n = Integer.parseInt(s);⏎} catch (NumberFormatException e) {⏎  return other;⏎}⏎return n;
+miss try {⏎  return Integer.parseInt(s);⏎} catch (NumberFormatException e) {⏎  System.out.println(other);⏎}
+miss int n;⏎try {⏎  n = Integer.parseInt(s);⏎} catch (NumberFormatException e) { }⏎return n;
+miss try {⏎  return Integer.parseInt(s);⏎}⏎return other;
+miss try {⏎  return s;⏎} catch (NumberFormatException e) {⏎  return other;⏎}
+miss if (s.isEmpty()) { return other; }⏎return Integer.parseInt(s);
+## try write 2
+right int t = 0;⏎for (String p : parts) {⏎  int n = 0;⏎  try { n = Integer.parseInt(p); }⏎  catch (NumberFormatException e) { System.out.println("left out: " + p); }⏎  t += n;⏎}⏎return t;
+miss int t = 0;⏎try {⏎  for (String p : parts) { t += Integer.parseInt(p); }⏎} catch (NumberFormatException e) {⏎  System.out.println("left out");⏎}⏎return t;
+miss int t = 0;⏎for (String p : parts) {⏎  try { t += Integer.parseInt(p); } catch (NumberFormatException e) { return t; }⏎}⏎return t;
+miss int t = 0;⏎for (String p : parts) { t += Integer.parseInt(p); }⏎return t;
+## try fix 0
+right } catch (NumberFormatException e) {
+right } catch (Exception e) {
+miss } catch (NullPointerException e) {
+miss } catch (IllegalStateException e) {
+## try fix 2
+right n += 0;
+right continue;
+miss n--;
+miss return n;
+right ⌫
+## try blank 0
+right NumberFormatException e
+right NumberFormatException wrong
+miss NumberFormatException
+miss e
+miss ArithmeticException e
+slip numberFormatException e
+## throw write 0
+right throw new IllegalArgumentException("" + level);
+right throw new IllegalArgumentException("bad level: " + level);
+right throw new NumberFormatException("level " + level);
+right String m = "level is " + level; throw new IllegalArgumentException(m);
+miss throw new IllegalArgumentException("level is too low");
+miss throw new IllegalArgumentException();
+miss new IllegalArgumentException("level is " + level);
+miss throw IllegalArgumentException("level is " + level);
+miss return;
+miss throw "level is " + level;
+miss throw new Exception("level is " + level);
+miss throw new IllegalArgumentException(level);
+miss throw new RuntimeException("level is " + level);
+miss System.out.println("level is " + level);
+miss throws new IllegalArgumentException("level is " + level);
+slip throw new IllegalArgumentExeption("level is " + level);
+slip throw new IllegalArgumentException("level is " + level)
+## throw write 1
+right if (hours >= 0 && hours <= 30) return hours * rate;⏎throw new IllegalArgumentException("got " + hours + " hours");
+miss if (hours < 0 && hours > 30) {⏎  throw new IllegalArgumentException("hours is " + hours);⏎}⏎return hours * rate;
+miss if (hours <= 0 || hours > 30) {⏎  throw new IllegalArgumentException("hours is " + hours);⏎}⏎return hours * rate;
+miss if (hours < 0 || hours > 30) {⏎  return -1;⏎}⏎return hours * rate;
+miss int pay = hours * rate;⏎if (hours < 0) { throw new IllegalArgumentException("hours is " + hours); }⏎return pay;
+miss if (hours < 0 || hours > 30) {⏎  throw new IllegalArgumentException("hours is " + hours);⏎  return 0;⏎}⏎return hours * rate;
+## throw write 2
+right double s = 0;⏎for (int x : xs) s += x;⏎if (xs.length == 0) throw new IllegalArgumentException("empty");⏎return s / xs.length;
+miss double s = 0;⏎for (int x : xs) { s += x; }⏎return s / xs.length;
+miss if (xs.length == 0) { throw new IllegalArgumentException(); }⏎double s = 0;⏎for (int x : xs) { s += x; }⏎return s / xs.length;
+miss if (xs.length == 0) { throw new IllegalArgumentException("empty"); }⏎int s = 0;⏎for (int x : xs) { s += x; }⏎return s / xs.length;
+## throw write 3
+right IllegalStateException e = new IllegalStateException("already running"); throw e;
+miss throw new IllegalArgumentException("already running");
+miss throw new IllegalStateException("running");
+miss return;
+## throw fix 1
+right if (!(n >= 1 && n <= 8)) {
+right if (n <= 0 || n >= 9) {
+miss if (n < 1 || n >= 8) {
+miss if (n < 1) {
+miss if (1 > n > 8) {
+## throw blank 0
+right n > 23 || n < 0
+right !(n >= 0 && n <= 23)
+miss n < 0 && n > 23
+miss n <= 0 || n >= 23
+miss n >= 0 && n <= 23
+## check-input write 0
+right if (xs == null || xs.length < 1) { return -1; }
+right if (xs == null) { return -1; } if (xs.length == 0) { return -1; }
+miss if (xs.length == 0 || xs == null) { return -1; }
+miss if (xs == null && xs.length == 0) { return -1; }
+miss if (xs == null) { return -1; }
+miss if (xs.length == 0) { return -1; }
+miss if (xs == null || xs.length() == 0) { return -1; }
+miss if (xs == null || xs == {}) { return -1; }
+miss if (xs == null || xs.isEmpty()) { return -1; }
+right if (xs == null || xs.length == 0) return -1;
+## check-input write 1
+right if (code == null || code.length() != 3) return false;⏎for (int i = 0; i < 3; i++) {⏎  char c = code.charAt(i);⏎  if (c < '0' || c > '9') return false;⏎}⏎return true;
+right if (code == null || code.length() != 3) return false;⏎for (int i = 0; i < 3; i++) if (!Character.isDigit(code.charAt(i))) return false;⏎return true;
+miss if (code.length() != 3) { return false; }⏎for (char c : code.toCharArray()) {⏎  if (!Character.isDigit(c)) { return false; }⏎}⏎return true;
+miss if (code == null) { return false; }⏎for (char c : code.toCharArray()) {⏎  if (!Character.isDigit(c)) { return false; }⏎}⏎return true;
+miss if (code == null || code.length() != 3) { return false; }⏎for (char c : code.toCharArray()) {⏎  if (Character.isDigit(c)) { return true; }⏎}⏎return false;
+miss if (code == null || code.length() != 3) { return false; }⏎for (char c : code) {⏎  if (!Character.isDigit(c)) { return false; }⏎}⏎return true;
+beyond return code != null && code.matches("\\d{3}");
+## check-input write 2
+right try {⏎  int n = Integer.parseInt(s);⏎  if (n >= 1 && n <= 12) return n;⏎} catch (NumberFormatException e) { }⏎return -1;
+miss int n = Integer.parseInt(s);⏎if (n < 1 || n > 12) { return -1; }⏎return n;
+miss try {⏎  return Integer.parseInt(s);⏎} catch (NumberFormatException e) {⏎  return -1;⏎}
+miss int n;⏎try {⏎  n = Integer.parseInt(s);⏎} catch (NumberFormatException e) {⏎  System.out.println(-1);⏎}⏎if (n < 1 || n > 12) { return -1; }⏎return n;
+miss int n;⏎try { n = Integer.parseInt(s); } catch (NumberFormatException e) { return -1; }⏎if (n < 1 || n >= 12) { return -1; }⏎return n;
+## check-input write 3
+right if (name == null || name.trim().isEmpty()) return "?";⏎String t = name.trim();⏎return t.length() > 7 ? t.substring(0, 7) : t;
+right if (name == null || name.trim().equals("")) { return "?"; }⏎name = name.trim();⏎return name.substring(0, Math.min(7, name.length()));
+miss if (name == null) { return "?"; }⏎name.trim();⏎if (name.isEmpty()) { return "?"; }⏎if (name.length() > 7) { return name.substring(0, 7); }⏎return name;
+miss if (name.isEmpty() || name == null) { return "?"; }⏎return name.trim();
+miss if (name == null) { return "?"; }⏎String s = name.trim();⏎if (s.isEmpty()) { return "?"; }⏎return s.substring(0, 7);
+## check-input fix 2
+right if (s == null || s.length() == 0) { return "?"; }
+right if (s == null || s.equals("")) { return "?"; }
+miss if (s == null || s == "") { return "?"; }
+miss if (s.isEmpty()) { return "?"; }
+miss if (s == null && s.isEmpty()) { return "?"; }
+## catch-which write 0
+right if (people == 0) {⏎  try { Integer.parseInt(total); } catch (NumberFormatException e) { return "not a number"; }⏎  return "nobody there";⏎}⏎try { return Integer.parseInt(total) / people + ""; }⏎catch (NumberFormatException e) { return "not a number"; }
+right String out;⏎try { out = "" + Integer.parseInt(total) / people; }⏎catch (ArithmeticException e) { out = "nobody there"; }⏎catch (NumberFormatException e) { out = "not a number"; }⏎return out;
+miss try {⏎  return "" + Integer.parseInt(total) / people;⏎} catch (Exception e) {⏎  return "not a number";⏎}
+miss try {⏎  return Integer.parseInt(total) / people;⏎} catch (NumberFormatException e) {⏎  return "not a number";⏎} catch (ArithmeticException e) {⏎  return "nobody there";⏎}
+miss try {⏎  return "" + Integer.parseInt(total) / people;⏎} catch (Exception e) {⏎  return "not a number";⏎} catch (ArithmeticException e) {⏎  return "nobody there";⏎}
+miss try {⏎  return "" + Integer.parseInt(total) / people;⏎} catch (NumberFormatException e) {⏎  return "not a number";⏎}
+## catch-which write 1
+right int n;⏎try { n = Integer.parseInt(parts[0]); } catch (NumberFormatException e) { n = 0; }⏎return n;
+miss try {⏎  return Integer.parseInt(parts[0]);⏎} catch (Exception e) {⏎  return 0;⏎}
+miss if (parts.length == 0) { return 0; }⏎try {⏎  return Integer.parseInt(parts[0]);⏎} catch (NumberFormatException e) {⏎  return 0;⏎}
+miss return Integer.parseInt(parts[0]);
+right try {⏎  return Integer.parseInt(parts[0]);⏎} catch (IllegalArgumentException e) {⏎  return 0;⏎}
+## catch-which write 2
+form System.out.println("on");⏎try {⏎  System.out.println(Integer.parseInt(s));⏎} catch (NumberFormatException e) {⏎  System.out.println("bad");⏎}⏎System.out.println("off");
+right try {⏎  System.out.println("on");⏎  System.out.println(Integer.parseInt(s));⏎} catch (Exception e) {⏎  System.out.println("bad");⏎} finally {⏎  System.out.println("off");⏎}
+miss System.out.println("on");⏎try {⏎  System.out.println(Integer.parseInt(s));⏎} finally {⏎  System.out.println("off");⏎}
+miss System.out.println("on");⏎try {⏎  System.out.println(Integer.parseInt(s));⏎} finally {⏎  System.out.println("off");⏎} catch (NumberFormatException e) {⏎  System.out.println("bad");⏎}
+## catch-which write 3
+right } catch (NumberFormatException e) {
+form } catch (Exception e) {
+form } catch (IllegalArgumentException e) {
+miss } catch (NullPointerException e) {
+## catch-which fix 0
+right } catch (NumberFormatException e) {
+miss } catch (RuntimeException e) {
+miss } catch (ArrayIndexOutOfBoundsException e) {
+miss } catch (NumberFormatException | IndexOutOfBoundsException e) {
+right } catch (IllegalArgumentException e) {
+## catch-which blank 0
+right ArithmeticException
+form Exception
+form RuntimeException
+miss DivisionByZeroException
+miss NumberFormatException
+miss ZeroDivisionError
+## catch-which blank 1
+right finally
+miss else
+miss catch
+slip Finally
+miss finaly
+## lambda write 0
+right int many = count(xs, (int n) -> n % 4 == 0);
+right int many = count(xs, x -> { return x % 4 == 0; });
+right Check four = n -> n % 4 == 0; int many = count(xs, four);
+right int many = count(xs, (n) -> !(n % 4 > 0 || n % 4 < 0));
+miss int many = count(xs, n % 4 == 0);
+miss int many = count(xs, n -> n % 4);
+miss int many = count(xs, n -> n / 4 == 0);
+miss int many = count(n -> n % 4 == 0, xs);
+miss int many = count(xs, n -> { n % 4 == 0; });
+miss int many = count(xs, (a, b) -> a % 4 == 0);
+miss int many = count(xs);
+miss int many = count(xs, () -> n % 4 == 0);
+miss int many = count(xs, xs -> xs % 4 == 0);
+miss int many = count(xs, n => n % 4 == 0);
+slip int many = count(xs, n -> n % 4 == 0;
+## lambda write 1
+right Join gap = (int a, int b) -> Math.abs(a - b);
+right Join gap = (x1, y1) -> x1 > y1 ? x1 - y1 : y1 - x1;
+right Join gap = (a, b) -> { return Math.abs(a - b); };
+miss Join gap = (a, b) -> a - b;
+slip Join gap = a, b -> Math.abs(a - b);
+miss Join gap = (x, y) -> Math.abs(x - y);
+miss Join gap = a -> Math.abs(a);
+miss Join gap = Math.abs(x - y);
+beyond Join gap = Math::max;
+miss int gap = (a, b) -> Math.abs(a - b);
+## lambda write 2
+right int[] out = Arrays.copyOf(xs, xs.length);⏎for (int i = 0; i < out.length; i++) out[i] = f.to(out[i]);⏎return out;
+miss for (int i = 0; i < xs.length; i++) {⏎  xs[i] = f.to(xs[i]);⏎}⏎return xs;
+miss int[] out = xs;⏎for (int i = 0; i < xs.length; i++) {⏎  out[i] = f.to(xs[i]);⏎}⏎return out;
+miss int[] out = new int[xs.length];⏎for (int i = 0; i < xs.length; i++) {⏎  out[i] = f(xs[i]);⏎}⏎return out;
+miss int[] out = new int[xs.length];⏎for (int i = 0; i < xs.length; i++) {⏎  out[i] = f.to(i);⏎}⏎return out;
+## lambda write 3
+right ArrayList<Integer> out = new ArrayList<>();⏎for (int x : xs) out.add(x);⏎out.removeIf(n -> !c.ok(n));⏎return out;
+miss ArrayList<Integer> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (c) { out.add(x); }⏎}⏎return out;
+miss ArrayList<Integer> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (!c.ok(x)) { out.add(x); }⏎}⏎return out;
+miss ArrayList<Integer> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (c.ok(x)) { out.add(x); }⏎  return out;⏎}⏎return out;
+## lambda fix 0
+right Check c = x -> { return x > 15; };
+right Check c = (x) -> 15 < x;
+miss Check c = x -> return x > 15;
+miss Check c = x > 15;
+miss Check c = x -> x >= 15;
+## lambda blank 1
+right c.ok(x)
+miss c(x)
+miss ok(x)
+miss c.ok
+miss c.ok(xs)
+miss x.ok(c)
+## runnable write 0
+right Runnable hello = () -> { System.out.println("hi"); };
+miss Runnable hello = System.out.println("hi");
+miss Runnable hello = -> System.out.println("hi");
+miss Runnable hello = x -> System.out.println("hi");
+miss Runnable hello = () -> "hi";
+miss Runnable hello = () -> System.out.println("hello");
+slip runnable hello = () -> System.out.println("hi");
+miss Runnable hello = () -> System.out.print("hi");
+miss Runnable hello = new Runnable();
+beyond Runnable hello = new Runnable() { public void run() { System.out.println("hi"); } };
+## runnable write 1
+right while (n > 0) { job.run(); n--; }
+right if (n > 0) { job.run(); times(n - 1, job); }
+miss for (int i = 0; i <= n; i++) { job.run(); }
+miss for (int i = 0; i < n; i++) { job; }
+miss for (int i = 0; i < n; i++) { job(); }
+miss job.run(n);
+## runnable write 2
+right Runnable r = keys.get(k);⏎if (r == null) { System.out.println("no such key"); } else { r.run(); }
+right if (!keys.containsKey(k)) {⏎  System.out.println("no such key");⏎  return;⏎}⏎keys.get(k).run();
+right keys.getOrDefault(k, () -> System.out.println("no such key")).run();
+miss keys.get(k).run();
+miss if (keys.containsKey(k)) {⏎  keys.get(k);⏎} else {⏎  System.out.println("no such key");⏎}
+miss if (keys.containsKey(k)) {⏎  keys.run(k);⏎} else {⏎  System.out.println("no such key");⏎}
+## runnable write 3
+right Runnable r = () -> System.out.println("one more"); keys.put("up", r);
+miss keys.put("up", System.out.println("one more"));
+miss keys.put("up", "one more");
+miss keys.add("up", () -> System.out.println("one more"));
+miss keys.put(() -> System.out.println("one more"), "up");
+## runnable fix 1
+right Runnable next = job; next.run();
+miss job;
+miss next.run();
+## runnable blank 1
+right () ->
+miss ->
+miss x ->
+slip () =>
+miss ()
+## lambda-locals write 0
+right final int mine = i;
+right int mine; mine = i;
+right Integer mine = i;
+miss int mine = 0;
+miss int i = mine;
+miss mine = i;
+miss int mine = 0; mine = i;
+miss int mine = i; mine++;
+## lambda-locals write 1
+right return x -> x + k;
+right IntUnaryOperator f = n -> k + n; return f;
+right return (int n) -> { return n + k; };
+miss return n + k;
+miss return k -> k + k;
+slip n -> n + k;
+miss return n -> n + 1;
+miss return (n, k) -> n + k;
+## lambda-locals write 2
+right int[] t = new int[1];⏎each(xs, v -> { t[0] = t[0] + v; });⏎return t[0];
+right ArrayList<Integer> all = new ArrayList<>();⏎each(xs, x -> all.add(x));⏎int s = 0;⏎if (!all.isEmpty()) { s = 0; }⏎int[] u = {0};⏎all.forEach(x -> u[0] += x);⏎return u[0];
+miss int total = 0;⏎each(xs, x -> total += x);⏎return total;
+form int s = 0;⏎for (int x : xs) { s += x; }⏎return s;
+miss int[] t = {0};⏎each(xs, x -> t[0] = x);⏎return t[0];
+miss int[] t = {0};⏎each(xs, t[0] += x);⏎return t[0];
+miss int[] t = {0};⏎each(xs, x -> t += x);⏎return t[0];
+## lambda-locals write 3
+right Runnable up = () -> { n = n + 1; };
+right final Runnable up = () -> this.n++;
+form private Runnable up = () -> n++;
+miss Runnable up = n++;
+miss Runnable up = () -> n + 1;
+miss void up() { n++; }
+right Runnable up = () -> ++n;
+## lambda-locals fix 1
+right int limit = 36 - (fast ? 29 : 0);
+right int limit; if (fast) { limit = 7; } else { limit = 36; }
+miss int limit = 36;
+miss int limit = fast ? 36 : 7;
+miss final int limit = 36; if (fast) { limit = 7; }
+## sort-by write 0
+right list.sort((x, y) -> y.points - x.points);
+right list.sort((Robot a, Robot b) -> Integer.compare(b.points, a.points));
+right Collections.sort(list, (a, b) -> Integer.compare(b.points, a.points));
+right list.sort(Comparator.comparingInt((Robot x) -> x.points).reversed());
+right list.sort(Comparator.comparingInt(x -> -x.points));
+right list.sort((a, b) -> { return -Integer.compare(a.points, b.points); });
+miss list.sort((a, b) -> Integer.compare(a.points, b.points));
+miss list.sort((a, b) -> b.points > a.points);
+miss list.sort(Comparator.comparingInt(x -> x.points).reversed());
+miss list.sort((a, b) -> a.points.compareTo(b.points));
+miss list.sort(x -> x.points);
+miss Collections.sort(list);
+miss list.sort();
+miss list.sort((a, b) -> Integer.compare(b, a));
+miss list.sort(a, b -> Integer.compare(b.points, a.points));
+beyond list.sort(Comparator.comparingInt(Robot::getPoints));
+## sort-by write 1
+right Arrays.sort(words, Comparator.comparingInt(s -> s.length()));
+right Arrays.sort(words, (a, b) -> a.length() - b.length());
+beyond Arrays.sort(words, Comparator.comparing(String::length));
+miss Arrays.sort(words);
+miss Arrays.sort(words, (a, b) -> a.length - b.length);
+miss words.sort((a, b) -> a.length() - b.length());
+miss Collections.sort(words, (a, b) -> a.length() - b.length());
+miss Arrays.sort((a, b) -> a.length() - b.length(), words);
+miss Arrays.sort(words, (a, b) -> a.compareTo(b));
+## sort-by write 2
+right int c = Integer.compare(b.points, a.points);⏎if (c != 0) return c;⏎return a.name.compareTo(b.name);
+right if (a.points > b.points) return -1;⏎if (a.points < b.points) return 1;⏎return a.name.compareTo(b.name);
+miss return Integer.compare(b.points, a.points);
+miss if (a.points == b.points) {⏎  return Integer.compare(b.points, a.points);⏎}⏎return a.name.compareTo(b.name);
+miss if (a.points != b.points) {⏎  return Integer.compare(a.points, b.points);⏎}⏎return a.name.compareTo(b.name);
+miss if (a.points != b.points) {⏎  return Integer.compare(b.points, a.points);⏎}⏎return a.name - b.name;
+miss if (a.points != b.points) {⏎  return Integer.compare(b.points, a.points);⏎}⏎return a.name < b.name;
+## sort-by write 3
+right words.sort((a, b) -> Character.valueOf(a.charAt(a.length() - 1)).compareTo(b.charAt(b.length() - 1)));
+right words.sort(Comparator.comparing(w -> w.substring(w.length() - 1)));
+miss words.sort(Comparator.comparing(s -> s.charAt(s.length())));
+miss words.sort(Comparator.comparing(s -> s.length() - 1));
+miss words.sort(Comparator.comparing(charAt(s.length() - 1)));
+## sort-by blank 0
+right b.points, a.points
+miss a.points, b.points
+miss b, a
+right -a.points, -b.points
+## sort-by blank 1
+right x -> x.points
+right (Robot r) -> r.points
+miss x.points
+miss (a, b) -> a.points - b.points
+miss x -> x.name
+beyond Robot::points
+## wait-until write 0
+right waitUntil(() -> { return roller.getCurrentPosition() > 1000; }, 2);
+right BooleanSupplier far = () -> roller.getCurrentPosition() > 1000; waitUntil(far, 2);
+right waitUntil(() -> roller.getCurrentPosition() > 1000, 2.0);
+miss waitUntil(roller.getCurrentPosition() > 1000, 2);
+miss waitUntil(() -> roller.getCurrentPosition() < 1000, 2);
+miss waitUntil(() -> roller.getCurrentPosition() > 1000);
+miss waitUntil(2, () -> roller.getCurrentPosition() > 1000);
+miss waitUntil(() -> roller.getCurrentPosition() > 1000, 20);
+miss waitUntil(() -> roller.getCurrentPosition(), 2);
+miss waitUntil(x -> roller.getCurrentPosition() > 1000, 2);
+miss int at = roller.getCurrentPosition(); waitUntil(() -> at > 1000, 2);
+miss sleep(2000);
+## wait-until write 1
+right timer.reset();⏎while (opModeIsActive() && timer.seconds() < limit) {⏎  if (done.getAsBoolean()) { return; }⏎  idle();⏎}
+miss while (opModeIsActive() && !done.getAsBoolean() && timer.seconds() < limit) {⏎  idle();⏎}
+miss timer.reset();⏎while (!done.getAsBoolean() && timer.seconds() < limit) {⏎  idle();⏎}
+miss timer.reset();⏎while (opModeIsActive() && !done.getAsBoolean()) {⏎  idle();⏎}
+miss timer.reset();⏎while (opModeIsActive() && !done && timer.seconds() < limit) {⏎  idle();⏎}
+miss timer.reset();⏎boolean ok = done.getAsBoolean();⏎while (opModeIsActive() && !ok && timer.seconds() < limit) {⏎  idle();⏎}
+miss timer.reset();⏎if (opModeIsActive() && !done.getAsBoolean() && timer.seconds() < limit) {⏎  idle();⏎}
+miss timer.reset();⏎while (opModeIsActive() && !done.run() && timer.seconds() < limit) {⏎  idle();⏎}
+## wait-until write 2
+miss roller.setPower(0.6);⏎waitUntil(() -> roller.getCurrentPosition() > 800, 2);
+miss waitUntil(() -> roller.getCurrentPosition() > 800, 2);⏎roller.setPower(0.6);⏎roller.setPower(0);
+miss roller.setPower(0.6);⏎waitUntil(() -> roller.getCurrentPosition() > 800, 3);⏎roller.setPower(0);
+## wait-until blank 0
+right done.getAsBoolean()
+miss done
+miss done.get()
+miss done.run()
+miss done()
+miss done.getAsBoolean
+## count-steps write 0
+right return (n + 3) / 4;
+miss return n * 4;
+miss return n / 4 + 1;
+miss return n - 4;
+miss return n % 4;
+miss return n / 4.0;
+## count-steps write 1
+right for (int i = 0; i < xs.length; i++) {⏎  if (xs[i] == k) return i + 1;⏎}⏎return xs.length;
+miss int c = 0;⏎for (int x : xs) {⏎  if (x == k) { return c; }⏎  c++;⏎}⏎return c;
+miss int c = 0;⏎for (int x : xs) {⏎  if (x == k) { c++; }⏎}⏎return c;
+miss return xs.length;
+## count-steps write 2
+right int c = 0;⏎for (int s = 1; s < n; s *= 2) { c++; }⏎return c;
+miss int c = 0;⏎for (int s = 1; s <= n; s *= 2) { c++; }⏎return c;
+miss int c = 0;⏎for (int s = 1; s < n; s += 2) { c++; }⏎return c;
+miss int c = 0;⏎int s = 0;⏎while (s < n) { s *= 2; c++; }⏎return c;
+right int s = 1, c = 0;⏎while (s < n) { s += s; c++; }⏎return c;
+## count-steps fix 0
+right n = n / 2;
+miss n /= 3;
+miss n--;
+miss n % 2;
+right n >>= 1;
+## count-steps blank 0
+right 5 + 4 * n
+right n * 4 + 5
+miss 4 * (n + 5)
+miss 9 * n
+miss 4n + 5
+miss n + 4 + 5
+## nested-cost write 0
+right return (n - 1) * n / 2;
+right return (n * n - n) / 2;
+miss return n * n;
+miss return n * (n - 1);
+miss return n * (n + 1) / 2;
+miss return n * n / 2;
+miss return n * (n - 1 / 2);
+miss return n / 2 * (n - 1) + 1;
+## nested-cost write 1
+right int c = 0;⏎for (int i = 1; i < xs.length; i++) {⏎  for (int j = 0; j < i; j++) {⏎    if (xs[j] + xs[i] == goal) c++;⏎  }⏎}⏎return c;
+right int c = 0;⏎for (int i = 0; i < xs.length; i++)⏎  for (int j = 0; j < xs.length; j++)⏎    if (i != j && xs[i] + xs[j] == goal) c++;⏎return c / 2;
+right HashMap<Integer, Integer> seen = new HashMap<>();⏎int c = 0;⏎for (int x : xs) {⏎  c += seen.getOrDefault(goal - x, 0);⏎  seen.put(x, seen.getOrDefault(x, 0) + 1);⏎}⏎return c;
+miss int c = 0;⏎for (int i = 0; i < xs.length; i++) {⏎  for (int j = i; j < xs.length; j++) {⏎    if (xs[i] + xs[j] == goal) { c++; }⏎  }⏎}⏎return c;
+miss int c = 0;⏎for (int a : xs) {⏎  for (int b : xs) {⏎    if (a != b && a + b == goal) { c++; }⏎  }⏎}⏎return c / 2;
+miss int c = 0;⏎for (int i = 0; i < xs.length - 1; i++) {⏎  if (xs[i] + xs[i + 1] == goal) { c++; }⏎}⏎return c;
+## nested-cost write 2
+miss int n = 0;⏎for (int x : xs) {⏎  if (x < mean(xs)) { n++; }⏎}⏎return n;
+miss int middle = mean(xs);⏎int n = 0;⏎for (int x : xs) { if (x < middle) { n++; } }⏎return n;
+miss double m = mean(xs);⏎int n = 0;⏎for (int x : xs) { if (x <= m) { n++; } }⏎return n;
+miss mean(xs);⏎int n = 0;⏎for (int x : xs) { if (x < middle) { n++; } }⏎return n;
+## nested-cost blank 0
+right i + 1
+miss i
+miss 0
+miss 1
+miss n - i
+## pick-structure write 0
+right List<Double> laps = new ArrayList<>();
+miss HashSet<Double> laps = new HashSet<>();
+miss ArrayList<double> laps = new ArrayList<>();
+miss ArrayList<Integer> laps = new ArrayList<>();
+miss double[] laps = new double[5];
+## pick-structure write 1
+form for (int i = 0; i < xs.length; i++) {⏎  for (int j = i + 1; j < xs.length; j++) {⏎    if (xs[i] + xs[j] == goal) return true;⏎  }⏎}⏎return false;
+right Set<Integer> s = new HashSet<>();⏎for (int x : xs) {⏎  if (s.contains(goal - x)) return true;⏎  s.add(x);⏎}⏎return false;
+miss HashSet<Integer> s = new HashSet<>();⏎for (int x : xs) { s.add(x); }⏎for (int x : xs) {⏎  if (s.contains(goal - x)) { return true; }⏎}⏎return false;
+miss HashSet<Integer> s = new HashSet<>();⏎for (int x : xs) {⏎  s.add(x);⏎  if (s.contains(goal - x)) { return true; }⏎}⏎return false;
+miss HashSet<Integer> s = new HashSet<>();⏎for (int x : xs) {⏎  if (s.contains(x - goal)) { return true; }⏎  s.add(x);⏎}⏎return false;
+## pick-structure write 2
+right HashSet<String> k = new HashSet<>(Arrays.asList(known));⏎int n = 0;⏎for (String w : text) if (!k.contains(w)) n++;⏎return n;
+miss HashSet<String> k = new HashSet<>();⏎for (String w : text) { k.add(w); }⏎int n = 0;⏎for (String w : known) { if (!k.contains(w)) { n++; } }⏎return n;
+miss HashSet<String> k = new HashSet<>();⏎for (String w : known) { k.add(w); }⏎return text.length - k.size();
+form ArrayList<String> k = new ArrayList<>();⏎for (String w : known) { k.add(w); }⏎int n = 0;⏎for (String w : text) { if (!k.contains(w)) { n++; } }⏎return n;
+## pick-structure fix 1
+right Set<String> all = new HashSet<>();
+miss HashSet<Integer> all = new HashSet<>();
+## pick-structure blank 0
+right HashMap
+right Map
+miss HashSet
+miss ArrayList
+slip Hashmap
+## pick-structure blank 1
+right HashSet
+right Set
+miss ArrayList
+miss HashMap
+beyond Collection
+## catching-case write 0
+right return new int[] {1};
+right return new int[] {0, 0, 5};
+right int[] a = {3, 4}; return a;
+miss return new int[] {4, 0};
+miss return new int[] {};
+miss return {4, 7};
+miss return 4;
+miss return new int[3];
+miss return null;
+## catching-case write 1
+right return new int[] {1, 2, 0};
+miss return new int[] {1, 2, 3};
+miss return new int[] {2, 1};
+miss return new int[] {5, 1, 3};
+miss return new int[] {4};
+## catching-case write 2
+right return "abca";
+miss return "refer to";
+miss return "level";
+miss return "ab";
+miss return "a";
+miss return "";
+miss return 'that';
+miss return that;
+## catching-case write 3
+right return 3;
+right return 300;
+miss return 4;
+miss return 0;
+miss return -3;
+miss return "6";
+## catching-case blank 0
+right 7
+miss 6
+miss 8
+miss 0
+right 6 + 1
+## catching-case blank 1
+right -1
+right -7, -100
+miss 3, -4
+miss 0
+miss 5
+## catching-case fix 1
+right int best = Integer.MIN_VALUE;
+miss int best = -1;
+miss int best = xs[1];
+miss int best;
+## catching-case fix 2
+right return new int[] {1, 2, 3, 1};
+miss return new int[] {4, 7};
+miss return new int[] {7, 4, 4};
+## own-tests write 0
+right if (got == want) return;⏎System.out.println(name + ": got " + got + ", wanted " + want);
+miss System.out.println(name + ": got " + got + ", wanted " + want);
+miss if (got != want) {⏎  System.out.println(name + " got " + got + " wanted " + want);⏎}
+miss if (got != want) {⏎  System.out.println(name + ":got " + got + ",wanted " + want);⏎}
+miss if (got != want) {⏎  System.out.println("name: got " + got + ", wanted " + want);⏎}
+miss if (got != want) {⏎  System.out.println(name + ": got " + want + ", wanted " + got);⏎}
+## own-tests write 1
+right return new int[][] {{0, 0}, {3, 0}, {4, 5}, {17, 5}, {18, 7}, {40, 7}};
+right int[][] g = {{3, 0}, {4, 5}, {18, 7}};⏎return g;
+miss return new int[][] {⏎  {3, 0},⏎  {10, 5},⏎  {40, 7}⏎};
+miss return new int[][] {⏎  {4, 0},⏎  {3, 0},⏎  {18, 7}⏎};
+miss return {{3, 0}, {4, 5}, {18, 7}};
+miss return new int[] {3, 0, 4, 5, 18, 7};
+miss return new int[][] {{4, 5}, {18, 7}};
+miss return new int[][] {{3, 0}, {4, 5}, {18}};
+## own-tests write 2
+right check("from 16", Bus.fare(16), 5);
+right int f = Bus.fare(16); check("x", f, 5);
+miss check("the limit", Bus.fare(15), 5);
+miss check("the limit", Bus.fare(16), 4);
+miss check("the limit", 16, 5);
+miss check(Bus.fare(16), 5);
+miss check("the limit", fare(16), 5);
+miss Bus.fare(16);
+miss check("the limit", 5, Bus.fare(17));
+## own-tests fix 0
+right check("odd", half(5), 5 / 2);
+miss check("odd", half(5), 2.5);
+miss check("odd", half(4), 3);
+miss check("odd", half(5), 1);
+## own-tests fix 2
+right if (got.equals(want) == false) {
+right if (got.compareTo(want) != 0) {
+miss if (got.equals(want)) {
+beyond if (!Objects.equals(got, want)) {
+## own-tests blank 1
+right got != want
+right !(got == want)
+right want != got
+miss got == want
+miss got < want
+miss !got.equals(want)
+miss got =! want

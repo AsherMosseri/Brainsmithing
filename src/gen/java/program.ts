@@ -112,7 +112,7 @@ export const programOf = (p: Problem, a: Answer): Whole => whole(p.draft, filled
 export function inputs(c: Code, i: number): string {
   if (c.says) return c.says[i] ?? ''
   const names = (c.given ?? '').split(',').map((s) => s.trim().split(/\s+/).at(-1)!).filter(Boolean), values = splitArgs(c.cases?.[i] ?? '')
-  return names.map((n, k) => `${n} = ${(values[k] ?? '').replace(/^new \w+\[\] /, '').replace(/^new ArrayList<>\((?:Arrays\.asList\((.*)\))?\)$/, (_, xs?: string) => `[${xs ?? ''}]`)}`).join(', ')
+  return names.map((n, k) => `${n} = ${(values[k] ?? '').replace(/^new \w+(?:\[\])+ /, '').replace(/^new ArrayList<>\((?:Arrays\.asList\((.*)\))?\)$/, (_, xs?: string) => `[${xs ?? ''}]`)}`).join(', ')
 }
 /** The code out of sight that uses a method or a class and prints what came of it, for a screen to show once there's something to say. Not the made-up robot's. */
 export const usedBy = (c: Code): string[] => (c.run && (c.level ?? 'body') !== 'body' && !c.robot ? c.run.split('\n') : [])

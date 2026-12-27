@@ -11,6 +11,9 @@ const SWAPS: Record<string, readonly string[]> = {
   int: ['double', 'String', 'char', 'long', 'boolean', 'Integer', 'Int', ''], double: ['int', 'float', 'Double', 'String', 'long', ''], String: ['string', 'int', 'char', 'Object'], boolean: ['int', 'Boolean', 'bool'], char: ['int', 'String'],
   void: ['int', '', 'double'], static: [''], public: ['private', '', 'protected'], private: ['public', ''], final: [''], this: ['super', ''], super: ['this'], return: ['', 'break'], new: [''], break: ['', 'continue'], continue: ['break'],
   extends: ['implements'], implements: ['extends'], abstract: [''], else: [''], while: ['if'], if: ['while'], true: ['false', '1'], false: ['true', '0'], null: ['0', '""'], case: ['default'], class: ['interface'], interface: ['class'], enum: ['class'],
+  HashMap: ['Map', 'HashSet', 'Hashmap', 'ArrayList', ''], HashSet: ['Set', 'HashMap', 'ArrayList', 'List'], ArrayList: ['List', 'HashSet', 'Arraylist'], Integer: ['int', 'String', 'Double'],
+  '->': ['=>', '-', '', '=', '.'], '(': ['[', ''], ')': [']', ''], '[': ['(', ''], ']': [')', ''], '{': [''], '}': [''],
+  try: ['if', ''], catch: ['else', ''], finally: ['else', 'catch'], throw: ['throws', 'return', ''], throws: ['throw', ''], instanceof: ['=='],
 }
 
 /** One slip in the program, or null where the draw landed on nothing worth changing. `from` and `to` keep it inside the part a learner writes. */

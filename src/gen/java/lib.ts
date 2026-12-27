@@ -48,25 +48,58 @@ export const LIB: Readonly<Record<string, Sigs>> = table<Sigs>({
   },
   ArrayList: {
     own: `add(E)boolean add(int,E)void get(int)E set(int,E)E remove(int)E remove(Object)boolean size()int isEmpty()boolean clear()void contains(Object)boolean indexOf(Object)int
-      lastIndexOf(Object)int toString()String equals(Object)boolean`,
-    more: 'addAll removeAll retainAll forEach iterator sort subList toArray stream hashCode removeIf listIterator containsAll ensureCapacity trimToSize replaceAll clone parallelStream spliterator addFirst addLast getFirst getLast removeFirst removeLast reversed',
+      lastIndexOf(Object)int toString()String equals(Object)boolean addAll(Collection<E>)boolean sort(Comparator<E>)void forEach(Consumer<E>)void removeIf(Predicate<E>)boolean`,
+    more: 'removeAll retainAll iterator subList toArray stream hashCode listIterator containsAll ensureCapacity trimToSize replaceAll clone parallelStream spliterator addFirst addLast getFirst getLast removeFirst removeLast reversed',
   },
-  Arrays: { static: 'toString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean copyOf(?[],int)int[]', more: 'copyOfRange stream deepToString deepEquals hashCode deepHashCode binarySearch setAll parallelSort parallelSetAll parallelPrefix compare mismatch spliterator' },
+  HashMap: {
+    own: `put(K,V)V get(Object)V getOrDefault(Object,V)V containsKey(Object)boolean containsValue(Object)boolean remove(Object)V putIfAbsent(K,V)V size()int isEmpty()boolean clear()void
+      keySet()Set<K> values()Collection<V> toString()String equals(Object)boolean`,
+    more: 'entrySet putAll merge compute computeIfAbsent computeIfPresent replace replaceAll forEach hashCode clone newHashMap of entry copyOf ofEntries',
+  },
+  HashSet: {
+    own: 'add(E)boolean contains(Object)boolean remove(Object)boolean size()int isEmpty()boolean clear()void toString()String equals(Object)boolean addAll(Collection<E>)boolean',
+    more: 'removeAll retainAll containsAll iterator stream forEach toArray removeIf hashCode clone spliterator parallelStream newHashSet of copyOf',
+  },
+  Collection: { own: 'contains(Object)boolean size()int isEmpty()boolean toString()String', more: 'add addAll remove removeAll retainAll clear containsAll iterator stream forEach toArray removeIf equals hashCode spliterator parallelStream' },
+  Collections: { static: 'sort(List<E>)void reverse(List<E>)void max(Collection<E>)E min(Collection<E>)E', more: 'shuffle swap frequency addAll binarySearch copy disjoint emptyList emptyMap emptySet enumeration fill indexOfSubList lastIndexOfSubList list nCopies replaceAll rotate singleton singletonList singletonMap synchronizedList synchronizedMap synchronizedSet unmodifiableCollection unmodifiableList unmodifiableMap unmodifiableSet' },
+  Arrays: { static: 'toString(?[])String deepToString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean copyOf(?[],int)int[]', more: 'copyOfRange stream deepEquals hashCode deepHashCode binarySearch setAll parallelSort parallelSetAll parallelPrefix compare mismatch spliterator' },
   Object: { own: 'equals(Object)boolean toString()String', more: 'hashCode getClass notify wait notifyAll' },
   RuntimeException: { own: 'getMessage()String toString()String', more: 'printStackTrace getCause getStackTrace getLocalizedMessage initCause addSuppressed getSuppressed fillInStackTrace setStackTrace' },
 })
 
+/** What String.format stops with. */
+const FORMATS = ['IllegalFormatConversionException', 'MissingFormatArgumentException', 'MissingFormatWidthException', 'IllegalFormatPrecisionException', 'UnknownFormatConversionException', 'FormatFlagsConversionMismatchException', 'IllegalFormatFlagsException', 'DuplicateFormatFlagsException', 'IllegalFormatWidthException', 'IllegalFormatCodePointException']
+/** Exceptions that live in java.util, not java.lang: their whole names are printed. */
+export const IN_UTIL: ReadonlySet<string> = new Set(['ConcurrentModificationException', 'IllegalFormatException', ...FORMATS])
 /** Exceptions, and what each one extends. */
 export const EXCEPTIONS: Readonly<Record<string, string>> = table({
   Exception: 'Object', RuntimeException: 'Exception', IllegalArgumentException: 'RuntimeException', IllegalStateException: 'RuntimeException',
   ArithmeticException: 'RuntimeException', IndexOutOfBoundsException: 'RuntimeException', NullPointerException: 'RuntimeException', UnsupportedOperationException: 'RuntimeException', InterruptedException: 'Exception',
+  ArrayIndexOutOfBoundsException: 'IndexOutOfBoundsException', StringIndexOutOfBoundsException: 'IndexOutOfBoundsException', NumberFormatException: 'IllegalArgumentException', ClassCastException: 'RuntimeException', NegativeArraySizeException: 'RuntimeException',
+  ConcurrentModificationException: 'RuntimeException', IllegalFormatException: 'IllegalArgumentException', ...Object.fromEntries(FORMATS.map((x) => [x, 'IllegalFormatException'])),
 })
+/**
+ * Java's own interfaces with one method, each with the types it takes and that
+ * method. A lambda can stand for any of them.
+ */
+export const FACES: Readonly<Record<string, readonly [types: string, method: string]>> = table({
+  Runnable: ['', 'run()void'], BooleanSupplier: ['', 'getAsBoolean()boolean'], IntSupplier: ['', 'getAsInt()int'], DoubleSupplier: ['', 'getAsDouble()double'],
+  IntPredicate: ['', 'test(int)boolean'], DoublePredicate: ['', 'test(double)boolean'], IntConsumer: ['', 'accept(int)void'], DoubleConsumer: ['', 'accept(double)void'],
+  IntUnaryOperator: ['', 'applyAsInt(int)int'], IntBinaryOperator: ['', 'applyAsInt(int,int)int'], DoubleUnaryOperator: ['', 'applyAsDouble(double)double'], DoubleBinaryOperator: ['', 'applyAsDouble(double,double)double'],
+  Supplier: ['T', 'get()T'], Consumer: ['T', 'accept(T)void'], Predicate: ['T', 'test(T)boolean'], Function: ['T,R', 'apply(T)R'], BiFunction: ['T,U,R', 'apply(T,U)R'], BiConsumer: ['T,U', 'accept(T,U)void'], BiPredicate: ['T,U', 'test(T,U)boolean'],
+  ToIntFunction: ['T', 'applyAsInt(T)int'], ToDoubleFunction: ['T', 'applyAsDouble(T)double'], Comparator: ['T', 'compare(T,T)int'], Comparable: ['T', 'compareTo(T)int'],
+})
+/** What else those have: real, and more than this reader does. */
+export const FACES_MORE: ReadonlySet<string> = new Set('and or negate not isEqual andThen compose identity thenComparing thenComparingInt thenComparingDouble thenComparingLong comparingLong nullsFirst nullsLast'.split(' '))
+/** The kinds that hold others, and how many types each takes. */
+export const HOLDS: Readonly<Record<string, number>> = table({ ArrayList: 1, List: 1, HashSet: 1, Set: 1, Collection: 1, HashMap: 2, Map: 2 })
+
 /** Ones a method has to say it may throw. */
 export const CHECKED: ReadonlySet<string> = new Set(['Exception', 'InterruptedException'])
 
 /** Real names this reader doesn't know: using one is never counted as a mistake. */
-export const ELSEWHERE: ReadonlySet<string> = new Set(('StringBuilder StringBuffer HashMap Map HashSet Set LinkedList Scanner Random Collections Thread Runnable Comparable Comparator Iterator Iterable Number Void Byte Short BigDecimal BigInteger '
-  + 'Optional Queue Deque ArrayDeque Stack TreeMap Collection Class CharSequence Throwable Error Enum Record Objects TimeUnit Supplier Function Consumer BooleanSupplier DoubleSupplier Date Locale DecimalFormat Runtime Process LocalDate LocalTime Duration Instant IntStream Stream Collectors Entry Vector Hashtable LinkedHashMap LinkedHashSet TreeSet PriorityQueue EnumMap EnumSet StringJoiner Pattern Matcher '
+export const ELSEWHERE: ReadonlySet<string> = new Set(('StringBuilder StringBuffer LinkedList Scanner Random Thread Iterator Iterable Number Void Byte Short BigDecimal BigInteger '
+  + 'Optional Queue Deque ArrayDeque Stack TreeMap Collection Class CharSequence Throwable Error StackOverflowError OutOfMemoryError AssertionError IOException UncheckedIOException FileNotFoundException TimeoutException CloneNotSupportedException ClassNotFoundException ArrayStoreException NoSuchElementException InputMismatchException EmptyStackException DateTimeException SecurityException Enum Record Objects StrictMath TimeUnit UnaryOperator BinaryOperator IntFunction DoubleFunction LongFunction LongSupplier LongPredicate LongUnaryOperator LongBinaryOperator ToLongFunction IntToDoubleFunction DoubleToIntFunction ToIntBiFunction ToDoubleBiFunction ObjIntConsumer Callable FunctionalInterface Date Locale DecimalFormat Runtime Process LocalDate LocalTime Duration Instant IntStream Stream Collectors Entry Vector Hashtable LinkedHashMap LinkedHashSet TreeSet PriorityQueue EnumMap EnumSet StringJoiner Pattern Matcher '
   + 'Range ElapsedTime OpMode LinearOpMode DcMotor DcMotorEx DcMotorSimple Servo Gamepad Telemetry HardwareMap HardwareDevice IMU ColorSensor NormalizedColorSensor DistanceSensor TouchSensor DigitalChannel CRServo AnalogInput VoltageSensor LynxModule VisionPortal AprilTagProcessor RevHubOrientationOnRobot '
   + 'YawPitchRollAngles AngleUnit DistanceUnit Pose2D Limelight3A PIDFCoefficients MovingStatistics Line Item SerialNumber').split(' '))
 /** What else there is on System. */
@@ -86,7 +119,7 @@ const memo = new Map<string, Sig[]>()
 export function sigs(cls: string, which: 'static' | 'own'): Sig[] {
   const k = `${cls}|${which}`, got = memo.get(k)
   if (got) return got
-  const out = [...(LIB[cls]?.[which] ?? '').matchAll(/(\w+)\(([^)]*)\)([\w[\]]+)/g)].map(([, name, ps, ret]) => ({ name, params: ps ? ps.split(',') : [], ret, key: `${cls}.${name}(${ps})` }))
+  const out = [...(LIB[cls]?.[which] ?? '').matchAll(/(\w+)\(([^)]*)\)([\w[\]<>,]+)/g)].map(([, name, ps, ret]) => ({ name, params: ps ? ps.split(',') : [], ret, key: `${cls}.${name}(${ps})` }))
   memo.set(k, out)
   return out
 }

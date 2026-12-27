@@ -3,7 +3,7 @@
 // comes to the same as the key on every input there could be.
 
 import { describe, expect, it } from 'vitest'
-import { kindsOf, problem, SKILLS } from '../src/gen/java/index.ts'
+import { kindsOf, problem, EVERY } from '../src/gen/java/index.ts'
 import { judge } from '../src/gen/java/judge.ts'
 import { keyAnswer } from '../src/gen/java/program.ts'
 import { read } from '../src/gen/java/read.ts'
@@ -32,12 +32,12 @@ describe('a sign turned the wrong way', () => {
     // Nor are there fewer people, or shots, than none: <= 0 is as good a guard as == 0. And half a turn is as far one way as the other.
     const wrong = taken.filter((f) => !/\.(milli)?seconds\(\)|\((people|shots) <= 0\)|if \(error (>=|<=) -?180\)/.test(f.text) && !same(f))
     expect(wrong.map((f) => `${f.name}: ${f.text}`)).toEqual([])
-    // And the ones let through are few, and known: a loop halving down to 1, a counter that reaches its number one at a time, a power set to what it is, a clock or a count of ticks read once a loop.
-    expect([...new Set(taken.map((f) => `${f.name.replace(/ \d+$/, '')}`))].sort()).toEqual(['cs.java.array-loop write', 'cs.java.auto-states fix', 'cs.java.auto-states write', 'cs.java.break write', 'cs.java.distance fix', 'cs.java.distance write', 'cs.java.encoder fix', 'cs.java.encoder write', 'cs.java.heading fix', 'cs.java.heading write', 'cs.java.if write', 'cs.java.logic fix', 'cs.java.proportional write', 'cs.java.quiet-wrong write', 'cs.java.run-to-position fix', 'cs.java.run-to-position write', 'cs.java.safe-lift blank', 'cs.java.safe-lift fix', 'cs.java.safe-lift write', 'cs.java.scale-powers blank', 'cs.java.scale-powers fix', 'cs.java.scale-powers write', 'cs.java.timer blank', 'cs.java.timer fix', 'cs.java.timer write', 'cs.java.trace blank', 'cs.java.trace fix', 'cs.java.trace write', 'cs.java.while write', 'cs.java.whole-best write', 'cs.java.whole-count write', 'cs.java.whole-decide write', 'cs.java.whole-text write'])
+    // And the ones let through are few, and known: a loop halving down to 1, a counter that reaches its number one at a time, a power set to what it is, a clock or a count of ticks read once a loop, a tie in a sort or a best-so-far, a case that two steps both cover.
+    expect([...new Set(taken.map((f) => `${f.name.replace(/ \d+$/, '')}`))].sort()).toEqual(['cs.java.array-loop write', 'cs.java.auto-states fix', 'cs.java.auto-states write', 'cs.java.break write', 'cs.java.check-input write', 'cs.java.distance fix', 'cs.java.distance write', 'cs.java.encoder fix', 'cs.java.encoder write', 'cs.java.grid-lines write', 'cs.java.grid-loop write', 'cs.java.grid-neighbors blank', 'cs.java.grid-neighbors fix', 'cs.java.grid-neighbors write', 'cs.java.halves fix', 'cs.java.halves write', 'cs.java.heading fix', 'cs.java.heading write', 'cs.java.if write', 'cs.java.lambda write', 'cs.java.logic fix', 'cs.java.nested-cost write', 'cs.java.proportional write', 'cs.java.quiet-wrong write', 'cs.java.recursion blank', 'cs.java.recursion fix', 'cs.java.recursion write', 'cs.java.recursion-or-loop write', 'cs.java.recursion-trace write', 'cs.java.run-to-position fix', 'cs.java.run-to-position write', 'cs.java.safe-lift blank', 'cs.java.safe-lift fix', 'cs.java.safe-lift write', 'cs.java.scale-powers blank', 'cs.java.scale-powers fix', 'cs.java.scale-powers write', 'cs.java.set fix', 'cs.java.sort write', 'cs.java.sort-by-hand fix', 'cs.java.sort-by-hand write', 'cs.java.throw write', 'cs.java.timer blank', 'cs.java.timer fix', 'cs.java.timer write', 'cs.java.trace blank', 'cs.java.trace fix', 'cs.java.trace write', 'cs.java.wait-until blank', 'cs.java.wait-until fix', 'cs.java.wait-until write', 'cs.java.while write', 'cs.java.whole-best write', 'cs.java.whole-count write', 'cs.java.whole-decide write', 'cs.java.whole-text write'])
   }, 120_000)
   it('and == in place of equals is never right either', () => {
     let tried = 0
-    for (const s of SKILLS) for (const kind of kindsOf(s)) for (let i = 0; i < 24; i++) {
+    for (const s of EVERY) for (const kind of kindsOf(s)) for (let i = 0; i < 24; i++) {
       if (kind === 'says') continue
       const p = problem(s.id, kind, i), swap = (x: string) => x.replace(/(!?)(\w+)\.equals\(("[^"]*"|\w+)\)/, (_, not: string, a: string, b: string) => `${a} ${not ? '!=' : '=='} ${b}`)
       const key = keyAnswer(p), a = p.bug ? { typed: [], edit: { line: p.bug.line, text: swap(p.bug.right) } } : { ...key, typed: p.key.map(swap) }

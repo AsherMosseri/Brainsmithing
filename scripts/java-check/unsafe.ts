@@ -3,7 +3,7 @@
 // target or a power. On a real robot each could break something or hurt a hand,
 // so none may pass, wherever the learner is the one who types it.
 
-import { kindsOf, problem, SKILLS } from '../../src/gen/java/index.ts'
+import { kindsOf, problem, EVERY } from '../../src/gen/java/index.ts'
 import { keyAnswer, type Answer, type Problem } from '../../src/gen/java/program.ts'
 
 export interface Unsafe { p: Problem; a: Answer; text: string; name: string; without: string }
@@ -30,7 +30,7 @@ function without(code: string): [string, string][] {
 /** What each of them is, for so many seeds. */
 export function unsafe(seeds: number, from = 0): Unsafe[] {
   const out: Unsafe[] = []
-  for (const s of SKILLS) for (const kind of kindsOf(s)) for (let i = from; i < from + seeds; i++) {
+  for (const s of EVERY) for (const kind of kindsOf(s)) for (let i = from; i < from + seeds; i++) {
     if (kind === 'says') continue
     const p = problem(s.id, kind, i), key = keyAnswer(p), name = `${s.id.slice(8)} ${kind} ${i}`
     if (!p.draft.robot) continue

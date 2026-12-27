@@ -3,7 +3,12 @@
 // call means, and what stops a program. Each is one method's body, or whole
 // classes ending in one.
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Prog } from './truth.ts'
+
+/** What units 17 to 24 brought: grids, maps and sets, sorting, try and catch, lambdas. One program after another, with --- between them; some are ones Java turns down. */
+export const later = (): Prog[] => readFileSync(join(import.meta.dirname, 'later.txt'), 'utf8').trimEnd().split('\n---\n').map((s, i) => ({ src: /(^|\n)class Main /.test(s) ? s : `class Main { static void case0() {\n${s.replace(/; (?=[A-Zifwdt])/g, ';\n')}\n} }`, robot: s.includes('Sim.'), cases: 1, from: `later ${i}` }))
 
 const BODIES: readonly string[] = [
   'int a = 2147483647; a++; System.out.println(a); a = a - 1; System.out.println(a * 2); System.out.println(Integer.MIN_VALUE / -1); System.out.println(Math.abs(Integer.MIN_VALUE)); System.out.println(-7 / 2 + " " + -7 % 2 + " " + 7 % -2);',
@@ -78,6 +83,7 @@ function numbers(next: () => number): string {
 export function corpus(next: () => number): Prog[] {
   return [
     ...BODIES.map((b, i) => ({ src: `class Main { static void case0() {\n${b.replace(/; (?=[A-Zifwdt])/g, ';\n')}\n} }`, robot: false, cases: 1, from: `body ${i}` })),
+    ...later(),
     ...PROGRAMS.map((p, i) => ({ src: p.replace('static void go()', 'static void case0()').replace(/([;{}]) (?=[A-Za-z@}])/g, '$1\n'), robot: p.includes('Sim.'), cases: 1, from: `program ${i}` })),
     ...Array.from({ length: 8 }, (_, i) => ({ src: `class Main { static void case0() {\n${numbers(next)}\n} }`, robot: false, cases: 1, from: `numbers ${i}` })),
   ]

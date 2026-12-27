@@ -1,0 +1,357 @@
+HashMap<String, Integer> m = new HashMap<>();
+m.put("red", 3); m.put("blue", 5); m.put("red", 4);
+System.out.println(m + " " + m.size() + " " + m.get("red") + " " + m.get("green") + " " + m.getOrDefault("green", 0));
+System.out.println(m.containsKey("blue") + " " + m.containsValue(4) + " " + m.remove("blue") + " " + m.remove("blue") + " " + m);
+System.out.println(m.put("a", 1) + " " + m.put("a", 2) + " " + m.putIfAbsent("a", 9) + " " + m.putIfAbsent("b", 9));
+int n = m.get("green");
+---
+Map<Character, Integer> m = new HashMap<>();
+String text = "the quick brown fox jumps over the lazy dog THE QUICK 0123456789 !?.,;";
+for (int i = 0; i < text.length(); i++) { char c = text.charAt(i); m.put(c, m.getOrDefault(c, 0) + 1); }
+System.out.println(m); System.out.println(m.size()); for (char k : m.keySet()) System.out.print(k); System.out.println(); int sum = 0; for (int v : m.values()) sum += v; System.out.println(sum);
+System.out.println(m.keySet()); System.out.println(m.values());
+---
+String[] words = {"arm", "claw", "lift", "intake", "roller", "gear", "belt", "motor", "servo", "wheel", "sensor", "battery", "hub", "wire", "bolt", "nut", "plate", "axle", "chain", "spring", "camera", "light", "Aa", "BB", "AaAa", "BBBB", "AaBB", "BBAa", "", "x"};
+HashSet<String> s = new HashSet<>(); HashMap<String, Integer> m = new HashMap<>();
+for (int i = 0; i < words.length; i++) { s.add(words[i]); m.put(words[i], i); System.out.println(s + " " + m); if (i % 7 == 3) { s.remove(words[i - 2]); m.remove(words[i - 1]); } }
+Set<String> t = new HashSet<>(s); t.add("BB"); System.out.println(t + " " + t.equals(s) + " " + t.contains("hub") + t.size()); Map<String, Integer> k = new HashMap<>(m); System.out.println(k); System.out.println(k.equals(m)); List<String> l = new ArrayList<>(m.keySet()); Collections.sort(l); System.out.println(l); System.out.println(new ArrayList<>(m.values()));
+---
+HashSet<Integer> s = new HashSet<>(Arrays.asList(5, 100, 17, 33, 1, 0, -4, 70000, 1, 5)); System.out.println(s + " " + s.size()); System.out.println(s.add(5) + " " + s.add(6) + " " + s.remove(100) + " " + s.remove(100) + s.contains(17)); int t = 0; for (int x : s) t = t * 3 + x; System.out.println(t); s.clear(); System.out.println(s.isEmpty() + "" + s);
+---
+HashMap<Integer, String> m = new HashMap<>(); for (int i = 0; i < 40; i++) m.put(i * 37 % 101 - 20, "v" + i); System.out.println(m); HashMap<Double, Boolean> d = new HashMap<>(); d.put(0.5, true); d.put(2.0, false); d.put(-1.25, true); d.put(1e9, false); System.out.println(d + " " + d.get(2.0)); HashMap<Long, Integer> l = new HashMap<>(); l.put(3L, 1); l.put(-1L, 2); l.put(5000000000L, 3); System.out.println(l + " " + l.get(3L)); HashMap<Boolean, Integer> b = new HashMap<>(); b.put(true, 1); b.put(false, 2); System.out.println(b);
+---
+HashMap<String, ArrayList<Integer>> m = new HashMap<>(); m.put("a", new ArrayList<>()); m.get("a").add(4); if (!m.containsKey("b")) m.put("b", new ArrayList<Integer>()); m.get("b").add(5); m.get("b").add(6); System.out.println(m); for (String k : m.keySet()) System.out.println(k + m.get(k).size()); System.out.println(m.get("c").size());
+---
+HashMap<String, Integer> m = new HashMap<>(); m.put("a", 1); m.put("b", 2); m.put("c", 3); for (String k : m.keySet()) { System.out.println(k); if (k.equals("a")) m.remove("a"); }
+---
+HashMap<String, Integer> m = new HashMap<>(); m.put("a", 1); m.put("b", 2); for (String k : m.keySet()) { System.out.println(k); if (k.equals("b")) m.remove("a"); } System.out.println(m); Set<String> ks = m.keySet(); m.put("z", 3); System.out.println(ks); ks.remove("z"); System.out.println(m); ks.add("q");
+---
+HashMap<String, Integer> m = new HashMap<>(); m.put(null, 4); m.put("x", null); System.out.println(m + " " + m.get(null) + m.containsKey("x") + m.get("x")); HashSet<String> s = new HashSet<>(); s.add(null); System.out.println(s.contains(null) + "" + s);
+---
+HashMap<String, int> m = new HashMap<>();
+---
+HashMap<String> m = new HashMap<>();
+---
+HashMap<String, Integer> m = new HashMap<>(); m.put("a", "b");
+---
+HashMap<String, Integer> m = new HashMap<>(); m.put(1, 2);
+---
+HashMap<String, Integer> m = new HashMap<>(); String s = m.get("a");
+---
+HashMap<String, Integer> m = new HashMap<>(); m.add("a", 1);
+---
+HashMap<String, Integer> m = new HashMap<>(); for (String s : m) { }
+---
+Map<String, Integer> m = new Map<>();
+---
+Map<String, Integer> m = new HashMap<String, Double>();
+---
+Map<String, Integer> m = new HashSet<>();
+---
+HashMap<String, Integer> m = new HashMap<>(); m["a"] = 3;
+---
+HashMap<String, Integer> m = new HashMap<>(); m.put("a"); 
+---
+HashMap<String, Integer> m = new HashMap<>(); HashMap<String, Integer> k = m; k.put("a", 1); System.out.println(m.get("a") + 1); m.put("a", m.get("a") + 1); System.out.println(k); int x = m.get("a"); double d = m.get("a"); System.out.println(x + d); if (m.get("a") == 2) System.out.println("two");
+---
+HashSet<String> s = new HashSet<>(); s.add("a"); s.get(0);
+---
+List<Integer> xs = new HashSet<>();
+---
+Collection<Integer> c = new ArrayList<>(Arrays.asList(1, 2)); System.out.println(c.size() + " " + c.contains(2) + c); for (int x : c) System.out.println(x); Collection<Integer> d = new HashSet<>(c); System.out.println(d);
+---
+ArrayList<Integer> xs = new ArrayList<>(Arrays.asList(5, 3, 9, 1)); Collections.sort(xs); System.out.println(xs + " " + Collections.max(xs) + Collections.min(xs)); Collections.reverse(xs); System.out.println(xs); Collections.sort(xs, Collections.reverseOrder()); xs.sort(Comparator.naturalOrder()); System.out.println(xs); xs.sort(Comparator.reverseOrder()); System.out.println(xs); xs.addAll(Arrays.asList(7, 8)); xs.removeIf(x -> x > 7); System.out.println(xs); xs.forEach(x -> System.out.print(x + ";"));
+---
+ArrayList<Integer> xs = new ArrayList<>(); System.out.println(Collections.max(xs));
+---
+int[] xs = {3, 1, 2}; Collections.sort(xs);
+---
+int[] xs = {3, 1, 2}; Arrays.sort(xs, (a, b) -> b - a);
+---
+Integer[] xs = {3, 1, 2}; Arrays.sort(xs, (a, b) -> b - a); System.out.println(Arrays.toString(xs)); Arrays.sort(xs); System.out.println(Arrays.toString(xs)); String[] s = {"bb", "a", "ccc"}; Arrays.sort(s, Comparator.comparingInt(x -> -x.length())); System.out.println(Arrays.toString(s)); Arrays.sort(s, Collections.reverseOrder()); System.out.println(Arrays.toString(s));
+---
+int[][] g = new int[2][3]; g[1][2] = 5; int[] row = g[0]; row[0] = 7; System.out.println(Arrays.deepToString(g)); int[][] h = {{1, 2}, {3}, {}}; System.out.println(h.length + " " + h[1].length + h[2].length + Arrays.deepToString(h)); for (int[] r : h) { for (int x : r) System.out.print(x); System.out.println(); } g[0] = new int[] {9}; System.out.println(Arrays.toString(g[0])); char[][] c = {{'a', '.'}, {'#', 'b'}}; System.out.println(Arrays.deepToString(c) + c[1][0]); String[][] s = new String[2][2]; System.out.println(Arrays.deepToString(s)); System.out.println(g[2][0]);
+---
+int[] a = {1}; System.out.println(Arrays.deepToString(a));
+---
+int[][] g = new int[2][]; System.out.println(g[0] == null); g[0][0] = 1;
+---
+int[][] g = {{1, 2}, {3, 4}}; System.out.println(g[1, 0]);
+---
+int[][] g = new int[2, 3];
+---
+int[][] g = {{1, 2}, {3, 4}}; int x = g[1]; 
+---
+int[][] g = {{1, 2}, {3, 4}}; for (int x : g) { }
+---
+int[][] g = {{1, 2}, {3, 4}}; System.out.println(g[0][2]);
+---
+boolean[][] seen = new boolean[3][3]; seen[1][1] = true; int n = 0; for (boolean[] r : seen) for (boolean b : r) if (b) n++; System.out.println(n); double[][] d = {{1, 2.5}, {3}}; System.out.println(Arrays.deepToString(d) + d[0][0]);
+---
+try { int x = Integer.parseInt("12a"); System.out.println(x); } catch (NumberFormatException e) { System.out.println("no: " + e.getMessage()); } System.out.println("on");
+---
+try { int[] a = new int[2]; a[2] = 1; } catch (ArrayIndexOutOfBoundsException e) { System.out.println(e.getMessage() + "|" + e); } try { "ab".substring(3); } catch (Exception e) { System.out.println("sub"); } try { "ab".charAt(3); } catch (IndexOutOfBoundsException e) { System.out.println("char"); } try { new ArrayList<Integer>().get(0); } catch (IndexOutOfBoundsException e) { System.out.println(e); } try { System.out.println(1 / 0); } catch (ArithmeticException e) { System.out.println(e); } try { Double.parseDouble("x1"); } catch (IllegalArgumentException e) { System.out.println(e); } try { Double.parseDouble(""); } catch (NumberFormatException e) { System.out.println(e.getMessage()); } try { Integer.parseInt(""); } catch (NumberFormatException e) { System.out.println(e.getMessage()); }
+---
+String s = null; try { System.out.println(s.length()); } catch (NullPointerException e) { System.out.println("null"); } finally { System.out.println("last"); } Object o = "a"; try { Integer i = (Integer) o; } catch (ClassCastException e) { System.out.println("cast"); } try { int[] a = new int[-2]; } catch (NegativeArraySizeException e) { System.out.println(e); }
+---
+try { String.format("%d", 2.5); } catch (IllegalArgumentException e) { System.out.println("fmt " + e.getMessage()); } try { throw new IllegalStateException("a"); } catch (IllegalArgumentException e) { System.out.println("no"); }
+---
+int x; try { x = Integer.parseInt("5"); } catch (NumberFormatException e) { x = 0; } System.out.println(x);
+---
+int x; try { x = Integer.parseInt("5"); } catch (NumberFormatException e) { } System.out.println(x);
+---
+int x = 1; try { x = 2; x = Integer.parseInt("q"); x = 3; } catch (Exception e) { x = x * 10; } finally { x++; } System.out.println(x);
+---
+try { System.out.println("a"); } catch (InterruptedException e) { }
+---
+try { System.out.println("a"); } catch (Exception e) { } catch (NumberFormatException e) { }
+---
+try { throw new Exception("boom"); } catch (NumberFormatException e) { System.out.println(1); } catch (Exception e) { System.out.println(e.getMessage()); }
+---
+try { throw new Exception("boom"); } catch (NumberFormatException e) { System.out.println(1); }
+---
+try { throw new RuntimeException("r"); } catch (IllegalStateException | IllegalArgumentException e) { System.out.println(1); } finally { System.out.println("f"); }
+---
+try { throw new NumberFormatException("r"); } catch (IllegalStateException | IllegalArgumentException e) { System.out.println(e.getMessage() + e); }
+---
+try { throw new NumberFormatException("r"); } catch (NumberFormatException | IllegalArgumentException e) { System.out.println(e.getMessage() + e); }
+---
+try { int a = 1; } System.out.println();
+---
+try { int a = 1; } catch (Exception) { }
+---
+try { int a = 1; } catch (Exception e) { int e = 2; }
+---
+int e = 1; try { int a = 1; } catch (Exception e) { }
+---
+try { int a = 1; } catch (Exception e) { } System.out.println(a);
+---
+try { int a = 1; } catch (String e) { }
+---
+try int a = 1; catch (Exception e) { }
+---
+catch (Exception e) { }
+---
+for (int i = 0; i < 4; i++) { try { if (i == 1) continue; if (i == 3) break; System.out.println(i); } finally { System.out.println("f" + i); } }
+---
+ArrayList<Integer> xs = new ArrayList<>(Arrays.asList(1, 2, 3)); try { for (int x : xs) xs.remove(0); } catch (ConcurrentModificationException e) { System.out.println(e); } final int y; try { y = 3; System.out.println(y); } finally { System.out.println("z"); } System.out.println(y);
+---
+final int y; try { y = 3; } catch (Exception e) { y = 4; }
+---
+Runnable r = () -> System.out.println("hi"); r.run(); r.run(); Runnable q = () -> { int x = 2; System.out.println(x); }; q.run(); BooleanSupplier b = () -> 3 > 2; System.out.println(b.getAsBoolean()); DoubleSupplier d = () -> 3; System.out.println(d.getAsDouble()); IntPredicate p = n -> n % 2 == 0; System.out.println(p.test(4)); IntBinaryOperator f = (a, c) -> a * c; System.out.println(f.applyAsInt(3, 4)); IntUnaryOperator g = (int z) -> { return z + 1; }; System.out.println(g.applyAsInt(1));
+---
+Function<Integer, Integer> f = n -> n + 1; System.out.println(f.apply(3)); Predicate<String> p = s -> s.isEmpty(); System.out.println(p.test("")); Supplier<String> s = () -> "a" + 1; System.out.println(s.get()); Consumer<String> c = x -> System.out.println(x); c.accept("q"); BiFunction<Integer, String, String> b = (n, t) -> t + n; System.out.println(b.apply(2, "z")); Function<String, Integer> len = t -> t.length(); int k = len.apply("abc"); System.out.println(k);
+---
+int n = 3; Runnable r = () -> System.out.println(n); r.run(); int m = 4; m = 5; Runnable q = () -> System.out.println(m);
+---
+int n = 3; Runnable r = () -> n++;
+---
+int n = 3; Runnable r = () -> { n = 4; };
+---
+int n = 3; Runnable r = () -> System.out.println(n); n++;
+---
+int n; n = 3; Runnable r = () -> System.out.println(n); r.run();
+---
+int n; if (2 > 1) { n = 3; } else { n = 4; } Runnable r = () -> System.out.println(n); r.run();
+---
+int n; Runnable r = () -> System.out.println(n);
+---
+int n; n = 3; n = 4; Runnable r = () -> System.out.println(n);
+---
+int n; Runnable r = () -> { n = 1; };
+---
+for (int i = 0; i < 3; i++) { Runnable r = () -> System.out.println(i); }
+---
+for (int x : new int[] {1, 2}) { Runnable r = () -> System.out.println(x); r.run(); } for (int i = 0; i < 3; i++) { int k = i; Runnable r = () -> System.out.println(k); r.run(); }
+---
+int[] n = {0}; Runnable r = () -> n[0]++; r.run(); r.run(); System.out.println(n[0]); ArrayList<Integer> xs = new ArrayList<>(); Runnable q = () -> xs.add(4); q.run(); System.out.println(xs);
+---
+int x = 1; IntPredicate p = x -> x > 2;
+---
+Runnable r = () -> 5;
+---
+Runnable r = () -> { return 5; };
+---
+BooleanSupplier b = () -> { };
+---
+BooleanSupplier b = () -> { if (2 > 1) return true; };
+---
+BooleanSupplier b = () -> { return; };
+---
+BooleanSupplier b = () -> System.out.println();
+---
+BooleanSupplier b = () -> 1;
+---
+IntPredicate p = () -> true;
+---
+IntPredicate p = (a, b) -> true;
+---
+IntPredicate p = (String a) -> true;
+---
+Object o = () -> 1;
+---
+int n = () -> 1;
+---
+String s = "a" + (() -> 1);
+---
+System.out.println(() -> 1);
+---
+Runnable r = () -> { throw new IllegalStateException("x"); }; BooleanSupplier b = () -> { throw new IllegalStateException("y"); }; try { b.getAsBoolean(); } catch (IllegalStateException e) { System.out.println(e.getMessage()); } r.run();
+---
+Runnable r = () -> { throw new Exception("x"); };
+---
+try { Runnable r = () -> { throw new Exception("x"); }; } catch (Exception e) { }
+---
+Runnable r = null; r.run();
+---
+boolean fast = true; Runnable r = fast ? () -> System.out.println("f") : () -> System.out.println("s"); r.run(); ArrayList<Runnable> all = new ArrayList<>(); all.add(r); all.add(() -> System.out.println("c")); for (Runnable x : all) x.run(); Runnable[] two = {r, () -> { }}; two[0].run(); Object o = (Runnable) () -> System.out.println("d"); ((Runnable) o).run(); System.out.println(o instanceof Runnable); HashMap<String, Runnable> m = new HashMap<>(); m.put("a", () -> System.out.println("from a map")); m.get("a").run();
+---
+ArrayList<String> xs = new ArrayList<>(Arrays.asList("pear", "fig", "apple", "kiwi", "date")); xs.sort((a, b) -> a.length() - b.length()); System.out.println(xs); xs.sort((a, b) -> Integer.compare(b.length(), a.length())); System.out.println(xs); xs.sort(Comparator.comparing(s -> s.charAt(1))); System.out.println(xs); xs.sort(Comparator.comparing((String s) -> s.length()).thenComparing(Comparator.naturalOrder())); System.out.println(xs); xs.sort(Comparator.comparingInt((String s) -> s.length()).reversed()); System.out.println(xs); xs.sort(null); System.out.println(xs); xs.sort((a, b) -> { System.out.print(a + b + " "); return a.compareTo(b); });
+---
+ArrayList<String> xs = new ArrayList<>(Arrays.asList("pear", "fig")); xs.sort(Comparator.comparingInt(s -> s.length()).reversed());
+---
+ArrayList<String> xs = new ArrayList<>(Arrays.asList("pear", "fig")); xs.sort();
+---
+ArrayList<String> xs = new ArrayList<>(Arrays.asList("pear", "fig")); xs.sort((a, b) -> a.length() < b.length());
+---
+ArrayList<String> xs = new ArrayList<>(Arrays.asList("pear", "fig")); xs.sort(a -> a.length());
+---
+ArrayList<Integer> xs = new ArrayList<>(); for (int i = 0; i < 25; i++) xs.add(i * 7 % 11); ArrayList<Integer> ys = new ArrayList<>(xs); xs.sort((a, b) -> a > b ? 1 : 0); System.out.println(xs); ys.sort((a, b) -> a < b ? -1 : 1); System.out.println(ys); ys.sort((a, b) -> 1); System.out.println(ys); ys.sort((a, b) -> -1); System.out.println(ys); ys.sort((a, b) -> a - 5); System.out.println(ys);
+---
+ArrayList<Integer> xs = new ArrayList<>(Arrays.asList(1, 2, 3)); xs.forEach(x -> xs.remove(0));
+---
+Comparator<String> byLength = (a, b) -> a.length() - b.length(); System.out.println(byLength.compare("a", "bbb")); Comparator<String> back = byLength.reversed(); System.out.println(back.compare("a", "bbb")); ArrayList<String> xs = new ArrayList<>(Arrays.asList("bb", "aa", "c")); Collections.sort(xs, byLength.thenComparing((a, b) -> a.compareTo(b))); System.out.println(xs); xs.sort(byLength.thenComparing(s -> s.charAt(0)).reversed()); System.out.println(xs);
+---
+power -> 83;
+---
+int power = 3; power -> power + 1;
+---
+Function<Integer> f = n -> n;
+---
+Predicate<int> f = n -> true;
+---
+Runnable<String> f = () -> { };
+---
+Runnable r = new Runnable();
+---
+Runnable r = () -> System.out.println("a")
+---
+Runnable r = -> System.out.println("a");
+---
+IntBinaryOperator f = a, b -> a + b;
+---
+IntBinaryOperator f = (int a, b) -> a + b;
+---
+interface Check { boolean ok(int n); }
+class Main { static int count(int[] xs, Check c) { int k = 0; for (int x : xs) { if (c.ok(x)) { k++; } } return k; }
+static void case0() { int lim = 4; System.out.println(count(new int[] {3, 5, 7}, n -> n > lim)); Check even = n -> n % 2 == 0; System.out.println(count(new int[] {2, 3}, even)); System.out.println(even.ok(3)); } }
+---
+interface Two { void a(); void b(); }
+class Main { static void case0() { Two t = () -> { }; } }
+---
+interface None { }
+class Main { static void case0() { None t = () -> { }; } }
+---
+abstract class Job { abstract void go(); }
+class Main { static void case0() { Job t = () -> { }; } }
+---
+class Lap implements Comparable<Lap> { final int t; final String who; Lap(int t, String who) { this.t = t; this.who = who; } public int compareTo(Lap o) { return Integer.compare(t, o.t); } public String toString() { return who + t; } }
+class Main { static void case0() { List<Lap> xs = new ArrayList<>(); xs.add(new Lap(5, "b")); xs.add(new Lap(3, "c")); xs.add(new Lap(5, "a")); Collections.sort(xs); System.out.println(xs + " " + Collections.max(xs)); xs.sort(Comparator.comparing(l -> l.who)); System.out.println(xs); xs.sort(Comparator.comparingInt((Lap l) -> l.t).thenComparing(l -> l.who)); System.out.println(xs); xs.sort((a, b) -> b.compareTo(a)); System.out.println(xs); Lap[] arr = {xs.get(2), xs.get(0)}; Arrays.sort(arr); System.out.println(Arrays.toString(arr)); xs.sort(Comparator.comparingDouble(l -> l.t / 2.0)); System.out.println(xs); xs.sort(Comparator.reverseOrder()); System.out.println(xs); } }
+---
+class Lap { int t; }
+class Main { static void case0() { List<Lap> xs = new ArrayList<>(); Collections.sort(xs); } }
+---
+class ByLen implements Comparator<String> { public int compare(String a, String b) { return a.length() - b.length(); } }
+class Hello implements Runnable { int n; public void run() { n++; System.out.println("run " + n); } }
+class Main { static void twice(Runnable r) { r.run(); r.run(); } static void case0() { List<String> xs = new ArrayList<>(Arrays.asList("ccc", "a", "bb")); xs.sort(new ByLen()); System.out.println(xs); xs.sort(new ByLen().reversed()); System.out.println(xs); Collections.sort(xs, new ByLen()); System.out.println(xs); Hello h = new Hello(); twice(h); twice(() -> h.run()); System.out.println(h.n); } }
+---
+class Hello implements Runnable { void run() { } }
+class Main { static void case0() { } }
+---
+class Hello implements Runnable { }
+class Main { static void case0() { } }
+---
+class Main { int n = 2; Runnable up = () -> n++; IntPredicate over = x -> { if (x > n) { return true; } return false; }; static final Runnable HI = () -> System.out.println("HI");
+static void case0() { Main m = new Main(); m.up.run(); m.up.run(); System.out.println(m.n + " " + m.over.test(5) + m.over.test(4)); HI.run(); m.go(); } void go() { Runnable r = () -> { this.n += 10; System.out.println(n); }; r.run(); } }
+---
+class Main { IntPredicate over = x -> { if (x > 2) { return true; } };
+static void case0() { } }
+---
+class Main { static int f(int n) { if (n == 0) { return 0; } return n + f(n - 1); } static int g(int n) { return n + g(n - 1); } static boolean pal(String s) { if (s.length() < 2) return true; return s.charAt(0) == s.charAt(s.length() - 1) && pal(s.substring(1, s.length() - 1)); } static int gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); } static void down(int n) { if (n == 0) { return; } System.out.print(n); down(n - 1); System.out.print(n); }
+static void case0() { System.out.println(f(200) + " " + pal("racecar") + pal("ab") + gcd(48, 36)); down(4); } }
+---
+class Main { static int f(String s) { try { return Integer.parseInt(s); } catch (NumberFormatException e) { return -1; } finally { System.out.println("f " + s); } } static int g() { int x = 1; try { return x; } finally { x = 5; } } static int h() { while (true) { try { return f("x"); } finally { System.out.println("h"); } } } static int k() { try { throw new RuntimeException("a"); } finally { return 9; } }
+static void case0() { System.out.println(f("4") + f("q") + g() + h() + k()); } }
+---
+class Main { static int f(String s) { try { return Integer.parseInt(s); } catch (NumberFormatException e) { System.out.println("bad"); } }
+static void case0() { f("a"); } }
+---
+class Main { static void slow() throws InterruptedException { System.out.println("s"); } static void a() { try { slow(); } catch (InterruptedException e) { System.out.println("no"); } } static void b() throws Exception { try { slow(); } catch (Exception e) { throw e; } } static void c() throws InterruptedException { try { slow(); } catch (Exception e) { throw e; } } static void d() { try { a(); } catch (Exception e) { throw e; } } static void e() { try { a(); } catch (RuntimeException e) { throw new IllegalStateException("e: " + e.getMessage()); } }
+static void case0() throws Exception { a(); b(); c(); d(); e(); } }
+---
+class Main { static void slow() throws InterruptedException { } static void c() { try { slow(); } catch (Exception e) { throw e; } }
+static void case0() { } }
+---
+class Main { static void slow() throws InterruptedException { } static void c() { try { slow(); } catch (RuntimeException e) { } }
+static void case0() { } }
+---
+class Main { static void slow() throws InterruptedException { } static void c() { Runnable r = () -> slow(); }
+static void case0() { } }
+---
+class Main { static void check(double p) { if (p < -1 || p > 1) { throw new IllegalArgumentException("power is " + p + ", and it goes from -1 to 1"); } System.out.println("ok " + p); } static int depth(int n) { if (n == 0) throw new IllegalStateException("bottom"); return depth(n - 1) + 1; }
+static void case0() { for (double p : new double[] {0.5, 2, -1}) { try { check(p); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); } } for (int i = 0; i < 50; i++) { try { depth(100); } catch (IllegalStateException e) { if (i == 49) System.out.println(e.getMessage()); } } check(3); } }
+---
+class Main { static int f() { try { return 1; } catch (RuntimeException e) { throw new IllegalStateException("x"); } } static int g(boolean b) { try { if (b) { throw new IllegalArgumentException(); } } catch (IllegalArgumentException e) { return 2; } return 3; } static void n() { try { return; } finally { System.out.println("n"); } }
+static void case0() { System.out.println(f() + g(true) + g(false)); n(); try { throw new IllegalArgumentException(); } catch (IllegalArgumentException e) { System.out.println(e.getMessage() + " " + e); } } }
+---
+class Main { static void f() { try { return; } catch (RuntimeException e) { return; } System.out.println(); }
+static void case0() { } }
+---
+enum State { UP, DOWN, HOLD }
+class Main { static void case0() { HashMap<State, Integer> m = new HashMap<>(); m.put(State.UP, 3); m.put(State.DOWN, 4); System.out.println(m.get(State.UP) + " " + m.size() + m.containsKey(State.HOLD)); HashSet<State> s = new HashSet<>(); s.add(State.UP); System.out.println(s + " " + s.contains(State.UP)); List<State> l = new ArrayList<>(Arrays.asList(State.HOLD, State.UP)); Collections.sort(l); System.out.println(l); } }
+---
+class P { int x; P(int x) { this.x = x; } public boolean equals(Object o) { return o instanceof P && ((P) o).x == x; } }
+class Main { static void case0() { HashSet<P> s = new HashSet<>(); P p = new P(1); s.add(p); s.add(p); System.out.println(s.size() + " " + s.contains(p)); HashMap<P, String> m = new HashMap<>(); m.put(p, "a"); System.out.println(m.get(p)); ArrayList<P> l = new ArrayList<>(); l.add(p); System.out.println(l.contains(new P(1))); } }
+---
+class Main { static int apply(IntUnaryOperator f, int n) { return f.applyAsInt(f.applyAsInt(n)); } static IntUnaryOperator adder(int k) { return n -> n + k; } static void each(int[] xs, IntConsumer c) { for (int x : xs) c.accept(x); } static Predicate<Integer> over(int k) { return n -> n > k; }
+static void case0() { System.out.println(apply(n -> n * 3, 2) + " " + apply(adder(5), 1)); int[] sum = {0}; each(new int[] {1, 2, 3}, x -> sum[0] += x); System.out.println(sum[0]); Predicate<Integer> p = over(3); System.out.println(p.test(4) + "" + p.test(3)); List<Integer> xs = new ArrayList<>(Arrays.asList(1, 5, 9)); xs.removeIf(over(4)); System.out.println(xs); IntUnaryOperator a = adder(1), b = adder(10); System.out.println(a.applyAsInt(0) + b.applyAsInt(0)); } }
+---
+class Main { static void f(Runnable r) { r.run(); } static void f(IntPredicate p) { System.out.println(p.test(1)); } static void case0() { f(() -> System.out.println("r")); f(n -> n > 0); } }
+---
+class Main { static int fib(int n, HashMap<Integer, Integer> seen) { if (n < 2) return n; if (seen.containsKey(n)) return seen.get(n); int v = fib(n - 1, seen) + fib(n - 2, seen); seen.put(n, v); return v; } static void case0() { HashMap<Integer, Integer> seen = new HashMap<>(); System.out.println(fib(40, seen) + " " + seen.size()); } }
+---
+@Autonomous class Go extends LinearOpMode { DcMotor roller; ElapsedTime timer = new ElapsedTime(); void waitUntil(BooleanSupplier done, double limit) { timer.reset(); while (opModeIsActive() && !done.getAsBoolean() && timer.seconds() < limit) { idle(); } } public void runOpMode() { roller = hardwareMap.get(DcMotor.class, "roller"); waitForStart(); roller.setPower(0.5); waitUntil(() -> roller.getCurrentPosition() > 700, 3); roller.setPower(0); waitUntil(() -> gamepad1.a, 0.5); roller.setPower(-0.2); sleep(100); roller.setPower(0); } }
+class Main { static void case0() throws InterruptedException { Sim.motor("roller"); Sim.at(900, "a=1"); Sim.run(new Go(), 4000); } }
+
+---
+HashSet<Integer> s = new HashSet<>(); s.add(1); s.add(2); s.add(3); s.remove(2); int[] a = {4, 4}; s.addAll(Arrays.asList(9, 1)); System.out.println(s); Integer x = 5; Object o = s; System.out.println(o); Map<String, Map<String, Integer>> deep = new HashMap<>(); deep.put("a", new HashMap<>()); deep.get("a").put("b", 2); System.out.println(deep + " " + deep.get("a").get("b"));
+---
+interface Rule { boolean ok(String s); }
+class Main { static Rule not(Rule r) { return s -> !r.ok(s); } static Rule both(Rule a, Rule b) { return s -> a.ok(s) && b.ok(s); } static void case0() { Rule longer = s -> s.length() > 3, startsA = s -> s.startsWith("a"); System.out.println(both(longer, not(startsA)).ok("belt") + " " + both(longer, startsA).ok("belt")); Rule[] all = {longer, startsA, s -> true}; int n = 0; for (Rule r : all) { if (r.ok("arm")) { n++; } } System.out.println(n); } }
+---
+class Main { static int calls = 0; static int f(int n) { calls++; if (n <= 1) { return 1; } return f(n - 1) + f(n - 2); } static int depth = 0, most = 0; static void go(int n) { depth++; most = Math.max(most, depth); if (n > 0) { go(n / 2); go(n / 3); } depth--; } static void case0() { System.out.println(f(10) + " " + calls); go(40); System.out.println(most); } }
+---
+int n = 1; if (false) { n++; } Runnable r = () -> System.out.println(n); r.run();
+---
+int n = 1; while (n < 3) { n += 1; } Runnable r = () -> System.out.println(n); r.run();
+---
+int n; for (int i = 0; i < 3; i++) { n = i; } Runnable r = () -> System.out.println(1); r.run();
+---
+int n; while (true) { n = 4; break; } Runnable r = () -> System.out.println(n); r.run();
+---
+int n; if (2 > 1) { n = 3; } else { n -= 4; } Runnable r = () -> System.out.println(n); r.run();
+---
+try { throw new Exception("a"); } catch (Exception e) { e = new RuntimeException("b"); throw e; }
+---
+try { System.out.println("a"); } catch (Exception e) { throw e; }
+---
+try { System.out.println("a"); } catch (Exception e) { e = null; throw e; }
+
+---
+int n = 100; n >>= 1; System.out.println(n); n >>>= 2; System.out.println(n); n <<= 3; System.out.println(n); int m = -9; m >>= 1; System.out.println(m + " " + (m >> 1) + " " + (n >= 3)); long l = -9; l >>>= 60; System.out.println(l);
+---
+String[] a = {"x", "b", "x"}; List<String> l = Arrays.asList(a); l.set(0, "q"); System.out.println(a[0] + l); HashSet<String> s = new HashSet<>(Arrays.asList(a)); System.out.println(s.size() + " " + s); Collections.sort(l); System.out.println(Arrays.toString(a)); Collections.reverse(l); System.out.println(l.contains("x") + a[0]); l.add("no");
+---
+int[][] g = {{1, 2}, {3}}; for (int row[] : g) System.out.println(row.length); int[] a = {1, 2}; HashSet<Integer> s = new HashSet<>(); for (int x : a) s.add(x); System.out.println(s);
+---
+int level = 3; throw new IllegalArgumentException(level);

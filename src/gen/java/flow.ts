@@ -2,7 +2,7 @@
 // has them: a line that can never run, a method that can end with nothing given
 // back, a variable read before it has a value, and a final one given two.
 
-import type { Class, Expr, Field, Method, Stmt } from './ast.ts'
+import type { Class, Expr, Field, Local, Method, Stmt } from './ast.ts'
 import { JavaError } from './lex.ts'
 
 /** The variables sure to have a value here, and the ones that may have; null where the program never gets to, so anything holds. */
@@ -17,6 +17,8 @@ export function flow(classes: readonly Class[]): void {
     if (blanks.length && !c.ctors.length) throw new JavaError(blanks[0].p, `${blanks[0].name} is final, so it needs a value here or in a constructor.`)
     for (const m of c.ctors) one(m, c, blanks)
     for (const m of c.methods) if (m.body) one(m, c, [])
+    // A lambda kept in a field has lines of its own.
+    for (const f of c.fields) if (f.init) one({ name: f.name, params: [], ret: 'void', static: f.static, abstract: false, final: false, vis: 'private', override: false, throws: [], owner: c.name, p: f.p, body: { k: 'block', p: f.p, end: f.p, body: [{ k: 'expr', p: f.p, x: f.init }] } }, c, [])
   }
 }
 
@@ -26,8 +28,13 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
   const idOf = (f: Field): number => { const i = blanks.indexOf(f); return i < 0 ? -1 : 100_000 + i }
   /** How many loops deep each variable was declared, and the finals given a value deeper than that: a loop that goes round again gives a second one. */
   const depth = new Map<number, number>()
-  let loops = 0, inside: { id: number; name: string; p: number }[] = []
-  const outs: Set1[][] = [], agains: Set1[][] = []
+  let loops = 0, inside: { id: number; name: string; p: number; v: Local | null }[] = []
+  let outs: Set1[][] = [], agains: Set1[][] = []
+  /** The tries this is inside, each with whatever got a value in it. */
+  const tries: Set<number>[] = []
+  /** Where lambdas use variables from outside them. */
+  const held: { v: Local; p: number }[] = []
+  let deep = 0
 
   // ---------- expressions ----------
 
@@ -45,10 +52,9 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
     const id = e.k === 'name' && e.ref?.k === 'local' ? e.ref.v.id : (e.k === 'name' || (e.k === 'field' && e.on.k === 'this')) && e.ref?.k === 'field' ? idOf(e.ref.f) : -1
     if (id < 0) return s
     const v = e.k === 'name' && e.ref?.k === 'local' ? e.ref.v : null, final = v ? v.final : true, name = e.k === 'name' || e.k === 'field' ? e.id : ''
-    if (final) {
-      if (s?.may.has(id)) fail(e.p, `${name} is final, and it may already have a value here.`)
-      if (loops > (depth.get(id) ?? 0)) inside.push({ id, name, p: e.p })
-    }
+    if (s?.may.has(id)) { if (final) fail(e.p, `${name} is final, and it may already have a value here.`); v!.moved = true }
+    if (loops > (depth.get(id) ?? 0)) inside.push({ id, name, p: e.p, v: final ? null : v })
+    for (const t of tries) t.add(id)
     return plus(s, id)
   }
   function val(e: Expr, s: Set1, known = false): Set1 {
@@ -66,7 +72,7 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
       case 'array': { let o = s; for (const a of [...e.dims, ...(e.init ?? [])]) o = val(a, o); return o }
       case 'braces': { let o = s; for (const a of e.items) o = val(a, o); return o }
       case 'un': if (e.op === '!' && !known) { const [t, f] = cond(e, s); return meet(t, f) } return val(e.x, s)
-      case 'step': { const o = val(e.x, s); return e.x.k === 'name' && e.x.ref?.k === 'local' && e.x.ref.v.final ? gives(e.x, o) : o }
+      case 'step': { const o = val(e.x, s); return e.x.k === 'name' && e.x.ref?.k === 'local' ? gives(e.x, o) : o }
       case 'bin': {
         if ((e.op === '&&' || e.op === '||') && !known) { const [t, f] = cond(e, s); return meet(t, f) }
         return val(e.b, val(e.a, s))
@@ -76,8 +82,19 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
         return meet(val(e.a, t), val(e.b, f))
       }
       case 'cast': case 'is': return val(e.x, s)
+      case 'lambda': {
+        held.push(...e.held ?? [])
+        const inner = e.params.reduce((x, p) => { depth.set(p.v!.id, 0); return plus(x, p.v!.id) }, s), keep = { outs, agains, loops, inside }
+        if (e.body.k !== 'block') { val(e.body, inner); return s }
+        outs = []; agains = []; loops = 0; inside = []; deep++
+        const end = block(e.body.body, inner)
+        deep--
+        ;({ outs, agains, loops, inside } = keep)
+        if (end.on && e.fn!.ret !== 'void') fail(e.body.end, `This lambda has to give back ${article(e.fn!.ret)} every way through, and it can get to its last } without a return.`)
+        return s
+      }
       case 'set': {
-        if (e.op !== '=') { const o = val(e.x, val(e.to, s)); return e.to.k === 'name' && e.to.ref?.k === 'local' && e.to.ref.v.final ? gives(e.to, o) : o }
+        if (e.op !== '=') { const o = val(e.x, val(e.to, s)); return e.to.k === 'name' && e.to.ref?.k === 'local' ? gives(e.to, o) : o }
         const before = e.to.k === 'index' ? val(e.to.i, val(e.to.on, s)) : e.to.k === 'field' && e.to.on.t !== 'type' ? val(e.to.on, s) : s
         return gives(e.to, val(e.x, before))
       }
@@ -109,7 +126,7 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
   }
   /** Where a loop goes round again, a final variable from outside it can't have been given its value in it. */
   function again(s: Set1): void {
-    for (const f of inside) if (loops >= (depth.get(f.id) ?? 0) && s?.may.has(f.id)) fail(f.p, `${f.name} is final, and a loop could give it a value more than once.`)
+    for (const f of inside) if (loops >= (depth.get(f.id) ?? 0) && s?.may.has(f.id)) { if (f.v) f.v.moved = true; else fail(f.p, `${f.name} is final, and a loop could give it a value more than once.`) }
     inside = inside.filter((f) => loops > (depth.get(f.id) ?? 0))
   }
   function stmt(x: Stmt, s: Set1): After {
@@ -177,8 +194,23 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
       }
       case 'break': outs.at(-1)!.push(s); return { s: null, on: false }
       case 'continue': agains.at(-1)!.push(s); return { s: null, on: false }
-      case 'return': { const o = x.x ? val(x.x, s) : s; if (blanks.length) full(o, x.p); return { s: null, on: false } }
+      case 'return': { const o = x.x ? val(x.x, s) : s; if (blanks.length && !deep) full(o, x.p); return { s: null, on: false } }
       case 'throw': val(x.x, s); return { s: null, on: false }
+      case 'try': {
+        const got = new Set<number>()
+        tries.push(got)
+        const a = block(x.body.body, s)
+        tries.pop()
+        // It can stop anywhere in there, so a catch is only sure of what came before.
+        const from: Set1 = s && { sure: s.sure, may: new Set([...s.may, ...got]) }
+        const ends = [a, ...x.catches.map((c) => { depth.set(c.v!.id, loops); return block(c.body.body, plus(from, c.v!.id)) })]
+        let after: Set1 = null
+        for (const e of ends) if (e.on) after = meet(after, e.s)
+        const on = ends.some((e) => e.on)
+        if (!x.last) return { s: after, on }
+        const last = block(x.last.body, from && after ? { sure: from.sure, may: new Set([...from.may, ...after.may]) } : from)
+        return { s: after && last.s ? { sure: new Set([...after.sure, ...last.s.sure]), may: new Set([...after.may, ...last.s.may]) } : after, on: on && last.on }
+      }
     }
   }
   const full = (s: Set1, p: number): void => { if (s !== null) for (const f of blanks) if (!s.sure.has(idOf(f))) fail(p, `${f.name} is final, so every constructor has to give it a value.`) }
@@ -187,7 +219,8 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
   for (const p of m.params) depth.set(p.v!.id, 0)
   const first = m.body!.body[0]
   if (blanks.length && first?.k === 'expr' && first.x.k === 'call' && first.x.id === 'this' && !first.x.on) blanks = []
-  const end = block(m.body!.body, start)
+  const end = block(m.body!.body, start), stuck = held.find((x) => x.v.moved)
+  if (stuck) fail(stuck.p, `A lambda can only use a variable from around it that never changes, and ${stuck.v.name} is given a new value somewhere.`)
   if (!end.on) return
   if (m.ret !== 'void') fail(m.body!.end, `${m.name} has to give back ${article(m.ret)} every way through, and it can get to its last } without a return.`)
   if (blanks.length) full(end.s, m.p)

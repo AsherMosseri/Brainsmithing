@@ -47,7 +47,7 @@ describe('judging', () => {
     expect(say(adding, 'total += 5 / (total - 1);')).toMatch(/^miss: With total = 1: it stops with ArithmeticException \(\/ by zero\)\. \/ Line 1: A whole number was divided by zero\./)
   })
   it('never counts what it can’t read', () => {
-    for (const x of ['try { total += 5; } catch (Exception e) { }', 'total += new int[]{5}.clone()[0];', 'Runnable r = () -> { };']) expect(judge(adding, { typed: [x] }).v, x).toBe('beyond')
+    for (const x of ['byte b = 5; total += b;', 'total += new int[]{5}.clone()[0];', 'StringBuilder s = new StringBuilder();']) expect(judge(adding, { typed: [x] }).v, x).toBe('beyond')
   })
   it('asks for a form only where the question did, and then without a miss', () => {
     const p = line({ given: 'int n', cases: ['3', '8'], code: '«n++;»', run: 'System.out.println(n);', form: { has: ['++'], say: 'The question asks for the shortest form.' } })

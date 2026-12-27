@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { answerText } from '../src/gen/java/judge.ts'
-import { kindsOf, problem, shows, UNITS } from '../src/gen/java/index.ts'
+import { COMING, kindsOf, problem, shows, UNITS as ON } from '../src/gen/java/index.ts'
 import type { Kind } from '../src/gen/java/kit.ts'
 import { filled, isLong, keyAnswer, textOf, usedBy, type Problem } from '../src/gen/java/program.ts'
 
@@ -21,6 +21,7 @@ function asked(p: Problem): string {
   const { draft } = p, lines = (p.kind === 'order' ? p.start : p.lines.map((_, i) => i)).map((i) => textOf(p.lines[i], '______'))
   return [`${isLong(p) ? 'Write the lines.' : DO[p.kind]} ${draft.ask}`, ...(draft.told ? [`${draft.toldBy ?? 'What Java said'}:`, fence(draft.told.split('\n'))] : []), ...(draft.given && (draft.level ?? 'body') === 'body' ? [`Already there: ${draft.given}`] : []), fence(lines), ...(draft.parts ?? []).flatMap((x) => [`${x.title}:`, fence(x.code.split('\n'))]), ...(draft.beside ? ['Another class, already written:', fence(draft.beside.split('\n'))] : [])].join('\n\n')
 }
+const UNITS = [...ON, ...COMING]
 let problems = 0
 UNITS.forEach((u, n) => {
   const packet = [`# ${u.title}`, 'For each skill: read the lesson, then do the three problems without running anything. Say where a lesson is unclear or wrong, where a question can be read two ways, and where more than one answer would do.'], key = [`# ${u.title}: key`]

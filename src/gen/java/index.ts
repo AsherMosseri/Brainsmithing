@@ -22,11 +22,23 @@ import { U13 } from './units/u13.ts'
 import { U14 } from './units/u14.ts'
 import { U15 } from './units/u15.ts'
 import { U16 } from './units/u16.ts'
+import { U17 } from './units/u17.ts'
+import { U18 } from './units/u18.ts'
+import { U19 } from './units/u19.ts'
+import { U20 } from './units/u20.ts'
+import { U21 } from './units/u21.ts'
+import { U22 } from './units/u22.ts'
+import { U23 } from './units/u23.ts'
+import { U24 } from './units/u24.ts'
 
 export { answerText }
 export const UNITS: readonly Unit[] = [U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12, U13, U14, U15, U16]
 export const SKILLS: readonly Skill[] = UNITS.flatMap((u) => u.skills)
-const byId = new Map(SKILLS.map((s) => [s.id, s]))
+/** Written and checked, and not on the page yet. A unit goes on it when it moves up into UNITS. */
+export const COMING: readonly Unit[] = [U17, U18, U19, U20, U21, U22, U23, U24]
+/** Those as well, for the checks. */
+export const EVERY: readonly Skill[] = [...UNITS, ...COMING].flatMap((u) => u.skills)
+const byId = new Map(EVERY.map((s) => [s.id, s]))
 export const skillOf = (id: string): Skill | undefined => byId.get(id)
 export const kindsOf = (s: Skill): Kind[] => KINDS.filter((k) => s.make[k]?.length)
 

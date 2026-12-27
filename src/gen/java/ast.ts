@@ -30,6 +30,8 @@ export type Expr =
   | (ENode & { k: 'is'; x: Expr; of: string })
   | (ENode & { k: 'this' })
   | (ENode & { k: 'class'; of: string })
+  /** x -> x + 1. `fn` is the one method it stands for, and `held` the variables from outside that it uses. */
+  | (ENode & { k: 'lambda'; params: { name: string; t: string | null; p: number; v?: Local }[]; body: Expr | Extract<Stmt, { k: 'block' }>; fn?: Method; held?: { v: Local; p: number }[] })
 
 /** What a name turned out to be. */
 export type Ref =
@@ -50,6 +52,12 @@ export interface Local {
   blank: boolean
   c?: Const
   p: number
+  /** How many lambdas deep it was declared. */
+  deep: number
+  /** Given a value more than once, so no lambda can use it. */
+  moved?: boolean
+  /** What a catch holds: the checked errors its try can throw. */
+  caught?: readonly string[]
 }
 
 export type Stmt =
@@ -66,6 +74,7 @@ export type Stmt =
   | (Node & { k: 'continue' })
   | (Node & { k: 'return'; x: Expr | null })
   | (Node & { k: 'throw'; x: Expr })
+  | (Node & { k: 'try'; body: Extract<Stmt, { k: 'block' }>; catches: { types: string[]; name: string; p: number; v?: Local; body: Extract<Stmt, { k: 'block' }> }[]; last: Extract<Stmt, { k: 'block' }> | null })
   | (Node & { k: 'empty' })
 
 export type Vis = 'public' | 'protected' | 'package' | 'private'

@@ -16,7 +16,7 @@
 // stops a program. It needs a JDK, 19 or later. Any difference fails.
 
 import { rng } from '../src/engine/rng.ts'
-import { kindsOf, problem, SKILLS } from '../src/gen/java/index.ts'
+import { kindsOf, problem, EVERY } from '../src/gen/java/index.ts'
 import { keyAnswer, programOf, whole } from '../src/gen/java/program.ts'
 import { answers, made } from './java-check/answers.ts'
 import { corpus } from './java-check/corpus.ts'
@@ -32,7 +32,7 @@ export function programs(slips: number, seed: string, seeds: number): { progs: P
   const r = rng(`java-truth:${seed}`), seen = new Set<string>(), progs: Prog[] = [], asked: Asked = { examples: 0, keys: 0, bugs: 0, corners: 0, answers: 0, signs: 0, slips: 0 }
   const spots: { p: Prog; from: number; to: number }[] = []
   const add = (sort: keyof Asked, p: Prog, spot?: { from: number; to: number }) => { if (seen.has(p.src)) return; seen.add(p.src); progs.push(p); asked[sort]++; if (spot) spots.push({ p, ...spot }) }
-  for (const s of SKILLS) {
+  for (const s of EVERY) {
     const w = whole(s.example, s.example.code), robot = s.example.robot === true
     add('examples', { ...w, robot, from: `${s.id}, its example` }, w)
     for (const k of kindsOf(s)) {

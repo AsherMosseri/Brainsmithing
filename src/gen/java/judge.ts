@@ -37,7 +37,7 @@ const MEANS: Record<string, string> = {
   ClassCastException: 'The object isn’t of that class.', NegativeArraySizeException: 'An array can’t have a size below zero.', ConcurrentModificationException: 'The list changed while a loop was going through it.',
   IllegalFormatConversionException: 'The % code and the value don’t match: %d is for whole numbers, %f for doubles.', MissingFormatArgumentException: 'There are more % codes than values.',
   MissingFormatWidthException: 'A 0 or a - after the % needs a width after it, as in %05d.', IllegalFormatPrecisionException: 'Only %f and %s take a point and a number. %d is for whole numbers.', UnknownFormatConversionException: 'Each % needs a code Java knows after it. A plain percent sign is written %%.',
-  FormatFlagsConversionMismatchException: 'One of the signs after the % doesn’t go with that code.', IllegalFormatFlagsException: 'The signs after the % don’t go together.', DuplicateFormatFlagsException: 'One of the signs after the % is there twice.', IllegalFormatWidthException: '%n takes no width.', NumberFormatException: 'That text isn’t a number.',
+  FormatFlagsConversionMismatchException: 'One of the signs after the % doesn’t go with that code.', IllegalFormatFlagsException: 'The signs after the % don’t go together.', DuplicateFormatFlagsException: 'One of the signs after the % is there twice.', IllegalFormatWidthException: '%n takes no width.', NumberFormatException: 'That text isn’t a number.', NoSuchElementException: 'There’s nothing in there to give back.',
 }
 const cut = (s: string, n = 160) => (s.length > n ? `${s.slice(0, n)}…` : s)
 const outText = (s: string) => cut(s.replace(/\n$/, '').split('\n').join(' | '))
@@ -186,7 +186,8 @@ const article = (t: string) => (/^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)
 /** What the learner's program did, for the first input where it went another way. */
 function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say: string) => string): string[] {
   const given = inputs(p.draft, i), withs = given ? `With ${given}: ` : '', say: string[] = []
-  if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} goes on and on, so it was stopped.`)
+  if (got.deep) say.push(`${withs}${given ? 'it' : 'It'} went more than 300 calls deep, each inside the one before, so it was stopped. In Java that ends in a StackOverflowError. Is there a case that stops it, and does every call get nearer to it?`)
+  else if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} goes on and on, so it was stopped.`)
   else if (got.err && got.err.name !== want.err?.name) say.push(got.err.name === 'missing' ? 'A { or a } is off, and the program came apart.' : `${withs}${given ? 'it' : 'It'} stops with ${errName(got.err)}.`, ...(got.err.name === 'missing' ? [] : [at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : /^TargetPosition/.test(got.err.msg ?? '') ? 'setTargetPosition goes before the mode.' : MEANS[got.err.name] ?? 'That’s where it stopped.')]))
   else if (want.err && !got.err) say.push(`${withs}${given ? 'it' : 'It'} should have stopped with ${want.err.name}, and it went on.`)
   const out = tidied(got.out, want.out), a = outText(want.out), b = got.endless === undefined ? outText(out) : cut(outText(out), 40)
