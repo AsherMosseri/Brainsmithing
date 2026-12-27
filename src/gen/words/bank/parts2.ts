@@ -112,7 +112,7 @@ ten|root|ten, tain|hold|Latin tenere
 
 serv|root|serv|keep, save|Latin servare
 *preserve:keep from harm;conserve:use carefully, so as to save;observe:keep your eyes on;observatory:a place for watching the sky
-~“Serve” and “servant” come from another Latin word, one for a slave.
+~“Serve” and “servant” come from another Latin word, one for being a servant.
 ?The whole town drinks from a [reservoir] in the hills.|lake that stores water;wooden cup;shallow stream;spring of salt water
 ?By March, the farm’s [reserves] of hay were nearly gone.|supplies kept for later;prices;fields;old wagons
 !The {preservation} of the old mill cost a fortune.|preserve,preserved,preservable
@@ -225,7 +225,7 @@ equ|root|equ|equal, even|Latin aequus
 nym|root|nym, onym|name|Greek onyma
 *synonym:a word that means the same as another;antonym:a word with the opposite meaning;anonymous:without a name;homonym:a word with the same name but another meaning
 ?The author wrote mysteries under a [pseudonym], so the neighbors never knew.|false name;bright lamp;strict deadline;large tree
-?“Scuba” began as an [acronym], and few people remember the five words behind it.|word made from first letters;brand of swimsuit;joke among divers;word from the Greek for “sea”
+?“Scuba” began as an [acronym], and few people remember the words behind it.|word made from first letters;brand of swimsuit;joke among divers;word from the Greek for “sea”
 ?Rosie, the [eponymous] owner of Rosie’s Diner, makes the pies.|sharing the name;retired;hardworking;youngest
 !The money was given {anonymously}, and we never learned by whom.|anonymous,anonymity,unnamed
 

@@ -361,7 +361,6 @@ flagrant|adj|FLAY-grunt|so clearly wrong that nobody could miss it
 #glaring|sweet,broken,minor
 
 threadbare|adj|THRED-bair|worn thin by long use, or repeated so often that it no longer works
-<thread:thread + bare:uncovered
 +a threadbare coat, threadbare carpet, a threadbare excuse
 =worn, shabby, ragged, worn-out, tattered, frayed
 .The {threadbare} sofa had been in the family for fifty years.
@@ -413,7 +412,7 @@ desolate|adj|DESS-uh-lut|empty and lonely, with no people or life
 
 hamper|v|HAM-pur|to make it hard for someone to move or for work to go forward
 +hamper progress, hamper the search, hampered by bad weather
-~Different from the laundry hamper, which began as a case for cups.
+~It may come from the other hamper, the basket, which began as a case for cups. Nobody is sure.
 =hinder, impede, slow, obstruct, hold back, restrict, inhibit, constrain
 .Thick fog {hampered} the search for the missing boat.
 .The heavy costume {hampers} the dancer’s movements.

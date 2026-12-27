@@ -37,7 +37,7 @@ const theWord = (id: string): Word => { const w = findWord(id); if (!w) throw ne
 const thePart = (id: string): Part => { const p = findPart(id); if (!p) throw new Error(`no word part ${id}`); return p }
 
 /** Bump a word's or part's version when one of its questions changes. Anything not listed is at 1. */
-const VERSIONS: Readonly<Record<string, number>> = {}
+const VERSIONS: Readonly<Record<string, number>> = { 'vo.ironic': 2 }
 export const wordVersion = (id: string): number => VERSIONS[id] ?? 1
 
 /**

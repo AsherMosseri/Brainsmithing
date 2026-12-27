@@ -94,7 +94,7 @@ assert|v|uh-SURT|to say something firmly, as a fact, or to stand up for your rig
 =claim, declare, state, insist, maintain, affirm, contend
 .The ad {asserts} that the soap works in cold water.
 .Speak up and {assert} yourself, or they’ll keep skipping your turn.
-?The guide {asserted} that the cave was safe, but offered no proof.|speculated,refuted,wondered
+?The guide {asserted} that the cave was safe, but offered no proof.|reminisced,refuted,wondered
 ?The essay {asserts} that homework is useless, and then backs it up with three studies.|wonders,refutes,laments
 ?It’s easy to {assert} that you’re right; now show us the evidence.|refute,wonder,decipher
 ?The smaller country {asserted} its right to fish in those waters.|relinquished,forfeited,squandered
@@ -138,7 +138,6 @@ respite|n|RESS-pit|a short time of rest from something hard or unpleasant
 #break|gift,reply,danger
 
 flippant|adj|FLIP-unt|not serious or respectful about something that deserves it
-<flip:move lightly + -ant:being
 +a flippant remark, a flippant answer, sound flippant
 =disrespectful, offhand, glib, frivolous, thoughtless
 .I regretted my {flippant} answer when I saw that they were really worried.
@@ -176,13 +175,13 @@ exaggerate|v|ig-ZAJ-uh-rayt|to make something seem bigger, better, or worse than
 #overstate|understand,entertain,explain
 
 nomadic|adj|noh-MAD-ik|moving from place to place instead of living in one spot
-<nomad:wandering for pasture + -ic:relating to
+<nomad:roaming, wandering + -ic:relating to
 +a nomadic life, nomadic herders, a nomadic people
 =wandering, roaming, traveling, roving, migratory
 .The {nomadic} herders follow their sheep to fresh grass each season.
 .After two years of a {nomadic} life in a van, they bought a house.
 ?A {nomadic} family carries its home along, in the form of a tent that packs up in an hour.|dormant,sedentary,stagnant
-?As a touring musician, I had a {nomadic} life, with a new city every night.|sedentary,solitary,stagnant
+?As a touring musician, I had a {nomadic} life, with a new city every night.|sedentary,dormant,stagnant
 ?Once people learned to farm, many gave up their {nomadic} ways and built villages.|innate,sedentary,contemporary
 ?The {nomadic} tribe stayed only until the grass was gone and then moved on.|sedentary,imaginary,dormant
 #wandering|warlike,wealthy,farming
@@ -209,7 +208,7 @@ euphemism|n|YOO-fuh-miz-um|a mild or polite word used in place of one that seems
 ?The ad calls the car “pre-owned”, a {euphemism} for “used”.|hyperbole,precedent,rebuttal
 ?“Let go” is a gentle {euphemism} for “fired”.|motive,rebuttal,remedy
 ?Instead of using a {euphemism}, the vet told us plainly what was wrong.|artifact,itinerary,prodigy
-?The teacher’s {euphemism} for a noisy class was “a lively group”.|remedy,incentive,mandate
+?The teacher’s {euphemism} for a noisy class was “a lively group”.|itinerary,artifact,vestige
 #polite word|happy ending,silly rhyme,angry reply
 
 accommodate|v|uh-KOM-uh-dayt|to have enough room for, or to change plans to suit someone’s needs
@@ -231,8 +230,8 @@ wry|adj|ry|funny in a dry, slightly bitter or twisted way
 =dry, ironic, droll, sardonic, amused
 .With a {wry} smile, the loser said, “At least it’s over.”
 .The book’s {wry} humor sneaks up on you.
-?“Lovely weather,” said the guide with a {wry} grin, as hail bounced off the bus.|frantic,vehement,vindictive
-?The column is known for its {wry} remarks about small-town life.|inaudible,perpetual,adverse
+?“Lovely weather,” said the guide with a {wry} grin, as hail bounced off the bus.|frantic,vehement,somber
+?The column is known for its {wry} remarks about small-town life.|inaudible,dormant,adverse
 ?“I’ve always wanted a hole in my roof,” was the owner’s {wry} comment.|jubilant,literal,frantic
 ?A {wry} note at the bottom of the bill read, “Thank you for surviving our stairs.”|vehement,ardent,literal
 #dryly funny|terribly sad,brightly lit,slightly wet
@@ -246,8 +245,8 @@ trepidation|nm|trep-ih-DAY-shun|nervous fear about something that’s going to h
 .The new kid walked into the cafeteria with {trepidation}.
 ?Full of {trepidation}, the climber looked down, swallowed hard, and took the first step.|complacency,serenity,nostalgia
 ?My {trepidation} about the flight vanished once we were above the clouds.|proficiency,hindsight,prowess
-?The band waited backstage with {trepidation}, listening to the crowd get louder.|composure,indifference,hindsight
-?We ate the strange purple soup with {trepidation}, and then we asked for more.|contempt,indifference,serendipity
+?The band waited backstage with {trepidation}, hands shaking, while the crowd got louder.|composure,indifference,hindsight
+?We ate the strange purple soup with {trepidation}, and then we asked for more.|proficiency,hindsight,serendipity
 #nervousness|eagerness,laziness,politeness
 
 discredit|v|dis-KRED-it|to make people stop believing or respecting someone or something
@@ -309,7 +308,7 @@ simulate|v|SIM-yuh-layt|to copy the look, feel, or behavior of something real
 .Pilots practice emergencies on a screen that {simulates} the real sky.
 ?The pool can {simulate} ocean waves with a giant paddle.|solicit,commend,evade
 ?The lamp {simulates} sunrise, growing slowly brighter at six in the morning.|disparages,deters,solicits
-?To {simulate} the weak gravity of the Moon, astronauts train underwater.|circumvent,exonerate,disparage
+?To {simulate} floating in space, astronauts train underwater in a giant pool.|circumvent,exonerate,disparage
 ?The program {simulated} a year of traffic in four seconds.|deterred,commended,denounced
 #imitate|excite,begin,simplify
 
@@ -430,13 +429,12 @@ hectic|adj|HEK-tik|full of rushed activity
 .Mornings at our house are {hectic}: one bathroom, five people.
 .After a {hectic} week, I slept until noon.
 ?The kitchen was {hectic}, with six cooks shouting and every burner lit.|serene,leisurely,dormant
-?With three games and two tests, it was a {hectic} week.|leisurely,monotonous,serene
+?With three games and two tests, it was a {hectic} week.|leisurely,dormant,serene
 ?The airport is {hectic} the day before a holiday, with crowds running for every gate.|serene,desolate,dormant
 ?It was a {hectic} hour: the phone, the doorbell, and the oven timer all rang at once.|tedious,leisurely,serene
 #frantic|healthy,peaceful,electric
 
 entail|v|en-TAYL|to involve something as a necessary part
-<en-:in, into + tail:cut
 +entail a risk, what the job entails, entail a lot of work
 =involve, require, mean, include, call for
 .Before you say yes, find out what the job {entails}.
@@ -510,7 +508,6 @@ sullen|adj|SUL-un|silent and in a bad mood, refusing to cheer up
 #sulky|silly,sunny,sleepy
 
 bestow|v|bih-STOH|to give something as an honor or a gift
-<be-:upon + stow:place
 +bestow an honor, bestow a title on, bestow gifts
 ~It’s formal. You bestow a medal on someone, but you just give them a sandwich.
 =give, grant, award, present, confer
@@ -518,7 +515,7 @@ bestow|v|bih-STOH|to give something as an honor or a gift
 .The town {bestows} its highest honor on one person each year.
 ?The university {bestowed} an honorary degree on the retired janitor.|confiscated,forfeited,solicited
 ?In the tale, the fairies {bestow} three gifts on the sleeping baby.|confiscate,forfeit,solicit
-?The coach rarely {bestows} praise, so a simple “good” means a lot.|conceals,forfeits,solicits
+?The coach rarely {bestows} praise, so a simple “good” means a lot.|conceals,forfeits,denounces
 ?The medal is {bestowed} on those who have risked their lives for others.|dispelled,coerced,conceded
 #give as an honor|take by force,hide from view,sell at a loss
 

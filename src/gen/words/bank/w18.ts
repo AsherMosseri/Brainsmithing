@@ -68,9 +68,9 @@ conviction|n|kun-VIK-shun|a strong belief, or the certainty in your voice or man
 =belief, certainty, faith, confidence, principle, opinion, tenet
 .It’s my {conviction} that dogs understand more than they let on.
 .The actor said the line with such {conviction} that I believed every word.
-?The lawyer spoke with {conviction}, never once glancing at the notes on the table.|remorse,inertia,complacency
+?The lawyer spoke with {conviction}, never once glancing at the notes on the table.|reciprocity,inertia,turmoil
 ?A person of strong {convictions}, my aunt has never once changed sides in an argument.|remnants,impediments,itineraries
-?“We’ll win,” said the captain, but without much {conviction}.|debris,decorum,discretion
+?“We’ll win,” said the captain, but without much {conviction}.|debris,hindsight,reciprocity
 ?It was the inventor’s firm {conviction} that the machine would fly.|predicament,itinerary,aftermath
 #strong belief|short trip,free choice,bad habit
 @The thief had two earlier [convictions].|findings of guilt in court|strong beliefs;lucky escapes;powerful friends
@@ -126,7 +126,7 @@ enhance|v|en-HANSS|to make something better, stronger, or more attractive
 #improve|describe,finish,reduce
 
 devoid|adj|dih-VOYD|completely without something
-<de-:completely + void:empty
+<de-:apart, away + void:empty
 +devoid of humor, devoid of life, utterly devoid of
 ~It’s always “devoid of”.
 =empty, without, lacking, free of, bare, barren
@@ -157,7 +157,7 @@ ominous|adj|OM-uh-nus|making you feel that something bad is about to happen
 .{Ominous} clouds were gathering over the picnic tables.
 .An {ominous} creak came from the ice under our feet.
 ?The {ominous} music told us that something was hiding behind the door.|festive,nostalgic,whimsical
-?There was an {ominous} silence, and then the ground began to shake.|benign,festive,serene
+?There was an {ominous} silence, the kind that comes just before something terrible.|benign,festive,serene
 ?The note was {ominous}: “You were warned.”|benevolent,amicable,innocuous
 ?The dark, {ominous} sky sent everyone running for the car.|serene,benign,festive
 #threatening|hungry,promising,famous
@@ -286,7 +286,6 @@ predecessor|n|PRED-uh-sess-ur|the person or thing that came before, in the same 
 #one who came before|one who comes next,one who gives money,one who breaks rules
 
 refine|v|rih-FYN|to improve something by making small changes, or to make something pure
-<re-:again + fine:fine, pure
 +refine a plan, refine your technique, refined sugar
 =improve, polish, perfect, purify, hone, fine-tune
 .The baker {refined} the recipe for a year before selling a single loaf.

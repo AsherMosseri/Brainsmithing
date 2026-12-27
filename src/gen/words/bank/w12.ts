@@ -100,7 +100,7 @@ inhibit|v|in-HIB-it|to hold back or slow down an action, a process, or a growth
 #hold back|hand over,reach out,live in
 
 absurd|adj|ub-SURD|so unreasonable or silly that it’s laughable
-<ab-:completely + surd:deaf, out of tune
+<ab-:away from + surd:deaf, dull
 +an absurd idea, an absurd price, sound absurd
 =ridiculous, silly, foolish, nonsensical, preposterous, ludicrous, laughable
 .Forty dollars for a sandwich is {absurd}.
@@ -253,7 +253,7 @@ influx|n|IN-fluks|the arrival of many people or things at once
 =flood, rush, inflow, wave, arrival, stream
 .Every June the town braces for an {influx} of tourists.
 .An {influx} of new players meant we could finally field two teams.
-?The bakery hired extra help to handle the {influx} of customers on holidays.|dearth,remorse,backlash
+?The bakery hired extra help to handle the {influx} of customers on holidays.|dearth,remorse,epilogue
 ?After the show aired, the shelter had an {influx} of people wanting to adopt a dog.|epilogue,impasse,dearth
 ?The school added three classrooms because of an {influx} of new students.|dearth,absence,anecdote
 ?A sudden {influx} of cold water into the bay sent the fish south.|testimony,dearth,premonition

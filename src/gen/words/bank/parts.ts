@@ -1,4 +1,4 @@
-// Sixty word parts: format in ../kit.ts.
+// The first sixty word parts (parts2.ts has the rest): format in ../kit.ts.
 export default `
 re|prefix|re-|back, again|Latin
 *rebuild:build again;revise:look at again and change;replica:a copy made again;retract:pull back

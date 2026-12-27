@@ -1,7 +1,6 @@
 // Words, in the order they are taught: format in ../kit.ts.
 export default `
 uphold|v|up-HOHLD|to support a law, a decision, or a standard and keep it strong
-<up:up + hold:hold
 +uphold the law, uphold a tradition, uphold a decision
 ~The past form is upheld.
 =support, defend, maintain, back, confirm, sustain, vindicate
@@ -330,7 +329,6 @@ exhaustive|adj|ig-ZAW-stiv|covering absolutely everything, with nothing left out
 #complete|tired,expensive,endless
 
 breach|n|breech|a gap broken through something, or the breaking of a rule or promise
-<breach:break
 +a breach of contract, a breach of trust, a security breach
 ~It’s kin to “break”. “Breech”, spelled with two e’s, is a different word.
 =break, gap, hole, violation, crack, rift, rupture

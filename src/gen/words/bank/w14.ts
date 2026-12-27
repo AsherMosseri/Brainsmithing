@@ -135,7 +135,7 @@ synopsis|n|sih-NOP-sis|a short summary of a story, a film, or a longer piece of 
 #summary|sequel,review,chapter
 
 contentious|adj|kun-TEN-shus|causing argument, or fond of arguing
-<con-:together + tent:stretch, strive + -ious:full of, having
+<con-:strongly + tent:stretch, strive + -ious:full of, having
 +a contentious issue, a contentious meeting, a contentious debate
 ~It comes from “contend”, and it has nothing to do with being content.
 =controversial, disputed, quarrelsome, argumentative, heated, divisive
@@ -202,13 +202,13 @@ susceptible|adj|suh-SEP-tuh-bul|easily affected, harmed, or influenced by someth
 .Wool sweaters are {susceptible} to moths.
 .I’m {susceptible} to flattery, so go on, say something nice.
 ?The old brick school is more {susceptible} to earthquake damage than the new steel one.|averse,impartial,resilient
-?The young trees were {susceptible} to a fungus, and only three of them lived.|averse,oblivious,analogous
-?Tired drivers are more {susceptible} to mistakes.|averse,indifferent,impartial
-?Children are {susceptible} to ads that look like games, because they don’t know they’re being sold something.|averse,antithetical,oblivious
+?The young trees were {susceptible} to a fungus, and only three of them lived.|immune,oblivious,analogous
+?Tired drivers are more {susceptible} to mistakes.|immune,analogous,impartial
+?Children are {susceptible} to ads that look like games, because they don’t know they’re being sold something.|immune,antithetical,analogous
 #easily affected|easily forgotten,hardly noticed,rarely wrong
 
 mirage|n|mih-RAHZH|something that seems to be there but isn’t, such as water on a hot road
-<mir:look at + -age:noun ending
+>From a French word for being reflected, as in a mirror.
 +a desert mirage, prove to be a mirage, shimmer like a mirage
 =illusion, optical illusion, vision, hallucination
 .The lake ahead was a {mirage}, only hot air bending the light.
@@ -274,7 +274,7 @@ oblivious|adj|uh-BLIV-ee-us|not noticing what is happening around you
 =unaware, ignorant, inattentive, unmindful, unconscious
 .Lost in the book, I was {oblivious} to the rain coming in at the window.
 .The driver sang along, {oblivious} to the coffee cup on the roof of the car.
-?The child built a sandcastle, {oblivious} to the tide creeping closer.|vigilant,susceptible,averse
+?The child built a sandcastle, {oblivious} to the tide creeping closer.|vigilant,susceptible,conducive
 ?With headphones on, the runner was {oblivious} to our shouts.|attuned,susceptible,amenable
 ?{Oblivious} to the sign on my back, I wondered all day why people were laughing.|vigilant,averse,indebted
 ?How could you be {oblivious} to a marching band in your own kitchen?|contingent,conducive,indebted
@@ -305,7 +305,6 @@ warrant|v|WOR-unt|to be a good enough reason for something
 #justify|guarantee,regret,attempt
 
 sheepish|adj|SHEE-pish|embarrassed because you’ve done something silly or wrong
-<sheep:sheep + -ish:like
 +a sheepish grin, look sheepish, a sheepish apology
 =embarrassed, ashamed, shamefaced, self-conscious, contrite
 .With a {sheepish} grin, I admitted that the keys had been in my pocket the whole time.
@@ -325,7 +324,7 @@ exploit|v|ik-SPLOYT|to use something fully, or to use someone unfairly for your 
 ?The smaller team {exploited} its speed and ran circles around the giants.|refuted,relinquished,squandered
 ?The hacker {exploited} a flaw in the software to get in.|rectified,commended,alleviated
 ?Some shops {exploit} a shortage by doubling their prices.|alleviate,mitigate,rectify
-?It’s wrong to {exploit} a friend’s kindness by borrowing money you’ll never pay back.|validate,reciprocate,commemorate
+?It’s wrong to {exploit} a friend’s kindness by borrowing money you’ll never pay back.|validate,articulate,commemorate
 #take advantage of|take care of,take leave of,take pride in
 @The book tells of the pilot’s daring [exploits] in the Arctic.|bold and exciting acts|unfair tricks;long illnesses;useful tools
 
@@ -338,7 +337,7 @@ reluctant|adj|rih-LUK-tunt|not wanting to do something, and so slow to do it
 .The film’s {reluctant} hero wants nothing but a quiet life.
 ?The witness was {reluctant} to speak until the reporter promised to use no names.|eager,amenable,oblivious
 ?{Reluctant} to sell the farm, the family turned down four good offers.|oblivious,susceptible,eager
-?The cat gave a {reluctant} hop onto the scale after ten minutes of coaxing.|avid,perpetual,jubilant
+?The cat gave one {reluctant} hop onto the scale after ten minutes of refusing to budge.|avid,perpetual,jubilant
 ?Most of the class was {reluctant} to go first, so the teacher drew a name from a hat.|eager,impartial,amenable
 #unwilling|unable,relaxed,forgetful
 

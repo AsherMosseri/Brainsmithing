@@ -138,9 +138,9 @@ vague|adj|vayg|not clear or exact, with the details left out
 #unclear|untrue,unfair,unkind
 
 counterpart|n|KOWN-tur-part|a person or thing with the same job or place in another group or system
-<counter-:matching, against + part:part
+<counter-:facing, opposite + part:part
 +meet your counterpart, their counterparts in Canada, the modern counterpart of
-~Nothing in it means “against” the other person. Your counterpart may well be a friend.
+~Opposite here doesn’t mean opposed. Your counterpart may well be a friend.
 =equivalent, equal, match, parallel, opposite number
 .The mayor met with a {counterpart} from the town across the river.
 .The paper map has mostly given way to its digital {counterpart}.
@@ -217,7 +217,7 @@ perspective|n|pur-SPEK-tiv|a particular way of seeing or thinking about somethin
 .The story is told from the {perspective} of the family dog.
 .A week away gave me a fresh {perspective} on the problem.
 ?From a bird’s {perspective}, the maze is easy: you can see the whole thing at once.|deterrent,predicament,milestone
-?Hearing from someone who disagrees can give you a new {perspective}.|deficit,adversary,misconception
+?Hearing from someone who disagrees can give you a new {perspective}.|deficit,prelude,vestige
 ?The two books cover the same storm, one from the {perspective} of a sailor, one from a farmer’s.|aftermath,pinnacle,inception
 ?Try to see it from my {perspective}: I had been waiting for two hours.|precedent,surplus,prototype
 #point of view|place of work,sense of humor,stroke of luck
@@ -301,9 +301,9 @@ vulnerable|adj|VUL-nur-uh-bul|easy to hurt, damage, or attack
 =exposed, unprotected, defenseless, at risk, weak, helpless, susceptible
 .Without its shell, a crab is {vulnerable} until the new one hardens.
 .Old computers are {vulnerable} to attack because nobody updates them.
-?Young plants are {vulnerable} to frost, so cover them on cold nights.|resilient,formidable,averse
+?Young plants are {vulnerable} to frost, so cover them on cold nights.|resilient,formidable,indifferent
 ?A lone zebra is more {vulnerable} than one in the middle of the herd.|vigilant,formidable,autonomous
-?The low houses by the river are the most {vulnerable} to flooding.|averse,indifferent,resilient
+?The low houses by the river are the most {vulnerable} to flooding.|immune,indifferent,resilient
 ?Leaving the back gate open made the camp {vulnerable} to hungry bears.|conducive,resilient,indifferent
 #easily hurt|easily bored,easily fooled,easily seen
 

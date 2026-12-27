@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import sources from '../../../data/words/sources.json'
 import { EXTRA } from './bank/extra.ts'
 import { TYPOS } from './bank/typos.ts'
 import { bare, isForm, verifyEntry, verifyPart, verifyWord, type Lexicon } from './check/verify.ts'
@@ -25,6 +26,14 @@ describe('the word bank', () => {
   it('passes the check written apart from it: every word, part and question', () => {
     const errs = [...allWords().flatMap(verifyEntry), ...allParts().flatMap(verifyPart), ...[...typed(), ...chosen()].flatMap((p) => verifyWord(p, lex))]
     expect([...new Set(errs)]).toEqual([])
+  })
+
+  it('names the page where each word’s history was checked, from the 394th word and the 61st part on', () => {
+    const words = new Set([...Object.keys(sources.etymonline.words), ...sources.roots.flatMap((r) => r.words)]), parts = new Set([...Object.keys(sources.etymonline.parts), ...sources.roots.flatMap((r) => r.parts)])
+    expect(allWords().slice(393).filter((w) => (w.parts.length > 0 || w.origin) && !words.has(w.word)).map((w) => w.word)).toEqual([])
+    expect(allParts().slice(60).filter((p) => !parts.has(p.id.slice(5))).map((p) => p.id)).toEqual([])
+    const known = new Set([...allWords().map((w) => w.word), ...allParts().map((p) => p.id.slice(5))])
+    expect([...words, ...parts, ...sources.facts.flatMap((f) => f.entries)].filter((x) => !known.has(x))).toEqual([])
   })
 
   it('never uses a sentence twice', () => {

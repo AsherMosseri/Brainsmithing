@@ -45,8 +45,8 @@ impromptu|adj|im-PROMP-too|done without planning or practice
 .The mayor climbed on a bench and gave an {impromptu} speech.
 ?Two guitars and a drum turned the bus stop into an {impromptu} concert.|obsolete,meticulous,hierarchical
 ?The visit was {impromptu}: they were passing the house and rang the bell.|mandatory,meticulous,inevitable
-?It sounded like an {impromptu} joke, but the comedian had practiced it for weeks.|elaborate,archaic,meticulous
-?Someone brought a ball to the beach, and an {impromptu} game began.|inaugural,archaic,imaginary
+?It sounded like an {impromptu} joke, but the comedian had practiced it for weeks.|mandatory,archaic,meticulous
+?Someone brought a ball to the beach, and an {impromptu} game began.|obsolete,archaic,hierarchical
 #unplanned|unkind,unpleasant,unfinished
 
 grievance|n|GREE-vunss|a complaint about unfair treatment
@@ -265,7 +265,7 @@ complementary|adj|kom-pluh-MEN-tuh-ree|different, but going together so that eac
 ~With an e, it completes. “Complimentary”, with an i, means giving praise, or free of charge.
 =matching, compatible, reciprocal, harmonizing, corresponding
 .We make a good team because our skills are {complementary}: you draw, and I write.
-.Blue and orange are {complementary} colors.
+.On a painter’s color wheel, blue and orange are {complementary}.
 ?The two roles are {complementary}: one person steers, and the other watches for rocks.|redundant,disparate,antithetical
 ?The talents of the twins are {complementary}, so what one can’t do, the other can.|identical,superfluous,redundant
 ?A sweet sauce and a salty fish can be {complementary}, each bringing out the best in the other.|interchangeable,redundant,antithetical
@@ -300,7 +300,7 @@ forfeit|v|FOR-fit|to lose something because you broke a rule or failed to do som
 trite|adj|tryt|said or done so often that it has lost its force
 >From the Latin word for “rubbed” or “worn”.
 +a trite phrase, a trite ending, sound trite
-=clichéd, overused, stale, unoriginal, tired, corny, banal, hackneyed
+=clichéd, cliched, overused, stale, unoriginal, tired, corny, banal, hackneyed
 .“Roses are red” is a {trite} way to begin a poem.
 .The film’s message is true but {trite}: money can’t buy happiness.
 ?Cut the {trite} phrases from your essay, such as “at the end of the day”.|novel,poignant,innovative
@@ -331,7 +331,7 @@ decorum|nm|dih-KOR-um|polite, proper behavior that suits the occasion
 ?Eating soup with your hands at a wedding shows a lack of {decorum}.|animosity,serendipity,scrutiny
 ?The debate lost all {decorum} when the speakers began throwing their notes.|contempt,hindsight,turmoil
 ?The library expects {decorum}: soft voices, clean hands, and no singing.|remorse,gusto,ingenuity
-?At the ceremony the band behaved with {decorum}, which surprised everyone who had seen them rehearse.|contempt,animosity,complacency
+?At the ceremony the band behaved with {decorum}, which surprised everyone who had seen them rehearse.|contempt,animosity,inertia
 #proper behavior|fancy clothing,strict punishment,loud laughter
 
 malleable|adj|MAL-ee-uh-bul|easy to bend, shape, or influence
@@ -339,7 +339,7 @@ malleable|adj|MAL-ee-uh-bul|easy to bend, shape, or influence
 +a malleable metal, malleable clay, a malleable mind
 ~The root is a hammer: a malleable metal can be beaten flat without cracking.
 =flexible, pliable, soft, workable, adaptable, impressionable
-.Gold is so {malleable} that it can be hammered thinner than paper.
+.Gold is so {malleable} that it can be beaten into sheets far thinner than paper.
 .Clay is {malleable} until it dries.
 ?Warm the wax in your hands until it’s {malleable} enough to shape.|brittle,rigid,adamant
 ?The plan is still {malleable}, so tell us now if you want changes.|definitive,rigid,irrevocable
@@ -367,7 +367,7 @@ relegate|v|REL-uh-gayt|to move someone or something to a lower or less important
 .After two bad games, I was {relegated} to the bench.
 ?Once the star of the show, the singer was {relegated} to the back row of the chorus.|revered,commended,solicited
 ?The editor {relegated} the story to page nine, under an ad for socks.|cultivated,commended,compelled
-?In the divided restaurant, latecomers are {relegated} to the table beside the kitchen door.|commended,exonerated,attributed
+?At the crowded restaurant, latecomers are {relegated} to the table beside the kitchen door.|commended,exonerated,attributed
 ?Don’t {relegate} your best point to a footnote; put it in the first paragraph.|refute,fabricate,enumerate
 #move to a lower place|raise to the top,bring to an end,hold in one hand
 `

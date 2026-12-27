@@ -6,12 +6,13 @@ The word of the day, word reviews and word parts come from one bank. This page i
 
 | File | What it holds |
 |---|---|
-| `src/gen/words/bank/w01.ts` to `w10.ts` | The words, in the order they're met |
-| `src/gen/words/bank/parts.ts` | The word parts, in the order they're taught |
+| `src/gen/words/bank/w01.ts` to `w19.ts` | The 693 words, in the order they're met |
+| `src/gen/words/bank/parts.ts`, `parts2.ts` | The hundred word parts, in the order they're taught |
 | `src/gen/words/bank/extra.ts` | Words that are only ever wrong choices, by part of speech |
 | `src/gen/words/bank/typos.ts` | Real words one slip away from an answer, so typing one is a miss and not a typo |
 | `src/gen/words/kit.ts` | The format, and a word's forms |
 | `src/gen/words/words.ts` | Turns an entry into questions, judges a typed word, and holds each entry's version |
+| `data/words/sources.json` | The page where each word's history and each fact was checked, from the 394th word and the 61st part on. The app doesn't ship it |
 | `src/gen/words/check/` | The independent check. Test code: the app never imports it |
 | `src/subjects/words/` | What's due, what's next, the plan's share, Stats |
 | `scripts/words-blind.ts` | Every question with choices, mixed and without answers, for a blind reader, and the scoring of what comes back |
@@ -46,10 +47,14 @@ re|prefix|re-|back, again|Latin
 
 - **Only one choice can be defended.** The sentence itself has to rule the others out, not just make them unlikely. The check catches a listed near synonym, a wrong form, and a choice given away by "a" or "an" or by whether it can be counted; the rest takes a reader.
 - **Near synonyms are listed.** They're never a wrong choice, and typing one isn't scored.
-- **True parts only.** If a word's pieces don't explain it, tell its story or leave both out.
+- **True parts only.** If a word's pieces don't explain it, tell its story or leave both out. Check either on a page and name the page in `data/words/sources.json`. A test looks for it.
+- **Near goes both ways.** When a new word is near an older one, add each to the other's `=` line. It changes no question.
 - **No sentence twice,** in words or parts, and no word asked about that its part's family already explains.
 - **People are "they",** and sentences keep off bodies, dieting, illness, alcohol, gambling, weapons, religion and politics.
 - **It fits.** A sentence is at most 130 characters, a meaning 100, a note 170.
 - **Keep the order.** Words are met in file order, so add new ones at the end, and change `WORD_COUNT` in `src/subjects/words/catalog.ts`.
+- **A verb that doubles its last letter** (omitted, dispelled) goes in `DOUBLES` in `kit.ts` and in `wellMade` in `check/verify.ts`. An odd past or plural goes in `PAST` or `PLURAL`, and in `isForm`.
+- **Look-alikes** in `typos.ts` that aren't relatives in meaning (moral for morale, diver for divert) also go in `STRANGERS` in `words.ts`.
+- **Adding parts** leaves the first sixty's questions alone: their choices come from those sixty (`FIRST_PARTS` in `words.ts`).
 - **Bump the version** in `words.ts` when an entry's questions change after it has shipped. A test pins them.
 - **Then have it read blind:** `node scripts/words-blind.ts folder`, and `--score` what comes back.

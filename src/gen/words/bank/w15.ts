@@ -70,7 +70,7 @@ suppress|v|suh-PRESS|to stop something from being shown, known, or done, often b
 .The company {suppressed} the report for three years.
 ?During the serious speech, I tried hard to {suppress} a giggle.|elicit,articulate,amplify
 ?The king {suppressed} the news of the defeat, but the sailors told everyone.|disseminated,elucidated,divulged
-?Try to {suppress} a sneeze and it comes out as a squeak.|emulate,articulate,compile
+?If you {suppress} a sneeze, only a small squeak gets out.|commend,elucidate,compile
 ?The memo had been {suppressed}; no one outside the office knew it existed.|disseminated,publicized,enumerated
 #hold back|print out,press on,hand in
 
@@ -103,8 +103,8 @@ reminisce|v|rem-uh-NISS|to think or talk happily about the past
 =remember, recall, look back, recollect
 .At the reunion, old teammates {reminisced} about their one great season.
 .My grandparents love to {reminisce} about their first car.
-?Looking through the old album, we {reminisced} about our summers at the lake.|speculated,retaliated,procrastinated
-?Whenever the cousins meet, they {reminisce} about the time the tent blew away.|speculate,conform,retaliate
+?Looking through the old album, we {reminisced} about our summers at the lake.|deviated,retaliated,procrastinated
+?Whenever the cousins meet, they {reminisce} about the time the tent blew away.|procrastinate,conform,retaliate
 ?“Remember when bread cost a dime?” asked the baker, starting to {reminisce}.|capitulate,retaliate,comply
 ?The band {reminisced} about the early days, when only the drummer’s mother came to hear them.|procrastinated,capitulated,conformed
 #remember fondly|plan carefully,argue loudly,guess wildly
@@ -218,7 +218,7 @@ arid|adj|AIR-id|very dry, with too little rain for most plants
 ?The {arid} plain gets less than ten inches of rain a year.|verdant,turbulent,populous
 ?Few crops grow in this {arid} region without water brought from elsewhere.|verdant,opulent,contemporary
 ?As we drove inland, the green hills gave way to {arid} desert.|verdant,luminous,subterranean
-?Plants in {arid} places often have deep roots and thick, waxy leaves that hold water.|humid,opulent,solitary
+?Many plants in {arid} places have a waxy coat that keeps their water in.|humid,opulent,solitary
 #dry|sharp,crowded,level
 
 reinforce|v|ree-in-FORSS|to make something stronger
@@ -259,7 +259,7 @@ smug|adj|smug|too pleased with yourself and what you’ve done
 assess|v|uh-SESS|to judge the quality, amount, or importance of something
 <as-:to, near + sess:sit
 +assess the damage, assess your options, assess the risk
-~It takes four s’s. In Latin it was to sit beside a judge and help set a tax.
+~It takes four s’s. In Latin it was to sit beside a judge and help set fines.
 =evaluate, judge, size up, estimate, gauge, appraise
 .After the storm, an engineer came to {assess} the damage.
 .The test {assesses} how well you can read a map.
@@ -299,7 +299,7 @@ platitude|n|PLAT-ih-tood|a remark that sounds wise but has been said so often th
 <plat:flat + -itude:state, quality
 +empty platitudes, offer a platitude, full of platitudes
 ~The French root is “flat”: a remark with no life left in it.
-=cliché, truism, commonplace, stock phrase, banality
+=cliché, cliche, truism, commonplace, stock phrase, banality
 .“Everything happens for a reason” is a {platitude} that comforts almost no one.
 .The speech was one {platitude} after another.
 ?“Follow your dreams” is a {platitude} heard at every graduation.|paradox,stipulation,discrepancy
@@ -382,7 +382,7 @@ discretion|nm|dih-SKRESH-un|good judgment about what to do or say, and what to k
 #good judgment|good luck,bad manners,public praise
 
 jarring|adj|JAR-ing|unpleasantly surprising because it clashes with everything around it
-<jar:make a harsh sound + -ring:adjective ending
+>To jar was first to make a short, harsh, grating sound.
 +a jarring note, a jarring contrast, a jarring sound
 =harsh, grating, clashing, discordant, disturbing
 .The {jarring} orange chair ruined the calm blue room.
