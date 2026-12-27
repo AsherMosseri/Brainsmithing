@@ -4,7 +4,7 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react'
 
-/** What it types, and its name for a screen reader. */
+/** What it types, and its name for a screen reader. One of more than a sign is as wide as its word. */
 export type Key = readonly [string, string]
 /** A screen that's touched, or no mouse. */
 const touched = (): boolean => 'ontouchstart' in window || !matchMedia('(hover: hover) and (pointer: fine)').matches
@@ -24,7 +24,7 @@ export function KeyRow({ keys, label, into }: { keys: readonly Key[]; label: str
     <div ref={row} className="jv-keys" role="toolbar" aria-label={label} onKeyDown={onKey}>
       {keys.map(([k, name], i) => (
         // Pressing one leaves the cursor, and the phone's keyboard, where they are.
-        <button key={k} type="button" tabIndex={i === at ? 0 : -1} aria-label={name} onFocus={() => setAt(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => into(k)}>{k}</button>
+        <button key={k} type="button" className={k.length > 1 ? 'word' : undefined} tabIndex={i === at ? 0 : -1} aria-label={name} onFocus={() => setAt(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => into(k)}>{k}</button>
       ))}
     </div>
   )

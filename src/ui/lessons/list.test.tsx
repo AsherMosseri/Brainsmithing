@@ -58,11 +58,11 @@ it('names every lesson as its subject does, in the same order', () => {
   for (const k of Object.keys(real) as (keyof typeof real)[]) expect(TITLES[k], k).toEqual(real[k].map(({ id, title }) => ({ id, title })))
   for (const p of [...PLAIN, ...EARS]) expect(SUBJECTS.find((s) => s.screen === p.screen)?.name).toBe(p.name)
 })
-/** Every row there is: the subjects, Out loud and Handwriting. */
+/** Every row there is: the subjects, Small programs, Out loud and Handwriting. */
 const ROWS = GROUPS.flatMap((g) => g.of)
-it('lists the twenty-one subjects Out loud and Handwriting, a line each, and nothing that counts or cheers', () => {
+it('lists the twenty-one subjects, Small programs, Out loud and Handwriting, a line each, and nothing that counts or cheers', () => {
   const html = draw(), text = html.replace(/<[^>]+>/g, ' ')
-  expect([...html.matchAll(/<li>/g)]).toHaveLength(23); expect(SUBJECTS).toHaveLength(21)
+  expect([...html.matchAll(/<li>/g)]).toHaveLength(24); expect(SUBJECTS).toHaveLength(21)
   for (const s of ROWS) { expect(text).toContain(s.name); expect(text).toContain(s.line) }
   expect(text).not.toMatch(/Next:|Started:/)
   expect(text).not.toMatch(/\d|points|streak|level|locked|great/i)
@@ -80,8 +80,12 @@ it('puts each under one of six headings, which name their lists', () => {
 })
 it('Out loud and Handwriting stand right after Speaking and people, and never say that something’s next', () => {
   const { of } = GROUPS.find((g) => g.of.some((s) => s.screen === 'aloud'))!, names = of.map((s) => s.name)
-  const at = names.indexOf('Speaking and people'); expect(names.slice(at + 1, at + 3)).toEqual(['Out loud', 'Handwriting']); expect(ROWS.filter((s) => !SUBJECTS.some((x) => x.screen === s.screen)).map((s) => s.screen)).toEqual(['aloud', 'hand'])
+  const at = names.indexOf('Speaking and people'); expect(names.slice(at + 1, at + 3)).toEqual(['Out loud', 'Handwriting']); expect(ROWS.filter((s) => !SUBJECTS.some((x) => x.screen === s.screen)).map((s) => s.screen)).toEqual(['programs', 'aloud', 'hand'])
   expect(new Set(ROWS.map((s) => s.screen)).size).toBe(ROWS.length); expect(saysNext(store.derived, 'aloud')).toBeNull(); expect(saysNext(store.derived, 'hand')).toBeNull()
+})
+it('Small programs stands right after Java, and never says that something’s next', () => {
+  const names = GROUPS.find((g) => g.of.some((s) => s.screen === 'programs'))!.of.map((s) => s.name)
+  expect(names[names.indexOf('Java') + 1]).toBe('Small programs'); expect(saysNext(store.derived, 'programs')).toBeNull()
 })
 it('each button is the subject’s name, with the rest beside it, and what’s described is there', () => {
   const html = draw(), buttons = [...html.matchAll(/<button[^>]*class="jv-subject"[^>]*>(.*?)<\/button>/g)]

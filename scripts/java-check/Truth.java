@@ -4,7 +4,7 @@
 //
 //   java Truth.java programs.txt results.txt
 //
-// In:  "@@ id robot cases expected" on a line, then the program, up to the next @@.
+// In:  "@@ id robot cases expected" on a line (robot 2: a whole program, with its own imports), then the program, up to the next @@.
 // Out: "id accepted" or "id rejected line message", then one line a case with
 //      what it printed (Base64) and the error that stopped it, or "-".
 
@@ -50,7 +50,7 @@ public class Truth {
     // Several public classes to a program are fine here.
     @Override public boolean isNameCompatible(String name, Kind kind) { return true; }
   }
-  static class Prog { String id; boolean robot, expected; int cases; String text; String error; }
+  static class Prog { String id; boolean robot, whole, expected; int cases; String text; String error; }
 
   public static void main(String[] args) throws Exception {
     List<Prog> progs = new ArrayList<>();
@@ -65,6 +65,7 @@ public class Truth {
       now = new Prog();
       now.id = h[1];
       now.robot = h[2].equals("1");
+      now.whole = h[2].equals("2");
       now.cases = Integer.parseInt(h[3]);
       now.expected = h[4].equals("1");
     }
@@ -107,7 +108,7 @@ public class Truth {
 
   static List<Source> sources(List<Prog> progs) {
     List<Source> out = new ArrayList<>();
-    for (Prog p : progs) out.add(new Source("p" + p.id, p.id, "package p" + p.id + "; import java.util.*; import java.util.function.*;" + (p.robot ? " import robot.*;" : "") + " " + p.text));
+    for (Prog p : progs) out.add(new Source("p" + p.id, p.id, "package p" + p.id + ";" + (p.whole ? "" : " import java.util.*; import java.util.function.*;") + (p.robot ? " import robot.*;" : "") + " " + p.text));
     return out;
   }
 

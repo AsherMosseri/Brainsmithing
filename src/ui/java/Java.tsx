@@ -11,6 +11,7 @@ import { SITTING } from '../../subjects/java/catalog.ts'
 import { JAVA_COURSE } from '../../subjects/java/course.ts'
 import { javaSittings } from '../../subjects/java/sitting.ts'
 import { catalogOf } from '../../subjects/lessons/catalog.ts'
+import { useApp } from '../ctx.tsx'
 import { LessonsPage, type Lessons } from '../lessons/Lessons.tsx'
 import { Lines, Marked, Plain, Printed } from './Code.tsx'
 import { Question } from './Question.tsx'
@@ -19,7 +20,17 @@ import './java.css'
 const JAVA_PAGE: Lessons<Kind, Skill, Problem, Answer> = {
   screen: 'java', name: 'Java', units: UNITS, sitting: SITTING, skillOf, cat: catalogOf(JAVA_COURSE), sit: javaSittings, Question, Example,
   lead: 'Short lessons, then code you type from memory: a line at first, whole methods later. What you’ve learned comes back in practice here, a little further apart each time.',
-  idea: (text) => <Marked>{text}</Marked>,
+  idea: (text) => <Marked>{text}</Marked>, Extra: Whole,
+}
+/** The way to the page where whole programs are written. */
+function Whole() {
+  const { router } = useApp()
+  return (
+    <>
+      <p className="lead jv-note">Or put it to use: write a whole program, a step at a time, and run it.</p>
+      <button type="button" className="linkish" onClick={() => router.go('programs')}>Small programs</button>
+    </>
+  )
 }
 export default function Java() { return <LessonsPage on={JAVA_PAGE} /> }
 

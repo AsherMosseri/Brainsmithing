@@ -67,6 +67,29 @@ export const LIB: Readonly<Record<string, Sigs>> = table<Sigs>({
   RuntimeException: { own: 'getMessage()String toString()String', more: 'printStackTrace getCause getStackTrace getLocalizedMessage initCause addSuppressed getSuppressed fillInStackTrace setStackTrace' },
 })
 
+/**
+ * What a whole program may use beside that (docs/programs.md). The lessons never
+ * see it, so what they say about an answer stays as it was.
+ */
+const ALSO: Readonly<Record<string, Sigs>> = {
+  String: { own: 'split(String)String[] replaceAll(String,String)String replaceFirst(String,String)String matches(String)boolean compareToIgnoreCase(String)int' },
+  Integer: { static: 'parseInt(String,int)int toBinaryString(int)String toHexString(int)String toOctalString(int)String bitCount(int)int signum(int)int' },
+  Character: { static: 'isWhitespace(char)boolean isWhitespace(int)boolean isUpperCase(int)boolean isLowerCase(int)boolean isLetterOrDigit(int)boolean isAlphabetic(int)boolean' },
+  HashMap: { own: 'entrySet()Set<Map.Entry<K,V>> forEach(BiConsumer<K,V>)void merge(K,V,BiFunction<V,V,V>)V putAll(Map<K,V>)void' },
+  'Map.Entry': { own: 'getKey()K getValue()V toString()String', more: 'setValue equals hashCode comparingByKey comparingByValue' },
+  StringBuilder: {
+    own: `append(*)StringBuilder insert(int,*)StringBuilder reverse()StringBuilder length()int charAt(int)char setCharAt(int,char)void deleteCharAt(int)StringBuilder delete(int,int)StringBuilder
+      setLength(int)void indexOf(String)int indexOf(String,int)int substring(int)String substring(int,int)String equals(Object)boolean toString()String`,
+    more: 'capacity ensureCapacity trimToSize replace subSequence lastIndexOf appendCodePoint codePointAt chars compareTo isEmpty hashCode repeat',
+  },
+  Random: { own: 'nextInt(int)int nextInt()int nextDouble()double nextBoolean()boolean nextLong()long', more: 'nextFloat nextGaussian nextBytes setSeed ints longs doubles toString equals' },
+}
+const joined = (a = '', b = ''): string => `${a} ${b}`.trim()
+/** Both together. */
+export const WIDE: typeof LIB = table<Sigs>({
+  ...LIB, ...Object.fromEntries(Object.entries(ALSO).map(([k, x]) => { const y = LIB[k]; return [k, y ? { ...y, own: joined(y.own, x.own), static: joined(y.static, x.static) } : x] })),
+})
+
 /** What String.format stops with. */
 const FORMATS = ['IllegalFormatConversionException', 'MissingFormatArgumentException', 'MissingFormatWidthException', 'IllegalFormatPrecisionException', 'UnknownFormatConversionException', 'FormatFlagsConversionMismatchException', 'IllegalFormatFlagsException', 'DuplicateFormatFlagsException', 'IllegalFormatWidthException', 'IllegalFormatCodePointException']
 /** Exceptions that live in java.util, not java.lang: their whole names are printed. */
@@ -116,11 +139,11 @@ export const ROBOT_MORE: ReadonlySet<string> = new Set(('setTargetPosition getTa
 export interface Sig { name: string; params: string[]; ret: string; key: string }
 const memo = new Map<string, Sig[]>()
 /** The methods of one of Java's own classes. */
-export function sigs(cls: string, which: 'static' | 'own'): Sig[] {
-  const k = `${cls}|${which}`, got = memo.get(k)
+export function sigs(cls: string, which: 'static' | 'own', wide = false): Sig[] {
+  const k = `${cls}|${which}|${wide}`, got = memo.get(k)
   if (got) return got
-  const out = [...(LIB[cls]?.[which] ?? '').matchAll(/(\w+)\(([^)]*)\)([\w[\]<>,]+)/g)].map(([, name, ps, ret]) => ({ name, params: ps ? ps.split(',') : [], ret, key: `${cls}.${name}(${ps})` }))
+  const out = [...((wide ? WIDE : LIB)[cls]?.[which] ?? '').matchAll(/(\w+)\(([^)]*)\)([\w.[\]<>,]+)/g)].map(([, name, ps, ret]) => ({ name, params: ps ? ps.split(/,(?![^<]*>)/) : [], ret, key: `${cls}.${name}(${ps})` }))
   memo.set(k, out)
   return out
 }
-export const isReal = (cls: string, name: string): boolean => (LIB[cls]?.more ?? '').split(/\s+/).includes(name) || ['hashCode', 'getClass', 'notify', 'notifyAll', 'wait'].includes(name)
+export const isReal = (cls: string, name: string): boolean => (WIDE[cls]?.more ?? '').split(/\s+/).includes(name) || ['hashCode', 'getClass', 'notify', 'notifyAll', 'wait'].includes(name)

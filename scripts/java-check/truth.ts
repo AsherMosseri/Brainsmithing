@@ -9,9 +9,10 @@ import { JavaError } from '../../src/gen/java/lex.ts'
 import { read } from '../../src/gen/java/read.ts'
 import { GET_JAVA, ROBOT, ROBOT_JAVA } from '../../src/gen/java/robot.ts'
 import { run } from '../../src/gen/java/run.ts'
+import { imports } from '../../src/gen/java/whole.ts'
 
 /** One program: a class Main with case0(), case1() and so on. */
-export interface Prog { src: string; robot: boolean; cases: number; from: string }
+export interface Prog { src: string; robot: boolean; cases: number; from: string; /** A whole program: it says itself what it imports, and may use what lib.ts keeps for those. */ whole?: true }
 type Said = { ok: false; why: string } | { ok: true; ran: { out: string; err: string }[] }
 export interface Difference { prog: Prog; app: string; java: string }
 export interface Truth {
@@ -45,7 +46,9 @@ const settle = (s: string) => s.replace(/(\[+[ZCIJFD]|\[+L[\w.$]+;|[\w.$]+)?@([0
 /** What the app makes of a program: null where it's more than the reader knows. */
 export function appSays(p: Prog): Said | null | 'endless' {
   try {
-    const t = read(p.src, p.robot), ran: { out: string; err: string }[] = []
+    const t = read(p.src, p.robot, p.whole)
+    if (p.whole) imports(p.src, new Set(t.order.map((c) => c.name.slice(c.name.lastIndexOf('.') + 1))))
+    const ran: { out: string; err: string }[] = []
     for (let c = 0; c < p.cases; c++) {
       const r = run(t, 'Main', `case${c}`)
       if (r.endless !== undefined || r.big !== undefined) return 'endless'
@@ -64,7 +67,7 @@ export function truth(progs: readonly Prog[], app: typeof appSays = appSays): Tr
   const said = progs.map(app), dir = mkdtempSync(join(tmpdir(), 'java-truth-'))
   const asked = progs.flatMap((p, i) => (said[i] === null || said[i] === 'endless' ? [] : [{ p, app: said[i] as Said, id: String(i) }]))
   try {
-    const text = [...[...ROBOT.map((s) => s.replace('  Object find(', `  ${GET_JAVA}\n  Object find(`)), ...ROBOT_JAVA].map((s, i) => `@@ robot${i} 0 0 0\n${s}`), ...asked.map(({ p, app, id }) => `@@ ${id} ${p.robot ? 1 : 0} ${p.cases} ${app.ok ? 1 : 0}\n${p.src}`)].join('\n')
+    const text = [...[...ROBOT.map((s) => s.replace('  Object find(', `  ${GET_JAVA}\n  Object find(`)), ...ROBOT_JAVA].map((s, i) => `@@ robot${i} 0 0 0\n${s}`), ...asked.map(({ p, app, id }) => `@@ ${id} ${p.whole ? 2 : p.robot ? 1 : 0} ${p.cases} ${app.ok ? 1 : 0}\n${p.src}`)].join('\n')
     writeFileSync(join(dir, 'in.txt'), text)
     const java = execFileSync(`${JAVA}java`, ['-Xshare:auto', join(import.meta.dirname, 'Truth.java'), join(dir, 'in.txt'), join(dir, 'out.txt')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim()
     const lines = readFileSync(join(dir, 'out.txt'), 'utf8').split('\n'), differences: Difference[] = [], turnedDown = new Map<Prog, string>()

@@ -1,0 +1,256 @@
+StringBuilder sb = new StringBuilder(); sb.append(1).append('c').append("x").append(2.5).append(true).append(3L).append(1.5f); System.out.println(sb); System.out.println(sb.length()); System.out.println(sb.reverse()); System.out.println(sb.toString().equals(sb.reverse().toString()));
+---
+StringBuilder sb = new StringBuilder("hello"); sb.insert(0, 'j').insert(3, "--").insert(sb.length(), 9); System.out.println(sb); sb.setCharAt(0, 'J'); sb.deleteCharAt(3); sb.delete(3, 5); System.out.println(sb); System.out.println(sb.charAt(1)); System.out.println(sb.indexOf("l") + " " + sb.indexOf("zz") + " " + sb.indexOf("o", 2)); sb.setLength(2); System.out.println(sb + "|"); sb.delete(1, 99); System.out.println(sb.substring(0) + sb.substring(0, 1));
+---
+StringBuilder a = new StringBuilder("x"); StringBuilder b = a; b.append("y"); System.out.println(a); System.out.println(a == b); System.out.println(a.equals(new StringBuilder("xy")));
+---
+StringBuilder a = new StringBuilder('a'); System.out.println(a.length()); StringBuilder c = new StringBuilder(10); System.out.println("[" + c + "]");
+---
+StringBuilder a = new StringBuilder("abc"); a.charAt(3);
+---
+StringBuilder a = new StringBuilder("abc"); a.deleteCharAt(-1);
+---
+StringBuilder a = new StringBuilder("abc"); a.delete(4, 5);
+---
+StringBuilder a = new StringBuilder("abc"); a.insert(4, "x");
+---
+StringBuilder a = "abc"; System.out.println(a);
+---
+StringBuilder a = new StringBuilder("abc"); String s = a; System.out.println(s);
+---
+StringBuilder a = new StringBuilder("abc"); String s = a.reverse(); System.out.println(s);
+---
+StringBuilder a = new StringBuilder("abc"); char[] cs = {'d', 'e'}; a.append(cs); System.out.println(a); String nothing = null; a.append(nothing); System.out.println(a); a += "x";
+---
+StringBuilder a = new StringBuilder("abc"); char[] cs = {'d', 'e'}; a.append(cs); System.out.println(a); String nothing = null; a.append(nothing); System.out.println(a); for (char c : a.toString().toCharArray()) System.out.print(c + " ");
+---
+Random r = new Random(7); for (int i = 0; i < 20; i++) System.out.print(r.nextInt(6) + " "); System.out.println(); for (int i = 0; i < 5; i++) System.out.println(r.nextDouble()); System.out.println(r.nextInt()); System.out.println(r.nextLong()); System.out.println(r.nextBoolean()); System.out.println(r.nextInt(16) + " " + r.nextInt(1) + " " + r.nextInt(1000000007) + " " + r.nextInt(1 << 30));
+---
+Random r = new Random(-12345678901L); for (int i = 0; i < 30; i++) System.out.print(r.nextInt(1500000000) + " "); System.out.println(r.nextInt()); Random q = new Random(0); System.out.println(q.nextInt(100) + " " + q.nextInt(100)); Random z = new Random('a'); System.out.println(z.nextInt(2));
+---
+Random r = new Random(3); r.nextInt(0);
+---
+Random r = new Random(3); r.nextInt(-5);
+---
+Random r = new Random(3.5); System.out.println(r.nextInt(3));
+---
+Random r = new Random("3"); System.out.println(r.nextInt(3));
+---
+Random r = new Random(3); int x = r.nextDouble(); System.out.println(x);
+---
+Random r = new Random(3); int d = (int) (r.nextDouble() * 6) + 1; System.out.println(d);
+---
+List<Integer> xs = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 7)); Collections.shuffle(xs, new Random(42)); System.out.println(xs); Collections.swap(xs, 0, 6); System.out.println(xs); System.out.println(Collections.frequency(xs, 3) + " " + Collections.frequency(xs, 99)); Collections.swap(xs, 0, 7);
+---
+List<String> xs = new ArrayList<>(Arrays.asList("a", "b")); Collections.swap(xs, "a", "b");
+---
+int[] xs = {1, 2}; Collections.swap(xs, 0, 1);
+---
+Map<String, Integer> m = new HashMap<>(); for (String w : "the cat and the dog and the bird".split(" ")) m.merge(w, 1, (a, b) -> a + b); for (Map.Entry<String, Integer> e : m.entrySet()) System.out.println(e.getKey() + ": " + e.getValue()); System.out.println(m.entrySet()); m.forEach((k, v) -> System.out.println(v + k)); System.out.println(m.entrySet().size());
+---
+Map<String, Integer> m = new HashMap<>(); m.put("a", 1); m.merge("a", 5, (x, y) -> null); System.out.println(m); m.merge("b", 5, (x, y) -> x * y); m.merge("b", 5, (x, y) -> x * y); System.out.println(m); HashMap<String, Integer> n = new HashMap<>(); n.put("z", 9); n.putAll(m); System.out.println(n); m.merge("a", null, (x, y) -> x);
+---
+Map<String, Integer> m = new HashMap<>(); m.put("a", 1); for (Map.Entry<Integer, String> e : m.entrySet()) System.out.println(e);
+---
+Map<String, Integer> m = new HashMap<>(); m.put("a", 1); for (String e : m.entrySet()) System.out.println(e);
+---
+Map<String, Integer> m = new HashMap<>(); m.put("a", 1); m.put("b", 2); for (Map.Entry<String, Integer> e : m.entrySet()) m.put(e.getKey() + "x", 1);
+---
+Map<String, Integer> m = new HashMap<>(); m.put("pear", 3); m.put("fig", 9); m.put("plum", 3); m.put("kiwi", 1); List<Map.Entry<String, Integer>> es = new ArrayList<>(m.entrySet()); es.sort((a, b) -> b.getValue() - a.getValue()); for (Map.Entry<String, Integer> e : es) System.out.println(e.getKey() + " " + e.getValue()); Map.Entry<String, Integer> top = es.get(0); int n = top.getValue(); m.put("fig", 10); System.out.println(n + " " + top.getValue()); String k = top.getKey(); System.out.println(k.length());
+---
+Map<String, Integer> m = new HashMap<>(); m.put("a", 1); m.forEach(k -> System.out.println(k));
+---
+Map<String, Integer> m = new HashMap<>(); m.put("a", 1); m.forEach((k, v) -> m.put(k + "b", v));
+---
+System.out.println(Arrays.toString("a,b,,c,,".split(","))); System.out.println(Arrays.toString(",a".split(","))); System.out.println("".split(",").length); System.out.println(",,".split(",").length); System.out.println(Arrays.toString("abc".split(""))); System.out.println(Arrays.toString("a1b22c".split("[0-9]+"))); System.out.println(Arrays.toString("  lead and  trail ".split("\\s+"))); System.out.println(Arrays.toString("a.b.c".split("\\."))); System.out.println(Arrays.toString("a|b".split("\\|"))); System.out.println(Arrays.toString("k=v; j=w".split("; "))); System.out.println(Arrays.toString("x".split("y"))); System.out.println(Arrays.toString("one, two,three".split(", *")));
+---
+System.out.println("Hi, You! 42".toLowerCase().replaceAll("[^a-z ]", "")); System.out.println("a  b   c".replaceAll(" +", " ")); System.out.println("a.b.c".replaceFirst("\\.", "-")); System.out.println("2026".matches("\\d+") + " " + "20x6".matches("\\d+") + " " + "abc".matches("[a-c]+") + " " + "abcd".matches("abc")); System.out.println("apple".compareToIgnoreCase("Banana") + " " + "B".compareToIgnoreCase("a")); System.out.println("a\tb\nc d".replaceAll("\\s", "_")); System.out.println("a_b-c".replaceAll("\\W", "")); System.out.println("x-y".replaceAll("[a-z-]", "q").length());
+---
+System.out.println(String.join("-", "a", "b", "c")); System.out.println(String.join(", ", new ArrayList<>(Arrays.asList("x", "y")))); String[] ws = {"p", "q"}; System.out.println(String.join("", ws)); System.out.println(String.join("+", "only")); List<String> none = new ArrayList<>(); System.out.println("[" + String.join(",", none) + "]");
+---
+String s = "a b"; String[] w = s.split(' '); System.out.println(w.length);
+---
+String s = "a b"; String w = s.split(" "); System.out.println(w);
+---
+System.out.println(Integer.toBinaryString(10) + " " + Integer.toBinaryString(0) + " " + Integer.toBinaryString(-1) + " " + Integer.toHexString(255) + " " + Integer.toHexString(-2) + " " + Integer.toOctalString(8)); System.out.println(Integer.parseInt("1010", 2) + " " + Integer.parseInt("-ff", 16) + " " + Integer.parseInt("+7", 8) + " " + Integer.parseInt("zz", 36)); System.out.println(Integer.bitCount(255) + " " + Integer.bitCount(-1) + " " + Integer.signum(-9));
+---
+System.out.println(Integer.parseInt("12", 2));
+---
+System.out.println(Integer.parseInt("", 2));
+---
+System.out.println(Integer.parseInt("11111111111111111111111111111111", 2));
+---
+for (char c : "a \t\n9_".toCharArray()) System.out.print(Character.isWhitespace(c) + " "); System.out.println();
+---
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+  enum Phase {
+    AUTO("auto", 30), TELEOP("teleop", 120), DONE("done");
+    private final String label;
+    final int seconds;
+    static int asked = 0;
+    Phase(String label, int seconds) { this.label = label; this.seconds = seconds; }
+    Phase(String label) { this(label, 0); }
+    String line() { asked++; return label + " " + seconds; }
+    Phase next() { return values()[(ordinal() + 1) % values().length]; }
+  }
+  static void case0() {
+    for (Phase p : Phase.values()) System.out.println(p + " " + p.line() + " " + p.next() + " " + p.ordinal() + p.name());
+    System.out.println(Phase.asked);
+    Phase p = Phase.TELEOP;
+    switch (p) { case AUTO: System.out.println("a"); break; case TELEOP: System.out.println("t"); default: System.out.println("d"); }
+    List<Phase> all = new ArrayList<>();
+    all.add(p);
+    System.out.println(all + " " + (p == Phase.AUTO));
+  }
+}
+---
+public class Main {
+  enum Dir {
+    UP(-1, 0), RIGHT(0, 1);
+    final int dr; final int dc;
+    Dir(int dr, int dc) { this.dr = dr; this.dc = dc; }
+  }
+  static void case0() { System.out.println(Dir.UP.dr + Dir.RIGHT.dc); Dir.UP.dr = 4; }
+}
+---
+public class Main {
+  enum Dir { UP(-1), RIGHT; final int dr; Dir(int dr) { this.dr = dr; } }
+  static void case0() { System.out.println(Dir.UP.dr); }
+}
+---
+public class Main {
+  enum Dir { UP(1), RIGHT(2) }
+  static void case0() { System.out.println(Dir.UP); }
+}
+---
+public class Main {
+  enum Dir { UP("1"); final int dr; Dir(int dr) { this.dr = dr; } }
+  static void case0() { System.out.println(Dir.UP.dr); }
+}
+---
+public class Main {
+  enum Coin { PENNY(1), DIME(PENNY.worth * 10); final int worth; int seen = 3; Coin(int w) { worth = w; seen += w; } }
+  static void case0() { for (Coin c : Coin.values()) System.out.println(c.worth + " " + c.seen); }
+}
+---
+public class Main {
+  enum Boom { A(0); final int x; Boom(int n) { x = 1 / n; } }
+  static void case0() { System.out.println("before"); System.out.println(Boom.A); }
+}
+---
+public class Main {
+  static void case0() { List<Integer> xs = new ArrayList<>(); System.out.println(xs); }
+}
+---
+import java.util.List;
+public class Main {
+  static void case0() { List<Integer> xs = new ArrayList<>(); System.out.println(xs); }
+}
+---
+import java.util.*;
+public class Main {
+  static void case0() { List<Integer> xs = new ArrayList<>(); xs.add(4); System.out.println(xs); Runnable r = () -> System.out.println("ran"); r.run(); }
+}
+---
+import java.util.*;
+public class Main {
+  static void case0() { Function<Integer, Integer> f = x -> x + 1; System.out.println(f.apply(1)); }
+}
+---
+import java.util.function.Function;
+import java.lang.Math;
+public class Main {
+  static void case0() { Function<Integer, Integer> f = x -> x + 1; System.out.println(f.apply(1) + Math.max(1, 2)); }
+}
+---
+import java.util.Arraylist;
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+import java.lang.Random;
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+import java.util.List;
+---
+import java.util.HashMap;
+public class Main {
+  static void case0() { HashMap<String, Integer> m = new HashMap<>(); m.put("a", 1); for (Map.Entry<String, Integer> e : m.entrySet()) System.out.println(e); }
+}
+---
+import java.util.HashMap;
+import java.util.Map;
+public class Main {
+  static void case0() { HashMap<String, Integer> m = new HashMap<>(); m.put("a", 1); for (Map.Entry<String, Integer> e : m.entrySet()) System.out.println(e); }
+}
+---
+public class Main {
+  static class Toggle { private boolean on; private boolean was; void press(boolean now) { if (now && !was) on = !on; was = now; } boolean isOn() { return on; } }
+  interface Shape { double area(); }
+  static class Square implements Shape { final double s; Square(double s) { this.s = s; } public double area() { return s * s; } }
+  static void case0() { Toggle t = new Toggle(); boolean[] in = {true, true, false, true}; for (boolean b : in) { t.press(b); System.out.print(t.isOn() + " "); } System.out.println(); Shape q = new Square(1.5); System.out.printf("%.2f%n", q.area()); System.out.println(String.format("%-6s|%4d|%05.1f|%,d", "ab", 42, 3.14159, 1234567)); }
+}
+class Other { static int twice(int n) { return n * 2; } }
+---
+public class Main {
+  class Drive { static double clamp(double x) { return Math.max(-1, Math.min(1, x)); } }
+  static void case0() { System.out.println(Drive.clamp(3)); }
+}
+---
+public class Main {
+  class Drive { static final int MOST = 3; static int n = 4; }
+  static void case0() { System.out.println(Drive.MOST); }
+}
+---
+public class Main {
+  class Drive { static final int MOST = 3 * 2; int n = 4; }
+  static void case0() { System.out.println(Drive.MOST); }
+}
+---
+public class Main {
+  class Drive { int n = 4; }
+  static void case0() { Drive d = new Drive(); System.out.println(d.n); }
+}
+---
+public class Main {
+  class Arm { enum State { UP, DOWN } State s = State.UP; }
+  static void case0() { System.out.println(1); }
+}
+---
+public class Main {
+  static void case0() { int[][] g = new int[3][4]; g[1][2] = 5; for (int[] row : g) { StringBuilder sb = new StringBuilder(); for (int c : row) sb.append(c == 5 ? '#' : '.'); System.out.println(sb); } char[][] m = {"ab".toCharArray(), "cd".toCharArray()}; m[0][1]++; System.out.println(new String(m[0]) + String.valueOf(m[1])); }
+}
+---
+public class Main {
+  static void case0() { try { withdraw(5, 9); } catch (IllegalArgumentException e) { System.out.println("no: " + e.getMessage()); } finally { System.out.println("end"); } withdraw(1, 2); }
+  static int withdraw(int has, int n) { if (n > has) throw new IllegalArgumentException("only " + has); return has - n; }
+}
+---
+import java.util.List
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+import java.util*;
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+import java.util.*.*;
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+import java.util.*;;
+import java.util.List;
+public class Main {
+  static void case0() { System.out.println(1); }
+}

@@ -31,7 +31,7 @@ export function wanted(p: Problem): Ran[] {
 const LONGEST = 1500
 
 /** What each error means, in plain words. */
-const MEANS: Record<string, string> = {
+export const MEANS: Readonly<Record<string, string>> = {
   ArithmeticException: 'A whole number was divided by zero.', NullPointerException: 'Something there is null, so there’s no object to use.',
   ArrayIndexOutOfBoundsException: 'That position isn’t in the array.', IndexOutOfBoundsException: 'That position isn’t in the list.', StringIndexOutOfBoundsException: 'That position isn’t in the text.',
   ClassCastException: 'The object isn’t of that class.', NegativeArraySizeException: 'An array can’t have a size below zero.', ConcurrentModificationException: 'The list changed while a loop was going through it.',

@@ -35,7 +35,7 @@ export function Door({ name, load }: { name: string; load: () => Promise<{ defau
   )
 }
 
-const java = () => import('../java/Java.tsx'), spanish = () => import('../spanish/Spanish.tsx'), lessons = () => import('./List.tsx')
+const java = () => import('../java/Java.tsx'), programs = () => import('../programs/Programs.tsx'), spanish = () => import('../spanish/Spanish.tsx'), lessons = () => import('./List.tsx')
 const money = () => import('../money/Money.tsx'), thinking = () => import('../thinking/Thinking.tsx'), computers = () => import('../computers/Computers.tsx')
 const biology = () => import('../biology/Biology.tsx'), chemistry = () => import('../chemistry/Chemistry.tsx'), physics = () => import('../physics/Physics.tsx')
 const business = () => import('../business/Business.tsx'), skills = () => import('../skills/Skills.tsx'), speaking = () => import('../speaking/Speaking.tsx'), aloud = () => import('../aloud/Aloud.tsx'), hand = () => import('../hand/Hand.tsx')
@@ -44,6 +44,8 @@ const sat = () => import('../sat/Sat.tsx'), italian = () => import('../italian/I
 const spanishEar = () => import('../listening/SpanishEar.tsx'), italianEar = () => import('../listening/ItalianEar.tsx')
 const maps = () => import('../maps/Maps.tsx'), earth = () => import('../earth/Earth.tsx'), guesses = () => import('../Guesses.tsx')
 export const JavaScreen = () => <Door name="Java" load={java} />
+/** Not a lesson: whole programs to write, beside Java. */
+export const ProgramsScreen = () => <Door name="Small programs" load={programs} />
 export const SpanishScreen = () => <Door name="Spanish" load={spanish} />
 export const LessonsScreen = () => <Door name="Lessons" load={lessons} />
 export const MoneyScreen = () => <Door name="Money" load={money} />

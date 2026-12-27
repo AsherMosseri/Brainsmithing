@@ -4,7 +4,7 @@
 
 import type { Class, Const, Expr, Field, Local, Method, Program, Stmt, Target } from './ast.ts'
 import { JavaError, KEYWORDS, near, nearest, type Fault } from './lex.ts'
-import { CHECKED, ELSEWHERE, EXCEPTIONS, FACES, FACES_MORE, HOLDS, isReal, LIB, ROBOT_MORE, sigs, SYSTEM_MORE, type Sig } from './lib.ts'
+import { CHECKED, ELSEWHERE, EXCEPTIONS, FACES, FACES_MORE, HOLDS, isReal, LIB as NARROW, ROBOT_MORE, sigs as sigsOf, SYSTEM_MORE, WIDE, type Sig } from './lib.ts'
 import { lastName, PRIMITIVES } from './parse.ts'
 
 const bare = <T,>(x: Record<string, T>): Readonly<Record<string, T>> => Object.assign(Object.create(null) as Record<string, T>, x)
@@ -24,7 +24,7 @@ const widens = (from: string, to: string): boolean => from === to || (from in RA
 const both = (a: string, b: string): string => (['double', 'float', 'long'].find((t) => a === t || b === t) ?? 'int')
 /** What a loop takes out of an array, a list or a set. */
 export const elementOf = (t: string): string | null => (t.endsWith('[]') ? t.slice(0, -2) : /^(?:(?:Array)?List|(?:Hash)?Set|Collection)<(.*)>$/.exec(t)?.[1] ?? null)
-const isList = (t: string) => /^(Array)?List</.test(t), isSet = (t: string) => /^(Hash)?Set</.test(t), isMap = (t: string) => /^(Hash)?Map</.test(t)
+const isList = (t: string) => /^(Array)?List</.test(t), isSet = (t: string) => /^(Hash)?Set</.test(t), isMap = (t: string) => /^(Hash)?Map</.test(t), isPair = (t: string) => t.startsWith('Map.Entry<')
 /** The name before the <. */
 const headOf = (t: string): string => t.split('<')[0]
 /** The types between < and >, one by one. */
@@ -37,7 +37,7 @@ export function typesIn(t: string): string[] {
 }
 const ABOVE = bare<readonly string[]>({ ArrayList: ['List', 'Collection'], List: ['Collection'], HashSet: ['Set', 'Collection'], Set: ['Collection'], HashMap: ['Map'] })
 /** Which of Java's classes in lib.ts has this type's methods. */
-const kindOf = (t: string): string => (isList(t) ? 'ArrayList' : isSet(t) ? 'HashSet' : isMap(t) ? 'HashMap' : t.startsWith('Collection<') ? 'Collection' : t in EXCEPTIONS ? 'RuntimeException' : t)
+const kindOf = (t: string): string => (isList(t) ? 'ArrayList' : isSet(t) ? 'HashSet' : isMap(t) ? 'HashMap' : t.startsWith('Collection<') ? 'Collection' : isPair(t) ? 'Map.Entry' : t in EXCEPTIONS ? 'RuntimeException' : t)
 /** The type of a lambda until it's known what it's for. */
 const LAMBDA = '->'
 
@@ -50,7 +50,8 @@ interface Scope { names: Map<string, Local>; up: Scope | null }
 /** `locals`: every variable the program's own methods declare. */
 export interface Typed { classes: Map<string, Class>; order: Class[]; locals: Local[] }
 
-export function typed(prog: Program, robot: readonly Class[] = []): Typed {
+export function typed(prog: Program, robot: readonly Class[] = [], wide = false): Typed {
+  const LIB = wide ? WIDE : NARROW, sigs = (c: string, which: 'static' | 'own') => sigsOf(c, which, wide)
   const classes = new Map<string, Class>([...robot, ...prog.classes].map((c) => [c.name, c]))
   const locals: Local[] = []
   let cls: Class = prog.classes[0] ?? { name: '' } as Class
@@ -103,14 +104,14 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     const g = /^([\w.]+)<(.*)>$/.exec(t)
     if (g) {
       if (g[1].startsWith('java.')) beyond(pos, 'a class by its whole name')
-      const takes = classes.has(g[1]) ? 0 : HOLDS[g[1]] ?? (FACES[g[1]]?.[0] ? FACES[g[1]][0].split(',').length : 0)
+      const takes = classes.has(g[1]) ? 0 : wide && g[1] === 'Map.Entry' ? 2 : HOLDS[g[1]] ?? (FACES[g[1]]?.[0] ? FACES[g[1]][0].split(',').length : 0)
       if (!takes) { if (ELSEWHERE.has(g[1])) beyond(pos, g[1]); const n = findType(g[1]); return n ? fail(pos, `${g[1]} doesn’t take a type in < >.`) : unknownType(g[1], pos) }
       if (g[2] === '') return `${g[1]}<>`
       const written = typesIn(t)
       if (written.length !== takes) return fail(pos, takes === 1 && g[1] in HOLDS ? `${g[1]} holds one type of thing.` : isMap(t) ? `${g[1]} takes two types: what things are looked up by, and what’s kept there.` : `${g[1]} takes ${takes === 1 ? 'one type' : `${takes} types`} in < >.`)
       const inner = written.map((x) => real(x, pos)), prim = inner.find(isPrim)
       if (prim) fail(pos, `Between < and > Java needs a class, and ${prim} isn’t one: classes start with a capital. There’s one made to stand in for ${prim}.`)
-      return g[1] in HOLDS ? `${g[1]}<${inner.join(',')}>` : faceOf(g[1], inner)
+      return g[1] in HOLDS || g[1] === 'Map.Entry' ? `${g[1]}<${inner.join(',')}>` : faceOf(g[1], inner)
     }
     const parts = t.split('.')
     if (parts[0] === 'java' && parts.length > 1) return beyond(pos, 'a class by its whole name')
@@ -123,7 +124,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     return n
   }
   function unknownType(id: string, pos: number, among = typeNames()): never {
-    if (ELSEWHERE.has(id)) beyond(pos, id)
+    if (ELSEWHERE.has(id) || (wide && id === 'System')) beyond(pos, id)
     if (id in OTHERS) fail(pos, OTHERS[id], 'name')
     const n = nearest(id, among)
     return fail(pos, n ? `Java doesn’t know the type ${id}. There is ${n}.` : `Java doesn’t know a type named ${id}.`, n ? 'name' : 'error')
@@ -315,6 +316,8 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
         for (const c of outers(cls)) {
           const f = fieldIn(c.name, e.id)
           if (f) { if (c !== cls && !f.static) fail(e.p, `${e.id} belongs to ${lastName(c.name)}, and there’s no ${lastName(c.name)} object here.`); return fieldRef(e, f, true, e.p) }
+          // Inside an enum its own names stand alone.
+          if (c.consts.includes(e.id)) { e.ref = { k: 'lib', key: `enum ${c.name}.${e.id}` }; return c.name }
         }
         const t = findType(e.id)
         if (t) return fail(e.p, `${e.id} is a type, and Java expected a value here.`)
@@ -471,6 +474,16 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
   }
   /** Collections.sort and the others that work on a whole list. */
   function collections(e: Extract<Expr, { k: 'call' }>, want?: string): string {
+    const also = wide && Object.hasOwn(WHOLE, e.id) ? WHOLE[e.id] : undefined
+    if (also) {
+      const [l, ...more] = e.args
+      plain(e.args)
+      if (more.length !== also.length) return beyond(e.p, e.id === 'shuffle' ? 'shuffle without a Random that has a seed' : `Collections.${e.id} with this many values`)
+      if (elementOf(l.t) === null || l.t.endsWith('[]') || (e.id !== 'frequency' && !isList(l.t))) fail(l.p, `Collections.${e.id} needs a list, and this is ${A(l.t)}.`)
+      more.forEach((x, i) => { if (!passes(x.t, also[i], true)) fail(x.p, `${e.id} needs ${A(also[i])} here, and this is ${A(x.t)}.`) })
+      e.to = { k: 'lib', key: `Collections.${e.id}`, params: [l.t, ...also] }
+      return e.id === 'frequency' ? 'int' : 'void'
+    }
     const [xs, rule] = e.args, all = sigs('Collections', 'static').filter((s) => s.name === e.id)
     if (e.id === 'reverseOrder' && !xs) return comparator(e, want)
     if (e.id === 'reverseOrder') return beyond(e.p, 'reverseOrder with a rule')
@@ -630,7 +643,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     const args = e.args
     if (!e.on) {
       if (e.id === 'this' || e.id === 'super') {
-        if (!method || method.name !== cls.name || method.body?.body[0]?.k !== 'expr' || (method.body.body[0] as Extract<Stmt, { k: 'expr' }>).x !== e) fail(e.p, `${e.id}( ) only goes first in a constructor.`)
+        if (!method || method.name !== lastName(cls.name) || method.body?.body[0]?.k !== 'expr' || (method.body.body[0] as Extract<Stmt, { k: 'expr' }>).x !== e) fail(e.p, `${e.id}( ) only goes first in a constructor.`)
         still = true
         early(args)
         still = false
@@ -657,6 +670,10 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
         if (!m.static && (still || c !== cls)) fail(e.p, `${e.id} belongs to an object, and static code has no object of its own.`)
         return own(e, m, !m.static, true)
       }
+      // What every enum has, called from inside one.
+      const list = [...outers(cls)].find((c) => c.kind === 'enum')
+      if (list && !args.length && e.id === 'values') { e.to = { k: 'lib', key: `values ${list.name}`, params: [] }; return `${list.name}[]` }
+      if (list === cls && !args.length && !still && (e.id === 'ordinal' || e.id === 'name')) { e.on = { k: 'this', p: e.p, t: cls.name }; e.to = { k: 'lib', key: `enum.${e.id}`, params: [] }; return e.id === 'ordinal' ? 'int' : 'String' }
       if (e.id === 'toString' && !still && !args.length) { e.on = { k: 'this', p: e.p, t: cls.name }; e.to = { k: 'lib', key: 'Object.toString()', params: [] }; return 'String' }
       return unknownName(e.id, e.p, true)
     }
@@ -685,6 +702,15 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
         return `List<${el}>`
       }
       if (type === 'Comparator') return comparator(e, want)
+      if (wide && type === 'String' && e.id === 'join') {
+        plain(args)
+        const [glue, ...rest] = args
+        if (!rest.length || glue.t !== 'String') return beyond(e.p, 'join with these')
+        const whole = rest.length === 1 && (rest[0].t === 'String[]' || (elementOf(rest[0].t) === 'String' && !rest[0].t.endsWith('[]')))
+        if (!whole && rest.some((x) => x.t !== 'String')) return beyond(e.p, 'join with these')
+        e.to = { k: 'lib', key: whole ? 'String.join all' : 'String.join', params: args.map((x) => x.t) }
+        return 'String'
+      }
       if (type === 'Collections') return collections(e, want)
       if (type === 'Collection' && (e.id === 'reverseOrder' || sigs('Collections', 'static').some((s) => s.name === e.id))) return fail(e.on.p, `${e.id} is in Collections, with an s at the end.`, 'name')
       if (type in HOLDS && ['of', 'copyOf', 'entry', 'ofEntries'].includes(e.id)) return fail(e.idp, `${type}.${e.id} came to Java after version 8, which is what robot code uses. It isn’t counted. Try it another way.`, 'beyond')
@@ -736,7 +762,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       const m = choose(ms.map((x) => ({ params: x.params.map((p) => p.t), m: x })), args, e.p, e.id).m
       return own(e, m, !m.static, false)
     }
-    const base = kindOf(t), [k, v] = isMap(t) ? typesIn(t) : ['', ''], el = isMap(t) ? '' : elementOf(t) ?? ''
+    const base = kindOf(t), [k, v] = isMap(t) || isPair(t) ? typesIn(t) : ['', ''], el = isMap(t) || isPair(t) ? '' : elementOf(t) ?? ''
     /** A type of the library's, with what this one holds put in. */
     const put = (p: string): string => { const x = p.replace(/\b[EKV]\b/g, (n) => (n === 'E' ? el : n === 'K' ? k : v)); return headOf(x) in FACES ? faceOf(headOf(x), typesIn(x)) : x }
     const all = sigs(base, 'own').filter((s) => s.name === e.id).map((s) => ({ ...s, params: base === t ? s.params : s.params.map(put), ret: base === t ? s.ret : put(s.ret) }))
@@ -744,7 +770,11 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       const os = sigs('Object', 'own').filter((s) => s.name === e.id)
       return os.length && t === 'Object' ? lib(e, choose(os, args, e.p, e.id)) : noMethod(t, e, false)
     }
-    return lib(e, choose(all, args, e.p, e.id))
+    // Real ones that take more: what a call to one of those is told is that it's more than this reader knows.
+    if (wide && REST[`${base}.${e.id}`] === args.length) beyond(e.p, `${e.id} with this many values`)
+    const s = choose(all, args, e.p, e.id), nothing = args.findIndex((a, i) => s.params[i] === '*' && a.t === 'null')
+    if (nothing >= 0) beyond(args[nothing].p, 'null here')
+    return lib(e, s)
   }
   function lib(e: Extract<Expr, { k: 'call' }>, s: Sig): string { aim(e.args, s.params); e.to = { k: 'lib', key: s.key, params: s.params }; return s.ret }
   function own(e: Extract<Expr, { k: 'call' }>, m: Method, virtual: boolean, self: boolean): string {
@@ -854,9 +884,12 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     plain(classes.has(t) ? [] : e.args)
     if (t in EXCEPTIONS && e.args.length === 1 && isPrim(e.args[0].t) && t !== 'IndexOutOfBoundsException') fail(e.args[0].p, `The message is text, and this is ${A(e.args[0].t)}. Join it to some words with +.`)
     if (t in EXCEPTIONS) { if (e.args.length > 1 || (e.args[0] && e.args[0].t !== 'String')) beyond(e.p, 'this way to make an exception'); return t }
+    if (wide && t === 'String' && e.args.length === 1 && e.args[0].t === 'char[]') return t
     if (t === 'String') { if (e.args.length !== 1 || e.args[0].t !== 'String') beyond(e.p, 'this way to make a String'); return t }
     if (UNBOX[t]) return beyond(e.p, `new ${t}`)
     if (t === 'Object') { if (e.args.length) fail(e.p, 'Object takes nothing in its ( ).'); return t }
+    if (t === 'StringBuilder') { const [a] = e.args; if (e.args.length > 1 || (a && a.t !== 'String' && !passes(a.t, 'int', true))) beyond(e.p, 'a new StringBuilder with this in its ( )'); return t }
+    if (t === 'Random') { const [a] = e.args; if (!a) return beyond(e.p, 'a Random with no seed'); if (e.args.length > 1 || !passes(a.t, 'long', true)) fail(a.p, `A Random starts from a whole number, and this is ${A(a.t)}.`); return t }
     const c = classes.get(t)
     if (!c) return beyond(e.p, `new ${t}`)
     if (c.kind === 'enum') fail(e.p, `${lastName(t)} is an enum, so its values already exist, like ${lastName(t)}.${c.consts[0] ?? 'NAME'}.`)
@@ -1009,6 +1042,13 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
   function members(c: Class): void {
     cls = c
     for (const f of c.fields) f.t = real(f.t, f.p)
+    // A class inside another belongs to an object of it, unless it's static, and has nothing static of its own.
+    const around = c.outer ? classes.get(c.outer) : undefined
+    if (wide && around?.outer && !around.static && c.static) fail(c.p, `${lastName(c.name)} is static, and ${lastName(around.name)} isn’t. Make ${lastName(around.name)} static too.`)
+    if (wide && c.outer && !c.static) {
+      const bad = [...c.methods, ...c.fields].find((x) => x.static && !('init' in x && x.final && x.init && isConst(x.init) && (isPrim(x.t) || x.t === 'String')))
+      if (bad) fail(bad.p, `${bad.name} is static, and the class ${lastName(c.name)} isn’t. Write static class ${lastName(c.name)}.`)
+    }
     for (const m of [...c.methods, ...c.ctors]) {
       m.ret = real(m.ret, m.p)
       for (const p of m.params) p.t = real(p.t, p.p)
@@ -1071,12 +1111,24 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     cls = c
     const up = c.super ? classes.get(c.super) : undefined
     if (!c.ctors.length && up?.ctors.length && !up.ctors.some((x) => !x.params.length)) fail(c.p, `${lastName(up.name)} has no constructor that takes nothing, so ${lastName(c.name)} needs one that starts with super(…).`)
+    // What an enum's names hand its constructor is worked out where there's no object yet.
+    if (c.given && (c.ctors.length || c.given.some((g) => g.args.length))) for (const g of c.given) {
+      method = null; still = true; slots = 0; loops = 0; breaks = 0; initOf = null; deep = 0; held = []; tries = []; scope = { names: new Map(), up: null }
+      early(g.args)
+      g.to = ctorFor(c.name, g.args, g.p)
+      scope = null
+    }
     for (const m of c.ctors) body(m, true)
     for (const m of c.methods) { cls = c; if (m.body) body(m, false) }
   }
   return { classes, order: [...robot, ...mine], locals }
 }
 
+/** What Collections has beside sorting, for whole programs: what each takes after the list. */
+const WHOLE: Readonly<Record<string, readonly string[]>> = { swap: ['int', 'int'], shuffle: ['Random'], frequency: ['Object'] }
+const REST: Readonly<Record<string, number>> = { 'String.split': 2, 'StringBuilder.append': 3, 'StringBuilder.insert': 4 }
+/** Made of nothing but numbers, text and signs. */
+const isConst = (e: Expr): boolean => e.k === 'lit' || (e.k === 'un' && isConst(e.x)) || (e.k === 'bin' && isConst(e.a) && isConst(e.b)) || (e.k === 'cast' && isConst(e.x)) || e.k === 'name' || e.k === 'field'
 /** What to make with new where the name is only an interface. */
 const STANDS = bare({ List: 'ArrayList', Collection: 'ArrayList', Set: 'HashSet', Map: 'HashMap' })
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
