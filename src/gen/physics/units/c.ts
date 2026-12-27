@@ -126,7 +126,7 @@ Two kettles each boil the same amount of cold water. One is marked 1,000 watts a
   }),
   skill({
     id: 'sci.phys.momentum', title: 'Momentum and softer landings', facts: 'crash newton own',
-    idea: 'Momentum is mass times velocity: how much it takes to stop something. When things hit or push apart, the total stays the same. What one loses, the other gains. To stop a thing you have to take all of its momentum away, and there are two ways: a big force for a moment, or a small one for longer. That’s what airbags, crumple zones and bent knees are for. They don’t take less away. They take longer.',
+    idea: 'Momentum is mass times velocity: how much it takes to stop something. When things hit or push apart, the total stays the same. What one loses, the other gains. To stop a thing you have to take all of its momentum away. A big force does it in a moment, and a small one takes longer. That’s what airbags, crumple zones and bent knees are for. They don’t take less away. They take longer.',
     hint: 'Force × time = the change in momentum. The total before equals the total after.',
     example: `| An egg | 0.06 kg at 5 m/s
 | Its momentum | 0.3 kg·m/s

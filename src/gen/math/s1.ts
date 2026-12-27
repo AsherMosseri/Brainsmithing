@@ -17,7 +17,7 @@ const roundTo = (x: number, p: number) => Math.floor((x + p / 2) / p) * p
 const S101: MathGenerator = {
   id: 'ma.s1.01', v: 1, softTime: [12, 15, 20],
   when: 'Reading what each digit is worth, and rounding to a place.',
-  idea: 'Each place is worth 10 times the place to its right. To round, find the place asked for and look at the digit just after it: 5 or more rounds up, 4 or less keeps the digit. Everything after that place becomes 0.',
+  idea: 'Each place is worth 10 times the place to its right. To round, find the place asked for and look at the digit just after it. 5 or more rounds up, and 4 or less keeps the digit. Everything after that place becomes 0.',
   gen(r, tier) {
     if (tier < 3 && r.bool(0.4)) {
       const len = tier === 1 ? r.int(4, 5) : r.int(5, 6)
@@ -185,7 +185,7 @@ function factLines(a: number, b: number): [string, string] | null {
 const S104: MathGenerator = {
   id: 'ma.s1.04', v: 1, softTime: [5, 7, 8],
   when: 'The facts that long multiplication, division and fractions lean on.',
-  idea: 'Know as many as you can by heart, and build the rest from one you know: 7 × 8 is five 8s and two more 8s, 40 + 16. A missing number in a multiplication is a division: ? × 8 = 56 asks how many 8s make 56.',
+  idea: 'Know as many as you can by heart, and build the rest from one you know. 7 × 8 is five 8s and two more 8s, 40 + 16. A missing number in a multiplication is a division: ? × 8 = 56 asks how many 8s make 56.',
   gen(r, tier) {
     if (tier === 3) {
       const a = r.int(3, 12), b = r.int(6, 12), first = r.bool()

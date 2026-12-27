@@ -219,7 +219,7 @@ For 30 houses in one town, the line of best fit is: price = 50,000 + 200 × size
   }),
   skill({
     id: 'sat.shapes', title: 'Find the right length', facts: 'sheet own',
-    idea: 'You get a sheet of area and volume formulas. The work is in the lengths. Radius, or diameter? Is there a right triangle? Double each length, and an area is 4 times as big. A volume is 8 times. A circle around (3, 2) with radius 5 is (x − 3)² + (y − 2)² = 25.',
+    idea: 'You get a sheet of area and volume formulas. The work is in the lengths. Radius, or diameter? Is there a right triangle?\n- Double each length, and an area is 4 times as big. A volume is 8 times.\n- A circle around (3, 2) with radius 5 is (x − 3)² + (y − 2)² = 25.',
     hint: 'Mark the lengths you know. Is there a right triangle in it? Is it a radius or a diameter?',
     example: `A 13-foot ladder leans on a wall. Its foot is 5 feet out from the wall. How high up does it reach?
 \` 13² − 5² = 169 − 25

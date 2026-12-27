@@ -42,7 +42,7 @@ export const VERBS: Unit = { title: 'Verbs for every day', skills: [
   lesson({
     id: 'it.be-have', title: 'Essere and avere', facts: 'be-have there stare own',
     idea: '«Essere» does nearly all the work of both «ser» and «estar»: «sono alto», «sono stanco», «sono a Roma». Its cousin «stare» is mostly for how you’re doing: «sto bene». «Avere» does the work of «tener»: «ho un cane», «ho fame», «ho sedici anni». The h is silent, as in Spanish.',
-    hint: 'Would Spanish have «tener»? Then «avere». «Ser» or «estar»? Then «essere».',
+    hint: 'Where Spanish has «tener», it’s «avere». Where it has «ser» or «estar», it’s «essere».',
     example: `| Who | essere | avere
 | io | «sono» | «ho»
 | tu | «sei» | «hai»
@@ -162,7 +162,7 @@ A note on a neighbor’s door: «I ragazzi dormono».
   }),
   lesson({
     id: 'it.going', title: 'Vado, faccio, vengo', facts: 'go-odd coming own',
-    idea: 'The verbs you need most are the odd ones, as in Spanish. «Andare», to go, has two roots: «vado», but «andiamo». «Fare» is to do and to make: «faccio». «Venire» looks like «venir»: «vengo». Watch one thing. When somebody calls you, Spanish says «ya voy». Italian says «vengo» or «arrivo»: I’m coming.',
+    idea: 'The verbs you need most are the odd ones, as in Spanish.\n- «Andare», to go, has two roots: «vado», but «andiamo».\n- «Fare» is to do and to make: «faccio».\n- «Venire» looks like «venir»: «vengo».\nWhen somebody calls you, Spanish says «ya voy». Italian says «vengo» or «arrivo»: I’m coming.',
     hint: '«Vad-», «facc-» and «veng-» for I. For we, look at the whole verb again.',
     example: `| Who | andare | fare
 | io | «vado» | «faccio»

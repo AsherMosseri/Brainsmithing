@@ -63,9 +63,9 @@ const cells = (s: Scene): string[] => [...(s.rows ?? []).map((r) => r.join(' '))
 
 export async function bankPages(load: Load): Promise<Page[]> {
   const out: Page[] = []
-  const add = (kind: string, name: string, paras: readonly (string | undefined | null)[], before = false) => {
+  const add = (kind: string, name: string, paras: readonly (string | undefined | null)[], before = false, source: readonly string[] = []) => {
     const xs = paras.filter((x): x is string => !!x?.trim())
-    if (xs.length) out.push({ kind, name, paras: xs, ...(before ? { before: total(xs) } : {}) })
+    if (xs.length) out.push({ kind, name, paras: xs, ...(source.length ? { source: [...source] } : {}), ...(before ? { before: total([...xs, ...source]) } : {}) })
   }
   const { paragraphs, sentences, FAMILY_NOTE } = await load('/src/ui/format.ts') as { paragraphs: (s: string) => string[]; sentences: (s: string) => string[]; FAMILY_NOTE: string }
 
@@ -73,12 +73,12 @@ export async function bankPages(load: Load): Promise<Page[]> {
   for (const [subject, path, key] of SUBJECTS) {
     const bank = (await load(`/src/gen/${path}/index.ts`))[key] as Bank
     for (const s of bank.skills) {
-      add('Lesson, first page', `${subject}: ${s.title} (${s.id})`, [s.title, ...paragraphs(s.idea), ...(s.example.scene.text ?? []), ...cells(s.example.scene), ...s.example.notes], true)
+      add('Lesson, first page', `${subject}: ${s.title} (${s.id})`, [s.title, ...paragraphs(s.idea), ...(/^(?:sat|es\.r)\./.test(s.id) ? [] : (s.example.scene.text ?? []).flatMap(paragraphs)), ...cells(s.example.scene), ...s.example.notes], true)
       add('Lesson, the idea', `${s.id}`, paragraphs(s.idea))
       add('Hint', s.id, [s.hint])
       for (const [kind, makers] of Object.entries(s.bank)) makers!.forEach(([maker], i) => {
         const p: Problem = bank.problem(s.id, kind as Problem['kind'], i), at = `${s.id}/${maker}`
-        add('Question', at, [...(p.scene.text ?? []), p.ask])
+        add('Question', at, [...(/^(?:sat|es\.r)\./.test(s.id) ? [] : (p.scene.text ?? []).flatMap(paragraphs)), p.ask])
         add('Reason, after an answer', at, [p.then, p.why])
         for (const o of p.options) if (o.why) add('Note on a choice', at, [o.why])
         for (const [, why] of p.slips) add('Note on a choice', at, [why])
@@ -92,7 +92,7 @@ export async function bankPages(load: Load): Promise<Page[]> {
     add('Lesson, the idea', s.id, paragraphs(s.idea)); add('Hint', s.id, [s.hint])
     for (const kind of Object.keys(s.make)) s.make[kind].forEach((_: unknown, i: number) => {
       const { draft: d, asks } = java.problem(s.id, kind, i), at = `${s.id}/${kind} ${i + 1}`
-      add('Question', at, [asks]); add('Reason, after an answer', at, [d.why]); add('Hint', at, [d.look])
+      add('Question', at, paragraphs(asks)); add('Reason, after an answer', at, [d.why]); add('Hint', at, [d.look])
     })
   }
   const spanish = await load('/src/gen/spanish/index.ts')
@@ -120,10 +120,12 @@ export async function bankPages(load: Load): Promise<Page[]> {
     add('Trick, first page', `${t.title} (${id})`, [t.title, t.when, ...e.steps, ...e.examples.flatMap((x: unknown) => { const p = exampleOf(t, x); return [p.prompt, ...t.steps(p).map((y: { text: string }) => y.text)] }), ...e.notes, e.origin], true)
   }
   await (await load('/src/gen/math/story.ts')).loadStories()
-  const math = await load('/src/gen/math/index.ts')
+  const math = await load('/src/gen/math/index.ts'), { storyParts, NUMBERED } = await load('/src/gen/math/story.ts')
+  /** A problem as the page sets it: a story apart from its question, and a numbered list a line each. */
+  const asSet = (p: { prompt: string }): string[] => { const s = storyParts(p); return s ? [...s.story.split(NUMBERED), s.ask] : [p.prompt] }
   for (const g of math.GENERATORS) {
     const title = math.skillById.get(g.id).title, p = math.makeMath(g, 1, 1)
-    add('Math lesson, first page', `${title} (${g.id})`, [title, g.when, ...sentences(g.idea), p.prompt, ...g.steps(p).map((x: { text: string }) => x.text)], true)
+    add('Math lesson, first page', `${title} (${g.id})`, [title, g.when, ...sentences(g.idea), ...asSet(p), ...g.steps(p).map((x: { text: string }) => x.text)], true)
     add('Math lesson, the idea', g.id, [g.when, ...sentences(g.idea)])
     for (const tier of [1, 2, 3]) for (let seed = 1; seed <= 3; seed++) {
       const q = math.makeMath(g, seed, tier)
@@ -153,7 +155,7 @@ export async function bankPages(load: Load): Promise<Page[]> {
   const writing = await load('/src/gen/writing/writing.ts')
   await writing.loadAllWriting()
   for (const t of writing.allTasks()) {
-    add('Writing task', t.id, [t.title, ...t.ask, ...t.sources.flatMap((s: { title: string; paras: string[] }) => [s.title, ...s.paras]), ...t.include], true)
+    add('Writing task', t.id, [t.title, ...t.ask.flatMap(paragraphs), ...t.include], true, t.sources.flatMap((s: { title: string; paras: string[] }) => [s.title, ...s.paras]))
     add('Writing task, the idea', t.id, [t.teach.idea]); add('Writing task, the questions after', t.id, t.checks)
     for (const e of t.examples) add('Writing, notes on an example', t.id, [e.way, ...e.notes.map((n: { why: string }) => n.why)])
   }
@@ -164,16 +166,16 @@ export async function bankPages(load: Load): Promise<Page[]> {
   await riddles.loadRiddles()
   for (const r of riddles.allRiddles()) { add('Riddle', r.id, [r.ask]); add('Riddle, the answer', r.id, [r.answer, r.more]) }
   for (const g of (await load('/src/gen/mental/guesses.ts')).GUESSES) add('Rough guess', g.id, [g.ask, ...g.steps])
-  for (const c of (await load('/src/subjects/ftc/cards.ts')).CARDS) add('FTC card', c.id, [c.q, c.a.text, c.why])
+  for (const c of (await load('/src/subjects/ftc/cards.ts')).CARDS) add('FTC card', c.id, [c.q, ...(c.a.text ? paragraphs(c.a.text) : []), c.why])
 
   // What there is to say, write by hand and program.
-  for (const t of (await load('/src/gen/aloud/bank.ts')).SAY_TASKS) add('Out loud task', t.id, [t.title, ...t.ask, ...(t.show?.of ?? []), t.tip], true)
+  for (const t of (await load('/src/gen/aloud/bank.ts')).SAY_TASKS) add('Out loud task', t.id, [t.title, ...t.ask.flatMap(paragraphs), t.tip], true, t.show?.of)
   const hand = await load('/src/gen/hand/bank.ts')
-  for (const l of hand.LETTERS) add('Letter to write', l.id, [l.steps])
+  for (const l of hand.LETTERS) add('Letter to write', l.id, sentences(l.steps))
   for (const s of hand.SHEETS) add('Letter to write', s.id, [s.tip])
   for (const p of (await load('/src/gen/programs/bank.ts')).PROGRAMS) {
     add('Program, first page', p.id, [p.title, p.does], true)
-    for (const s of p.steps) { add('Program, a step', `${p.id}: ${s.title}`, [s.title, s.add, s.like.says ?? s.like.what]); add('Hint', `${p.id}: ${s.title}`, [s.idea, ...s.trace]) }
+    for (const s of p.steps) { add('Program, a step', `${p.id}: ${s.title}`, [s.title, ...paragraphs(s.add)]); add('Hint', `${p.id}: ${s.title}`, [s.idea, ...s.trace]) }
     add('Program, make it yours', p.id, p.yours)
   }
   return out
@@ -200,12 +202,12 @@ export async function screenPages(load: Load): Promise<Page[]> {
   await Promise.all([(await load('/src/gen/english/english.ts')).loadEnglish(), (await load('/src/gen/words/words.ts')).loadWords(), (await load('/src/gen/spelling/spelling.ts')).loadSpellings(), (await load('/src/gen/trivia/trivia.ts')).loadFacts(), (await load('/src/gen/reading/reading.ts')).loadLonger(), (await load('/src/gen/writing/writing.ts')).loadAllWriting(), (await load('/src/gen/riddles/riddles.ts')).loadRiddles()])
   const sch = await createSchedulers(), now = Date.now()
   const set = (x: Record<string, unknown>, t: number) => Object.entries(x).map(([key, val], i) => ({ k: 'st', t: t + i, key, val }))
-  const fresh = empty(), log = (more: object[], of: readonly string[] = ORDER.slice(0, 12)) => fold(sch, masteredLog(of, now, more), empty(), GRAPH)
+  const fresh = empty(), log = (more: object[], of: readonly string[] = [...new Set(['mm.b1', ...ORDER.slice(0, 12)])]) => fold(sch, masteredLog(of, now, more), empty(), GRAPH)
   const used = log([{ k: 'ss', t: now - 86_400_000, phase: 'end', left: 0 }, ...set({ 'asked.bedtime': true }, now - 86_000_000)])
   const done = log([{ k: 'ss', t: now - 1000, phase: 'end', left: 0 }, ...set({ 'asked.bedtime': true }, now - 86_000_000)])
   const slept = log([{ k: 'ss', t: now - 86_400_000, phase: 'end', left: 0 }, ...set(NIGHT, now - 86_000_000)])
   const draw = (what: ReactNode, d: unknown, screen: string): string => {
-    const store = { derived: d, writer: 'waaaaa', pieces: null, subscribe: () => nothing, sync: { unsyncedSince: null, pending: 0 }, record: async () => ({ id: 'x' }), lastBackup: async () => null }
+    const store = { derived: d, writer: 'waaaaa', pieces: { drafts: new Map(), pieces: new Map(), subscribe: () => nothing, version: () => 0 }, subscribe: () => nothing, sync: { unsyncedSince: null, pending: 0 }, record: async () => ({ id: 'x' }), lastBackup: async () => null }
     const booted = { store, sch, clockSkew: () => null, onUser: () => nothing, signedIn: () => null, authKnown: () => true, refused: () => null, signInError: () => null }
     return renderToStaticMarkup(createElement(Ctx.Provider, { value: { booted, router: { current: () => screen, go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null } }, what))
   }

@@ -145,7 +145,7 @@ export const G: readonly EnglishSkill[] = [
   {
     id: 'en.g.g14',
     lesson: {
-      idea: 'To imagine a different past, step back once in the “if” part and save “would” for the result: “If we had left early, we would have seen it.” Putting “would” in both halves blurs which one is the cause.',
+      idea: 'To imagine a different past, step back once in the “if” part and save “would” for the result. “If we had left early, we would have seen it.” Putting “would” in both halves blurs which one is the cause.',
       pair: [
         ['If it had rained, the game would have stopped.', 'It didn’t rain.'],
         ['If it rains, the game will stop.', 'It might rain.'],

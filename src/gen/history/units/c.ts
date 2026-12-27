@@ -51,7 +51,7 @@ In 1517 Martin Luther writes 95 points against the selling of indulgences, a kin
 = They’re reprinted in other cities within weeks
 - They stay in one town, among a few scholars ~ That might well have happened a hundred years sooner.
 - The Church buys up every copy ~ With presses in so many cities, there’s no “every copy”.
-< By the end of 1517 they were out in Nuremberg and Basel too. In 1518 Luther wrote a short sermon on the same subject in German, and that was printed about twenty times in three years.
+< By the end of 1517 they were out in Nuremberg and Basel too. In 1518 Luther wrote a short sermon on the subject in German. It was printed about twenty times in three years.
 > The writer meant to start a debate among a few. The presses made it everyone’s.
 @all easier own
 ? What gets easier when books are cheap?
@@ -90,7 +90,7 @@ A letter from Columbus was printed in Barcelona in April 1493. About a month lat
   }),
   skill({
     id: 'hist.oceans', title: 'What crossed the oceans', facts: 'columbus exchange zheng letter slavetrade own',
-    idea: 'In 1492 Columbus sailed west for Asia, sure that the Earth was much smaller than it is, and came to lands Europe had no map of. Then the two sides began to swap. Potatoes and corn went one way and fed millions. Wheat, horses and sugar went the other. So did smallpox. New diseases, war and forced work killed most of the people of the Americas. And over 12 million enslaved Africans were shipped across, to grow sugar and more.',
+    idea: 'In 1492 Columbus sailed west for Asia, sure that the Earth was much smaller than it is, and came to lands Europe had no map of. Then the two sides began to swap.\n- Potatoes and corn went one way, and fed millions.\n- Wheat, horses and sugar went the other. So did smallpox.\nNew diseases, war and forced work killed most of the people of the Americas. And over 12 million enslaved Africans were shipped across, to grow sugar and more.',
     hint: 'For each thing, ask which side of the ocean it started on.',
     example: `| Went east | Potatoes, corn, tomatoes, chilies, cacao
 | Went west | Wheat, rice, sugar, horses, cattle, smallpox

@@ -72,7 +72,7 @@ const S2404 = skill('ma.s24.04',
     {
       kind: 'which say the same', at: [0, 7, 0], told: true, same: (_, p) => ['same', p.prompt],
       make(r) {
-        const i = r.int(0, ONE_WAY.length - 1), [a, b] = ONE_WAY[i], x = breaks(b, a), no = `Try ${x}. It ${does(b)}, and it ${does(a, false)}.`
+        const i = r.int(0, ONE_WAY.length - 1), [a, b] = ONE_WAY[i], x = breaks(b, a), no = `Try ${x}: it ${does(b)}, and it ${does(a, false)}.`
         const all: Claim[] = [
           [sayIf(n_(b, false), n_(a, false)), true, 'It’s the contrapositive.'], [`${N_(a)} only if ${N_(b)}.`, true, '“Only if” gives what has to be true too.'], [`All ${a[1]} ${plural(b)}.`, true, 'It says that being the first kind makes a number the second.'], [`No number ${does(a)} without ${being(b)}.`, true, 'It rules out the one thing the original rules out.'],
           [sayIf(n_(b), n_(a)), false, `It’s the converse. ${no}`], [sayIf(n_(a, false), n_(b, false)), false, `It’s the inverse. ${no}`], [`${N_(b)} only if ${N_(a)}.`, false, `It’s the converse in other words. ${no}`], [`All ${b[1]} ${plural(a)}.`, false, `That’s the other way round. ${no}`],

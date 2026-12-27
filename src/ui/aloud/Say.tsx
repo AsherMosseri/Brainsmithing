@@ -12,6 +12,7 @@ import { LESSONS, lengthOf, type SayTask, type Turn } from '../../gen/aloud/kit.
 import type { TakeStore } from '../../sync/takes.ts'
 import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
+import { Paragraphs } from '../Paragraphs.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
 import { NoSound, Player } from './Player.tsx'
 import { SaySitting, type Look, type Mine } from './sitting.ts'
@@ -66,7 +67,7 @@ export function SayView({ task, turn, state, able, ms, line, dealt, homeScreen, 
       <div className="item">
         <Ask on={turn}>{task.title}</Ask>
         {task.turns.length > 1 && <p className="skill">{which(task, turn)}</p>}
-        {task.ask.map((x) => <p key={x} className="explain-text">{x}</p>)}
+        <Paragraphs text={task.ask.join('\n')} />
         {task.deal && (
           <div className="al-deal">
             <p role="status" className="al-dealt">{dealt === null ? '' : task.deal[dealt]}</p>

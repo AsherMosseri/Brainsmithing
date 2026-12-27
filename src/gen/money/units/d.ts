@@ -68,7 +68,7 @@ Charges you never made show up on a debit card.
   }),
   skill({
     id: 'mo.scams', title: 'How scams work', facts: 'scam checks',
-    idea: 'Scams change their story and keep their shape. Someone says they’re from a place you know. There’s a problem, or a prize. You have to act now. And you have to pay in one certain way: gift cards, a wire, crypto, a payment app. Each step is there to stop you thinking or to make the money impossible to get back. So slow down, hang up, and contact the real place yourself.',
+    idea: 'Scams change their story and keep their shape.\n- Someone says they’re from a place you know.\n- There’s a problem, or a prize.\n- You have to act now.\n- You have to pay in one certain way: gift cards, a wire, crypto, a payment app.\nEach step is there to stop you thinking, or to make the money impossible to get back. So slow down, hang up, and contact the real place yourself.',
     hint: 'Pretending, a problem or prize, pressure, and a certain way to pay. Any two together, stop.',
     example: `| From | “Your Bank Security Team”
 | Message | Someone is using your account!
@@ -176,7 +176,7 @@ You call back the number in a voicemail from “your bank”. Someone answers wi
 export const WORK: Unit = { title: 'Money at work', skills: [
   skill({
     id: 'mo.funds', title: 'Stocks, bonds and index funds', facts: 'invest index',
-    idea: 'A stock is a small piece of a company. If it does well, your piece may be worth more, and if it fails, it can be worth nothing. A bond is a loan you make: you’re promised interest and your money back on a date. An index fund holds a little of everything on a list, or a good sample, so no one company can sink you. None of the three is a savings account. All can lose money.',
+    idea: '- A stock is a small piece of a company. If it does well, your piece may be worth more. If it fails, it can be worth nothing.\n- A bond is a loan you make. You’re promised interest, and your money back on a date.\n- An index fund holds a little of everything on a list, or a good sample. No one company can sink you.\nNone of the three is a savings account. All can lose money.',
     hint: 'Stock: you own a piece. Bond: you lent money. Index fund: a little of everything on a list, or nearly.',
     example: `| | You are | You hope for
 | Stock | a part owner | a higher price, maybe a share of profit

@@ -38,7 +38,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.it.questions', title: 'Which question was it?',
-      idea: '‹Chi› is who, with a k. ‹Che› and ‹cosa› are what. ‹Dove› is where, and ‹quando› when. Two can fool you after Spanish. ‹Come› is how, and not eats. ‹Perché› is both why and because. A yes-or-no question has the same words as a statement. Only the voice goes up at the end.',
+      idea: '- ‹Chi› is who, with a k.\n- ‹Che› and ‹cosa› are what.\n- ‹Dove› is where, and ‹quando› when.\n- ‹Come› is how, and not eats as in Spanish.\n- ‹Perché› is both why and because.\nA yes-or-no question has the same words as a statement. Only the voice goes up at the end.',
       hint: 'Find the question word. A small one may stand in front: ‹di chi› is whose.',
       examples: ['Come stai? = How are you?', 'Quando torni? = When are you coming back?'],
       lines: `

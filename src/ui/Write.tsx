@@ -13,6 +13,7 @@ import type { Draft, PieceStore } from '../sync/pieces.ts'
 import { canGoOn, over } from '../subjects/writing/finish.ts'
 import { useSettings } from './ctx.tsx'
 import { arrive } from './focus.ts'
+import { Paragraphs } from './Paragraphs.tsx'
 import { Hint, SessHead } from './SessHead.tsx'
 import { useDraft } from './useDraft.ts'
 import { useKeys } from './useKeys.ts'
@@ -104,7 +105,7 @@ function SourceBox({ s }: { s: Source }) {
 function TaskBody({ task }: { task: Task }) {
   return (
     <>
-      {task.ask.map((x) => <p key={x} className="explain-text">{x}</p>)}
+      <Paragraphs text={task.ask.join('\n')} />
       <p className="explain-text"><b>Who it’s for:</b> {task.to}</p>
       {task.real && <p className="lead made-up">{REAL_NOTE}</p>}
       {task.sources.map((s) => <SourceBox key={s.title} s={s} />)}

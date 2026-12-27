@@ -21,10 +21,10 @@ import { Digits } from './rounds.tsx'
 const RULES: Record<PuzzleId, ReactNode> = {
   sudoku: <p>Every row, every column and every box has each number once.</p>,
   futoshiki: <p>Every row and column has each number once. Each sign between two squares points at the smaller number.</p>,
-  calcudoku: <p>Every row and column has each number once. The numbers in an outlined cage make its target with the operation shown, in any order: 6× could be 2 and 3. A cage can hold a number twice if the two aren’t in one row or column.</p>,
-  skyscrapers: <p>Each number is a building that many floors high, and every row and column has each height once. A number at the edge says how many buildings show from there: a taller one hides the shorter ones behind it.</p>,
-  nonogram: <p>The numbers by a row or column are its runs of filled squares, in order, with at least one empty square between runs. The picture that comes out is only a pattern.</p>,
-  knights: <p>Everyone here is either a knight, who always tells the truth, or a knave, who always lies. Work out who is which from what they say.</p>,
+  calcudoku: <ul className="bullets"><li>Every row and column has each number once.</li><li>The numbers in an outlined cage make its target. A cage marked 6× could hold 2 and 3, in any order.</li><li>A cage can hold a number twice, if not in one row or column.</li></ul>,
+  skyscrapers: <ul className="bullets"><li>Each number is a building that many floors high.</li><li>Every row and column has each height once.</li><li>A number at the edge says how many buildings show from there. A tall one hides the shorter ones behind it.</li></ul>,
+  nonogram: <p>The numbers by a row or column are its runs of filled squares, in order. There’s at least one empty square between two runs.</p>,
+  knights: <p>A knight always tells the truth. A knave always lies. Work out who is which from what they say.</p>,
 }
 
 const pickKey = (id: PuzzleId) => `puzzle.pick.${id}`
@@ -106,7 +106,7 @@ function Setup({ id, saved, onStart, onCarryOn, onList }: { id: PuzzleId; saved:
     <div className="screen session">
       <div className="item">
         <Ask on={id}>{info.title}</Ask>
-        <div className="prose">{RULES[id]}<p>Every one can be worked out by reasoning, with no guessing and no clock. It’s kept as you go, so you can leave and come back.</p></div>
+        <div className="prose">{RULES[id]}<p>No guessing is needed, and there’s no clock. It’s kept as you go.</p></div>
         <Radios label={id === 'knights' ? 'How many people' : 'How big'} options={info.sizes.map((s) => ({ v: s.size, text: s.label }))} value={pick.size}
           onPick={(size) => setPick((p) => { const gs = info.sizes.find((s) => s.size === size)!.grades; return { size, grade: gs.includes(p.grade) ? p.grade : gs.at(-1)! } })} />
         {grades.length > 1 && <Radios label="How hard" options={grades.map((g) => ({ v: g as number, text: GRADES[g] }))} value={pick.grade} onPick={(g) => setPick((p) => ({ ...p, grade: g as Grade }))} />}

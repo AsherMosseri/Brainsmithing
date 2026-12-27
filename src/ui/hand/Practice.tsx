@@ -6,6 +6,7 @@ import type { InkPad } from '../../app/ink.ts'
 import { ways, type Letter } from '../../gen/hand/bank.ts'
 import type { Shape } from '../../gen/hand/write.ts'
 import type { InkStore, KeptInk } from '../../sync/ink.ts'
+import { sentences } from '../format.ts'
 import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
@@ -79,7 +80,7 @@ export function PracticeView({ letter, stage, from = null, looked, wide, pad, pr
         {stage === 'watch' && (
           <>
             <Large shape={shape} name={`The ${/[0-9]/.test(letter.ch) ? 'numeral' : 'letter'} ${name}, with its strokes numbered`} again={again} />
-            <p className="explain-text">{letter.steps}</p>
+            <div className="explain-text lines">{sentences(letter.steps).map((x) => <p key={x}>{x}</p>)}</div>
             <button type="button" className="linkish hw-again" onClick={() => setAgain((x) => x + 1)}>Draw it again</button>
             {last && (
               <section className="section" aria-labelledby="hw-last">

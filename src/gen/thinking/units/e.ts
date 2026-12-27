@@ -161,7 +161,7 @@ You’re going to buy something from a person who’s good at selling.
   }),
   skill({
     id: 'logic.confirm', title: 'Looking for a yes', facts: 'biases wason own',
-    idea: 'Once you think something, you start to notice what fits. You search for “why cats are smart”, and find it. You remember the times the bus was late and forget the times it wasn’t. This pull is called confirmation bias, and everyone has it. So go looking for the no. Search for the opposite. Count the times it didn’t happen. Ask someone who disagrees. An idea that comes through that is worth more.',
+    idea: 'Once you think something, you start to notice what fits. You remember the times the bus was late and forget the times it wasn’t. This pull is called confirmation bias, and everyone has it. So go looking for the no:\n- Search for the opposite.\n- Count the times it didn’t happen.\n- Ask someone who disagrees.\nAn idea that comes through that is worth more.',
     hint: 'What did you look for: a yes, or the truth?',
     example: `| You think | “It rains each time I wash the bike.”
 | Washed, then rain | 4 times. You remember these.

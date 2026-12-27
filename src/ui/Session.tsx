@@ -478,7 +478,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
           revealed && (
             <div ref={revealBox} tabIndex={-1} className="reveal">
               <p className="skill">The answer</p>
-              <p className="explain-text">{answerShown(problem.answer)}</p>
+              <AnswerText a={problem.answer} />
               {!fb && (
                 <div className="choices three" role="group" aria-label="How did it go?">
                   {SELF_RATINGS.map((r, i) => (
@@ -639,6 +639,9 @@ const algebraYours = (typed: string) => (WORD_ANSWERS.has(typed) ? `You chose â€
 /** An answer as the screen shows it. */
 const answerShown = (a: ItemAnswer): ReactNode => a.kind === 'math' ? (WORD_ANSWERS.has(a.text) ? a.text : <MathText>{`\`${inFull(a)}\``}</MathText>) : a.kind === 'num' ? display(plain(a.value, a.places).replace('-', 'âˆ’')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'mixed' ? showMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.kind === 'spot' ? shown(answerOf(a)) : a.kind === 'near' ? `anything ${rangeText(a)}. ${nearText(a)}` : a.kind === 'day' ? storedAs(a) : a.kind === 'span' ? showSpan(a.value) : <MathText>{a.text}</MathText>
 
+/** A card's answer, in short paragraphs or a list where it's in words. */
+const AnswerText = ({ a }: { a: ItemAnswer }) => (a.kind === 'self' ? <Paragraphs text={a.text} /> : <p className="explain-text">{answerShown(a)}</p>)
+
 function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   if (isPart(view.served.slot.tech)) return <PartExplain view={view} onNext={onNext} onPause={onPause} />
   if (isFamily(view.served.slot.tech)) return <FamilyExplain view={view} onNext={onNext} onPause={onPause} />
@@ -669,7 +672,7 @@ function FtcExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'ex
             <h1 ref={heading} tabIndex={-1} className="prompt long">{served.problem.prompt}</h1>
             <div className="worked">
               <p className="skill">The answer</p>
-              <p className="explain-text">{answerShown(served.problem.answer)}</p>
+              <AnswerText a={served.problem.answer} />
               {(served.lines ?? []).map((l) => <p key={l} className="prose">{l}</p>)}
             </div>
             <p className="lead">It comes back at the end of this session, then on later days.</p>

@@ -8,7 +8,7 @@ import { clock } from '../help.ts'
 export const SIGNS: Unit = { title: 'First aid: knowing the signs', skills: [
   skill({
     id: 'life.do.burns', title: 'Burns, and too much heat', facts: 'burn burn-more burn-seen power-off heat own',
-    idea: 'Cool a burn under cool running water, 5 to 20 minutes. Call 911 if it’s deep, white or dark, from electricity or chemicals, or blistered on the face, hands or feet. More than a red patch? See a doctor. Confused or passed out in the heat is heat stroke: 911, and cool them now with any water. Shock: power off at the breaker before touching. Can’t turn it off? Stay back, call 911. Hot and dizzy: shade, wet cloths, sips.',
+    idea: '- A burn: cool running water, 5 to 20 minutes. More than a red patch? See a doctor.\n- Call 911 if it’s deep, white or dark, from electricity or chemicals, or blistered on the face, hands or feet.\n- Heat stroke is confused or passed out in the heat: 911, and cool them now with any water.\n- Hot and dizzy: shade, wet cloths, sips.\n- Shock: power off at the breaker before touching. Can’t turn it off? Stay back, call 911.',
     hint: 'Cool water, 5 to 20 minutes. Confused, fainting or throwing up in the heat: 911, and start cooling now.',
     example: `| Hand on a hot pan | Cool running water, rings off
 | Confused after a race | 911, and cold water up to the neck
@@ -31,7 +31,7 @@ Someone got a shock from a broken lamp, and has a small burn. Put these in order
 + Turn off the power at the breaker, before you touch them
 + Call 911, and check that they answer you and are breathing
 + Cool the burn under running water for 15 minutes
-> Touch them while the power’s on and it can reach you too. Can’t turn it off? Stay back and call 911. A shock can upset the heart, so if they aren’t breathing, start CPR.
+> Touch them while the power’s on and it can reach you too. If you can’t turn it off, stay back and call 911. A shock can upset the heart, so if they aren’t breathing, start CPR.
 @all worse burn burn-more
 ? Which of these does a burn do better without?
 = Ice straight onto the skin
@@ -120,7 +120,7 @@ Someone’s hot, sweaty and weak on a hot day, but thinking clearly.
   }),
   skill({
     id: 'life.do.allergy', title: 'A bad allergic reaction', facts: 'anaphylaxis allergy-lie pen pen-hold speaker sting own',
-    idea: 'Some allergic reactions hit the whole body: swollen face or lips, trouble breathing, hives, vomiting, faintness. At the first sign, help with their epinephrine: an auto-injector on the outer thigh for 3 seconds (some say 10: follow the label), or a spray up one nostril. Call 911, even if they improve. Alone? Medicine first, then call. No better in 5 to 10 minutes, no help yet? A second dose. Faint: lying down. Hard to breathe: sitting. Vomiting: on their side.',
+    idea: 'Some allergic reactions hit the whole body: swollen face or lips, trouble breathing, hives, vomiting, faintness.\n- At the first sign, help with their epinephrine. An auto-injector goes on the outer thigh for 3 seconds (some say 10: follow the label). A spray goes up one nostril.\n- Call 911, even if they improve. Alone? Medicine first, then call.\n- No better in 5 to 10 minutes, no help yet? A second dose.\n- Faint: lying down. Hard to breathe: sitting. Vomiting: on their side.',
     hint: 'Epinephrine in the outer thigh at the first sign, and 911 either way. No better in 5 to 10 minutes: a second one.',
     example: `| 12:05 | A cookie with nuts in it
 | 12:09 | Hives, and lips getting bigger
@@ -230,7 +230,7 @@ Someone’s having a bad allergic reaction. The epinephrine’s in, and 911 is c
   }),
   skill({
     id: 'life.do.stroke-seizure', title: 'A stroke, and a seizure', facts: 'stroke stroke-aspirin stroke-nothing seizure seizure-water own',
-    idea: 'Sudden signs of a stroke spell BE FAST: Balance lost, Eyes not seeing right, Face drooping, Arm weak, Speech slurred, Time to call 911, even if it passes. Note when they were last all right. No food, drink or medicine, aspirin included. In a seizure, clear the space, turn them on their side, time it. Don’t hold them down; nothing in their mouth. Call 911 for a first one, over 5 minutes, in water, or repeated. Not breathing afterward? CPR.',
+    idea: 'Sudden signs of a stroke spell BE FAST:\n- Balance lost, Eyes not seeing right\n- Face drooping, Arm weak, Speech slurred\n- Time to call 911, even if it passes\nNote when they were last all right. No food, drink or medicine, aspirin included.\nA seizure: clear the space, turn them on their side, time it. Don’t hold them down; nothing in their mouth.\n- Call 911 for a first one, over 5 minutes, in water, or repeated.\n- Not breathing afterward? CPR.',
     hint: 'Balance, eyes, face, arms, speech: any one, all of a sudden, is 911. A seizure: clear the space, on their side, time it, check they’re breathing.',
     example: `“Smile for me.” One side stays flat.
 “Lift both arms.” The left one sinks.

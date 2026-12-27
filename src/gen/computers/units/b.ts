@@ -36,8 +36,8 @@ export function turns(need: readonly number[], slice: number): number[] {
 export const INSIDE: Unit = { title: 'Inside the machine', skills: [
   skill({
     id: 'cs.how.gates', title: 'Logic gates', facts: 'gates',
-    idea: 'A gate is a tiny circuit made of transistors, which are switches. It takes in one or two bits and gives out one. AND gives 1 only when both are 1. OR gives 1 when at least one is. XOR gives 1 when they’re different. NOT turns a bit over. That’s nearly all there is: a chip is billions of these wired together. NAND, which is AND turned over, is enough to build every other gate.',
-    hint: 'AND: both. OR: at least one. XOR: different. NOT: turned over.',
+    idea: 'A gate is a tiny circuit of transistors, which are switches. It takes in one or two bits and gives out one.\n- AND gives 1 only when both are 1.\n- OR gives 1 when at least one is.\n- XOR gives 1 when they’re different.\n- NOT turns a bit over.\nA chip is billions of these wired together. NAND, which is AND turned over, is enough to build every other gate.',
+    hint: 'AND: both. OR: at least one. NOT turns it over, and XOR asks if they differ.',
     example: `| A | B | A AND B | A OR B | A XOR B
 | 0 | 0 | 0 | 0 | 0
 | 0 | 1 | 0 | 1 | 1
@@ -183,7 +183,7 @@ You open a photo and brighten it. Put these in order.
   }),
   skill({
     id: 'cs.how.processes', title: 'Many programs at once', facts: 'os',
-    idea: 'One CPU core works on one program at a time, but music, a browser and a game all seem to run together. The operating system is why. It gives each running program, called a process, a few thousandths of a second, then stops it, saves its place, and lets the next one go. It also keeps them apart: each has its own memory, so one that crashes doesn’t take the others down with it.',
+    idea: 'One CPU core works on one program at a time. Yet music, a browser and a game all seem to run together. The operating system is why. It gives each running program, called a process, a few thousandths of a second. Then it stops it, saves its place, and lets the next one go. Each has its own memory, so one that crashes doesn’t take the others down.',
     hint: 'One core, short turns, and the system decides who’s next.',
     example: `| Program | Needs | Its turns of 10 ms end at
 | Music | 10 ms | 10

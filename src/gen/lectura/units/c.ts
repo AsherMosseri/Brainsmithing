@@ -155,7 +155,7 @@ ${NOCHE}
   skill({
     id: 'es.r.pronouns', title: 'What does “lo” stand for?', facts: 'atonos lo own',
     idea: '`Lo`, `la`, `los` and `las` stand for something already named. They match it: `la` needs one thing that takes `la`. So go back for what fits, even if another word is nearer. `Le` is usually the one who gets something. Before `lo` or `la`, `le` turns into `se`. And `lo` can stand for a whole idea: `ya lo sé`.',
-    hint: 'Is it one or more? Does it go with `el` or `la`? Go back and find what fits. It can also hang on a verb: `cómelo`.',
+    hint: 'Is it one or more, and does it go with `el` or `la`? Go back and find what fits. It can also hang on a verb: `cómelo`.',
     example: `| Compré una lámpara y unos libros en el mercado.
 | La puse junto a la cama y los guardé en una caja.
 | Mi hermano dice que pagué demasiado. Yo no lo creo.

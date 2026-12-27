@@ -205,7 +205,7 @@ You’d like your feed to show you less of something.
 = Tell it not to show an account that posts it
 - Write an angry reply under it ~ That’s a stop, a tap and a minute. It counts as “more, please”.
 = Follow a few things you do want
-> It goes by what you do. Do more than one: on YouTube in 2022, blocking a channel like that stopped fewer than half of the unwanted videos, and “not interested” only about 1 in 9.
+> It goes by what you do, so do more than one. On YouTube in 2022, blocking a channel stopped fewer than half of the unwanted videos, and “not interested” about 1 in 9.
 @wrong who-pays own
 An app is free. It makes its money from ads.
 ? Which of these does it have the least reason to show you?

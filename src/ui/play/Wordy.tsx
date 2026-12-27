@@ -33,9 +33,9 @@ import { Intro } from './Sitting.tsx'
 import { Paragraphs } from '../Paragraphs.tsx'
 
 const HOW: Record<WordyId, ReactNode> = {
-  trivia: <p>Six questions about all sorts of things, and why each answer is so. Most people will guess at plenty of them, and that’s part of it.</p>,
-  riddles: <><p>Five riddles. Think as long as you like, look at the hint or don’t, then see the answer and say how it went.</p><p>Some have more than one good answer. If yours fits as well, count it.</p></>,
-  spelling: <><p>A pattern that trips people up, then a few words that have it, about eight in all. Hear each word if you like, and type it.</p><p>Spell one right and it’s done for good. The ones you miss come back in reviews.</p></>,
+  trivia: <p>Six questions about all sorts of things, and why each answer is so. Guessing is part of it.</p>,
+  riddles: <><p>Five riddles, each with a hint if you want one. See the answer, then say how it went.</p><p>If your answer fits as well, count it.</p></>,
+  spelling: <><p>A pattern that trips people up, then about eight words that have it. Hear each one if you like, and type it.</p><p>Spell one right and it’s done for good. The ones you miss come back in reviews.</p></>,
 }
 
 /** How a sitting ends: a line or two, no score to beat. */

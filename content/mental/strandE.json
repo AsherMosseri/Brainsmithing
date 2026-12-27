@@ -86,7 +86,7 @@
       "steps": [
         "Write each number as a front number, from 1 up to 10, times a power of ten.",
         "To multiply, multiply the fronts and add the powers. To divide, divide the fronts and take the powers away.",
-        "Front past 10? Divide it by 10, and add 1 to the power. Under 1? Multiply by 10, and take 1 off the power."
+        "If the front reaches 10, divide it by 10 and add 1 to the power. Under 1, multiply by 10 and take 1 off."
       ],
       "examples": [
         {

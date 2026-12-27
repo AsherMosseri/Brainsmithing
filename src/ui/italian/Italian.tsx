@@ -6,5 +6,5 @@ import { plainPage } from '../../subjects/plain/course.ts'
 import { plainScreen } from '../plain/screen.tsx'
 import { ITALIAN_TONGUE } from './tongue.ts'
 
-const Italian = plainScreen('italian', 'Italian from the very start, leaning on Spanish wherever that helps. The Spanish comes with its English, so a little of it is enough.', plainPage('italian', ITALIAN), { tongue: ITALIAN_TONGUE })
+const Italian = plainScreen('italian', 'Italian from the very start, with Spanish wherever that helps. A little Spanish is enough: it comes with its English.', plainPage('italian', ITALIAN), { tongue: ITALIAN_TONGUE })
 export default Italian

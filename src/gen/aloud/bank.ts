@@ -61,7 +61,7 @@ export const SAY_UNITS: readonly SayUnit[] = [
   },
   {
     title: 'Make a case', well: 'Which reason would be the hardest to wave away?', tasks: [
-      say('both-sides', 'For it, then against it', 'Pick one: school starts an hour later. Every class goes outside once a day. Phones stay in a box until lunch. Make the best case for it. Then switch sides.', [{ secs: 45, name: 'For it' }, { secs: 45, name: 'Against it' }],
+      say('both-sides', 'For it, then against it', ['Pick one, and make the best case for it. Then switch sides.\n- School starts an hour later.\n- Every class goes outside once a day.\n- Phones stay in a box until lunch.'], [{ secs: 45, name: 'For it' }, { secs: 45, name: 'Against it' }],
         ['disagree', 'Say the other side so well that someone who believes it would nod.'],
         ['Would someone on each side say you’d been fair?', 'Did each side get a reason, and not only an opinion?', 'Did you talk about the idea, and leave the people out of it?']),
       say('one-rule', 'One rule, changed', 'Pick a rule at a school, a pool or a game that you’d change. Tell the person who could change it what you’d do, and why.', 60,
@@ -177,7 +177,7 @@ export const SAY_UNITS: readonly SayUnit[] = [
   },
   {
     title: 'What you made', well: 'Which part would you say the same way again?', tasks: [
-      say('bug-fix', 'The bug, and the fix', 'Tell someone about a thing you made that didn’t work, in code or out of it: what it was meant to do, what it did, how you found out why, and what you changed. Use this one if you’d rather.', 60,
+      say('bug-fix', 'The bug, and the fix', 'Tell someone about a thing you made that didn’t work, in code or out of it. Or use this one.\n- What was it meant to do, and what did it do?\n- How did you find out why?\n- What did you change?', 60,
         ['newcomer', 'Say what it was meant to do before you say what it did.'],
         ['Would they know what should have happened?', 'Could they follow how you found out why?', 'Would they know that it works now, and how you can tell?'],
         { show: lines('A bug to borrow', 'A lamp that comes on by itself when the room gets dark.', 'It flashed on and off all evening.', 'Its own light was reaching the sensor, so it took night for day.', 'Now the sensor sits behind the lamp, and it stays on.') }),

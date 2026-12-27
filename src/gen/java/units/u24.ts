@@ -19,7 +19,7 @@ export const U24: Unit = {
   skills: [
     {
       id: 'cs.java.catching-case', title: 'The case that catches it',
-      idea: 'A test is a call whose right answer you already know. It’s only worth something if a broken method would fail it. So ask how the method could be wrong, and pick the input where that shows: right on a limit, nothing at all, two that are equal, all below zero. An easy case in the middle catches nothing.',
+      idea: 'A test is a call whose right answer you already know. It’s only worth something if a broken method would fail it. So ask how the method could be wrong, and pick the input where that shows. Try right on a limit, nothing at all, two that are equal, all below zero. An easy case in the middle catches nothing.',
       hint: 'How could it be wrong? Pick the input where the right one and the broken one part ways.',
       example: { level: 'method', code: 'static boolean tall(int cm) {\n  return cm > 120;\n}\nstatic void test() {\n  System.out.println(tall(150) + ", wanted true");\n  System.out.println(tall(90) + ", wanted false");\n  System.out.println(tall(120) + ", wanted true");\n}', notes: ['The rule: from 120 cm up, you can go on the ride.', 'It has a slip in it.', '', '', 'Far above the limit. Right, and it would be with >= too, so it tells you nothing.', 'The same.', 'Right on the limit. This is the only one that can tell > from >=, and it catches the slip.', ''], run: 'test();' },
       make: {

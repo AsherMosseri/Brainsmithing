@@ -98,7 +98,7 @@ const PRODUCT = 'When two chords cross, the two parts of one multiply to the sam
 const FROM_P = 'From a point outside, each line’s part out to the circle times its whole length gives the same number.'
 const S2008 = skill('ma.s20.08',
   'Finding lengths and angles made by lines that cross or touch a circle.',
-  'When two chords cross, the parts of one multiply to the same number as the other’s parts, and the angle is half the sum of the arcs it opens onto. From a point outside, each line’s part up to the circle times its length is the same, and the angle is half the arcs’ difference. A tangent counts twice and meets a radius at 90°.',
+  'When two chords cross, the parts of one multiply to the same number as the other’s parts. The angle is half the sum of the arcs it opens onto. From a point outside, each line’s part up to the circle times its length is the same, and the angle is half the arcs’ difference. A tangent counts twice and meets a radius at 90°.',
   [
     {
       kind: 'crossing chords', at: [6, 0, 0], tight: true,

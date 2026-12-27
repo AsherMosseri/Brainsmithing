@@ -78,7 +78,7 @@ You’ve been offered a big order. Can you get to the day it pays?
   }),
   skill({
     id: 'biz.agree', title: 'Who does what, in writing', facts: 'partners own',
-    idea: 'Friends start things together and leave the hard questions out, since asking feels like not trusting. But everyone remembers a chat in their own way. Write it down while you all like each other: who does what, how the money’s split, who decides when you can’t agree, and what happens if someone stops. One page is plenty to begin with. If you can’t agree on the page, you’ve found that out on a good day.',
+    idea: 'Friends start things together and leave the hard questions out, since asking feels like not trusting. But everyone remembers a chat in their own way. So write it down while you all like each other:\n- who does what\n- how the money’s split\n- who decides when you can’t agree\n- what happens if someone stops\nOne page is plenty. If you can’t agree on the page, you’ve found that out on a good day.',
     hint: 'Who, what, by when, what share, who decides, and what if someone leaves?',
     example: `| Mina | Makes the soap, two evenings a week
 | Mateo | Sells it, and answers messages
@@ -167,7 +167,7 @@ Four friends want to sell a zine.
   }),
   skill({
     id: 'biz.contract', title: 'The few lines that matter', facts: 'contract signed minors work-owner terms in-writing outside own',
-    idea: 'A contract is a promise the law can hold you to. Before you sign, find six things. What exactly will be done? By when? How much, and when is it paid? Who owns the work? How do changes happen? How does it end? If one’s missing, ask. If someone promised you something out loud, ask for it to go in. And if you’re under 18, have a parent read it with you.',
+    idea: 'A contract is a promise the law can hold you to. Before you sign, find six things:\n- What exactly will be done, and by when?\n- How much, and when is it paid?\n- Who owns the work?\n- How do changes happen?\n- How does it end?\nIf one’s missing, ask. If someone promised you something out loud, ask for it to go in. And if you’re under 18, have a parent read it with you.',
     hint: 'What, when, how much, who owns it, how it changes, and how it ends.',
     example: `| 1. Work | One logo
 | 2. Date | March 14

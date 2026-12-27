@@ -6,7 +6,7 @@ import { regionSkill } from '../ask.ts'
 export const AMERICAS: Unit = { title: 'The Americas', skills: [
   regionSkill({
     id: 'map.central-america', title: 'Mexico, Central America and the big islands', region: 'central-america', of: 'Mexico, Central America and the big Caribbean islands', ids: 'mx gt bz sv hn ni cr pa cu jm ht do'.split(' '), way: ['across'], facts: 'ne names panama belize belizeclaim hispaniola own',
-    idea: 'A bridge of land gets thinner from Mexico down to Panama. Three small ones share Mexico’s end: Guatemala, Belize on the Caribbean side, El Salvador on the Pacific side. Then come Honduras, Nicaragua, Costa Rica and Panama. Out at sea, Cuba is the long island. Jamaica is under it. Haiti and the Dominican Republic share the next one.',
+    idea: 'A bridge of land gets thinner from Mexico down to Panama.\n- Three small ones share Mexico’s end: Guatemala, Belize on the Caribbean side, El Salvador on the Pacific side.\n- Then come Honduras, Nicaragua, Costa Rica and Panama.\n- Out at sea, Cuba is the long island. Jamaica is under it. Haiti and the Dominican Republic share the next one.',
     hint: 'Down the bridge: Honduras, Nicaragua, Costa Rica, Panama.',
     notes: ['Belize has no Pacific coast, and El Salvador has no Caribbean one.', 'The Panama Canal cuts through a thin part of the bridge.', 'Haiti is the west side of its island, and the Dominican Republic the east.', 'Belize and Guatemala are marked by a pin. Belize runs the land south of the Sibun River. Guatemala claims it, and the World Court has the case.'],
     items: `
@@ -37,7 +37,7 @@ export const AMERICAS: Unit = { title: 'The Americas', skills: [
   }),
   regionSkill({
     id: 'map.south-america', title: 'South America', region: 'south-america', of: 'South America', ids: 'co ve gy sr ec pe br bo py uy ar cl'.split(' '), way: ['across', 'down'], facts: 'ne names brazil bolivia ecuador suriname guyana own',
-    idea: 'Brazil fills the east, and nearly every other one touches it. Go around it from the top. Along the north coast are Colombia, Venezuela, Guyana and Suriname. Down the Pacific are Ecuador, Peru and Chile. Argentina is beside Chile, with small Uruguay in its corner by Brazil. Bolivia, and Paraguay below it, have no coast.',
+    idea: 'Brazil fills the east, and nearly every other one touches it. Go around it from the top.\n- The north coast: Colombia, Venezuela, Guyana and Suriname.\n- Down the Pacific: Ecuador, Peru and Chile.\n- Beside Chile: Argentina, with small Uruguay in its corner by Brazil.\n- No coast: Bolivia, and Paraguay below it.',
     hint: 'Brazil first. Then go around it, from Colombia.',
     notes: ['Only Chile and Ecuador don’t touch Brazil.', 'Bolivia is above Paraguay, and B comes before P.', 'The strip east of Suriname is French Guiana. It’s part of France, not a country.', 'Venezuela and Guyana are marked by a pin. Guyana runs the land west of the Essequibo River. Venezuela claims it, and the World Court has the case.'],
     items: `

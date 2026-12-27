@@ -150,6 +150,9 @@ A subject whose questions need a judge of their own, as Java's, Spanish's and th
 
 - Three kinds or more a skill, and twelve different questions or more.
 - An idea of 80 words at most. Short sentences, American spelling, and no pronoun for someone who gave none.
+- It's set in paragraphs of about 28 words, three sentences at most. Three or more things in a row go in a list: a line that starts with `- ` is an item, in an idea, a situation or a step (`src/ui/format.ts`).
+- A reason, a note and a hint are three sentences at most. `scripts/walls.test.ts` looks at them all (`docs/walls.md`).
+- An example with numbers of its own, not the idea's again, and one that takes the idea to do.
 - One of four has exactly four, a reason for each wrong one, and never "all of the above".
 - The right one isn't given away: it isn't much longer than the others, it isn't the only careful one, it doesn't repeat a word of the question that the others lack, and "always" and "never" aren't only in wrong ones.
 - A listed wrong answer is a number someone could type, and it's listed once. Its unit is the same for 1 as for 20, so it never tells.

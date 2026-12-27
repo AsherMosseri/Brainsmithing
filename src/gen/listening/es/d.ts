@@ -7,7 +7,7 @@ export const NUMBERS: Unit = {
   skills: [
     skill({
       id: 'hear.es.numbers', title: 'Sesenta or setenta',
-      idea: 'A few numbers are easy to mix up. ‹Sesenta›, se-SEN-ta, is 60. ‹Setenta›, se-TEN-ta, is 70. The strong beat tells you. ‹Dos› and ‹doce›, ‹tres› and ‹trece› differ at the end. In ‹sesenta y dos› the ten comes first, and the one after the ‹y›. Write the ten down as you hear it, then add the rest. Digits are fine.',
+      idea: 'A few numbers are easy to mix up.\n- ‹Sesenta›, se-SEN-ta, is 60. ‹Setenta›, se-TEN-ta, is 70. The strong beat tells you.\n- ‹Dos› and ‹doce›, ‹tres› and ‹trece› differ at the end.\nIn ‹sesenta y dos› the ten comes first, and the one after the ‹y›. Write the ten down as you hear it, then add the rest. Digits are fine.',
       hint: 'Take it from the big end: thousands, hundreds, tens, and then the rest.',
       examples: ['Tengo cuarenta y seis fotos. = I have 46 photos.', 'Hay catorce sillas. = There are 14 chairs.'],
       lines: `
@@ -130,7 +130,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.es.phone', title: 'A phone number',
-      idea: 'A phone number comes in groups, with a small stop after each. Hold one group, write it, and take the next. Some people say it digit by digit: ‹dos, tres›. Others say it in pairs: ‹veintitrés›. Both are 23. Write digits. Dashes and spaces don’t matter. ‹Cero› is zero.',
+      idea: 'A phone number comes in groups, with a small stop after each. Hold one group, write it, and take the next. Some people say it digit by digit: ‹dos, tres›. Others say it in pairs: ‹veintitrés›. Both are 23. ‹Cero› is zero. Write digits. Dashes and spaces don’t matter.',
       hint: 'Write each group in its pause, and don’t look back until the end.',
       examples: ['Es el cinco cinco cinco, cero uno, doce. = It’s 555-0112.', 'La clave es siete, cero, tres. = The code is 703.'],
       lines: `

@@ -18,7 +18,7 @@ export const MATERIALS: Unit = { title: 'Materials and shapes', skills: [
   skill({
     id: 'eng.material', title: 'Strong, stiff, tough, light', facts: 'words metals plastics own',
     idea: 'Four words that get mixed up. Strong: how much load it takes before it gives way. Stiff: how little it bends on the way there. Tough: how hard a knock it soaks up without breaking. Light: how little it weighs for its size. Clear acrylic is a bit stiffer than polycarbonate, but a knock shatters it far sooner. So ask what your part has to survive. It can be plenty strong and still bend too much to be any use.',
-    hint: 'Gives way: strong. Bends: stiff. Knocks: tough. Weighs: light.',
+    hint: 'Is it about giving way (strong), bending (stiff), knocks (tough) or weight (light)?',
     example: `| What went wrong | What it lacked
 | The shelf sagged and came back | Stiffness
 | The hook bent and stayed bent | Strength

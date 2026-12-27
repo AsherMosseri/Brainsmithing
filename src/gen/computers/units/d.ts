@@ -176,7 +176,7 @@ A phone hasn’t had an update for two years. It still works fine.
 export const APPS: Unit = { title: 'Apps and AI', skills: [
   skill({
     id: 'cs.how.data', title: 'Databases and APIs', facts: 'index sql api',
-    idea: 'An app keeps its facts in a database: tables with a row for each thing and a column for each fact about it. You ask a question, and it finds the rows that fit. An index is like the one at the back of a book, so it doesn’t have to read every row. An API is the counter where one program asks another for something: ask in the agreed way, get an answer, and never go into the kitchen.',
+    idea: 'An app keeps its facts in a database: tables with a row for each thing and a column for each fact. You ask a question, and it finds the rows that fit. An index is like the one at the back of a book, so not every row has to be read. An API is the counter where one program asks another for something. Ask in the agreed way and you get an answer, without going into the kitchen.',
     hint: 'Rows are things, columns are facts, an index saves reading everything, and an API is an agreed way to ask.',
     example: `| Name | Club | Year
 | Ana | chess | 9
@@ -231,7 +231,7 @@ A search box puts what you type straight into a database command. Someone types 
   }),
   skill({
     id: 'cs.how.git', title: 'Version control', facts: 'git merge',
-    idea: 'Version control keeps every version of a project, with who changed what, when and why. Each saved step is called a commit: a snapshot of everything. You can go back to any of them. To try an idea, you make a branch, a line of commits of its own, and the main one stays as it was. If it works, you merge it. When two people changed the same lines, the tool stops and asks a person to choose.',
+    idea: 'Version control keeps every version of a project, with who changed what, when and why.\n- A commit is a saved step: a snapshot of everything. You can go back to any of them.\n- A branch is a line of commits of its own, to try an idea. The main one stays as it was.\n- A merge brings the branch back in.\nWhen two people changed the same lines, the tool stops and asks a person to choose.',
     hint: 'Commits are snapshots, a branch is a place to try things, and a clash is for a person to settle.',
     example: `\` main      A --- B ------- E
 \`                  \\       /

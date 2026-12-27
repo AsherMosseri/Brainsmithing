@@ -8,7 +8,7 @@ const SITES = ['cedar-books.example', 'kite-club.example', 'tidepool.example', '
 export const NETWORKS: Unit = { title: 'Getting there and back', skills: [
   skill({
     id: 'cs.how.packets', title: 'Packets and addresses', facts: 'ip tcp',
-    idea: 'Nothing big is sent in one piece. It’s cut into packets of about 1,500 bytes, each with the address it’s going to, the address it came from, and a number. Routers pass each one along, a hop at a time, and none of them knows the whole route. Packets can arrive out of order, or not at all. So your computer puts them in order by number and says which have come, and the sender sends the missing ones again.',
+    idea: 'Nothing big is sent in one piece. It’s cut into packets of about 1,500 bytes. Each has the address it’s going to, the one it came from, and a number. Routers pass each one along, a hop at a time. None of them knows the whole route. Packets can arrive out of order, or not at all. So your computer puts them in order by number, and the sender sends the missing ones again.',
     hint: 'Cut up, addressed, numbered, passed along, put back in order.',
     example: `| Packet | From | To | Number
 | 1 | 203.0.113.7 | 198.51.100.20 | 1 of 3

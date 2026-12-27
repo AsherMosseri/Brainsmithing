@@ -37,7 +37,7 @@ export const WORDS: Unit = {
     }),
     skill({
       id: 'hear.it.joined', title: 'Nel, al, del, dal',
-      idea: 'Spanish joins ‹al› and ‹del›. Italian joins nearly all of them: ‹in› and ‹il› make ‹nel›, ‹su› and ‹la› make ‹sulla›. The rest of the word is “the.” ‹Al› is to or at. ‹Dal› is from. ‹Del› is of, or some. ‹Nel› is in, and ‹sul› is on. One letter sends you the other way.',
+      idea: 'Spanish joins ‹al› and ‹del›. Italian joins nearly all of them: ‹in› and ‹il› make ‹nel›, ‹su› and ‹la› make ‹sulla›. The rest of the word is “the.”\n- ‹Al› is to or at.\n- ‹Dal› is from.\n- ‹Del› is of, or some.\n- ‹Nel› is in, and ‹sul› is on.\nOne letter sends you the other way.',
       hint: 'Listen to the first letter: n is in, s is on, a is to, d is of or from.',
       examples: ['Vado al mare. = I’m going to the sea.', 'Vengo dal mare. = I’m coming from the sea.'],
       lines: `

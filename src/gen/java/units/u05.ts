@@ -33,7 +33,7 @@ export const U05: Unit = {
     },
     {
       id: 'cs.java.for', title: 'for',
-      idea: '`for (int i = 0; i < 5; i++) { ... }` puts a loop’s three parts in one place: where the counter starts, the question asked before each round, and what happens after each round. Two semicolons keep them apart. This one runs 5 times, with `i` as 0, 1, 2, 3, 4. The counter is gone when the loop ends. `System.out.print` is `println` without the end of the line, so a loop can fill one line.',
+      idea: '`for (int i = 0; i < 5; i++) { ... }` puts a loop’s three parts in one place. They’re where the counter starts, the question asked before each round, and what happens after each round. Two semicolons keep them apart. This one runs 5 times, with `i` as 0, 1, 2, 3, 4. The counter is gone when the loop ends. `System.out.print` is `println` without the end of the line, so a loop can fill one line.',
       hint: 'Start; question; step. Two semicolons, and none after the ).',
       example: { given: 'int n', cases: ['4'], code: 'int sum = 0;\nfor (int i = 1; i <= n; i++) {\n  sum += i;\n}', notes: ['The total starts at 0, before the loop.', 'i goes 1, 2, 3, 4.', 'Adds each one on.', 'After the last round, sum is 10.'], run: out('sum') },
       make: {

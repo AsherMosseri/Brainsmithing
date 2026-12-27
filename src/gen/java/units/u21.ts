@@ -69,7 +69,7 @@ export const U21: Unit = {
     {
       id: 'cs.java.check-input', title: 'Checking what comes in',
       idea: 'Check at the door, once, and the rest of your code can trust what it has. First: is anything there at all? It may be `null`, or empty. Next: is it the right kind of thing? Last: is it in range? The order matters, because each question only makes sense when the one before it is settled.',
-      hint: 'Is it there? Is it the right kind? Is it in range? In that order.',
+      hint: 'Is it there? Is it the right kind? Is it in range?',
       example: { level: 'method', code: 'static String problem(String typed) {\n  if (typed == null || typed.isEmpty()) { return "nothing typed"; }\n  int n;\n  try {\n    n = Integer.parseInt(typed);\n  } catch (NumberFormatException e) {\n    return "not a whole number";\n  }\n  if (n < 1 || n > 5) { return "only 1 to 5"; }\n  return "";\n}', notes: ['Says what’s wrong, or gives back empty text when nothing is.', 'null first: calling isEmpty on null would stop the program.', 'Made out here, so the line after the try can see it.', '', 'Now it’s safe to ask whether it’s a number.', '', 'Leaving here is why n is sure to have a value below.', '', 'And only a number can be out of range.', '', ''], run: 'String[] tries = {null, "", "two", "9", "4"};\nfor (String t : tries) { System.out.println(t + ": " + problem(t)); }' },
       make: {
         blank: [

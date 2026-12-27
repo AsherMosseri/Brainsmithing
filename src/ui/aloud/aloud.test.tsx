@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Booted } from '../../app/boot.ts'
+import { paragraphs } from '../format.ts'
 import type { RecState, Take, Trouble, Why } from '../../app/recorder.ts'
 import { createSchedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
@@ -68,7 +69,7 @@ describe('before a take', () => {
     for (const t of SAY_TASKS) t.turns.forEach((turn, i) => {
       const html = say(t, { turn: i }), text = plain(html)
       sound(html, t.id)
-      for (const x of [t.title, ...t.ask, ...(t.show ? [t.show.title, ...t.show.of] : []), t.tip, LESSONS[t.lesson], `About ${lengthOf(turn.secs)}. That’s a guide`, ...(turn.name ? [`${i + 1} of ${t.turns.length}: ${turn.name}`] : [])]) expect(text, `${t.id}: ${x}`).toContain(x)
+      for (const x of [t.title, ...t.ask.flatMap(paragraphs).map((x) => x.replace(/^- /, '')), ...(t.show ? [t.show.title, ...t.show.of] : []), t.tip, LESSONS[t.lesson], `About ${lengthOf(turn.secs)}. That’s a guide`, ...(turn.name ? [`${i + 1} of ${t.turns.length}: ${turn.name}`] : [])]) expect(text, `${t.id}: ${x}`).toContain(x)
       // The questions come after, and so does everything about recordings but the button.
       expect(text, t.id).not.toContain(t.checks[0]); expect(text).not.toContain('Tick what’s there')
       expect(button(html, 'Record')).toMatch(/class="primary"/); expect(button(html, 'I’ve said it, no recording')).toBeDefined()

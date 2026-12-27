@@ -144,7 +144,7 @@ A robot’s arm is jammed against a post, and its motor is still switched on.
 - So it makes no voltage of its own. ~ Right. It takes motion to do that.
 = So it draws less current than when it’s spinning.
 - Its coil gets hot. ~ Right. All of the energy going in turns into heat.
-> With no voltage of its own to push back, only the coil’s few ohms hold the current down, so it draws the most it ever does. That’s how motors burn out, so let go of the button.
+> It has no voltage of its own to push back, so it draws the most current it ever does. That’s how motors burn out. Let go of the button.
 @all by-motion generator regen own
 ? Which of these make electricity by turning a coil and a magnet past each other?
 = A wind turbine

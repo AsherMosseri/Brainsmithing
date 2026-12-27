@@ -98,7 +98,7 @@ A storm hit a town in 1906.
   }),
   skill({
     id: 'hist.check', title: 'One source against another', facts: 'sources kadesh own',
-    idea: 'Two people see one event and tell two stories. That isn’t hopeless. Line them up. Where they agree, and neither copied the other, you’re on firmer ground. Where they differ, ask who was there and who had something to gain. Watch for copies: ten newspapers that repeat one telegram are one source, not ten. And a claim that makes the writer look bad is worth more. There was little reason to make it up.',
+    idea: 'Two people see one event and tell two stories. Line them up. Where they agree, and neither copied the other, you’re on firmer ground. Where they differ, ask who was there and who had something to gain. Watch for copies: ten newspapers that repeat one telegram are one source, not ten. A claim that makes the writer look bad is worth more. There was little reason to make it up.',
     hint: 'Count the witnesses, not the copies. Then ask who had something to gain.',
     example: `A mill burns down in 1871.
 | The owner | Says a worker’s lamp did it
@@ -164,7 +164,7 @@ Did the river freeze in the winter of 1709?
   }),
   skill({
     id: 'hist.causes', title: 'More than one cause', facts: 'fire own',
-    idea: 'Ask why something happened, and you’ll want one answer. There’s nearly always a pile. Some causes are slow: wooden houses, a dry summer. One is the spark. Take away that spark, and another may come next week. Take away the wood, and it might stay small. So sort them: what made it possible, what made it likely, what set it off. Then look at what came of it. Some things change, and a surprising amount stays.',
+    idea: 'Ask why something happened, and you’ll want one answer. There’s nearly always a pile. Some causes are slow, like wooden houses and a dry summer. One is the spark. Take away that spark, and another may come next week. Take away the wood, and it might stay small. So sort them: what made it possible, what made it likely, what set it off. Then look at what changed after it, and what stayed.',
     hint: 'Sort them: what made it possible, what made it likely, what set it off.',
     example: `The Great Fire of London, 1666
 | Possible | Wooden houses, packed close together

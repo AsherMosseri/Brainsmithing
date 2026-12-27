@@ -153,7 +153,7 @@ Congress passes a law and the president signs it. Someone it hurts says that it 
   }),
   skill({
     id: 'hist.abolition', title: 'Ending slavery, and after', facts: 'abolish33 comp amend13 brazil share vra haiti own',
-    idea: 'Slavery is very old, and people fought it wherever it was. What ended it was pressure from many sides: revolts like Haiti’s, people who escaped and told what they’d seen, campaigners, and in the United States a civil war. Britain’s colonies ended it in the 1830s, the U.S. in 1865, Brazil in 1888. Then came the next question: free, and with what? Mostly no land, no pay for the stolen years, and new rules to hold them where they were.',
+    idea: 'Slavery is very old, and people fought it wherever it was. Pressure from many sides ended it: revolts like Haiti’s, people who escaped and told what they’d seen, campaigners, and in the United States a civil war.\n- Britain’s colonies ended it in the 1830s.\n- The U.S. did in 1865.\n- Brazil did in 1888.\nThen came the next question: free, and with what? Mostly no land, no pay for the stolen years, and new rules to hold them where they were.',
     hint: 'Ask what freed people had the day after, and who still held the land.',
     example: `| Britain, 1833 | £20 million, for the owners
 | The U.S., 1865 | The 13th Amendment ends slavery

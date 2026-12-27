@@ -15,7 +15,7 @@ const BUYS = [
 export const SETTLE: Unit = { title: 'Settling it', skills: [
   skill({
     id: 'logic.crux', title: 'The one thing you disagree on', facts: 'crux own',
-    idea: 'Two people can argue for an hour and agree on nearly everything. Look for the crux: the one line that would change a mind. Is it a fact? Go and check it. Is it a word that you each use your own way? Say it differently. Is it about what matters more? No fact settles that, so make a trade.',
+    idea: 'Two people can argue for an hour and agree on nearly everything. Look for the crux: the one line that would change a mind.\n- Is it a fact? Go and check it.\n- Is it a word that you each use your own way? Say it differently.\n- Is it about what matters more? No fact settles that, so make a trade.',
     hint: 'What would have to change for one of you to say “oh, all right then”?',
     example: `| Ana | “Let’s take the train.”
 | Ben | “No, the bus.”

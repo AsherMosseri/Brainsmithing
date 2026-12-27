@@ -237,7 +237,7 @@ const ROWS = [['friends', 'stand in a line', 'friend'], ['books', 'go on a shelf
 const SHARE = [['identical stickers', 'friends'], ['identical apples', 'different baskets'], ['identical coins', 'different jars'], ['identical tickets', 'different classes'], ['identical marbles', 'different boxes']] as const
 const S2315 = skill('ma.s23.15',
   'Counting when there’s a rule about what’s allowed.',
-  'Deal with the rule first. If two must be together, treat them as one. If two must be apart, take the ways they’re together from all the ways. To share identical things, draw them in a row with dividers between the shares: 7 things for 3 people is 7 dots and 2 dividers, so choose which 2 of the 9 places are dividers.',
+  'Deal with the rule first. If two must be together, treat them as one. If two must be apart, take the ways they’re together from all the ways. To share identical things, draw them in a row with dividers between the shares. 7 things for 3 people is 7 dots and 2 dividers. So choose which 2 of the 9 places are dividers.',
   [
     {
       kind: 'one place fixed', at: [5, 0, 0], told: true,

@@ -35,6 +35,6 @@ export function troubleSays(what: Trouble, homeScreen: boolean): string {
 export const SILENT = 'Almost nothing reached the microphone, so this may play as silence. See that nothing covers it, and that a headset isn’t muted.'
 export const NOT_KEPT = 'This device didn’t keep this one, maybe for lack of room. You can hear it until you leave this task.'
 /** One line on where recordings go. */
-export const PRIVATE = 'A recording stays on this device: it isn’t synced, isn’t in the backups you save, and nothing turns it into text.'
+export const PRIVATE = 'A recording stays on this device. It isn’t synced or in your backups, and nothing turns it into text.'
 /** How far the moving line reaches for how loud it is, 0 to 1: talk sits around the middle, and a whisper still moves it. */
 export const reach = (v: number): number => Math.min(1, Math.max(0.02, (20 * Math.log10(Math.max(v, 1e-4)) + 60) / 50))

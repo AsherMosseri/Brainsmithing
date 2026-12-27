@@ -20,7 +20,7 @@ const joinedWhy = (from: number, to: number): string =>
 export const MACHINES: Unit = { title: 'Machines, empires and war', skills: [
   skill({
     id: 'hist.factories', title: 'Why factories, and why there', facts: 'coal watt morecoal manchester factoryact own',
-    idea: 'Why did factories start in Britain, and not somewhere else? Historians still argue. One answer: pay was high and coal was cheap, so a machine that burned coal and saved work was worth buying. Others doubt that pay was so high. Watt’s engine, patented in 1769, burned about two-thirds less coal, so it paid in more places. People followed the work. Manchester more than tripled in fifty years. Cloth got cheap, the days were long, and the drains came later.',
+    idea: 'Why did factories start in Britain? Historians still argue. One answer: pay was high and coal was cheap, so a machine that burned coal and saved work was worth buying. Others doubt that pay was so high. Watt’s engine, patented in 1769, burned about two-thirds less coal, so it paid in more places. People followed the work, and Manchester more than tripled in fifty years. Cloth got cheap, the days were long, and the drains came later.',
     hint: 'Would the machine save more than it costs, with that town’s pay and that town’s coal?',
     example: `| | Costly work, cheap coal | Cheap work, costly coal
 | Work it saves | 40 pence a day | 15 pence a day

@@ -317,7 +317,7 @@ You ask, “Did you test it?” and get, “We’ve worked really hard on this.�
 export const SOURCES: Unit = { title: 'Checking a source', skills: [
   skill({
     id: 'logic.leave-page', title: 'Stop, then leave the page', facts: 'sift lateral own',
-    idea: 'Before you read or share something new, stop. Do you know who’s behind it? If not, don’t study the page. Leave it. Open another tab and find out what others say about the site or the writer. People who check facts for a living do just that. A page can look perfect and be nonsense, since looks are cheap and it’s the page that chose them. A minute of looking around it beats ten minutes of staring at it.',
+    idea: 'Before you read or share something new, stop. Do you know who’s behind it? If not, don’t study the page. Leave it. Open another tab and find out what others say about the site or the writer. People who check facts for a living do just that. A page can look perfect and be nonsense: looks are cheap, and it chose them. A minute of looking around it beats ten of staring at it.',
     hint: 'What do others say about this source? The page itself can’t tell you.',
     example: `| Site | Institute for Better Sleep (made up)
 | Looks like | A clean page, a crest, long words

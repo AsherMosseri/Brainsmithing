@@ -19,7 +19,7 @@ import { bare, TONGUES, toks } from './tongues.ts'
 
 const PAGES = [earPage('spanish-by-ear', OIDO, 'es'), earPage('italian-by-ear', ORECCHIO, 'it')] as const
 const [ES, IT] = PAGES
-const count = (s: string) => s.replace(/`/g, '').split(/\s+/).filter(Boolean).length
+const count = (s: string) => s.replace(/`/g, '').split(/\s+/).filter((w) => w && w !== '-').length
 const plainly = (s: string) => bare(s.toLowerCase()).replace(/[^a-z0-9]+/g, ' ').trim()
 /** Everything the voice may say or a choice may show in the language. */
 const spoken = (s: Skill): string[] => [...s.examples.map((x) => x[0]), ...s.lines.flatMap((l) => [l.say, ...l.which]), ...s.talks.flatMap((t) => t.say)]

@@ -256,7 +256,7 @@ export const MORE: Unit = { title: 'More words you’ll meet', skills: [
   skill({
     id: 'es.r.body', title: 'The body and the doctor', facts: 'receta own',
     idea: 'In Spanish it isn’t “my head hurts.” It’s `me duele la cabeza`, close to “the head hurts me.” So the owner is in the little word: `me`, `te`, `le`. And a doctor’s note is made of three things: how much, how often, and until when. Look for `cada`, `durante` and `hasta`.',
-    hint: 'Whose is it? Look for `me`, `te` or `le`. How long? Look for `cada`, `durante` and `hasta`.',
+    hint: 'For whose it is, look for `me`, `te` or `le`. For how long, look for `cada`, `durante` and `hasta`.',
     example: `| A mi hermano le duele la rodilla desde el martes.
 | Ponle hielo cada tres horas, durante diez minutos.
 | No puede correr hasta el domingo.

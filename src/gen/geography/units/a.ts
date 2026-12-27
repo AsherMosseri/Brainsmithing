@@ -191,7 +191,7 @@ All of China is on one official clock, set to suit Beijing in the east.
 - Just like in Beijing ~ The clock is the same. The sun isn’t.
 - The sun is already high ~ The sun gets to the west later, not sooner.
 < The far west is about 40 degrees from Beijing, so its sun runs more than two hours behind.
-> One time for all makes trains and phone calls easy. People in the west pay for it with dark winter mornings. Many Uyghurs there have long kept a local time as well, two hours behind.
+> One time for all makes trains and phone calls easy, and winter mornings in the west dark. Many Uyghurs there have long kept a local time as well, two hours behind.
 @all from-latitude own
 You know only a town’s latitude: 60° north.
 ? What can you work out from that?

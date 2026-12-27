@@ -150,7 +150,7 @@ Half the outlets in the kitchen just went dead. The panel’s dry and cool, noth
 + Push the switch all the way to off
 + Push it to on
 + If it trips again, leave it off and call an electrician
-> A tripped switch often sits in the middle. It has to go fully off before it’ll stay on. If the panel’s wet, hot, buzzing or smells burnt, don’t touch it. Get an adult and an electrician.
+> A tripped switch often sits in the middle, and has to go fully off before it’ll stay on. If the panel’s wet, hot, buzzing or smells burnt, don’t touch it. Get an adult and an electrician.
 @choose again breaker
 You reset a breaker with nothing plugged in, and it trips again right away.
 ? What now?
@@ -309,7 +309,7 @@ A toilet keeps running until somebody jiggles the handle.
   }),
   skill({
     id: 'life.do.tools', title: 'The right tool, and what’s never yours to open', facts: 'tools gas co microwave dig breaker wires own',
-    idea: 'A tool that nearly fits does damage. A screwdriver has to fill the slot, and a nut wants a wrench, since pliers slip and round off its corners. Right tightens, left loosens, almost always. And some things aren’t yours to open, whatever the video says: a gas pipe, the inside of the electric panel, the case of a microwave. If you smell gas, touch no switches. Go outside, get well away, then call.',
+    idea: 'A tool that nearly fits does damage. A screwdriver has to fill the slot. A nut wants a wrench, since pliers slip and round off its corners. Right tightens, left loosens, almost always. Some things aren’t yours to open, whatever the video says: a gas pipe, the inside of the electric panel, the case of a microwave. If you smell gas, touch no switches. Go outside, get well away, then call.',
     hint: 'Use what fits. Gas, the electric panel and the inside of a microwave are for a professional.',
     example: `| Loose cabinet handle | A screwdriver that fits
 | Dripping faucet | Close its valve, then a wrench

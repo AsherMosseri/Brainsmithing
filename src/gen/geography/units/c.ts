@@ -48,7 +48,7 @@ Most languages call tea something like “tea” or something like “cha”. Bo
 = Places that got tea over land often got a word like “chai”
 - One word means black tea, the other green ~ Each language uses its one word for the drink, whatever its color.
 - “Tea” was made up in England ~ It came to English by way of the Dutch, from a port in China.
-> So the word is a good clue to how tea first came: by ship with the Dutch, or by caravan. Portugal is the odd one. Its ships bought tea at another port, so it says “chá”.
+> So the word hints at how tea first came: by ship with the Dutch, or by caravan. Portugal is the odd one. Its ships bought tea at another port, so it says “chá”.
 @wrong before foods
 ? Someone lists old national dishes. Which line can’t be older than about 500 years?
 - Bread in Egypt ~ Wheat was grown along the Nile thousands of years ago.
@@ -145,7 +145,7 @@ Swahili is a first language for some people on Africa’s east coast. More than 
 @sure half-lost count schooled
 ? About 40% of the world’s languages are at risk of dying out.
 = true
-> There are about 7,000, many with fewer than 1,000 speakers. Children switch to a bigger one for school and work. In several countries, schools once punished them for speaking their own. A language can go in a few generations.
+> There are about 7,000, many with fewer than 1,000 speakers. Children switch to a bigger one for school and work. In several countries, schools once punished them for speaking their own.
 @all why-so-many png own
 Papua New Guinea has several hundred languages, more than any other country.
 ? Which facts about it help explain that?
@@ -164,7 +164,7 @@ Papua New Guinea has several hundred languages, more than any other country.
   }),
   skill({
     id: 'geo.religion', title: 'Religions on the map', facts: 'faiths kinds lunar hebrew carried indenture own',
-    idea: 'Geographers don’t ask which faith is right. They ask where its people live, how it got there, and what it does to a place: its buildings, its food, its week. Some religions invite everyone to join, and have spread over the world. Others are tied to a people or a land, and travel mostly when families do. The map is full of surprises. Far more Muslims live in Asia and the Pacific than in the Middle East and North Africa.',
+    idea: 'Geographers don’t ask which faith is right. They ask where its people live, how it got there, and what it does to a place: its buildings, its food, its week. Some religions invite everyone to join, and have spread over the world. Others are tied to a people or a land, and travel mostly when families do. Far more Muslims live in Asia and the Pacific than in the Middle East and North Africa.',
     hint: 'Where do people live, how did it get there, and what does it change on the ground?',
     example: `| In 2020 | Where most of them lived
 | Christians | Spread out: the biggest share, 31%, in Africa south of the Sahara
@@ -202,7 +202,7 @@ In the 1200s to 1500s, Islam spread through the islands of today’s Indonesia, 
 - With an army from Arabia ~ No such army came. The ships came for spices.
 - In printed books from Arabia ~ Printed books weren’t there yet. People learned it from other people.
 < Traders and traveling teachers settled in the ports, local rulers took up the faith, and it spread from there over generations.
-> Look at the map: the faith followed the shipping lanes. Buddhism had gone to China much the same way, with merchants and monks on the Silk Road.
+> The faith followed the shipping lanes. Buddhism had gone to China much the same way, on the Silk Road.
 @wrong map-lines faiths
 ? Someone reads the map of religions in 2020. Which line is wrong?
 = Most Muslims live in the Middle East and North Africa.
@@ -232,8 +232,8 @@ Hindus are a large part of the people of Mauritius, Fiji and Trinidad, islands i
 = Workers were brought from India to farm sugar
 - Teachers sailed out to win new members there ~ Hinduism has mostly spread with families, not by seeking converts.
 - All three were once part of India ~ They’re thousands of miles from it, and from each other.
-< In the 1800s and early 1900s, British ships took more than a million Indians abroad on work contracts, often under hard terms. Many stayed.
-> When a faith turns up far away in a few places, ask who moved there, and whether they had much choice.
+< In the 1800s and early 1900s, British ships took more than a million Indians abroad to work, often under hard terms. Many stayed.
+> So ask who moved there, and whether they had much choice.
 @sure shared own
 ? One city can be holy to more than one religion.
 = true
@@ -272,7 +272,7 @@ In 1848 the Rio Grande became the border between Texas and Mexico. In the 1860s,
 = The two countries argued over it for a hundred years
 - It went to the U.S. at once, and nobody minded ~ A Mexican family’s land was on the wrong side of the river, and Mexico objected.
 - The river was put back within a year ~ It stayed where the floods had left it for about a century.
-< In 1963 they signed a treaty that settled it, and dug the river a new channel along the line they’d agreed on.
+< A treaty in 1963 settled it, and they dug the river a new channel along the line.
 > A river is a border that can get up and walk. That’s one reason so many borders are now fixed by coordinates.
 @wrong words state own
 ? Which line mixes something up?

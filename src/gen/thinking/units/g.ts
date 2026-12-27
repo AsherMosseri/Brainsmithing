@@ -87,7 +87,7 @@ A lamp keeps flickering. It’s either a loose bulb, or trouble in the whole hou
 = Whether it stops with the cooled bulb screwed in tighter
 - How bright the lamp is ~ It would be just as bright in both stories.
 - How long you’ve had it ~ An old lamp fits both.
-> Look for something that one story says you’ll see and the other says you won’t. Switch the lamp off and let the bulb cool first. If the whole house flickers, tell an adult, who can call an electrician.
+> Look for something that one story says you’ll see and the other says you won’t. Let the bulb cool first. If the whole house flickers, tell an adult, who can call an electrician.
 @wrong simplest explain
 “The simplest explanation is the true one.”
 ? Which reply goes wrong?
@@ -241,7 +241,7 @@ A new helper gives you three names to call. All three say the helper’s great.
   }),
   skill({
     id: 'logic.update', title: 'Moving by the right amount', facts: 'natfreq own',
-    idea: 'New evidence should move you by as much as it’s worth. Picture 100 cases. How many are so, before you know anything? How many of those would show the clue? How many of the others would? Now keep only the ones with the clue. That’s where you stand. The next clue starts from there. Up a bit, down a bit.',
+    idea: 'New evidence should move you by as much as it’s worth. Picture 100 cases.\n- How many are so, before you know anything?\n- How many of those would show the clue?\n- How many of the others would?\nNow keep only the ones with the clue. That’s where you stand. The next clue starts from there.',
     hint: 'Picture 100. Keep only the ones that show the clue. How many of those are so?',
     example: `| 100 days like this | It rains on 20
 | Dark at noon | 16 of those 20

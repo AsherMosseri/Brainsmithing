@@ -114,7 +114,7 @@ Bathroom cleaner has splashed into someone’s eye.
   }),
   skill({
     id: 'life.do.cpr', title: 'Hands-only CPR, and an AED', facts: 'arrest cpr-push cpr-small naloxone aed attack own',
-    idea: 'Someone collapses, doesn’t answer, and isn’t breathing, or only gasps: treat it as cardiac arrest. Get 911 called and an AED fetched; do what its voice says. Push hard and fast in the center of the chest, 100 to 120 a minute, letting it come back up. Depth: at least 2 inches for an adult, about 2 for a child, 1½ for a baby. Babies, children, drownings and overdoses need breaths too. Can’t? Push anyway. Overdose: naloxone, if there’s some.',
+    idea: 'Someone collapses, doesn’t answer, and isn’t breathing, or only gasps: treat it as cardiac arrest.\n- Get 911 called and an AED fetched. Do what its voice says.\n- Push hard and fast in the center of the chest, 100 to 120 a minute, letting it come back up.\n- At least 2 inches deep for an adult, about 2 for a child, 1½ for a baby.\n- Babies, children, drownings and overdoses need breaths too. Can’t? Push anyway.\n- Overdose: naloxone, if there’s some.',
     hint: 'No answer and no normal breathing: 911, an AED, and push hard and fast, 100 to 120 a minute.',
     example: `| You see | They fell, and don’t answer
 | You hear | One gasp, then nothing
@@ -203,7 +203,7 @@ Hands-only CPR is for a teen or adult who suddenly collapses. For some people, b
 = Someone pulled from the water
 = Someone who’s taken too much of a drug
 - An adult who drops in the middle of a game ~ That’s just who hands-only CPR is for.
-> Their trouble often starts with breathing. A class teaches the breaths, and the call-taker can guide you. If you can’t give them, keep pushing. For an overdose, give naloxone too, if there is some.
+> Their trouble often starts with breathing. The call-taker can guide you, but if you can’t give breaths, keep pushing. For an overdose, give naloxone too, if there is some.
 @choose tired cpr-push
 Two of you are doing CPR, and it’s hard work.
 ? How often do you trade places?
@@ -325,7 +325,7 @@ A person who was choking has passed out, and you’re doing CPR.
   }),
   skill({
     id: 'life.do.bleeding', title: 'Bad bleeding, and a nosebleed', facts: 'bleeding bleeding-more tourniquet tourniquet-wide nosebleed own',
-    idea: 'Blood that spurts, won’t stop, or would fill half a soda can is an emergency, from a nose too. Get 911 called. Press hard, right on the wound, with a clean cloth, and don’t let up. On an arm or leg, if pressing isn’t enough, a tourniquet goes 2 to 3 inches above the wound, not on a joint, and stays on. For an ordinary nosebleed, lean slightly forward and pinch for 10 to 15 minutes. Still bleeding? Call 911.',
+    idea: 'Blood that spurts, won’t stop, or would fill half a soda can is an emergency, from a nose too. Get 911 called.\n- Press hard, right on the wound, with a clean cloth. Don’t let up.\n- On an arm or leg, if that isn’t enough, use a tourniquet: 2 to 3 inches above the wound, not on a joint. It stays on.\n- An ordinary nosebleed: lean slightly forward and pinch for 10 to 15 minutes. Still bleeding? Call 911.',
     hint: 'Bad bleeding: 911, press hard, and don’t let up. A nose: lean forward, pinch, and 911 if it’s pouring or lasts past 15 minutes.',
     example: `| A deep cut on the calf, spurting | 911, press hard, then a tourniquet if it won’t stop
 | A cut that slows when you press | Keep pressing until it stops

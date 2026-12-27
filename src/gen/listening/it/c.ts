@@ -7,7 +7,7 @@ export const NUMBERS: Unit = {
   skills: [
     skill({
       id: 'hear.it.numbers', title: 'Sessanta or settanta',
-      idea: 'A number is one long word: ‹trentadue›, with no “and” inside. From 40 up, tens end in ‹-anta›, where Spanish has ‹-enta›. ‹Sessanta›, ses-SAN-ta, is 60. ‹Settanta›, set-TAN-ta, is 70. Teens are the other way round. Up to 16 they end in ‹-dici›: ‹quindici›. From 17 on they start with ‹dici-›: ‹diciotto›. Digits are fine.',
+      idea: 'A number is one long word: ‹trentadue›, with no “and” inside.\n- From 40 up, tens end in ‹-anta›, where Spanish has ‹-enta›.\n- ‹Sessanta›, ses-SAN-ta, is 60. ‹Settanta›, set-TAN-ta, is 70.\n- Up to 16, teens end in ‹-dici›: ‹quindici›.\n- From 17 on they start with ‹dici-›: ‹diciotto›.\nDigits are fine.',
       hint: 'Get the front of the number, then the rest. In a teen, one end is ‹dici›.',
       examples: ['Ho quaranta euro. = I have 40 euros.', 'Siamo in undici. = There are 11 of us.'],
       lines: `
@@ -68,7 +68,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.it.prices', title: 'What price, what day?',
-      idea: '‹Tre euro e cinquanta› is 3.50. ‹Euro› never changes. The days ‹lunedì› to ‹venerdì› end strong, on the ì. ‹Sabato› and ‹domenica› don’t. A date is ‹il›, or ‹l’› before 8 and 11, then the number and the month, with no “of”: ‹il tre maggio›. Only the first is ‹il primo›. On a sign, 3/5 is May 3.',
+      idea: '- ‹Tre euro e cinquanta› is 3.50. ‹Euro› never changes.\n- The days ‹lunedì› to ‹venerdì› end strong, on the ì. ‹Sabato› and ‹domenica› don’t.\n- A date is ‹il›, or ‹l’› before 8 and 11, then the number and the month, with no “of”: ‹il tre maggio›. Only the first is ‹il primo›.\n- On a sign, 3/5 is May 3.',
       hint: 'Number first. Then ask what it counts: euros, or days of a month.',
       examples: ['Sono dieci euro. = That’s 10 euros.', 'Oggi è il due giugno. = Today is June 2.'],
       lines: `

@@ -109,7 +109,7 @@ Someone sends one resume, unchanged, to a pool, a bakery and a computer shop.
   }),
   skill({
     id: 'life.do.interview', title: 'An interview, and who’ll speak for you', facts: 'interview reference own',
-    idea: '“Tell me about a time when…” has a shape: what was going on, what you had to do, what you did, and how it came out. Most of your answer is the third part. A real example beats a list of good qualities. Have two questions of your own ready. For references, ask people before you give their names, and choose ones who’ve seen you work, not family or friends. Then send a short thank-you within a day.',
+    idea: '“Tell me about a time when…” has a shape: what was going on, what you had to do, what you did, and how it came out. Most of your answer is the third part. A real example beats a list of good qualities.\n- Have two questions of your own ready.\n- Ask people before you give their names as references. Choose ones who’ve seen you work, not family or friends.\n- Send a short thank-you within a day.',
     hint: 'What was going on, what you had to do, what you did, how it came out.',
     example: `“Our robot’s arm broke an hour before a match.
 I had to get it working or we’d forfeit.
@@ -207,7 +207,7 @@ Someone tells a good story about a science fair. Every sentence starts with “W
   }),
   skill({
     id: 'life.do.fine-print', title: 'What a lease, a warranty or a form is saying', facts: 'warranty lease lease-share own',
-    idea: 'Any form comes down to a few questions. What do I get? What do I owe? How long? How does it end? What if something goes wrong? Read for those, and most of the page is packing. Watch for “not covered”, “renews automatically”, and “jointly and severally”, which means that any one of you can be asked for all of it. If someone promises you a thing that isn’t on the paper, ask for it in writing before you sign.',
+    idea: 'Any form comes down to a few questions:\n- What do I get, and what do I owe?\n- How long, and how does it end?\n- What if something goes wrong?\nWatch for “not covered”, “renews automatically”, and “jointly and severally”. The last means that any one of you can be asked for all of it. If someone promises you a thing that isn’t on the paper, ask for it in writing before you sign.',
     hint: 'What do I get, what do I owe, how long, how does it end, and what if it goes wrong?',
     example: `“Renews for one year unless either party gives written notice 60 days before the end date.”
 > How long: another whole year, if nobody says anything.

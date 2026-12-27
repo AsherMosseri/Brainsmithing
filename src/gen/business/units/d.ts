@@ -7,7 +7,7 @@ import { count, skill, type Unit } from '../../plain/kit.ts'
 export const ASKING: Unit = { title: 'Asking for a yes', skills: [
   skill({
     id: 'biz.pitch', title: 'A pitch in five parts', facts: 'pitch own',
-    idea: 'A pitch answers five questions, about in the order a listener has them. What’s the problem? Who has it? What’s your answer? Why you? And what do you want from me? The last one gets forgotten the most. People nod, say “nice”, and nothing happens, since nobody asked them for anything. Make it one ask, small enough to say yes to on the spot. And start with the problem, since that’s the part they know from their own life.',
+    idea: 'A pitch answers five questions, about in the order a listener has them:\n- What’s the problem?\n- Who has it?\n- What’s your answer?\n- Why you?\n- What do you want from me?\nStart with the problem, since that’s the part they know from their own life. The last one gets forgotten the most. Then people nod, say “nice”, and nothing happens. Make it one ask, small enough to say yes to on the spot.',
     hint: 'Problem, who has it, your answer, why you, and one ask.',
     example: `| Problem | “Every Friday the food shelf throws out bread.”
 | Who | “Forty volunteers find out too late to come and get it.”
@@ -97,7 +97,7 @@ Your pitch is too long. You want to cut it and keep what works.
   }),
   skill({
     id: 'biz.cold-email', title: 'Emails to people who don’t know you', facts: 'email canspam own',
-    idea: 'A stranger gives your email a few seconds, often on a phone. So it answers three things fast: why them, what’s in it for them, and what you’re asking. Say one true thing that shows you looked. Offer one thing they can use. Ask one question they can answer in a line. If you’re selling, US law asks for more, even in one email: an honest subject line, a postal address and a way to say “no more”.',
+    idea: 'A stranger gives your email a few seconds, often on a phone. So it answers three things fast:\n- Why them? Say one true thing that shows you looked.\n- What’s in it for them? Offer one thing they can use.\n- What are you asking? One question they can answer in a line.\nIf you’re selling, US law asks for more, even in one email: an honest subject line, a postal address and a way to say “no more”.',
     hint: 'Why them, what’s in it for them, one easy question.',
     example: `| Subject | Your Saturday hours show as “closed”
 | Line 1 | I tried to visit Bao’s Bikes this Saturday, and your page said closed. You were open!
@@ -188,7 +188,7 @@ You’d like to find a few shops to work for.
   }),
   skill({
     id: 'biz.follow-up', title: 'When nobody answers', facts: 'asking asking-email email canspam own',
-    idea: 'No answer isn’t always a no. Sometimes they meant to write back, and then the day happened. So write once more, about a week later, shorter than before, with something new in it or an easier question. Then once more, to close it kindly. After that, stop. And ask in person when you can. In studies, people who asked face to face got more yeses than they’d guessed, and people who asked by email got far fewer.',
+    idea: 'No answer isn’t always a no. Sometimes they meant to write back, and then the day happened. So write once more, about a week later: shorter, with something new in it or an easier question. Then once more, to close it kindly. After that, stop. And ask in person when you can. In studies, people who asked face to face got more yeses than they’d guessed. People who asked by email got far fewer.',
     hint: 'Wait a week, be brief, bring something new, and know when to stop.',
     example: `| Mon, March 2 | “Could I help at your booth in April?”
 | Mon, March 9 | “Me again, about April. I can do set-up at 7 a.m., if that’s the hard part to fill.”
@@ -274,7 +274,7 @@ You’re writing to someone about a summer job.
   }),
   skill({
     id: 'biz.objections', title: 'What a “no” is about', facts: 'objections own',
-    idea: '“It’s too expensive” can mean many things. Too much for what? Not in the budget till fall? The last one broke? You can’t answer until you know which. So don’t defend. Ask: “Too much compared with what?” Then say back what you heard, and answer that one thing. Sometimes the honest answer is that they’re right, and it isn’t for them. Say so. They’ll trust you next time, and tell others.',
+    idea: '“It’s too expensive” can mean many things. Too much for what? Not in the budget till fall? The last one broke? So don’t defend. Ask: “Too much compared with what?” Then say back what you heard, and answer that one thing. Sometimes the honest answer is that they’re right, and it isn’t for them. Say so. They’ll trust you next time, and tell others.',
     hint: 'Ask what’s behind it before you answer it.',
     example: `| They say | “We don’t need a new sign.”
 | You ask | “What’s the one you have doing well?”

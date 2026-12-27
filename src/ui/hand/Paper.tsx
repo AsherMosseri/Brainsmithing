@@ -50,7 +50,7 @@ export function Paper({ pad, rows, size, across, wide, onWide, onPen, name, unde
   const strokes = useSyncExternalStore(pad.subscribe, pad.read, pad.read)
   // Looked up when the paper's width changes, not as a phone's address bar comes and goes.
   // oxlint-disable-next-line react/exhaustive-deps
-  const tall = useMemo(() => window.innerHeight / 2, [px])
+  const tall = useMemo(() => (px ? window.innerHeight / 2 : 0), [px])
   const unit = px ? unitFor(size, px, wide, across ? { across, tall } : undefined) : 0, units = unit ? px / unit : 0, height = Math.ceil(heightOf(rows) * unit)
 
   useEffect(() => { if (units) onWide?.(units) }, [units, onWide])

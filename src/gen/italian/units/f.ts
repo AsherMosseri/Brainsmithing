@@ -40,7 +40,7 @@ const LATE = [[10, 'dieci'], [15, 'quindici'], [20, 'venti'], [25, 'venticinque'
 export const TELLING: Unit = { title: 'Telling and reading', skills: [
   lesson({
     id: 'it.like', title: 'Mi piace, mi piacciono', facts: 'piacere a-me own',
-    idea: '«Mi piace» works like «me gusta». The thing you like sets the verb. One thing: «mi piace il mare». More than one: «mi piacciono i gatti». A whole verb counts as one: «mi piace leggere». With a name, put «a» in front: «a Marco piace il calcio».',
+    idea: '«Mi piace» works like «me gusta». The thing you like sets the verb.\n- One thing: «mi piace il mare».\n- More than one: «mi piacciono i gatti».\n- A whole verb counts as one: «mi piace leggere».\nWith a name, put «a» in front: «a Marco piace il calcio».',
     hint: 'How many things are liked? One, or a verb: «piace». More: «piacciono».',
     example: `| me gusta el mar | «mi piace il mare»
 | te gusta | «ti piace»

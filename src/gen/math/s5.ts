@@ -75,7 +75,7 @@ function gather(ts: Terms): Terms {
 const S503: MathGenerator = {
   id: 'ma.s5.03', v: 1, softTime: [10, 15, 25],
   when: 'Making a long expression shorter by putting together the parts that match.',
-  idea: 'Terms with the same letters to the same powers count the same thing, so they add like objects: 5 of something and 3 more is 8 of it. `5x + 3x = 8x`. Terms that don’t match, like `x` and `x^2`, or `x` and 7, stay apart.',
+  idea: 'Terms with the same letters to the same powers count the same thing. So they add like objects: 5 of something and 3 more is 8 of it. `5x + 3x = 8x`. Terms that don’t match, like `x` and `x^2`, or `x` and 7, stay apart.',
   gen(r, tier) {
     const ts = until((): Terms | null => {
       const c = (hi: number) => signed(r, 1, hi)

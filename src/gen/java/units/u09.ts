@@ -35,7 +35,7 @@ export const U09: Unit = {
     },
     {
       id: 'cs.java.final', title: 'final, and constants',
-      idea: '`final` means the variable gets its value once and never changes: Java refuses to compile a second one. A number that means something deserves a name, so instead of 0.35 all over the code, write `static final double CLAW_OPEN = 0.35;` once at the top of the class. Constants like that are named in capitals, with _ between words.',
+      idea: '`final` means the variable gets its value once and never changes: Java refuses to compile a second one. A number that means something deserves a name. Instead of 0.35 all over the code, write `static final double CLAW_OPEN = 0.35;` once at the top of the class. Constants like that are named in capitals, with _ between words.',
       hint: 'static final, the type, a NAME_IN_CAPITALS, and its value.',
       example: { level: 'class', code: 'class Lift {\n  static final int TOP = 300;\n  int height = 0;\n  void raise(int by) {\n    height = Math.min(height + by, TOP);\n  }\n}', notes: ['', 'One value for the class that can’t change, named in capitals.', 'This one does change, so it isn’t final.', '', 'The name says what 300 would have left you guessing.', '', ''], run: 'Lift x = new Lift();\nx.raise(200);\nx.raise(200);\nSystem.out.println(x.height);' },
       make: {

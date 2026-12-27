@@ -78,7 +78,7 @@ export const J3: readonly EnglishSkill[] = [
   {
     id: 'en.g.j12',
     lesson: {
-      idea: 'A sentence can be correct and still ask too much. When you run out of breath, look for a place to stop: a spot where what came before is whole, and what comes after can stand on its own. It’s often right before an “and”, a “but” or a “so”, and that little word can go.',
+      idea: 'A sentence can be correct and still ask too much. When you run out of breath, look for a place to stop. What came before should be whole, and what comes after should stand on its own. It’s often right before an “and”, a “but” or a “so”, and that little word can go.',
       pair: [
         ['The fog lifted. The boats left.', 'Each half stands.'],
         ['The fog. Lifted, and the boats left.', 'The first half falls over.'],

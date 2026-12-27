@@ -19,9 +19,9 @@ describe('its ideas', () => {
   it('are 60 words at most, in short sentences', () => {
     const off: string[] = []
     for (const s of ITALIAN.skills) {
-      const n = s.idea.split(/\s+/).length
+      const n = s.idea.split(/\s+/).filter((w) => w !== '-').length
       if (n > 60) off.push(`${s.id}: ${n}`)
-      for (const x of s.idea.split(/(?<=[.?!]) /)) if (x.split(/\s+/).length > 20) off.push(`${s.id}: ${x}`)
+      for (const x of s.idea.split(/(?<=[.?!]) |\n/)) if (x.split(/\s+/).length > 20) off.push(`${s.id}: ${x}`)
     }
     expect(off).toEqual([])
   })

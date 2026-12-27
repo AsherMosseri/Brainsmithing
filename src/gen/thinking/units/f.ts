@@ -84,7 +84,7 @@ Four lines from a report on the school play.
 - Yes, since the conclusion is true ~ It’s true, and these reasons don’t show it. Try the same words with robins.
 - Yes, since both of the reasons are true ~ They’d be just as true with robins in place of penguins, and robins fly.
 - No, since penguins aren’t really birds ~ They are birds.
-> “Some birds can’t fly. Robins are birds. So robins can’t fly.” It has the same shape, and it’s false.
+> “Some birds can’t fly, and robins are birds, so robins can’t fly.” It has the same shape, and it’s false.
 @all picture own
 “Everyone in the band can read music. Noor can read music. So Noor’s in the band.”
 ? Which pictures show that it doesn’t follow?

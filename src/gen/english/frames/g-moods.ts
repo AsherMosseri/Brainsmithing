@@ -14,7 +14,7 @@ export const G3: readonly EnglishSkill[] = [
   {
     id: 'en.g.g11',
     lesson: {
-      idea: 'Active or passive is a choice about who’s in the spotlight. Usually it’s the one who acts, so use the active. The passive earns its place when nobody knows who did it, when it doesn’t matter, or when the thing acted on is what you’re already talking about.',
+      idea: 'Active or passive is a choice about who’s in the spotlight. Usually it’s the one who acts, so use the active. The passive earns its place when nobody knows who did it, or it doesn’t matter. It also fits when the thing acted on is what you’re already talking about.',
       pair: [
         ['Somebody stole the bell in 1902.', 'Who? Nobody knows.'],
         ['The bell was stolen in 1902.', 'The bell gets the light.'],

@@ -38,7 +38,7 @@ const NOT_ES = 'That’s the Spanish. Now change it.'
 export const BRIDGE: Unit = { title: 'From Spanish to Italian', skills: [
   lesson({
     id: 'it.endings', title: 'Nación, nazione', facts: 'endings own',
-    idea: 'Many words differ only at the end. Spanish «-ción» is Italian «-zione»: «nación», «nazione». Spanish «-dad» is «-tà»: «universidad», «università». And «-mente» doesn’t change at all: «finalmente». So when you know the Spanish word, you can often write the Italian one before you’ve seen it.',
+    idea: 'Many words differ only at the end.\n- Spanish «-ción» is Italian «-zione»: «nación», «nazione».\n- Spanish «-dad» is «-tà»: «universidad», «università».\n- «-mente» doesn’t change at all: «finalmente».\nSo when you know the Spanish word, you can often write the Italian one before you’ve seen it.',
     hint: 'Keep the front of the word, and trade the ending.',
     example: `| Spanish | Italian | English
 | tradición | «tradizione» | tradition
@@ -203,7 +203,7 @@ A sign at a farm stand says «Uova fresche».
   }),
   lesson({
     id: 'it.false-friends', title: 'Words that trick you', facts: 'false burro salire guardare spalla own',
-    idea: 'Some words look like Spanish and mean something else. «Burro» is butter. «Salire» is to go up. «Guardare» is to look. «Largo» is wide. There’s no rule for these, so meet each one in a sentence. If the Spanish meaning makes no sense there, trust the sentence.',
+    idea: 'Some words look like Spanish and mean something else.\n- «Burro» is butter.\n- «Salire» is to go up.\n- «Guardare» is to look.\n- «Largo» is wide.\nThere’s no rule for these, so meet each one in a sentence. If the Spanish meaning makes no sense there, trust the sentence.',
     hint: 'Try the Spanish meaning in the whole sentence. Does it make sense?',
     example: `| Italian | It means | It isn’t
 | burro | butter | a donkey

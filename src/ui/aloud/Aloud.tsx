@@ -59,7 +59,7 @@ export function Page({ takes, onOpen }: { takes: TakeStore | null; onOpen: (t: S
     <div className="screen jv-page al">
       <div className="sess-head"><button type="button" className="quiet" onClick={home}>Today<Hint k="Esc" /></button></div>
       <Ask on="aloud">Out loud</Ask>
-      <p className="lead" role="status">{late ? 'It’s late enough that this is done for today. It keeps until tomorrow.' : 'Pick something, say it, and hear it back. Nothing is scored, and you can do it without recording.'}</p>
+      <p className="lead" role="status">{late ? 'It’s late enough that this is done for today. It keeps until tomorrow.' : 'Say it, and hear it back. Nothing is scored, and recording is up to you.'}</p>
       <p className="jv-under jv-note">{PRIVATE}</p>
       <section className="section" aria-labelledby="al-next">
         <h2 id="al-next">Something to say</h2>

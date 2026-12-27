@@ -60,7 +60,7 @@ const UNIT: Unit = {
     },
     {
       id: 'cs.java.iterative-opmode', title: 'The shape of an OpMode',
-      idea: 'A plain `OpMode` has no loop of its own. The SDK calls your methods: `init()` once when init is pressed, and `loop()` again and again after start, many times a second. So write no `while` loop inside `loop()`: it has to finish quickly. There’s no `sleep()` here either; that’s `LinearOpMode`’s. Anything that must last from one call to the next is a field, not a variable inside `loop()`.',
+      idea: 'A plain `OpMode` has no loop of its own. The SDK calls your methods:\n- `init()` once, when init is pressed\n- `loop()` again and again after start, many times a second\nSo write no `while` loop inside `loop()`: it has to finish quickly. There’s no `sleep()` either; that’s `LinearOpMode`’s. What must last from one call to the next is a field.',
       hint: 'init() once, loop() again and again. What has to last is a field.',
       example: { level: 'class', robot: true, code: '@TeleOp\npublic class OpenOnce extends OpMode {\n  Servo claw;\n  boolean sent = false;\n  @Override\n  public void init() {\n    claw = hardwareMap.get(Servo.class, "claw");\n  }\n  @Override\n  public void loop() {\n    if (!sent) {\n      claw.setPosition(0.6);\n      sent = true;\n    }\n  }\n}', notes: ['', 'OpMode, not LinearOpMode.', 'A field, so both methods can reach it.', 'Keeps its value between calls.', '', 'Once, when init is pressed.', 'Fills the field. No type in front, or it would be a new variable.', '', '', 'Called over and over after start.', 'True on the first call only.', 'Sends the servo to a place. It stays there.', 'Remembered for every later call.', '', '', ''], run: runs('OpenOnce', 1000, 'claw') },
       make: {
@@ -221,7 +221,7 @@ const UNIT: Unit = {
     },
     {
       id: 'cs.java.clamp', title: 'Keeping a value in range',
-      idea: 'Clamping holds a number between two limits: too low becomes the lowest, too high becomes the highest, and anything between is left alone. `Range.clip(x, -1.0, 1.0)` does it, and so does `Math.max(-1.0, Math.min(1.0, x))`. Use it on `drive + turn`, which can pass 1. It matters even more when a value keeps adding up, like a servo position that a held button changes: without a clamp it runs far past 1 and takes just as long to come back.',
+      idea: 'Clamping holds a number between two limits. Too low becomes the lowest, and too high becomes the highest. `Range.clip(x, -1.0, 1.0)` does it, and so does `Math.max(-1.0, Math.min(1.0, x))`. Use it on `drive + turn`, which can pass 1. It matters even more when a value keeps adding up, like a servo position that a held button changes. Without a clamp it runs far past 1, and takes just as long to come back.',
       hint: 'Range.clip(value, lowest, highest), and store what it gives back.',
       example: { given: 'double x', cases: ['0.4', '1.7', '-3.0'], robot: true, code: 'double a = Range.clip(x, -1.0, 1.0);\ndouble b = Math.max(-1.0, Math.min(1.0, x));', notes: ['The SDK’s own way: value, lowest, highest.', 'The same with plain Java: min holds the top, max holds the bottom.'], run: 'System.out.println("a = " + a);\nSystem.out.println("b = " + b);' },
       make: {
@@ -248,7 +248,7 @@ const UNIT: Unit = {
     },
     {
       id: 'cs.java.toggle', title: 'A toggle button',
-      idea: 'A toggle flips something once for each press. The loop goes round many times during one press, so `if (gamepad1.a) { on = !on; }` flips it over and over. Remember what the button was on the last trip: flip only when it’s down now and wasn’t before, then store what it is now for the next trip. The two variables are made before the loop, so they last. Newer SDKs have `gamepad1.aWasPressed()`, which does the remembering for you.',
+      idea: 'A toggle flips something once for each press. The loop goes round many times during one press, so `if (gamepad1.a) { on = !on; }` flips it over and over. Remember what the button was on the last trip. Flip only when it’s down now and wasn’t before. Then store what it is now for the next trip. The two variables are made before the loop, so they last. Newer SDKs have `gamepad1.aWasPressed()`, which does the remembering for you.',
       hint: 'Flip when the button is down now and wasn’t last time, then remember it.',
       example: { ...inLoop(['intake'], { before: 'boolean on = false;\nboolean before = false;' }), code: 'boolean now = gamepad1.a;\nif (now && !before) {\n  on = !on;\n}\nbefore = now;\nintake.setPower(on ? 0.8 : 0);', notes: ['Reads the button once.', 'Down now, and up last time: a fresh press.', 'Turns true into false and back.', '', 'For the next trip round.', 'on ? 0.8 : 0 is an if in one value: 0.8 when on is true, and 0 when it’s false.'], ...pressing(held('a', 200, 500, 'a', 800, 9999), runs('Drive', 1000, 'intake')) },
       make: {

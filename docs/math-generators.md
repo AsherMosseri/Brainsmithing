@@ -53,7 +53,7 @@ interface MathGenerator {
   kindOf?(p: Problem): string   // which one a problem is
   alike?(p: Problem): string | null  // the same for two problems that differ only in letters or in how they're drawn
   tells?(p: Problem): boolean   // every problem of its kind has the same answer
-  leads?(p: Problem): boolean   // whether it can be the worked example beside the lesson's words; false for one that doesn't need the idea
+  leads?(p: Problem): boolean   // whether it can be the worked example beside the lesson's words; false for one that doesn't need the idea. A plain skill can have its line in leads.ts instead
 }
 type Checker = (prompt: string, picture: string, choices?: readonly string[]) => Frac | boolean | string | Point | ((answer: string) => boolean)
 ```

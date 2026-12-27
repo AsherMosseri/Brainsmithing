@@ -19,7 +19,7 @@ import './java.css'
 
 const JAVA_PAGE: Lessons<Kind, Skill, Problem, Answer> = {
   screen: 'java', name: 'Java', units: UNITS, sitting: SITTING, skillOf, cat: catalogOf(JAVA_COURSE), sit: javaSittings, Question, Example,
-  lead: 'Short lessons, then code you type from memory: a line at first, whole methods later. What you’ve learned comes back in practice here, a little further apart each time.',
+  lead: 'Short lessons, then code you type from memory: a line at first, whole methods later. It comes back in practice here.',
   idea: (text) => <Marked>{text}</Marked>, Extra: Whole,
 }
 /** The way to the page where whole programs are written. */

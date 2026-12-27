@@ -131,12 +131,12 @@ Soup takes 45 minutes, bread takes 20, and a salad takes 5. You want them all at
     id: 'life.do.scale', title: 'More of it, or less', facts: 'scale measures own',
     idea: 'To change a recipe, divide the people you have by the people it serves. Six people from a recipe for four is 6 ÷ 4 = 1.5, so every amount gets multiplied by 1.5. Adding two of everything doesn’t work. Time isn’t like that. A second tray of cookies takes as long as the first, and a deeper dish takes longer than a shallow one. So choose a pan that keeps the food about as deep, and start checking early.',
     hint: 'People you have ÷ people it serves. Multiply every amount by that.',
-    example: `| | Serves 4 | Serves 6
-| Rice | 2 cups | 3 cups
-| Broth | 3 cups | 4.5 cups
-| Eggs | 2 | 3
-> 6 ÷ 4 = 1.5
-> 2 × 1.5 = 3, and 3 × 1.5 = 4.5. The heat stays the same.`,
+    example: `| | Serves 4 | Serves 10
+| Rice | 2 cups | 5 cups
+| Broth | 3 cups | 7.5 cups
+| Eggs | 2 | 5
+> 10 ÷ 4 = 2.5
+> 2 × 2.5 = 5, and 3 × 2.5 = 7.5. The heat stays the same.`,
     make: {
       number: [
         ['amount', (r) => {
@@ -444,7 +444,7 @@ There are flames inside the oven.
   }),
   skill({
     id: 'life.do.food-safe', title: 'Keeping food safe', facts: 'temps chill thaw clean chicken thermometer own',
-    idea: 'Looks won’t tell you whether food is safe, so cooks go by numbers. Wash your hands with soap for 20 seconds. If you cook meat, keep it raw on its own board, and check the inside with a thermometer: 165°F for poultry, 160°F for ground meat, 145°F and a 3-minute rest for whole cuts. Leftovers go in the fridge within 2 hours, or 1 hour if it’s over 90°F out. They keep 3 to 4 days.',
+    idea: 'Looks won’t tell you whether food is safe, so cooks go by numbers.\n- Wash your hands with soap for 20 seconds.\n- Keep raw meat on its own board.\n- Check the inside with a thermometer: 165°F for poultry, 160°F for ground meat, 145°F and a 3-minute rest for whole cuts.\n- Leftovers go in the fridge within 2 hours, or 1 hour if it’s over 90°F out. They keep 3 to 4 days.',
     hint: 'Two hours out, or one in the heat. 165 for poultry, 160 for ground, 145 for whole cuts.',
     example: `| What | The number
 | Chicken or turkey, whole or ground | 165°F

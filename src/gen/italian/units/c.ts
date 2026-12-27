@@ -189,7 +189,7 @@ All of these are masculine.
   }),
   lesson({
     id: 'it.plural', title: 'One and more', facts: 'plural unchanging adjectives own',
-    idea: 'Spanish adds an s. Italian changes the last vowel. O and e turn into i: «libro», «libri», and «notte», «notti». A feminine a turns into e: «casa», «case». The article changes too. «Il» turns into «i», «la» into «le», and «lo» into «gli».',
+    idea: 'Spanish adds an s. Italian changes the last vowel.\n- O and e turn into i: «libro», «libri», and «notte», «notti».\n- A feminine a turns into e: «casa», «case».\nThe article changes too. «Il» turns into «i», «la» into «le», and «lo» into «gli».',
     hint: 'O and e give i. A feminine a gives e. Then change the article to match.',
     example: `| il gatto nero | «i gatti neri»
 | lo zaino nero | «gli zaini neri»

@@ -276,7 +276,7 @@ Nearly every far galaxy is moving away from us.
 @sure payne-true payne
 ? The Sun is made of about the same stuff as the Earth, only hotter.
 = false
-> It’s nearly all hydrogen and helium. Cecilia Payne worked that out from starlight in 1925. An older astronomer called it impossible. Within a few years it was accepted.
+> It’s nearly all hydrogen and helium. Cecilia Payne worked that out from starlight in 1925. An older astronomer called it impossible, and within a few years it was accepted.
 @order ladder candle rate own
 ? How are far distances found? Put the steps in order, from the nearest things to the farthest.
 + Watch a near star shift as we go around the Sun

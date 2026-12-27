@@ -6,5 +6,5 @@ import { plainPage } from '../../subjects/plain/course.ts'
 import { plainScreen } from '../plain/screen.tsx'
 import { LECTURA_TONGUE } from './tongue.ts'
 
-const Lectura = plainScreen('spanish-reading', 'Short texts to read, from a sign on a door to a legend, and the everyday words they’re made of. The questions start in English and turn to Spanish.', plainPage('spanish-reading', LECTURA), { tongue: LECTURA_TONGUE })
+const Lectura = plainScreen('spanish-reading', 'Short texts, from a sign on a door to a legend. The questions start in English and turn to Spanish.', plainPage('spanish-reading', LECTURA), { tongue: LECTURA_TONGUE })
 export default Lectura

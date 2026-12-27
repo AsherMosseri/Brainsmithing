@@ -60,7 +60,7 @@ export const SENTENCES: Unit = { title: 'Sentences that hold together', skills: 
       number: [
         ['how-many', (r) => {
           const k = r.int(2, 4), cs = r.shuffle(CLAUSES).slice(0, k), lean = r.bool(0.65) ? r.pick(LEANING) : '', at = r.int(0, k - 1), out = cs.map((c, i) => (lean && i === at ? `${c} ${lean}` : c))
-          return { scene: { text: [`Someone typed this with no marks: “${out.join(' ')}”`] }, ask: 'How many whole sentences are in it, once the marks go in?', num: count(k, 'sentences'), slips: apart(k, [...(lean ? [[k + 1, `“${up(lean)}” can’t stand alone. It goes with the part beside it.`] as const] : [[k + 1, 'Say each one out loud as a sentence of its own. One of yours is missing who, or what they did.'] as const]), [1, 'It only looks like one, because the marks are gone.']]), why: `${cs.map(up).join('. ')}. That’s ${k}.${lean ? ` “${up(lean)}” leans on one of them.` : ''}` }
+          return { scene: { text: [`Someone typed this with no marks: “${out.join(' ')}”`] }, ask: 'How many whole sentences are in it, once the marks go in?', num: count(k, 'sentences'), slips: apart(k, [...(lean ? [[k + 1, `“${up(lean)}” can’t stand alone. It goes with the part beside it.`] as const] : [[k + 1, 'Say each one out loud as a sentence of its own. One of yours is missing who, or what they did.'] as const]), [1, 'It only looks like one, because the marks are gone.']]), why: `${cs.map((c) => `“${up(c)}”`).join(', ')}: that’s ${k}.${lean ? ` “${up(lean)}” leans on one of them.` : ''}` }
         }],
       ],
       wrong: [
@@ -459,7 +459,7 @@ We’d saved seats for six. ____ nine people came.
   }),
   skill({
     id: 'sat.notes', title: 'Notes put to a goal', facts: 'saguaro wave horseshoe owney pony geyser lichen trees rivets days own',
-    idea: 'You get a few notes and a goal. The goal is the whole question. What does it want: a likeness, a reason, a beginning, a number? Look for the sentence that does just that. Every choice may be true to the notes. That isn’t enough. It has to do the job.',
+    idea: 'You get a few notes and a goal, and the goal is the whole question. What does it want: a likeness, a reason, a beginning, a number? Look for the sentence that does just that. Every choice may be true to the notes. That isn’t enough. It has to do the job.',
     hint: 'Read the goal again. What kind of sentence would do that job?',
     example: `The goal: show how slowly a saguaro grows.
 | It can reach 50 feet

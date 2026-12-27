@@ -1547,3 +1547,29 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 **483. Small programs is a row on the Lessons page, and not a subject there,** as Out loud is: nothing in it is due or next. The Java page has a line that leads to it. On the widget's list it's a subject with 24 programs.
 
 **484. What hasn't been seen.** Nobody has written a program with this on a real phone or with a real screen reader, and its browser tests were written without being run. What to try on an iPhone is listed at the end of `docs/programs.md`.
+
+## Fewer words
+
+**490. A script reads every page for walls of text.** The learner's one complaint about how the app reads was a page that was "a wall of text". `scripts/walls.ts` measures every screen, lesson, trick, question, reason and hint: the words before anything can be pressed, the longest paragraph and the longest sentence, worst first. The limits are 45 words or three sentences to a paragraph. 286 pages were past them, and one is left: a puzzle about two people that code words. `scripts/walls.test.ts` keeps the banks there. What the script can't see is in `docs/walls.md`.
+
+**491. A paragraph is about 28 words and three sentences at most, and a list is a list.** Decision 353's short paragraphs could still hold five short sentences in a row, which reads like a drumroll. Now three is the most. A line that starts with `- ` is drawn as one of a list, in a lesson's idea, a situation, a Java question and a program's step. What a text to read says (SAT and Spanish reading) stays as its author set it, since its shape is part of the question.
+
+**492. Stats, Coach and About say one line first, and the rest is folded.**
+
+- **Stats** has a line for each subject ("12 known, 5 learning"), and opening it shows what the page showed before. Nothing was taken off.
+- **Coach** has eight parts, each closed with a line on what's in it, so its list of links to them is gone. The match checklist opens by itself while it has ticks. A part stays open until the app is closed.
+- **About** opens with what the app is and how far to trust it. Credits and licenses are folded, all there, with every source and trademark line.
+
+They're `<details>` with a real heading inside, as the units on a lesson page are.
+
+**493. The bedtime question asks one thing: when's bedtime on school nights.** It showed four times to set at once. The other three have defaults and always did. They're said in one line, and "Change the times" opens them. In Settings, all four are open for someone who's set them.
+
+**494. What was cut, and what wasn't.** 76 lesson ideas, about 60 reasons and hints, most subjects' opening lines and the rules of a dozen games got shorter. What went was what the title had said, what came again below, and words about the app. Every fact a question asks for stayed, and so did first aid, medicine, money and privacy lines and what's been checked against a source. Each kind was cut from its worst twentieth, and where that was already two short sentences (most reasons and notes are 13 to 15 words) nothing was cut for the count alone. The word bank wasn't touched here: it was being worked on elsewhere.
+
+**495. A lesson's first example takes the idea to do.** Decisions 343 and 427 did this for tricks and for geometry by hand. 31 plainer math skills could still open on something anyone does in their head: 3 × 5 for the times tables, 10% of 100 for percents, 1.1 + 6.1 for lining up decimals, the mode of five numbers for averages. `src/gen/math/leads.ts` has a line for each that says which problems can be first. The easy ones are still asked, and no problem or seed changed. The Everyday skills lesson on scaling a recipe used its idea's own numbers again, 4 people to 6, and now goes to 10. Every other subject's example was read, and stayed.
+
+The 31, worst first: times tables (1.04), adding decimals (2.14), a percent of a number (2.19), squares and roots (4.08), comparing fractions (2.04), averages (22.02), adding with the same bottom (2.06), mixed numbers (2.08), one-step equations (5.07), powers (6.01), quartiles (22.04), charts (22.01), histograms (22.03), common multiples (1.12), fractions as decimals (2.17), lowest terms (2.03), multiplying fractions (2.09), dividing them (2.11), repeating decimals (2.22), number patterns (1.14), primes and factors (1.09), prime factors (1.11), different bottoms (2.07), sales and tips (2.20), proportions (3.04), two-step equations (5.08), roots as powers (6.08), absolute-value inequalities (7.08), parallel and perpendicular (8.09), root equations (14.08) and determinants (16.08).
+
+**496. A letter to watch is drawn large.** On a tablet, "Watch it" drew a letter about 130 px tall in the corner of a page. To watch it, it's now up to 300 px tall and as wide as the page allows. Tracing and copying on Big paper grow the same way. Everyday and Small keep their real size, because the size is what they're for. Out loud and Small programs now open on what to do ("Something to say", "Start with this program"), where they said "Here's one".
+
+**497. What hasn't been seen.** None of this has been looked at on a real phone or tablet, or heard with a real screen reader, and its browser tests were changed without being run. The large letter's size is worked out, not measured on glass. Still long, by the count: the first pages of the weekday tricks (mm.e12 to e14, about 200 words with their examples), and Settings, which has 270 words with something to press all the way down.

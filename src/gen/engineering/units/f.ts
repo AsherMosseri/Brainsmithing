@@ -48,7 +48,7 @@ In 1935 a big new plane took off with its tail controls still locked, and crashe
 Hospitals in eight cities started using a short checklist before, during and after operations.
 ? The number of serious problems after surgery fell by about a third.
 = true
-> It went from 11% to 7%. Six of the steps were checked. Before the list, about a third of patients got all six. With it, more than half did.
+> It went from 11% to 7%. Six of the steps were checked. Before the list about a third of patients got all six, and with it more than half did.
 @wrong good-list checklist own
 A robot team writes a checklist for before each match.
 ? Which line doesn’t belong on it?
@@ -226,7 +226,7 @@ In 1940 the new Tacoma Narrows Bridge twisted itself apart, four months after it
 - Once it was twisting, the twisting itself fed on the wind. ~ Right. That’s called flutter.
 - Big new bridges now have models tested in a wind tunnel. ~ Right. It’s standard.
 = The wind that day was stronger than any it had met.
-> It had already stood up to about 50 miles an hour. The designers hadn’t worked out how moving air and a moving deck push on each other. Tests on models had shown the twisting, but they were finished only five days before.
+> It had already stood up to about 50 miles an hour. The designers hadn’t worked out how moving air and a moving deck push on each other. Tests on models had shown the twisting, only five days before.
 @all orbiter-signs orbiter
 In 1999 one team’s program gave its numbers in pounds, and another’s took them as metric. A Mars orbiter was lost.
 ? Which of these could have caught it earlier?

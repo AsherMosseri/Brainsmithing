@@ -5,5 +5,5 @@ import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { plainPage } from '../../subjects/plain/course.ts'
 import { plainScreen } from '../plain/screen.tsx'
 
-const Geography = plainScreen('geography', 'Why people live where they do, and why borders, cities and rain are where they are. A place you can’t find on a map is made up, and a count that changes says its year.', plainPage('geography', GEOGRAPHY))
+const Geography = plainScreen('geography', 'Why people live where they do. A place you can’t find on a map is made up. A count that changes says its year.', plainPage('geography', GEOGRAPHY))
 export default Geography

@@ -58,7 +58,7 @@ test('watch, trace, copy, from memory: a letter written as its model passes, and
   await openHand(page)
   await openLetter(page, 'Lowercase', 'lowercase a, print')
   await expect(headingOf(page)).toBeFocused()
-  await expect(page.getByText(letterById('hand.p.a')!.steps)).toBeVisible()
+  for (const step of letterById('hand.p.a')!.steps.split(/(?<=\.) /)) await expect(page.getByText(step)).toBeVisible()
   await button(page, /^Trace it/).click()
   await expect(canvas(page)).toBeVisible()
   await write(page, strokesOf('hand.p.a'), 34)

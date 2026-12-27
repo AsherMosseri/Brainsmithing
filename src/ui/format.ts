@@ -91,17 +91,26 @@ export function sentences(text: string): string[] {
   return [...out, text.slice(from)]
 }
 
-/** About this many words to a paragraph: four or five lines on a phone. */
-const PARAGRAPH = 28
+/** About this many words to a paragraph, four or five lines on a phone, and this many sentences: more short ones than that read as a list with no list. */
+const PARAGRAPH = 28, SENTENCES = 3
+/** What a line that's one of a list starts with. */
+export const ITEM = '- '
 
-/** A longer explanation as short paragraphs, so that no lesson opens with a wall of text. Sentences stay whole. */
+/**
+ * A longer explanation as short paragraphs, so that no lesson opens with a wall
+ * of text. Sentences stay whole. A line of its own starting "- " is one of a
+ * list, and stays as it is, mark and all.
+ */
 export function paragraphs(text: string): string[] {
   const words = (s: string) => s.split(' ').length
-  const out: string[] = []
-  for (const s of sentences(text)) {
-    const last = out.at(-1)
-    if (last !== undefined && words(last) + words(s) <= PARAGRAPH) out[out.length - 1] = `${last} ${s}`
-    else out.push(s)
-  }
-  return out
+  return text.split('\n').flatMap((line) => {
+    if (line.startsWith(ITEM)) return [line]
+    const out: string[][] = []
+    for (const s of sentences(line)) {
+      const last = out.at(-1)
+      if (last && last.length < SENTENCES && words(last.join(' ')) + words(s) <= PARAGRAPH) last.push(s)
+      else out.push([s])
+    }
+    return out.map((p) => p.join(' '))
+  })
 }

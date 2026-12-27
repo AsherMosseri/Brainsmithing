@@ -295,7 +295,7 @@ They made the ferry into a museum. It’s up on blocks in the park, and you can 
 - the captain herself, who likes to think before she speaks ~half: She does take her time over questions, but “her” is the ferry.
 ? detail|What do the hundreds of pencil marks on the wheelhouse wall record?
 = How the water and the sandbar had changed over the years
-> “High water,” the captain says. “Low water. That’s the flood.” She shows how far the sandbar has moved.
+> The captain calls out high water, low water and the flood. She shows how far the sandbar has moved.
 * This is where the sandbar was when I started. Now it’s here.
 - How long the crossing took on the days that were worth noting ~half: One line does say *12 min.*, but that’s the last one, and it’s the narrator’s.
 - How thick the ice was in each winter when the ferry had to stop ~absent: The ice comes up on Tuesday, but not in these marks.

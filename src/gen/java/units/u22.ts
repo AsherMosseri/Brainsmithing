@@ -137,7 +137,7 @@ export const U22: Unit = {
     },
     {
       id: 'cs.java.wait-until', title: 'Wait until',
-      idea: 'Robot code waits a lot: until a motor has turned enough, until a button, until time’s up. Write the waiting once, in a method that’s handed the question as a `BooleanSupplier`: nothing in, true or false out, asked with `getAsBoolean()`. Hand it the question, not one answer, because it asks again on every round.',
+      idea: 'Robot code waits a lot: for a motor to turn enough, for a button, for time to be up. Write the waiting once, in a method that’s handed the question as a `BooleanSupplier`. That takes nothing in, gives back true or false, and is asked with `getAsBoolean()`. Hand it the question, not one answer: it asks again on every round.',
       hint: 'Hand over () -> and the question. The loop asks it with getAsBoolean() every round.',
       example: { ...feeding('feed();'), code: `${WAIT}\nvoid feed() {\n  roller.setPower(0.5);\n  waitUntil(() -> roller.getCurrentPosition() > 800, 3);\n  roller.setPower(0);\n}`, notes: ['A whole file also needs import java.util.function.BooleanSupplier; at its top. This method is ours: LinearOpMode has none like it.', '', 'Three ways out: stop was pressed, the answer is yes, or time’s up.', 'Gives other work a moment.', '', '', '', '', 'The position is read again each round. It counts from the last reset, so on a real robot start the count over before each feed. The 3 is for a roller that’s jammed and never gets there.', 'Whichever way it ended.', ''] },
       make: {

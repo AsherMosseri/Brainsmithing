@@ -190,7 +190,7 @@ You want to find out if a lower price would sell more.
   }),
   skill({
     id: 'biz.worth', title: 'A price that goes by what it’s worth', facts: 'value-price own',
-    idea: 'What it cost you to make is the floor: go below it and you lose money. It isn’t the price. The buyer doesn’t care that it took you nine hours. They care what it does for them. So find the top as well: what does the problem cost them now, or what would they pay for the next-best fix? A fair price sits in between, where you’re both glad you did it.',
+    idea: 'What it cost you to make is the floor: go below it and you lose money. It isn’t the price. The buyer cares what it does for them, not that it took you nine hours. So find the top as well. What does the problem cost them now, or what would they pay for the next-best fix? A fair price sits in between, where you’re both glad you did it.',
     hint: 'The floor is your cost. The top is what it’s worth to them.',
     example: `| A café loses about $200 a month | People don’t turn up for tables they booked
 | Your reminder tool stops most of that | Worth about $150 a month to them

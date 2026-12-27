@@ -56,8 +56,8 @@ const AGES: Asks = {
 export const CHANGE: Unit = { title: 'How life changes', skills: [
   skill({
     id: 'sci.bio.selection', title: 'Natural selection', facts: 'selection evo-myths finches resistance mustard',
-    idea: 'It takes three things. Living things of one kind differ. Some of the differences are inherited. And because of those, some leave more young than others. Then, generation after generation, whatever helped gets more common. Nobody tries, and no single animal changes: the mix in the population does. “The fittest” are the ones that leave the most young, in this place, right now. They needn’t be the strongest. When the place changes, so does what helps.',
-    hint: 'Ask three things. Do they differ? Is it inherited? Do some leave more young because of the difference?',
+    idea: 'It takes three things.\n- Living things of one kind differ.\n- Some of the differences are inherited.\n- Because of those, some leave more young than others.\nThen, generation after generation, whatever helped gets more common. No single animal changes: the mix in the population does. “The fittest” are the ones that leave the most young, in this place, right now. They needn’t be the strongest. When the place changes, so does what helps.',
+    hint: 'Do they differ? Is it inherited? Do some leave more young because of it?',
     example: `| Before 1977 | Finches on one small island have beaks of many sizes
 | 1977 | A drought. Small seeds run out, and big hard ones are left
 | Who lived | Mostly the bigger birds, with deep, strong beaks
@@ -277,7 +277,7 @@ Suppose everything that makes dead things rot stopped working: the fungi, the ba
   }),
   skill({
     id: 'sci.bio.populations', title: 'How many can live here?', facts: 'growth recapture reindeer otter',
-    idea: 'With room and food, living things multiply, and the more of them there are, the faster they do it: 2, 4, 8, 16. It can’t last. Food runs short, sickness spreads, hunters come. Growth slows, and the number settles near what the place can keep feeding. That’s its carrying capacity. A herd that shoots past it can crash. You can’t count most wild animals one by one, so people mark some, and see how many marks turn up later.',
+    idea: 'With room and food, living things multiply, and the more there are, the faster they do it: 2, 4, 8, 16. It can’t last. Food runs short, sickness spreads, hunters come. The number settles near what the place can keep feeding. That’s its carrying capacity. A herd that shoots past it can crash. You can’t count most wild animals one by one. So people mark some, and see how many marks turn up later.',
     hint: 'Marked in the lake is to all in the lake as marked in the net is to all in the net.',
     example: `| 1944 | 29 reindeer are set down on an island with no wolves
 | 1957 | 1,350

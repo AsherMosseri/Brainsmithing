@@ -194,7 +194,7 @@ const KEY: Readonly<Record<Trig, string>> = { sin: 'sine', cos: 'cosine', tan: '
 const twoSides = (r: R, f: Trig): [number, number, Dec] => until(() => { const x = r.int(3, 24), y = r.int(4, 30), v = x / y, d = f !== 'tan' && v >= 0.96 ? null : v > 4 || v < 0.25 ? null : back(f, v); return d && near(d) >= 16 && near(d) <= 74 && Math.abs(near(d) - 45) > 3 ? [x, y, d] : null })
 const S2004 = skill('ma.s20.04',
   'Finding an angle of a right triangle from two of its sides.',
-  'Two sides give a sine, cosine or tangent, and each value goes with just one acute angle. To go backward, look the value up in a table, or use a calculator’s inverse key: press 2nd or shift, then sin, cos or tan, with the calculator set to degrees. Which key depends on which two sides you have.',
+  'Two sides give a sine, cosine or tangent, and each value goes with just one acute angle. To go backward, look the value up in a table, or use a calculator’s inverse key. Set it to degrees. Press 2nd or shift, then sin, cos or tan. Which key depends on which two sides you have.',
   [
     {
       kind: 'table', at: [5, 0, 0],

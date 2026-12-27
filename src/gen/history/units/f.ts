@@ -79,7 +79,7 @@ A bank shuts during the Depression.
   }),
   skill({
     id: 'hist.cold-war', title: 'A war both sides avoided', facts: 'proxy cuba wall sputnik nasa own',
-    idea: 'After 1945 the United States and the Soviet Union each wanted the world to run their way, and each soon had bombs that could end it. So they never fought each other head-on. They raced, they spied, and they backed opposite sides in other people’s wars, from Korea to Angola. In 1957 the Soviets put up Sputnik. In 1969 Americans walked on the Moon. The closest call was over Cuba, in 1962. A deal, partly secret, ended it.',
+    idea: 'After 1945 the United States and the Soviet Union each wanted the world to run their way. Each soon had bombs that could end it. So they never fought each other head-on. They raced, they spied, and they backed opposite sides in other people’s wars, from Korea to Angola.\n- 1957: the Soviets put up Sputnik.\n- 1962: the closest call, over Cuba. A deal, partly secret, ended it.\n- 1969: Americans walked on the Moon.',
     hint: 'Ask what each side feared the other would do.',
     example: `| Points for you | They hold back | They build
 | You hold back | 8 | 2
@@ -277,7 +277,7 @@ In 1993 CERN, a physics lab in Switzerland, said that anyone could use the web�
   }),
   skill({
     id: 'hist.long-life', title: 'Why people live longer', facts: 'childhood e0 variol onesimus snow smallpox own',
-    idea: 'For most of history, about half of all children didn’t live to grow up. Today it’s around 4 in 100 worldwide. So an old “life expectancy of 40” misleads: people who got through childhood often lived well past it. What changed? Cleaner water, better food, and vaccines. The first vaccine, in 1796, grew out of something older: in parts of Africa and Asia, people gave a small dose of smallpox to prevent a bad case. By 1980 smallpox was gone.',
+    idea: 'For most of history, about half of all children didn’t live to grow up. Today it’s around 4 in 100 worldwide. So an old “life expectancy of 40” misleads. People who got through childhood often lived well past it. What changed? Cleaner water, better food, and vaccines. The first vaccine, in 1796, grew out of something older. In parts of Africa and Asia, people gave a small dose of smallpox to prevent a bad case. By 1980 smallpox was gone.',
     hint: 'An average mixes the very young with the old. Then ask what stopped the germs.',
     example: `| England, 1841 | Expected length of life
 | At birth | About 40

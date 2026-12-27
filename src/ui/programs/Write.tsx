@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom'
 import { programAt, stepCode, type Program, type Shown, type Step } from '../../gen/programs/kit.ts'
 import type { KeptProgram } from '../../sync/programs.ts'
 import { Lines, Marked } from '../java/Code.tsx'
+import { Paragraphs } from '../Paragraphs.tsx'
 import { Bench } from './Bench.tsx'
 import type { Editing } from './box.ts'
 import { Out } from './Said.tsx'
@@ -48,7 +49,7 @@ export function WriteView({ p, kept, unkept, onKeep, onOut, bench, onRun, onChec
       text={kept.text} onText={(text) => onKeep({ text })} bench={bench} onRun={onRun} main={main} onOut={onOut} unkept={unkept} editing={editing}
       top={step ? (
         <>
-          <p className="explain-text"><Marked>{step.add}</Marked></p>
+          <Paragraphs text={step.add} as={(x) => <Marked>{x}</Marked>} />
           {prints.length > 0 && <div className="pg-want"><p className="jv-label">{prints.length === 1 ? 'A line it prints' : 'Lines it prints'}</p><Out text={prints.join('\n')} label="What to print" /></div>}
           <details key={n} className="pg-like" open>
             <summary>The idea, on something else</summary>

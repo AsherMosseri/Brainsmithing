@@ -28,7 +28,7 @@ In the early 1950s, the first jet airliner had squarish openings in its body. Ea
 - One flight pumped the cabin up much too hard ~ The pressure was the usual one each time.
 = The body cracked and burst, after a thousand flights or so
 - The engines shook the wings until they came loose ~ The body failed, not the wings.
-< Two broke up in the air in 1954. Engineers then pumped a whole plane up and down in a water tank until it cracked, near the corner of an opening.
+< Two broke up in the air in 1954. So engineers pumped a whole plane up and down in a water tank. It cracked near the corner of an opening.
 > The openings on later planes got rounder, and whole planes are now tested this way.
 @all start corner fatigue
 ? Where is a crack likely to start in a metal part that’s shaken all day?
@@ -80,7 +80,7 @@ A crack is growing in a flat metal panel.
       number: [
         sum('buckle', 0, 'newtons', (r) => { const a = r.int(4, 15) / 10; return { f: r.int(6, 60) * 50, a, b: to(a + r.int(2, 18) / 10, 1) } }, ({ f, a, b }) => f * (a / b) ** 2, ({ f, a, b }, v) => ({ scene: { text: [`A thin rod ${a} m long buckles at ${num(f)} newtons when it’s squeezed from its ends. You cut another from the same rod, ${b} m long.`] }, ask: 'At how many newtons does the long one buckle?', slips: [[f * a / b, 'The length counts twice here.'], [f, 'The metal is the same, but a longer rod bows more easily.'], [f * (b / a) ** 2, 'The longer one holds less, not more.']], why: `(${a} ÷ ${b})² is ${num(to((a / b) ** 2, 3))}. Times ${num(f)} is ${v}.` })),
         sum('rust-years', 'whole', 'years', (r) => ({ t: r.int(4, 20), m: r.pick([0.05, 0.1, 0.2, 0.25]), need: r.int(2, 3) }), ({ t, m, need }) => (t - need) / m, ({ t, m, need }, v) => ({ scene: { text: [`A steel wall by the sea is ${t} mm thick, and loses ${m} mm a year to rust. It’s strong enough as long as ${need} mm is left.`] }, ask: 'For how many years is it strong enough?', slips: [[t / m, `By then it’s all gone. It has to stop at ${need} mm.`], [(t - need) * m, 'Divide by what it loses in a year.']], why: `It has ${t - need} mm to give. ${t - need} ÷ ${m} = ${v}. Engineers often add extra thickness just for rust to eat.` })),
-        sum('chain-worn', 1, '%', (r) => { const n = r.pick([10, 20, 24]); return { n, x: r.int(4, 11) / 1000 * n * 12.7 * 4 } }, ({ n, x }) => to(x, 1) / (n * 12.7) * 100, ({ n, x }, v) => ({ scene: { text: [`A new bike chain measures 12.7 mm from one pin to the next. On an old one, ${n} of those steps measure ${num(to(n * 12.7 + to(x, 1), 1))} mm.`] }, ask: 'By what percent has the old chain gotten longer?', slips: [[to(x, 1), 'That’s in millimeters. Compare it with the length when it was new.'], [to(x, 1) / 12.7 * 100, `That compares it with one step. You measured ${n}.`]], why: `New, it was ${num(to(n * 12.7, 1))} mm. It’s ${num(to(x, 1))} mm longer, which is ${v}%. The steel didn’t stretch. Its pins and their holes wore away.` })),
+        sum('chain-worn', 1, '%', (r) => { const n = r.pick([10, 20, 24]); return { n, x: r.int(4, 11) / 1000 * n * 12.7 * 4 } }, ({ n, x }) => to(x, 1) / (n * 12.7) * 100, ({ n, x }, v) => ({ scene: { text: [`A new bike chain measures 12.7 mm from one pin to the next. On an old one, ${n} of those steps measure ${num(to(n * 12.7 + to(x, 1), 1))} mm.`] }, ask: 'By what percent has the old chain gotten longer?', slips: [[to(x, 1), 'That’s in millimeters. Compare it with the length when it was new.'], [to(x, 1) / 12.7 * 100, `That compares it with one step. You measured ${n}.`]], why: `New, it was ${num(to(n * 12.7, 1))} mm. It’s ${num(to(x, 1))} mm longer, which is ${v}%. The steel didn’t stretch: its pins and their holes wore away.` })),
       ],
     },
     items: `
@@ -191,7 +191,7 @@ A hole is drilled very close to the edge of a plate, and the bolt in it pulls to
   skill({
     id: 'eng.print', title: '3D prints that don’t snap', facts: 'layers walls pla room own',
     idea: 'A print is a stack of thin layers. Along a layer, it’s one long string of plastic. Between layers, it’s only stuck. So lay the part on the bed so that the load runs along the layers and doesn’t pull them apart. If it still breaks, add walls before you add infill. Leave room where parts have to move: 0.3 mm is a fair start. And PLA gets soft at about 60 °C, so keep it away from heat.',
-    hint: 'Load along the layers. Walls before infill. Room to move. PLA hates heat.',
+    hint: 'Load along the layers, and walls before infill. Leave room to move. PLA hates heat.',
     example: `| A hook, printed | The layers
 | Standing up | The load pulls them apart, and it snaps
 | Lying on its side | They run around the whole hook, and it holds

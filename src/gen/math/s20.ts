@@ -9,7 +9,7 @@ import type { MathGenerator } from './types.ts'
 const S2005 = storySkill({
   id: 'ma.s20.05', v: 1, kinds: [['looking up', 'looking down'], ['how far away', 'along the slant'], ['from eye level', 'finding the angle']], softTime: [65, 75, 90],
   when: 'Finding heights and distances from the angle of a look up or down.',
-  idea: 'An angle of elevation is how far up you look from a level line. An angle of depression is how far down. Either one makes a right triangle with the height and the level distance. The angle down from the top is the same as the angle back up from the bottom, so draw it there and choose sine, cosine or tangent.',
+  idea: 'An angle of elevation is how far up you look from a level line. An angle of depression is how far down. Either one makes a right triangle with the height and the level distance. The angle down from the top is the same as the angle back up from the bottom. So draw it there, and choose sine, cosine or tangent.',
 })
 
 export const S20: readonly MathGenerator[] = [

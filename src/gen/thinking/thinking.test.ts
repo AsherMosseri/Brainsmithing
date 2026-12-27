@@ -20,7 +20,7 @@ describe('the two parts together', () => {
     const twice = asked.filter((x, i) => asked.indexOf(x) !== i && !/^\[null,null,"(\?? ?put these in order|which |put )/.test(x))
     expect(twice).toEqual([])
   })
-  it('keep an idea of part two to 60 words', () => { for (const s of TWO.skills) expect(s.idea.split(/\s+/).length, s.id).toBeLessThanOrEqual(60) })
+  it('keep an idea of part two to 60 words', () => { for (const s of TWO.skills) expect(s.idea.split(/\s+/).filter((w) => w !== '-').length, s.id).toBeLessThanOrEqual(60) })
   it('are 46 lessons in twelve units, part one where it was', () => {
     expect([BOTH.units.length, BOTH.skills.length]).toEqual([12, 46]); expect(BOTH.skills.slice(0, 23).map((s) => s.id)).toEqual(ONE.skills.map((s) => s.id))
   })

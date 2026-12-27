@@ -81,7 +81,7 @@ A gland cell makes a protein that has to leave it.
   }),
   skill({
     id: 'sci.bio.membranes', title: 'What gets in and out', facts: 'membrane osmosis saline seawater turgor pump',
-    idea: 'Molecules never stop moving, so they spread from where there are many to where there are few. That’s diffusion, and it costs nothing. A cell’s membrane lets some things through and holds others back. Water gets through. Salt mostly doesn’t. So it’s the water that moves, toward the saltier side. That’s osmosis. To push something the other way, from few to many, a cell has to spend energy.',
+    idea: 'Molecules never stop moving, so they spread from where there are many to where there are few. That’s diffusion, and it costs nothing. A cell’s membrane lets some things through and holds others back. Water gets through, and salt mostly doesn’t. So it’s the water that moves, toward the saltier side. That’s osmosis. To push something the other way, from few to many, a cell has to spend energy.',
     hint: 'Water moves toward the saltier side. Going from few to many costs energy.',
     example: `| A red blood cell in | Water goes | The cell
 | pure water | in | swells, and may burst
@@ -198,7 +198,7 @@ A carbon atom is in the air, in carbon dioxide.
   }),
   skill({
     id: 'sci.bio.division', title: 'One cell into two', facts: 'mitosis meiosis cancer ecoli',
-    idea: 'You started as one cell. It copied its DNA and split, and so did the next ones, over and over, each new cell getting a full set: 46 chromosomes, in most people. That’s mitosis. Eggs and sperm are made another way, and get half: 23, so that two of them make 46. Certain genes decide when a cell may split. If enough of those get damaged, a cell can go on splitting when it shouldn’t. That’s how cancer can start.',
+    idea: 'You started as one cell. It copied its DNA and split, and so did the next ones, over and over. Each new cell gets a full set: 46 chromosomes, in most people. That’s mitosis. Eggs and sperm are made another way, and get half: 23, so that two of them make 46. Certain genes decide when a cell may split. If enough of those get damaged, a cell can go on splitting when it shouldn’t. That’s how cancer can start.',
     hint: 'Copy, line up, pull apart, split. Eggs and sperm get half.',
     example: `| | Body cells | Eggs and sperm
 | Made by | mitosis | meiosis

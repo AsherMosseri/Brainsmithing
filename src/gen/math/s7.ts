@@ -207,7 +207,7 @@ const LONG: readonly Formula[] = [
 const S704: MathGenerator = {
   id: 'ma.s7.04', v: 1, softTime: [12, 22, 35],
   when: 'Rearranging a formula so the letter you want is by itself.',
-  idea: 'Treat the other letters as if they were numbers, and undo what’s been done to the one you want, in the same order as in an equation. In `d = rt`, `r` is multiplied by `t`, so divide both sides by `t`: `r = d/t`.',
+  idea: 'Treat the other letters as if they were numbers. Undo what’s been done to the one you want, in the same order as in an equation. In `d = rt`, `r` is multiplied by `t`, so divide both sides by `t`: `r = d/t`.',
   gen(r, tier) {
     const list = tier === 1 ? ONE_STEP : tier === 2 ? TWO_STEP : LONG
     if (tier === 1 || r.bool(0.55)) {

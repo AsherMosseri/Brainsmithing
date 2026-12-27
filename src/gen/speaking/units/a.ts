@@ -310,7 +310,7 @@ Someone tells the cook: “The soup’s cold, salty and weird.”
 = weird
 - cold ~ Heat it up. That one’s easy.
 - salty ~ Now the cook knows to thin it, or to use less next time.
-> Weird how? Sour? Lumpy? Any of those would help more.
+> Weird how? Sour or lumpy would help more.
 @choose driver own
 A driver looking at a phone nearly hits Marisol’s bike.
 ? Which word fits what the driver did?

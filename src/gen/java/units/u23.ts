@@ -71,7 +71,7 @@ export const U23: Unit = {
     {
       id: 'cs.java.pick-structure', title: 'Picking what holds it',
       idea: 'What you keep things in decides how much work each question is. By position: an array or a list, in one step. “Is it in there?”: a set, in about one step, where a list goes through everything. “What goes with this name?”: a map. Smallest each time, or equal ones: sort first. Pick by what you’ll ask most.',
-      hint: 'What will be asked most? By position: a list. Is it in there: a set. What goes with it: a map.',
+      hint: 'What will be asked most? “What’s at 3?” is a list, “is it in there?” a set, and “what goes with it?” a map.',
       example: { level: 'method', code: 'static boolean pair(int[] xs, int goal) {\n  HashSet<Integer> before = new HashSet<>();\n  for (int x : xs) {\n    if (before.contains(goal - x)) { return true; }\n    before.add(x);\n  }\n  return false;\n}', notes: ['Do any two values add up to goal?', 'The question will be “was it there before?”, so it’s a set.', 'One loop. With a loop in a loop, 1,000 values could take half a million steps.', 'x needs exactly one partner. Was it among the ones before?', 'Goes in after the question, so x isn’t its own partner.', '', '', ''], run: 'System.out.println(pair(new int[] {8, 3, 11, 6}, 14));\nSystem.out.println(pair(new int[] {8, 7}, 16));' },
       make: {
         blank: [

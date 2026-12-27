@@ -1,13 +1,14 @@
 // One Java question: the code with its places to type, and what a try or an
 // answer did. The screen around it is ui/lessons/Question.tsx's.
 
-import { useRef, useState, type ReactNode } from 'react'
+import { Fragment, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { answerText } from '../../gen/java/index.ts'
 import { CODE } from '../../gen/java/judge.ts'
 import type { Kind } from '../../gen/java/kit.ts'
 import { filled, inputs, isLong, keyAnswer, textOf, usedBy, type Answer, type Piece, type Problem } from '../../gen/java/program.ts'
 import { javaSittings, problemNow, type Sitting } from '../../subjects/java/sitting.ts'
+import { paragraphs } from '../format.ts'
 import { Arrow } from '../icons.tsx'
 import type { Key } from '../lessons/Keys.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
@@ -28,12 +29,18 @@ const KEYS: readonly Key[] = [
   ['*', 'times'], ['/', 'slash'], ['%', 'percent'], ['_', 'underscore'],
 ]
 
+/** What to write, in short parts where it takes more than a few sentences to say. */
+function Asked({ text }: { text: string }) {
+  const parts = paragraphs(text)
+  return parts.length < 2 ? <Marked>{text}</Marked> : parts.map((x, i) => <Fragment key={i}>{i > 0 && ' '}<span className="jv-part"><Marked>{x}</Marked></span></Fragment>)
+}
+
 export function Question(props: QuestionProps<Kind, Answer>) {
   const { s } = props, p = problemNow(s), { given } = p.draft
   const long = isLong(p)
   const used = s.now.said?.say.some((x) => x.startsWith('Wanted: ')) ? usedBy(p.draft) : []
   return (
-    <QuestionFrame {...props} sit={javaSittings} ask={<Marked>{p.asks}</Marked>} strange="This page can’t read that."
+    <QuestionFrame {...props} sit={javaSittings} ask={<Asked text={p.asks} />} strange="This page can’t read that."
       keys={{ label: 'Signs to type', keys: KEYS }} text={hinted} checks={long ? CHECK_KEY : undefined}
       hintName={(i, n) => (long ? longHint(i, !javaSittings.hintsNow(s)[1]?.[0].startsWith(CODE)) : n === 3 ? HINTS[i] : i ? HINTS[2] : HINTS[0])}
       before={used.length > 0 && <Used code={used} />} end={<Over p={p} s={s} />}

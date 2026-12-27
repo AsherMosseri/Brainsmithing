@@ -107,7 +107,7 @@ export const SUBJUNCTIVE: Unit = {
     },
     {
       id: 'es.g.feelings', title: 'Me alegra que estés aquí',
-      idea: 'When you react to what someone else does or to how things are, the verb after `que` is in the subjunctive: `me alegra que estés aquí`, `me molesta que griten`, `qué bueno que vengas`. The same goes for hoping: `espero que ganen`, `ojalá que no llueva`. The fact may well be true. It’s the feeling in front that calls for the subjunctive.',
+      idea: 'When you react to what someone else does or to how things are, the verb after `que` is in the subjunctive:\n- `me alegra que estés aquí`\n- `me molesta que griten`\n- `qué bueno que vengas`\nThe same goes for hoping: `espero que ganen`, `ojalá que no llueva`. The fact may well be true. It’s the feeling in front that calls for the subjunctive.',
       hint: 'A feeling or a hope, then `que`, then the subjunctive.',
       examples: ['Espero que te guste. = I hope you like it.', 'Me sorprende que no sepas eso. = I’m surprised you don’t know that.'],
       lines: [
@@ -151,7 +151,7 @@ export const NATURAL: Unit = {
   skills: [
     {
       id: 'es.g.accents', title: 'Tú or tu, qué or que', accents: true,
-      idea: 'Some small words are told apart only by an accent. `Tú` is you, `tu` is your. `Él` is he, `el` is the. `Sí` is yes, `si` is if. `Mí` is me, `mi` is my. `Sé` is I know, `se` isn’t. `Más` is more. And question words carry one whenever there’s a question in them, even inside another sentence: `¿qué quieres?`, `no sé dónde está`.',
+      idea: 'Some small words are told apart only by an accent.\n- `Tú` is you, `tu` is your.\n- `Él` is he, `el` is the.\n- `Sí` is yes, `si` is if.\n- `Mí` is me, `mi` is my.\n- `Sé` is I know, `se` isn’t.\n- `Más` is more.\nQuestion words carry one whenever there’s a question in them, even inside another sentence: `¿qué quieres?`, `no sé dónde está`.',
       hint: 'The one with the accent is you, he, yes, me, I know, more, and every question word.',
       examples: ['Si tú vas, yo también. = If you go, I will too.', 'No sé qué hacer. = I don’t know what to do.'],
       lines: [
@@ -172,7 +172,7 @@ export const NATURAL: Unit = {
     },
     {
       id: 'es.g.connectors', title: 'Así que, aunque, sin embargo',
-      idea: 'Small links make sentences sound like speech instead of a list. `Porque`: because. `Así que`: so. `Aunque`: although. `Pero`: but. `Sino`: but instead, after a no (`no es lunes, sino martes`). `Además`: besides. `Mientras`: while. `Entonces`: then, so. `Sin embargo`: however. `O sea`: I mean. `Por eso`: that’s why. One slip to avoid: a reason that comes first takes `como`, not `porque`: `como llovía, no fui`.',
+      idea: 'Small links make sentences sound like speech instead of a list.\n- `Porque`: because. `Por eso`: that’s why.\n- `Así que`: so. `Entonces`: then, so.\n- `Aunque`: although. `Pero`: but. `Sin embargo`: however.\n- `Sino`: but instead, after a no (`no es lunes, sino martes`).\n- `Además`: besides. `Mientras`: while. `O sea`: I mean.\nA reason that comes first takes `como`, not `porque`: `como llovía, no fui`.',
       hint: '`Porque` gives the reason, `así que` the result, `aunque` the surprise, `sino` the correction.',
       examples: ['Estaba cansada, así que me dormí temprano. = I was tired, so I went to sleep early.', 'No es mi hermano, sino mi primo. = He isn’t my brother, but my cousin.'],
       lines: [

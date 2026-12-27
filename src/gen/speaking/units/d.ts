@@ -686,7 +686,7 @@ A librarian found you just the right book.
   }),
   skill({
     id: 'life.say.mistakes', title: 'What a mistake can teach you', facts: 'debrief orbiter own',
-    idea: 'Once it’s gone wrong, you’ve paid for the lesson, so you may as well take it home. Go through it like someone who’s curious. What did I think would happen? What did? Where did the two split? What will I do next time? Look for the step, not for something wrong with you. “I’m an idiot” stops the search just when it was getting useful. One change is enough. Write it where you’ll see it.',
+    idea: 'Once it’s gone wrong, you’ve paid for the lesson, so you may as well take it home. Go through it like someone who’s curious:\n- What did I think would happen, and what did?\n- Where did the two split?\n- What will I do next time?\nLook for the step, not for something wrong with you. “I’m an idiot” stops the search just when it was getting useful. One change is enough. Write it where you’ll see it.',
     hint: 'Find the step where it went wrong, and change that one step.',
     example: `| I expected | The bread would rise in an hour
 | What happened | It was flat after two

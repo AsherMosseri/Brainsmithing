@@ -7,7 +7,7 @@ import type { Good, Try, Verdict } from '../../subjects/hand/judge.ts'
 import type { LineGood, LineTry, LineVerdict } from '../../subjects/hand/line.ts'
 
 /** One line on where writing goes. */
-export const PRIVATE = 'What you write stays on this device: your newest try of each letter and your newest fast copy. It isn’t synced, and isn’t in the backups you save.'
+export const PRIVATE = 'What you write stays on this device: the newest try of each letter, and the newest fast copy. It isn’t synced or in your backups.'
 export const NO_POINTER = 'Drawing here needs a pen, a finger or a mouse. Without one, you can look at each letter and read how it’s written.'
 export const TABLET = 'A phone works, and a tablet with a pen is nicer: it has room for a whole word.'
 export const BOTH = 'Here are both. The app can’t tell with this one, so look for yourself.'

@@ -82,7 +82,7 @@ for (const u of UNITS) {
     for (const s of u.skills) {
       it(`${s.id}: a short idea, and an example with a note for each line, that runs`, () => {
         // Sixty words is as much as one look takes in. The first eleven units came before that was settled.
-        expect(s.idea.split(/\s+/).length).toBeLessThanOrEqual(UNITS.indexOf(u) < 11 ? 80 : 60)
+        expect(s.idea.split(/\s+/).filter((w) => w !== '-').length).toBeLessThanOrEqual(UNITS.indexOf(u) < 11 ? 80 : 60)
         expect(s.hint.split(/\s+/).length).toBeLessThanOrEqual(30)
         expect(s.example.notes).toHaveLength(s.example.code.split('\n').length)
         expect(s.example.notes.filter(Boolean).length).toBeGreaterThan(0)

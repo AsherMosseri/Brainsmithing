@@ -38,7 +38,7 @@ export const SENTENCES: Unit = {
     }),
     skill({
       id: 'hear.es.not-yet', title: 'Ya no, todavía no',
-      idea: 'One short word can turn a sentence around. ‹Ya› is already. ‹Ya no› is not anymore. ‹Todavía› is still. ‹Todavía no› is not yet. ‹Casi me caigo› means you didn’t fall. ‹Apenas› means only just. They come early, before the verb, so they’re over before you’re ready. Catch the first two beats.',
+      idea: 'One short word can turn a sentence around.\n- ‹Ya› is already. ‹Ya no› is not anymore.\n- ‹Todavía› is still. ‹Todavía no› is not yet.\n- ‹Casi me caigo› means you didn’t fall.\n- ‹Apenas› means only just.\nThey come early, before the verb, so they’re over before you’re ready. Catch the first two beats.',
       hint: 'Catch the little words before the verb. Did it happen, or not?',
       examples: ['Ya no tengo hambre. = I’m not hungry anymore.', 'Todavía no es hora. = It isn’t time yet.'],
       lines: `

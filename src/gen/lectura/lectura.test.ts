@@ -11,7 +11,7 @@ import { isSpanish, tongue } from './tongue.ts'
 
 checkBank(LECTURA, 'es.r.', CHECK_LECTURA, { choose: 43 })
 
-const words = (s: string): number => s.split(/\s+/).filter(Boolean).length
+const words = (s: string): number => s.split(/\s+/).filter((w) => w && w !== '-').length
 /** A few dozen of every question. */
 const some: Problem[] = LECTURA.skills.flatMap((s) => kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * 40 }, (_, i) => LECTURA.problem(s.id, k, i))))
 const scenes: { of: string; scene: Scene }[] = [...LECTURA.skills.map((s) => ({ of: s.id, scene: s.example.scene })), ...some.map((p) => ({ of: `${p.skill}/${p.maker}`, scene: p.scene }))]

@@ -52,7 +52,7 @@ export function Picture({ shape, name }: { shape: Shape; name: string }) {
 /** Over and under a letter drawn large, in units. */
 const ROOM = 28
 /** How high and how low a letter goes, with its numbers and arrows, and never less than from the base line to the middle one. */
-export function reachOf(shape: Shape): { top: number; bottom: number } {
+function reachOf(shape: Shape): { top: number; bottom: number } {
   const g = guide(shape), ys = [...shape.strokes.flatMap((s) => trail(s.of, 12)), ...g.numbers, ...g.arrows].map((p) => p.y)
   return { top: Math.max(100, ...ys) + ROOM, bottom: Math.min(0, ...ys) - ROOM }
 }

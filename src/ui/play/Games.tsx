@@ -46,7 +46,7 @@ function List({ onOpen }: { onOpen: (o: Open) => void }) {
     <div className="screen">
       <div className="sess-head"><button type="button" className="quiet" onClick={home}>Today<Hint k="Esc" /></button></div>
       <Ask on="list">Games and puzzles</Ask>
-      <p className="lead">A game takes a few minutes, and a puzzle as long as you like. Getting better at one makes you better at that one, and that’s all. Only spelling comes back in your reviews: the words you miss.</p>
+      <p className="lead">A game takes a few minutes, and a puzzle as long as you like. Only spelling comes back in your reviews: the words you miss.</p>
       {half.length > 0 && (
         <section className="section" aria-labelledby="half-done">
           <h2 id="half-done">Half done</h2>

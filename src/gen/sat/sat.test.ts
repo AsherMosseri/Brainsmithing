@@ -12,7 +12,7 @@ checkBank(SAT, 'sat.', CHECK_SAT, { choose: 66 })
 /** A few dozen of every question. */
 const some: Problem[] = SAT.skills.flatMap((s) => kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * 40 }, (_, i) => SAT.problem(s.id, k, i))))
 const MATH = ['sat.linear', 'sat.systems', 'sat.functions', 'sat.quadratics', 'sat.growth', 'sat.ratios', 'sat.percents', 'sat.data', 'sat.shapes']
-const count = (s: string): number => s.split(/\s+/).filter(Boolean).length
+const count = (s: string): number => s.split(/\s+/).filter((w) => w && w !== '-').length
 
 describe('its lessons', () => {
   it('say their idea in 60 words or fewer', () => {

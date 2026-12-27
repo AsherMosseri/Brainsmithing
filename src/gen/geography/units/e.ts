@@ -69,7 +69,7 @@ Many firms that make the same kind of thing set up in one small region, though l
   }),
   skill({
     id: 'geo.trade', title: 'Why places trade', facts: 'gives-up tariff own',
-    idea: 'Say your country is better at everything than its neighbor. Should it make everything? No. An hour spent on one thing is an hour not spent on another. So each place gains by making what costs it the least of the other thing, and trading for the rest. Both can end up with more. That’s comparative advantage. But “the country gains” isn’t “everyone gains”: a town that made what’s now bought abroad can lose its work.',
+    idea: 'Say your country is better at everything than its neighbor. Should it make everything? No: an hour spent on one thing is an hour not spent on another. So each place gains by making what costs it the least of the other thing, and trading for the rest. Both can end up with more. That’s comparative advantage. But “the country gains” isn’t “everyone gains”: a town that made what’s now bought abroad can lose its work.',
     hint: 'Don’t ask who’s faster. Ask what each gives up.',
     example: `| In one day | Fish | Baskets
 | Ana’s village | 40 | 20
@@ -175,7 +175,7 @@ Country X’s GDP per person doubled in ten years, with prices held steady.
 @sure rich-long life-gdp
 ? The country with more money per person is always the one where people live longer.
 = false
-> In 2023, people in Costa Rica could expect longer lives than people in the U.S., on about a fifth of the GDP per person. Money helps most when there’s little of it, and how it’s used matters too.
+> In 2023, people in Costa Rica could expect longer lives than in the U.S., on about a fifth of the GDP per person. Money helps most when there’s little of it.
 @all better own hdi
 You want to know if life for ordinary people in a country is getting better.
 ? Which would tell you the most?

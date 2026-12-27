@@ -204,7 +204,7 @@ describe('the questions', () => {
     }
     expect(n).toBeGreaterThan(300)
   })
-  it('have a short idea and short notes', () => { for (const s of MAPS.skills) { expect(s.idea.split(/\s+/).length, s.id).toBeLessThanOrEqual(60); for (const n of s.example.notes) expect(n.split(/\s+/).length, `${s.id}: ${n}`).toBeLessThanOrEqual(30) } })
+  it('have a short idea and short notes', () => { for (const s of MAPS.skills) { expect(s.idea.split(/\s+/).filter((w) => w !== '-').length, s.id).toBeLessThanOrEqual(60); for (const n of s.example.notes) expect(n.split(/\s+/).length, `${s.id}: ${n}`).toBeLessThanOrEqual(30) } })
   it('that are written about a real order agree with the map', () => {
     const at = (n: string) => { const id = [...COUNTRY.values(), ...STATE.values()].find((p) => p.name === n.replace(/^The /, '') && (p.id in (LINKS.countries as object) || p.id in (LINKS.states as object)))!.id, us = STATE.has(id) && STATE.get(id)!.name === n; return ((us ? LINKS.states : LINKS.countries) as unknown as Record<string, { at: number[] }>)[id].at }
     const way: Readonly<Record<string, readonly [number, number]>> = { 'baltic-down': [1, -1], 'down-coast': [1, -1], 'top-row': [0, 1], 'bottom-row': [0, 1], 'round-corner': [0, 1], 'down-bridge': [0, 1], 'down-pacific': [1, -1], 'coast-south': [1, -1], 'gulf-coast': [0, 1], 'four-stack': [1, -1], 'out-east': [0, 1], 'gulf-side': [1, -1] }

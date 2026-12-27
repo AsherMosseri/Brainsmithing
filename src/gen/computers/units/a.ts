@@ -51,7 +51,7 @@ export const NUMBERS: Unit = { title: 'Everything is numbers', skills: [
   }),
   skill({
     id: 'cs.how.hex', title: 'Hex', facts: 'byte own',
-    idea: 'Long binary is hard to read, so people group it by fours. Four bits make 16 patterns, and hex has a digit for each: 0 to 9, then A to F for 10 to 15. So one byte is always two hex digits. `1111 1010` is F and A: FA. To turn it into an ordinary number, multiply the first digit by 16 and add the second: 15 × 16 + 10 = 250. Colors are written this way.',
+    idea: 'Long binary is hard to read, so people group it by fours. Four bits make 16 patterns, and hex has a digit for each: 0 to 9, then A to F for 10 to 15. So one byte is always two hex digits. `1111 1010` is F and A: FA. For an ordinary number, multiply the first digit by 16 and add the second: 15 × 16 + 10 = 250. Colors are written this way.',
     hint: 'One hex digit is four bits. The first of two digits counts sixteens.',
     example: `| Four bits | 1010 | 1011 | 1100 | 1101 | 1110 | 1111
 | Hex | A | B | C | D | E | F

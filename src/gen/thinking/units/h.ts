@@ -307,7 +307,7 @@ One study says that naps help memory. Another says they don’t.
           return {
             scene: { rows: [['With the old lock', `${a} bikes in 1,000 stolen`], ['With the cheap lock', `${num(b)} bikes in 1,000 stolen`]] }, ask: 'A headline wants it to sound big. The risk with the cheap lock is how many percent higher?', num: count(pct, '%'),
             slips: [[(b - a) / 10, `That’s in points: from ${num(a / 10)}% to ${num(b / 10)}%. It’s honest, and it wouldn’t make a headline.`], [b - a, 'That’s how many more bikes in 1,000. Compare it with where it began.']],
-            look: `It went up by ${num(b - a)}. What part of ${a} is that?`, why: `${num(b - a)} more on top of ${a} is ${pct}% higher. It’s also ${num(b - a)} more ${b - a === 1 ? 'bike' : 'bikes'} in 1,000. Both are true. The count is the one that helps you choose.`,
+            look: `It went up by ${num(b - a)}. What part of ${a} is that?`, why: `${num(b - a)} more on top of ${a} is ${pct}% higher. It’s also ${num(b - a)} more ${b - a === 1 ? 'bike' : 'bikes'} in 1,000. Both are true, and the count is the one that helps you choose.`,
           }
         }],
       ],

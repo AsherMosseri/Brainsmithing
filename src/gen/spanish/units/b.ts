@@ -121,7 +121,7 @@ export const PRONOUNS: Unit = {
     },
     {
       id: 'es.g.personal-a', title: 'Veo a mi amigo',
-      idea: 'When the object of a verb is a person, Spanish puts `a` in front of it: `veo a mi amigo`, `busco a Ana`. English has nothing there, so it’s easy to forget. Pets usually get it too. Things don’t: `veo la tele`. `Alguien` and `nadie` do: `no veo a nadie`. With `tener` you leave it out: `tengo dos hermanos`. And `a` + `el` is `al`.',
+      idea: 'When the object of a verb is a person, Spanish puts `a` in front of it: `veo a mi amigo`, `busco a Ana`. English has nothing there, so it’s easy to forget.\n- Pets usually get it too.\n- `Alguien` and `nadie` do: `no veo a nadie`.\n- Things don’t: `veo la tele`.\n- With `tener` you leave it out: `tengo dos hermanos`.\nAnd `a` + `el` is `al`.',
       hint: 'A person as the object gets `a` in front.',
       examples: ['¿Conoces a mi hermana? = Do you know my sister?', 'Extraño a mi perro. = I miss my dog.'],
       lines: [
@@ -177,7 +177,7 @@ export const PRONOUNS: Unit = {
     },
     {
       id: 'es.g.pronoun-place', title: 'Lo quiero ver, quiero verlo',
-      idea: 'Pronouns go right before a verb that has a person in it, unless it’s a yes command: `lo veo`, `no te oigo`. With two verbs there’s a choice, and both mean the same: in front of the first (`lo quiero ver`) or joined to the end of an infinitive or -ndo form (`quiero verlo`). Never in between. Joining can call for an accent, to keep the stress in place: `estoy haciéndolo`.',
+      idea: 'Pronouns go right before a verb that has a person in it, unless it’s a yes command: `lo veo`, `no te oigo`. With two verbs there’s a choice, and both mean the same.\n- In front of the first: `lo quiero ver`.\n- Joined to the end of an infinitive or -ndo form: `quiero verlo`.\nNever in between. Joining can call for an accent, to keep the stress in place: `estoy haciéndolo`.',
       hint: 'In front of the first verb, or joined to the end of the second. Never in between.',
       examples: ['Quiero verlo. Lo quiero ver. = I want to see it.', 'Estoy leyéndola. La estoy leyendo. = I’m reading it.'],
       lines: [
@@ -242,7 +242,7 @@ export const SELF: Unit = {
     },
     {
       id: 'es.g.slipped', title: 'Se me olvidó',
-      idea: 'For accidents, Spanish often says “it happened to me” instead of “I did it”: `se me olvidó`, I forgot; `se me cayó`, it fell from my hands, I dropped it; `se me perdió`, I lost it; `se me rompió`, it broke on me. `Se` never changes. The next word is who it happened to, and the verb matches the thing: `se me cayeron los libros`.',
+      idea: 'For accidents, Spanish often says “it happened to me” instead of “I did it”.\n- `Se me olvidó`: I forgot.\n- `Se me cayó`: it fell from my hands, I dropped it.\n- `Se me perdió`: I lost it.\n- `Se me rompió`: it broke on me.\n`Se` never changes. The next word is who it happened to, and the verb matches the thing: `se me cayeron los libros`.',
       hint: '`Se`, then who it happened to, then the verb matching the thing.',
       examples: ['Se me olvidó la contraseña. = I forgot the password.', '¿Se te cayó algo? = Did you drop something?'],
       lines: [

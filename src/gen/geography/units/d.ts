@@ -183,7 +183,7 @@ A farmer doubles the fertilizer on tall, old-style wheat.
 @sure forests pingali india own
 ? Because fields came to give more, a good deal of land was never plowed.
 = true
-> In 2009 India grew about 80 million tons of wheat on 26 million hectares. With the old harvests, that much wheat would have taken about three times the land. In real life there would have been less wheat, too.
+> In 2009 India grew about 80 million tons of wheat on 26 million hectares. With the old harvests, that would have taken about three times the land.
 @order borlaug-story borlaug
 ? Put the story of short wheat in order.
 + Tall wheat with fertilizer falls over
@@ -202,7 +202,7 @@ A region wants better harvests with fewer of the old costs.
   }),
   skill({
     id: 'geo.city-size', title: 'How big cities get', facts: 'ranks us-cities threshold urban own',
-    idea: 'List a country’s cities by size. In some countries there’s a pattern: the second has about half as many people as the first, the third about a third, and so on. It’s called the rank-size rule, and the U.S. comes close. In others one city towers over the rest, as Paris does in France. That’s a primate city. It gathers the jobs, the hospitals and the trains, so a person from anywhere else has to go there for them.',
+    idea: 'List a country’s cities by size. In some countries the second has about half as many people as the first, the third about a third, and so on. That’s the rank-size rule, and the U.S. comes close. In others one city towers over the rest, as Paris does in France. That’s a primate city. It gathers the jobs, the hospitals and the trains, so people from anywhere else have to go there for them.',
     hint: 'The biggest city’s size, divided by the rank.',
     example: `| U.S. city, 2020 | People | The rule says
 | 1. New York | 8.8 million | start here
@@ -220,7 +220,7 @@ A region wants better harvests with fewer of the old costs.
         sum('enough', 0, 'towns', (r) => { const each = r.int(2, 12) * 1000, n = r.int(3, 24); return { each, need: each * n - r.pick([500, 1000]), n } }, ({ each, need }) => Math.ceil(need / each), ({ each, need }, v) => ({
           scene: { text: [`A hospital with a heart surgeon needs at least ${num(need)} people near enough to use it. The towns around have ${num(each)} people each.`] }, ask: 'How many of those towns does it take to keep one going?',
           slips: [[Math.floor(need / each), 'That leaves it a little short. It needs one town more.'], [need - each, 'Divide. How many towns make up that many people?']], up: true,
-          why: `${num(Math.floor(need / each))} of them have ${num(Math.floor(need / each) * each)} people, which is too few. So it takes ${v}. A bakery needs only one. That’s why small towns have bakeries, and big ones have both.` })),
+          why: `${num(Math.floor(need / each))} of them have ${num(Math.floor(need / each) * each)} people, which is too few. So it takes ${v}. A bakery needs only one, so small towns have bakeries, and big ones have both.` })),
       ],
       predict: [['which-kind', (r) => {
         const one = r.bool(), top = r.int(40, 120) / 10, f = one ? [r.int(9, 15), r.int(6, 8), r.int(4, 5)].map((x) => x / 100) : [r.int(45, 55), r.int(30, 36), r.int(23, 27)].map((x) => x / 100), rest = f.map((x) => to(top * x, 1)), names = r.shuffle(['Port Elm', 'Tarn', 'Ossa', 'Vell'])

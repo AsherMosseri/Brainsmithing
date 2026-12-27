@@ -69,7 +69,7 @@ export const BE: Unit = {
   skills: [
     {
       id: 'es.g.ser', title: 'Ser: what something is',
-      idea: 'Spanish has two verbs for “to be”. `Ser` says what something is: who or what (`es mi prima`), what it’s like by nature (`es alto`), where it’s from and what it’s made of (`es de México`, `es de madera`), whose it is, and the time and date (`son las dos`). It also says where an event takes place: `la fiesta es en mi casa`.',
+      idea: 'Spanish has two verbs for “to be”. `Ser` says what something is:\n- who or what: `es mi prima`\n- what it’s like by nature: `es alto`\n- where it’s from and what it’s made of: `es de México`, `es de madera`\n- whose it is\n- the time and date: `son las dos`\nIt also says where an event takes place: `la fiesta es en mi casa`.',
       hint: 'Who, what, what it’s like, where from, whose, and what time.',
       examples: ['Soy de Florida, pero mis abuelos son de Colombia. = I’m from Florida, but my grandparents are from Colombia.', 'Ya son las ocho. = It’s already eight.'],
       lines: [
@@ -87,7 +87,7 @@ export const BE: Unit = {
     },
     {
       id: 'es.g.estar', title: 'Estar: where, and how right now',
-      idea: '`Estar` is the other “to be”. It says where a person or thing is (`estoy en casa`, `el libro está en la mesa`) and how someone or something is at the moment (`estoy cansado`, `la sopa está fría`). Even a city that never moves takes `estar` for where it is. The forms are `estoy`, `estás`, `está`, `estamos`, `están`: three of them carry an accent.',
+      idea: '`Estar` is the other “to be”. It says where a person or thing is: `estoy en casa`, `el libro está en la mesa`. It also says how someone or something is at the moment: `estoy cansado`, `la sopa está fría`. Even a city that never moves takes `estar` for where it is. The forms are `estoy`, `estás`, `está`, `estamos`, `están`: three of them carry an accent.',
       hint: 'Where it is, and how it is right now.',
       examples: ['Estoy en la biblioteca. = I’m at the library.', 'Mi hermana está enojada conmigo. = My sister is mad at me.'],
       lines: [
@@ -227,7 +227,7 @@ export const NOUNS: Unit = {
     },
     {
       id: 'es.g.like-gustar', title: 'Me duele, me falta, me encanta',
-      idea: 'Several everyday verbs work like `gustar`: `me encanta` (I love it), `me duele` (it hurts), `me falta` (I’m missing), `me queda` (I have left; it fits), `me importa` (I care), `me interesa`, `me parece` (it seems to me), `me toca` (it’s my turn). The verb matches the thing, not the person: `me duelen los pies`, `nos faltan dos jugadores`.',
+      idea: 'Several everyday verbs work like `gustar`:\n- `me encanta`: I love it\n- `me duele`: it hurts\n- `me falta`: I’m missing\n- `me queda`: I have left, or it fits\n- `me importa`: I care\n- `me interesa`: it interests me\n- `me parece`: it seems to me\n- `me toca`: it’s my turn\nThe verb matches the thing, not the person: `me duelen los pies`, `nos faltan dos jugadores`.',
       hint: 'Like gustar: the thing does it, to me, te, le, nos or les.',
       examples: ['Me encantan tus tenis. = I love your sneakers.', 'Nos quedan cinco minutos. = We have five minutes left.'],
       lines: [

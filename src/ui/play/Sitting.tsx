@@ -20,11 +20,11 @@ import { RuleGame } from './RuleGame.tsx'
 const HOW: Record<GameId, ReactNode> = {
   recall: <><p>Digits show one at a time. Then type them back: in order for three rounds, and backward for three.</p></>,
   path: <><p>Squares light up one at a time. Then tap them back: in order for three rounds, and backward for three.</p></>,
-  back: <><p>Letters come one at a time. For each one, say whether it’s the same as an earlier letter: the one just before it, or two or more before.</p><p>You set the pace. A new letter comes when you answer.</p></>,
-  missing: <><p>Something follows a pattern, and one piece is left out. Work out which piece it is. Some are figures and some are numbers.</p></>,
-  trios: <><p>Find the three cards that go together. For each feature (the shape, how many, how they’re filled, and sometimes a frame), the three have to be all the same or all different.</p><p>There’s always exactly one such three.</p></>,
-  turned: <><p>One of four shapes is the same as the one shown, only turned. The others are flipped over like a mirror image, or have a square out of place.</p></>,
-  rule: <><p>Put each card on one of three piles. It goes by a rule, like the shape or how many there are, but nobody says which. You’re told only whether each card fits.</p><p>Once you’ve found the rule, it changes without saying so.</p></>,
+  back: <><p>Letters come one at a time, at your pace. Is this one the same as an earlier letter? The game says which: the one just before, or two or more back.</p></>,
+  missing: <><p>A pattern has one piece left out. Work out which piece it is.</p></>,
+  trios: <><p>Find the three cards that go together. There’s exactly one such three.</p><p>Look at the shape, how many, the fill, and sometimes a frame. On each of these, the three are all the same or all different.</p></>,
+  turned: <><p>One of four shapes is the one shown, only turned. The others are flipped like a mirror image, or have a square out of place.</p></>,
+  rule: <><p>Put each card on one of three piles. There’s a rule, like the shape or how many, but nobody says which. You’re told only whether the card fits.</p><p>Once you’ve found the rule, it changes without saying so.</p></>,
   line: <><p>You get a number, and a line with only its ends marked. Put the marker where the number goes. Near enough counts.</p></>,
 }
 

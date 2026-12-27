@@ -290,6 +290,6 @@ A band has played its last song. People in the crowd call out “an-CO-ra!”
 - Their money back ~ Nobody is unhappy here.
 - An anchor ~ That’s written the same, and the beat is on the front: “AN-co-ra”.
 < The band comes back and plays another.
-> “An-CO-ra” is again, or still. “AN-co-ra” is an anchor. Both are written «ancora», and the sentence tells you which. At a concert you’ll also hear «Bis!», Latin for “twice”.`,
+> “An-CO-ra” is again, or still. “AN-co-ra” is an anchor. Both are written «ancora», and the sentence tells you which.`,
   }),
 ] }

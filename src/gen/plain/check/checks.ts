@@ -10,7 +10,8 @@ import { keyAnswer, keyText, kindsOf, ready, rightPicks, type Bank, type Problem
 import { printed, type Checkers } from './read.ts'
 
 const SEEDS = 400
-const words = (s: string): number => s.split(/\s+/).filter(Boolean).length
+/** Not counting the mark that a line of a list starts with. */
+const words = (s: string): number => s.split(/\s+/).filter((w) => w && w !== '-').length
 const face = (p: Problem): string => JSON.stringify([p.kind, p.scene, p.ask, p.options.map((o) => o.text).sort()])
 /** Words that make a claim too big to be true, and ones that make it safe. */
 const ABSOLUTE = /\b(always|never|only|all|none|every|nobody|no one|everyone|anything|nothing|impossible|must)\b/i, CAREFUL = /\b(?:(?:usually|often|may|might|could|likely|probably|sometimes|generally|tends?)\b|about (?:\d|as |half|the same))/i
@@ -192,7 +193,7 @@ export function checkBank(bank: Bank, prefix: string, checkers: Checkers, few: {
       const off = new Set<string>()
       for (const { where, text } of spoken(bank)) {
         for (const [name, re] of [['voice', VOICE], ['pronoun', HE], ['straight quote', STRAIGHT]] as const) { const m = re.exec(text.replace(/`[^`]*`/g, '')); if (m) off.add(`${where}: ${name} “${m[0]}” in “${text.slice(0, 70)}”`) }
-        for (const x of text.split(/(?<=[.?!]”?) /)) if (words(x) > 34) off.add(`${where}: a sentence of ${words(x)} words: “${x.slice(0, 60)}…”`)
+        for (const x of text.split(/(?<=[.?!]”?) |\n/)) if (words(x) > 34) off.add(`${where}: a sentence of ${words(x)} words: “${x.slice(0, 60)}…”`)
         if (/NaN|undefined|Infinity|\[object/.test(text)) off.add(`${where}: ${text}`)
       }
       expect([...off]).toEqual([])

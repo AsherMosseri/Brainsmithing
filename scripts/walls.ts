@@ -8,6 +8,7 @@
 //   node scripts/walls.ts --only=Coach     one kind, or any that start so
 //   node scripts/walls.ts --over           only paragraphs past the limits
 //   node scripts/walls.ts --text           with the longest paragraph itself
+//   node scripts/walls.ts --whole          with everything on it
 
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -39,7 +40,7 @@ try {
     console.log('  first  total  folded  longest paragraph  longest sentence  over 20  page')
     for (const p of show) {
       console.log(`  ${String(p.before ?? '-').padStart(5)}  ${String(p.total).padStart(5)}  ${String(p.folded || '-').padStart(6)}  ${String(p.para).padStart(17)}  ${String(p.sentence).padStart(16)}  ${String(p.long).padStart(7)}  ${p.name}`)
-      if (has('text') || has('over')) for (const x of has('over') ? p.past : [p.longest]) console.log(`         “${x}”`)
+      if (has('text') || has('over') || has('whole')) for (const x of has('over') ? p.past : has('whole') ? p.all : [p.longest]) console.log(`         “${x}”`)
     }
   }
   console.log(`\n${pages.length} pages. ${past} have a paragraph over ${PARAGRAPH} words or ${SENTENCES} sentences.`)

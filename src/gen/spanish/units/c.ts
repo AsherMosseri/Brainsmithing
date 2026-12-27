@@ -170,7 +170,7 @@ export const MIXED: Unit = {
   skills: [
     {
       id: 'es.g.por-para', title: 'Por or para',
-      idea: '`Para` looks ahead: a goal (`estudio para aprender`), who it’s for (`es para ti`), a deadline (`para el lunes`), a destination (`salgo para Miami`). `Por` looks at what’s behind it or on the way: the cause (`gracias por venir`), through or along (`caminamos por el parque`), by what means (`por teléfono`), how long, how much, and an exchange (`lo compré por diez dólares`).',
+      idea: '`Para` looks ahead:\n- a goal: `estudio para aprender`\n- who it’s for: `es para ti`\n- a deadline: `para el lunes`\n- a destination: `salgo para Miami`\n`Por` looks at what’s behind it or on the way:\n- the cause: `gracias por venir`\n- through or along: `caminamos por el parque`\n- by what means: `por teléfono`\n- how long, how much, and an exchange: `lo compré por diez dólares`',
       hint: '`Para` is toward a goal. `Por` is because of, through, or in exchange for.',
       examples: ['Este regalo es para mi mamá. = This gift is for my mom.', 'Gracias por tu ayuda. = Thanks for your help.'],
       lines: [

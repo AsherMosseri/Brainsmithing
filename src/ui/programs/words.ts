@@ -9,7 +9,7 @@ export const HALTED = 'Stopped.'
 export const SILENT = 'It ran to the end, and printed nothing. To see what a method gives back, print it in main.'
 export const DONE = 'It ran to the end.'
 /** Once, on the page itself. */
-export const NO_TYPING = 'A program here can’t ask you anything while it runs. What it would ask for stands in the program, as a list.'
+export const NO_TYPING = 'A program here can’t ask you anything while it runs. What it needs stands in it, as a list.'
 export const KEPT = 'Your code is saved on this device as you type. It isn’t sent anywhere, and it isn’t on your other devices.'
 export const NOT_KEPT = 'This device isn’t saving right now. You can go on, and copy your code before you leave.'
 

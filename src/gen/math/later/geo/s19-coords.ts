@@ -41,7 +41,7 @@ const partSlips = (v: Vals): Wrong[] => {
 }
 const S1907 = skill('ma.s19.07',
   'Finding the point that splits a segment in a given ratio.',
-  'To go part of the way from A to B, find how far x and y change over the whole segment, take that part of each, and add them to A. A ratio of 2 to 3 means 5 equal parts, with 2 of them before the point and 3 after. So the point is 2/5 of the way from A to B.',
+  'To go part of the way from A to B, find how far x and y change over the whole segment. Take that part of each, and add them to A. A ratio of 2 to 3 means 5 equal parts, with 2 of them before the point and 3 after. So the point is 2/5 of the way from A to B.',
   [
     {
       kind: 'part', at: [6, 0, 0],
@@ -159,7 +159,7 @@ const bowlSlips = (v: Vals): Wrong[] => [[bowl(v.h, v.k, frac(-v.p, v.q ?? 1)), 
 const foot = (r: R, on = 7, far = 5): { h: number; k: number; p: number } => ({ h: signed(r, 0, on), k: signed(r, 0, on), p: signed(r, 1, far, 0.4) })
 const S1909 = skill('ma.s19.09',
   'Working with a parabola as the points equally far from a point and a line.',
-  'Every point on a parabola is as far from one point, the focus, as from one line, the directrix. The vertex is halfway between them. If the focus is p above the vertex, the directrix is p below it, and the equation is y = (1/(4p))(x − h)² + k, with the vertex at (h, k). When the focus is below, p is negative.',
+  'Every point on a parabola is as far from one point, the focus, as from one line, the directrix. The vertex is halfway between them. If the focus is p above the vertex, the directrix is p below it. With the vertex at (h, k), the equation is y = (1/(4p))(x − h)² + k. When the focus is below, p is negative.',
   [
     {
       kind: 'same distance', at: [3, 0, 0],

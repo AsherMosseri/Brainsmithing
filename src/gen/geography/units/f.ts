@@ -171,7 +171,7 @@ Kauai is at the northwest end of Hawaii’s main islands. The Big Island is at t
 - The Big Island’s, since it’s the biggest ~ It’s big because it’s young and still being built.
 - They’re the same age ~ Then they’d all still be erupting, or none would.
 < Kauai’s rock is about 5.5 million years old. The oldest you can see on the Big Island is less than 0.7 million.
-> The plate slides northwest over a hot spot, like paper over a candle. Each island is carried off, goes quiet and wears down, and a new one starts.
+> The plate slides northwest over a hot spot, like paper over a candle. Each island is carried off and wears down, and a new one starts.
 @all why-live soils own
 Many people live close to volcanoes.
 ? Which of these are good reasons to?

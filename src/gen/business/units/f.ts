@@ -8,7 +8,7 @@ import { cent, count, num, skill, usd, type Unit } from '../../plain/kit.ts'
 export const FAIR: Unit = { title: 'Moving people, fairly', skills: [
   skill({
     id: 'biz.reasons', title: 'A reason, and proof', facts: 'ad-proof own',
-    idea: '“It’s the best” moves nobody. A reason says why it matters to this person. Proof lets them check. “It’s light” is a claim. “It’s light, so you can carry it up to the third floor” is a reason. “Pick it up” is proof. The best proof is something they can see, try or count. And one strong reason often beats five, because a weak one drags the others down.',
+    idea: '“It’s the best” moves nobody. A reason says why it matters to this person. Proof lets them check.\n- A claim: “It’s light.”\n- A reason: “It’s light, so you can carry it up to the third floor.”\n- Proof: “Pick it up.”\nThe best proof is something they can see, try or count. And one strong reason often beats five, because a weak one drags the others down.',
     hint: 'Why would it matter to them, and how could they check?',
     example: `| Claim | “Our club is great.”
 | Reason | “You’d get to build something that moves by the second week.”
@@ -186,7 +186,7 @@ You run a bake sale by order, and want people to order in time.
   }),
   skill({
     id: 'biz.fair-check', title: 'Three questions before you persuade', facts: 'dark ad-proof aware own',
-    idea: 'The same tools can help someone choose or trick them. Three questions tell the two apart. Is it true, and is anything big left out? Would it still work if they knew what you were doing? Does it do something for them, too? “Only 12 seats, and here’s the room” passes. It works better once they see the room. A fake clock works only while nobody notices. If you’d hate for them to find out, that’s your answer.',
+    idea: 'The same tools can help someone choose or trick them. Three questions tell the two apart:\n- Is it true, and is anything big left out?\n- Would it still work if they knew what you were doing?\n- Does it do something for them, too?\n“Only 12 seats, and here’s the room” passes. It works better once they see the room. A fake clock works only while nobody notices. If you’d hate for them to find out, that’s your answer.',
     hint: 'True? Would it still work if they knew? Good for them as well?',
     example: `| You say | “Most people take the medium.”
 | Is it true? | Yes: 61 of the last 100
@@ -272,7 +272,7 @@ A shop puts its most expensive coffee machine at the top of its page, to make th
 - It works better ~ Now the price sits next to two like it, and not next to a huge one.
 - It gets the shop a fine ~ Showing an expensive one first is allowed. It’s a nudge, not a lie.
 < It works less well. The buyer has a fair price to hold it against.
-> Knowing about a trick often isn’t enough. Looking up the price is what did it. A trick that can’t stand that fails the question “Would it still work if they knew?”
+> Looking up the price is what did it. A trick that can’t stand that fails the question “Would it still work if they knew?”
 @predict open-hand own
 A tutor tells a family, “For this test, the free videos would do. If you get stuck on fractions, call me.”
 ? If this family needs a tutor one day, what’s most likely?
@@ -297,7 +297,7 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
       number: [
         ['drip', (r) => {
           const p = r.int(8, 40), a = r.int(4, 16) * 0.5, b = r.int(3, 12) * 0.5, n = r.int(2, 4), one = cent(p + a), all = cent(one * n + b)
-          return { scene: { rows: [['Page 1', `Tickets from ${usd(p)}`], ['Page 3', `+ ${usd(a, true)} service fee, per ticket`], ['Page 4', `+ ${usd(b, true)} order fee`]] }, ask: `You buy ${n} tickets. How much more is that than page 1 made you think?`, num: { value: cent(all - p * n), unit: '$', places: 2 }, slips: [[all, 'That’s all you pay. The question is about the extra.'], [cent(a + b), `The service fee comes on each of the ${n}.`], [cent((a + b) * n), 'The order fee comes once.']], why: `${n} × ${usd(a, true)} + ${usd(b, true)} = ${usd(all - p * n, true)}. By page 4 you’ve picked your seats, and that’s why it’s there. For live shows and games, US rules have said since May 2025 that the first price has to include fees like these.` }
+          return { scene: { rows: [['Page 1', `Tickets from ${usd(p)}`], ['Page 3', `+ ${usd(a, true)} service fee, per ticket`], ['Page 4', `+ ${usd(b, true)} order fee`]] }, ask: `You buy ${n} tickets. How much more is that than page 1 made you think?`, num: { value: cent(all - p * n), unit: '$', places: 2 }, slips: [[all, 'That’s all you pay. The question is about the extra.'], [cent(a + b), `The service fee comes on each of the ${n}.`], [cent((a + b) * n), 'The order fee comes once.']], why: `${n} × ${usd(a, true)} + ${usd(b, true)} = ${usd(all - p * n, true)}. By page 4 you’ve picked your seats, and that’s why it’s there. For live shows and games, US rules since May 2025 say the first price has to include such fees.` }
         }],
         ['steps', (r) => {
           const inn = r.int(1, 2), out = r.int(6, 12), each = r.pick([20, 30, 40])
@@ -371,7 +371,7 @@ You want to leave a service that makes it hard.
 + Go through it to the very end, saying no each time
 + Save the message that says you’ve left
 + Check that the next charge doesn’t come
-> The next-to-last page often looks like the last one. You’re done when you get the message. And don’t trust a phone number from a search. Some are fake.`,
+> The next-to-last page often looks like the last one. You’re done when you get the message. Don’t trust a phone number from a search, since some are fake.`,
   }),
   skill({
     id: 'biz.word', title: 'Credit, blame, and your word', facts: 'overclaim planning own',
