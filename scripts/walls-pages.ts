@@ -172,6 +172,7 @@ export async function bankPages(load: Load): Promise<Page[]> {
 
   // What there is to say, write by hand and program.
   for (const t of (await load('/src/gen/aloud/bank.ts')).SAY_TASKS) add('Out loud task', t.id, [t.title, ...t.ask.flatMap(paragraphs), t.tip], true, t.show?.of)
+  for (const bank of [(await load('/src/gen/sayit/es.ts')).DILO, (await load('/src/gen/sayit/it.ts')).DICO]) for (const x of bank.items) for (const t of x.turns) add('Say it', x.id, [x.title, x.scene, t.ask, ...t.models.flatMap((m: { say: string; en: string; note?: { text: string } }) => [m.say, m.en, m.note?.text ?? ''])].filter(Boolean))
   const hand = await load('/src/gen/hand/bank.ts')
   for (const l of hand.LETTERS) add('Letter to write', l.id, sentences(l.steps))
   for (const s of hand.SHEETS) add('Letter to write', s.id, [s.tip])
@@ -262,6 +263,14 @@ export async function screenPages(load: Load): Promise<Page[]> {
   page('Out loud', 'a task', say.SayView, { task: tasks[0], turn: 0, state: { at: 'idle' }, able: true, ms: 0, dealt: null, homeScreen: false, onDeal: nothing, onPress: nothing, onSaid: nothing, onOut: nothing })
   page('Out loud', 'after a take', say.Check, { task: tasks[0], look: { stage: 'look', turn: 0, tries: 1, deleted: false, taped: true, first: null, last: null, busy: false, ...{ take } }, onDelete: nothing, onAgain: nothing, onNext: nothing, onDone: nothing, onOut: nothing })
   page('Out loud', 'the end', aloud.End, { task: tasks[0], recorded: true, told: true, onPage: nothing })
+
+  const sayit = await ui('sayit/Page.tsx'), sayView = await ui('sayit/Say.tsx'), { DILO } = await load('/src/gen/sayit/es.ts'), LOOK = { at: 0, turn: 0, stage: 'say', tries: 0, heard: false, words: false, hint: false, take: null, taped: false, missed: 0, over: false }
+  page('Say it', 'the page', sayit.Page, { lang: 'es', there: true, onOpen: nothing, onTalk: nothing, onOut: nothing }); page('Say it', 'the end', sayit.End, { lang: 'es', missed: 1, taped: true, onMore: nothing, onPage: nothing, onHome: nothing })
+  for (const [kind, item] of [['a line', DILO.of.back[0]], ['a question', DILO.of.answer[0]], ['an errand', DILO.of.goal[0]]] as const) {
+    const shared = { lang: 'es', item, now: item.turns[0], look: LOOK, of: 6, voice: { there: true, failed: false, play: nothing }, onOut: nothing }
+    page('Say it', kind, sayView.SayView, { ...shared, state: { at: 'idle' }, able: true, ms: 0, homeScreen: false, onHeard: nothing, onShow: nothing, onTalk: nothing, onPress: nothing, onSaid: nothing })
+    page('Say it', `${kind}, after`, sayView.LookView, { ...shared, look: { ...LOOK, stage: 'look', take }, last: item.turns.length === 1, onHush: nothing, onAgain: nothing, onNext: nothing, onRate: nothing })
+  }
 
   const hand = await ui('hand/Hand.tsx'), practice = await ui('hand/Practice.tsx'), { letterById, nextLetter } = { ...await load('/src/gen/hand/bank.ts'), ...await load('/src/subjects/hand/catalog.ts') }, { InkPad } = await load('/src/app/ink.ts'), { loadPrefs } = await ui('hand/paper.ts')
   const prefs = loadPrefs(null, true), letter = letterById('hand.c.a'), pad = new InkPad({ pen: true, finger: false })

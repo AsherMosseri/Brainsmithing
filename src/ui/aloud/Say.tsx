@@ -14,10 +14,11 @@ import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
 import { Paragraphs } from '../Paragraphs.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
-import { TakeBar, useTake } from './Bar.tsx'
+import { TakeBar } from './Bar.tsx'
 import { homeScreen } from './home.ts'
 import { NoSound, Player } from './Player.tsx'
 import { SaySitting, type Look, type Mine } from './sitting.ts'
+import { useTake } from './take.ts'
 import { lengthSays, NOT_KEPT, pauseSays, SILENT, STOPPED, troubleSays } from './words.ts'
 
 export function Say({ task, store, onOut, onDone }: { task: SayTask; store: Promise<TakeStore | null>; onOut: () => void; onDone: (recorded: boolean) => void }) {

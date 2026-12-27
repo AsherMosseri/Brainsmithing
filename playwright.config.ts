@@ -34,10 +34,10 @@ export default defineConfig({
         { name: 'webkit', use: safari, testMatch: /signed-in\.spec/ },
       ]
     : [
-        { name: 'chromium', use: chrome, testIgnore: [/signed-in\.spec/, /aloud-mic\.spec/] },
+        { name: 'chromium', use: chrome, testIgnore: [/signed-in\.spec/, /(aloud|say-it)-mic\.spec/] },
         // Service-worker response checks are Chromium-only.
-        { name: 'webkit', use: safari, testIgnore: [/service-worker\.spec/, /signed-in\.spec/, /aloud-mic\.spec/] },
-        // A made-up microphone that beeps, and says yes when it's asked for. Only Chromium has one, so only this file runs with it.
-        { name: 'chromium-mic', use: { ...chrome, launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } }, testMatch: /aloud-mic\.spec/ },
+        { name: 'webkit', use: safari, testIgnore: [/service-worker\.spec/, /signed-in\.spec/, /(aloud|say-it)-mic\.spec/] },
+        // A made-up microphone that beeps, and says yes when it's asked for. Only Chromium has one, so only these files run with it.
+        { name: 'chromium-mic', use: { ...chrome, launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } }, testMatch: /(aloud|say-it)-mic\.spec/ },
       ],
 })

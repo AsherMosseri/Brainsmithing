@@ -13,6 +13,8 @@ import { TECHNIQUES } from '../gen/mental/index.ts'
 import { PROGRAMS } from '../gen/programs/bank.ts'
 import { allPassages } from '../gen/reading/reading.ts'
 import { allRiddles } from '../gen/riddles/riddles.ts'
+import { DILO } from '../gen/sayit/es.ts'
+import { DICO } from '../gen/sayit/it.ts'
 import { allFamilies } from '../gen/spelling/spelling.ts'
 import { allFacts } from '../gen/trivia/trivia.ts'
 import { allWords } from '../gen/words/words.ts'
@@ -35,6 +37,8 @@ export const subjectLines = (): SubjectLine[] => [
   { name: 'Reading', count: allPassages().length, unit: 'passages', line: 'Short passages, longer reads, and questions on them.', screen: 'home' },
   { name: 'Writing', count: allTasks().length, unit: 'tasks', line: 'From one good sentence to about a page.', screen: 'home' },
   { name: 'Out loud', count: SAY_TASKS.length, unit: 'tasks', line: 'Something to say, and to hear back if you like.', screen: 'aloud' },
+  { name: 'Say it in Spanish', count: DILO.items.length, unit: 'things', line: 'Lines, questions and errands to say out loud.', screen: 'say-spanish' },
+  { name: 'Say it in Italian', count: DICO.items.length, unit: 'things', line: 'Lines, questions and errands to say out loud.', screen: 'say-italian' },
   { name: 'Handwriting', count: LETTERS.length, unit: 'letters', line: 'Print and cursive, to watch, trace and write.', screen: 'hand' },
   { name: 'Small programs', count: PROGRAMS.length, unit: 'programs', line: 'Whole Java programs to write, run and make yours.', screen: 'programs' },
   { name: 'Spelling', count: allFamilies().reduce((n, f) => n + f.words.length, 0), unit: 'words', line: 'Patterns that trip people up, spelled by ear.', screen: 'home' },

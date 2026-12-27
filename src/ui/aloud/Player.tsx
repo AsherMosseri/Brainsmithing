@@ -4,8 +4,8 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { Clip } from '../../app/clip.ts'
 import { clock } from './words.ts'
 
-/** `name` is what a screen reader hears after "Play": "the first one". `bytes` is null until they've been fetched. */
-export function Player({ bytes, type, ms, name, onDelete }: { bytes: ArrayBuffer | null; type: string; ms: number; name: string; onDelete: () => void }) {
+/** `name` is what a screen reader hears after "Play": "the first one". `bytes` is null until they've been fetched. With no `onDelete` there's nothing kept to delete. */
+export function Player({ bytes, type, ms, name, onDelete }: { bytes: ArrayBuffer | null; type: string; ms: number; name: string; onDelete?: () => void }) {
   const clip = useMemo(() => (bytes ? new Clip(bytes, type) : null), [bytes, type])
   useEffect(() => {
     if (!clip) return
@@ -20,7 +20,7 @@ export function Player({ bytes, type, ms, name, onDelete }: { bytes: ArrayBuffer
       <div className="al-player">
         <button type="button" className="secondary" disabled={!clip} onClick={() => clip?.toggle()}>{state === 'playing' ? 'Pause' : state === 'paused' ? 'Go on' : 'Play'}<span className="visually-hidden"> {name}</span></button>
         <span className="al-at">{going && <><span aria-hidden="true">{clock(clip!.at * 1000)}</span> of </>}{clock(ms)}</span>
-        <button type="button" className="quiet" onClick={onDelete}>Delete<span className="visually-hidden"> {name}</span></button>
+        {onDelete && <button type="button" className="quiet" onClick={onDelete}>Delete<span className="visually-hidden"> {name}</span></button>}
       </div>
       <p role="status" className="al-note">{state === 'failed' ? 'This browser couldn’t play it.' : ''}</p>
     </>

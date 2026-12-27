@@ -43,6 +43,7 @@ export function Failed({ name }: { name: string }) {
 
 const programs = () => import('../programs/Programs.tsx'), lessons = () => import('./List.tsx'), over = () => import('./Over.tsx')
 const aloud = () => import('../aloud/Aloud.tsx'), hand = () => import('../hand/Hand.tsx'), guesses = () => import('../Guesses.tsx')
+const saySpanish = () => import('../sayit/Spanish.tsx'), sayItalian = () => import('../sayit/Italian.tsx')
 export const JavaScreen = () => <Door name="Java" load={LOAD.java} />
 /** Not a lesson: whole programs to write, beside Java. */
 export const ProgramsScreen = () => <Door name="Small programs" load={programs} />
@@ -73,6 +74,9 @@ export const ItalianScreen = () => <Door name="Italian" load={LOAD.italian} />
 export const SpanishReadingScreen = () => <Door name="Spanish reading" load={LOAD['spanish-reading']} />
 export const SpanishEarScreen = () => <Door name="Spanish by ear" load={LOAD['spanish-by-ear']} />
 export const ItalianEarScreen = () => <Door name="Italian by ear" load={LOAD['italian-by-ear']} />
+/** Not lessons: lines to say, opened from the Spanish and the Italian page. */
+export const SaySpanishScreen = () => <Door name="Say it in Spanish" load={saySpanish} />
+export const SayItalianScreen = () => <Door name="Say it in Italian" load={sayItalian} />
 export const MapsScreen = () => <Door name="Maps and flags" load={LOAD.maps} />
 /** Not a lesson: a page of its own under Games and puzzles, open when they are. */
 export const GuessesScreen = () => <Door name="Rough guesses" load={guesses} />

@@ -1,0 +1,14 @@
+/* "Say it": what it adds to the lesson pages' styles, the pages' by ear, and Out loud's bar. */
+
+.sy-where { margin-bottom: 14px; }
+.sy-where .lead { margin-top: 2px; }
+.sy-words { margin-top: 18px; }
+.sy .hint-row { margin-top: 14px; }
+.sy-asked { margin-top: 14px; padding-left: 14px; border-left: 2px solid var(--line); }
+.sy-you { margin-top: 18px; display: grid; gap: 6px; }
+.sy-head { margin-top: 22px; }
+.sy-note { margin: 2px 0 12px; padding-left: 14px; border-left: 2px solid var(--accent); }
+.sy-note .explain-text { margin-top: 2px; }
+.sy-how { font-weight: 600; }
+.sy-rate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sy-rate .secondary { min-height: 54px; padding: 4px 6px; font-weight: 600; }
