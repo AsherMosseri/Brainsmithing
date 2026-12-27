@@ -4,7 +4,7 @@ import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { WORDS } from '../src/gen/words/bank/index.ts'
 import { fits, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
+import { blockOf, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Words, on a controlled clock: a review typed with the device's keyboard (a
@@ -105,8 +105,8 @@ for (const c of CELLS) test.describe(c.name, () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await start(page)
-    await expect(page.locator('.plan-line')).toContainText('1 word to review')
-    await expect(page.locator('.plan-line')).toContainText('then a new word.')
+    await expect(planOf(page)).toContainText('1 word to review')
+    await expect(planOf(page).locator('li').last()).toHaveText('A new word')
     await begin(page)
     await goTo(page, async () => (await box(page).count()) > 0)
 
@@ -267,13 +267,13 @@ test.describe('by touch', () => {
     // It costs nothing: the word is still there the next day.
     await page.clock.setSystemTime(day(2))
     await page.reload()
-    await expect(page.locator('.plan-line')).toContainText('then a new word.')
+    await expect(planOf(page).locator('li').last()).toHaveText('A new word')
   })
 
   test('word parts: one explained at a time, then asked about', async ({ page }) => {
     test.setTimeout(180_000)
     await start(page, [{ k: 'mk', skill: 'en.g.b06', mark: 'started' }])
-    await expect(page.locator('.plan-line')).toContainText('word parts')
+    await expect(planOf(page)).toContainText('Word parts')
     await begin(page)
     await goTo(page, isBlock(page, 'Word parts'))
     await expect(headingOf(page)).toHaveText('re-')

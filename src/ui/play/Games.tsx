@@ -3,8 +3,10 @@
 
 import { useLayoutEffect, useState } from 'react'
 import { GAMES, PUZZLES, puzzleById, WORDY, type GameId, type Group, type PuzzleId, type WordyId } from '../../games/catalog.ts'
+import { game24Offered } from '../../games/game24.ts'
 import { loadPlay, nameOf } from '../../games/logic/play.ts'
-import { useApp } from '../ctx.tsx'
+import { sprintOffered } from '../../subjects/mental/sprint.ts'
+import { useApp, useDerived, useNow, useSettings } from '../ctx.tsx'
 import { Hint } from '../Session.tsx'
 import { storage, useKeys } from './keys.ts'
 import { Ask } from './kit.tsx'
@@ -13,8 +15,8 @@ import { Sitting } from './Sitting.tsx'
 import { WordySitting } from './Wordy.tsx'
 import './play.css'
 
-/** The rough guesses have an address of their own (Guesses.tsx). */
-const GUESSES = { title: 'Rough guesses', open: 'guesses' } as const
+/** These have an address of their own. The 24 game and the sprint are here whenever their own rules offer them. */
+type Page = 'guesses' | 'game24' | 'sprint'
 type Open = { game: GameId } | { puzzle: PuzzleId } | { wordy: WordyId } | null
 
 export default function Games() {
@@ -30,12 +32,13 @@ export default function Games() {
 const GROUPS: readonly Group[] = ['Memory', 'Patterns', 'Focus and numbers']
 
 function List({ onOpen }: { onOpen: (o: Open) => void }) {
-  const { router } = useApp()
+  const { router } = useApp(), d = useDerived(), s = useSettings(), now = useNow()
   const home = () => router.go('home')
   useKeys((k) => { if (k === 'Escape') { home(); return true } })
   const half = PUZZLES.flatMap((p) => { const g = loadPlay(storage(), p.id); return g ? [g] : [] })
-  const rows: { group: Group | 'Words and facts'; items: { title: string; open: Open | 'guesses' }[] }[] = [
-    ...GROUPS.map((group) => ({ group, items: [...GAMES.filter((g) => g.group === group).map((g) => ({ title: g.title, open: { game: g.id } })), ...(group === 'Focus and numbers' ? [GUESSES] : [])] })),
+  const pages: { title: string; open: Page }[] = [{ title: 'Rough guesses', open: 'guesses' }, ...(game24Offered(d, now, s) ? [{ title: '24 game', open: 'game24' as const }] : []), ...(sprintOffered(d, now, s) ? [{ title: '60-second sprint', open: 'sprint' as const }] : [])]
+  const rows: { group: Group | 'Words and facts'; items: { title: string; open: Open | Page }[] }[] = [
+    ...GROUPS.map((group) => ({ group, items: [...GAMES.filter((g) => g.group === group).map((g) => ({ title: g.title, open: { game: g.id } })), ...(group === 'Focus and numbers' ? pages : [])] })),
     { group: 'Logic puzzles', items: PUZZLES.map((p) => ({ title: p.title, open: { puzzle: p.id } })) },
     { group: 'Words and facts', items: WORDY.map((x) => ({ title: x.title, open: { wordy: x.id } })) },
   ]
@@ -43,7 +46,7 @@ function List({ onOpen }: { onOpen: (o: Open) => void }) {
     <div className="screen">
       <div className="sess-head"><button type="button" className="quiet" onClick={home}>Today<Hint k="Esc" /></button></div>
       <Ask on="list">Games and puzzles</Ask>
-      <p className="lead">The games take a minute or three. The puzzles take as long as they take. Practice at one makes you better at that one, and that’s all it’s for. Nothing here changes your lessons or reviews, except that spelling words you miss come back in them.</p>
+      <p className="lead">A game takes a few minutes, and a puzzle as long as you like. Getting better at one makes you better at that one, and that’s all. Only spelling comes back in your reviews: the words you miss.</p>
       {half.length > 0 && (
         <section className="section" aria-labelledby="half-done">
           <h2 id="half-done">Half done</h2>
@@ -53,7 +56,7 @@ function List({ onOpen }: { onOpen: (o: Open) => void }) {
       {rows.map(({ group, items }) => (
         <section key={group} className="section" aria-labelledby={`group-${group.split(' ')[0]}`}>
           <h2 id={`group-${group.split(' ')[0]}`}>{group}</h2>
-          <div className="pl-row">{items.map((x) => <button key={x.title} type="button" className="linkish" onClick={() => (x.open === 'guesses' ? router.go('guesses') : onOpen(x.open))}>{x.title}</button>)}</div>
+          <div className="pl-row">{items.map((x) => <button key={x.title} type="button" className="linkish" onClick={() => (typeof x.open === 'string' ? router.go(x.open) : onOpen(x.open))}>{x.title}</button>)}</div>
         </section>
       ))}
       <div className="spacer" />

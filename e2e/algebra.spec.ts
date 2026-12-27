@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mathKey, PAD_EXTRAS, padKeys } from '../src/app/mathpad.ts'
 import { keysFor } from '../src/gen/math/check/typing.ts'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { algebraAnswer, blockOf, enterRight, headingOf, pressAll, promptOf, scan } from './helpers'
+import { algebraAnswer, blockOf, enterRight, headingOf, planOf, pressAll, promptOf, scan } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Algebra on screen: typed on a keyboard, tapped on the pad, the right value in
@@ -44,7 +44,7 @@ async function toLesson(page: Page, id: string) {
   await page.locator('input[type="file"]').setInputFiles({ name: 'brainsmithing-backup-2027-01-03.json.gz', mimeType: 'application/gzip', buffer: backup(id) })
   await expect(page.getByRole('status').filter({ hasText: /Restored \d+ answers/ })).toBeVisible()
   await page.getByRole('link', { name: 'Today' }).click()
-  await expect(page.locator('.plan-line')).toContainText(`math: ${title.toLowerCase()}`, { ignoreCase: true })
+  await expect(planOf(page)).toContainText(`math: ${title.toLowerCase()}`, { ignoreCase: true })
   await page.getByRole('button', { name: 'Begin' }).click()
   await page.getByRole('button', { name: /^Start/ }).click()
   for (let i = 0; i < 5; i++) {

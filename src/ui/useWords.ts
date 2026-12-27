@@ -7,6 +7,7 @@ import { factsLoaded, loadFacts } from '../gen/trivia/trivia.ts'
 import { loadSpellings, spellingsLoaded } from '../gen/spelling/spelling.ts'
 import { loadRiddles, riddlesLoaded } from '../gen/riddles/riddles.ts'
 import { loadLonger, loadReading, longerLoaded, readingLoaded } from '../gen/reading/reading.ts'
+import { loadTitles, titlesLoaded } from './lessons/next.ts'
 import { allWritingLoaded, loadAllWriting } from '../gen/writing/writing.ts'
 
 type Bank = 'here' | 'loading' | 'failed'
@@ -27,6 +28,8 @@ const bank = (loaded: () => boolean, load: () => Promise<void>) => function useB
 export const useMakers = bank(makersLoaded, loadStories)
 /** Mental math's strands D and E: their pages, and what each trick's problems are like. */
 export const useTricks = bank(tricksLoaded, loadTricks)
+/** Every lesson's name. */
+export const useTitles = bank(titlesLoaded, loadTitles)
 export const useWords = bank(wordsLoaded, loadWords)
 export const useFacts = bank(factsLoaded, loadFacts)
 export const useSpellings = bank(spellingsLoaded, loadSpellings)

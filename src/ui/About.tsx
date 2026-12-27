@@ -5,6 +5,7 @@ import { BIG_N, BIG_TARGET_MS, QUICK_N, QUICK_TARGET_MS, runSpeedCheck, type Spe
 import { workerFold } from '../app/fold-in-worker.ts'
 import { useApp } from './ctx.tsx'
 import { Header } from './Header.tsx'
+import { LESSONS_LINE } from './lessons/next.ts'
 
 const n = (x: number) => x.toLocaleString('en-US')
 
@@ -42,7 +43,7 @@ export function About() {
       <Header at="about" />
       <h1 className="page-title" tabIndex={-1}>About Brainsmithing</h1>
       <div className="prose">
-        <p>A learning app that picks what to work on each day: short sessions that mix quick practice with deeper lessons, reviewed just before you’d forget. No streaks, no levels, nothing that nags.</p>
+        <p>A learning app that picks what to work on each day: short sessions that mix quick practice with deeper lessons, reviewed just before you’d forget. Beside those there are lessons to open whenever you like: {LESSONS_LINE}. No streaks, no levels, nothing that nags.</p>
         <p>Questions in mental math and math are made by code, so they never run out, and every one is checked by a second, independent calculation. The English sentences are written by hand, and code checks that each question has one right choice. The word bank is written by hand too: meanings, word parts and examples, with the same kind of check.</p>
       </div>
       <section className="section">

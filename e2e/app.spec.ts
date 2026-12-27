@@ -75,10 +75,12 @@ test('first launch: baseline, first lesson, pause and resume, stats', async ({ p
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('quick mental-math check')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('First, what you already know')
+  await expect(page.getByText(/^About \d+ minutes: a quick mental-math check, then your first trick\.$/)).toBeVisible()
   await shot(page, '01-home-first')
+  await expect(page.getByText('When do you sleep?')).toBeVisible()
   await page.getByRole('button', { name: 'Not now' }).first().click()
-  await expect(page.getByText('One thing first')).toHaveCount(0)
+  await expect(page.getByText('When do you sleep?')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Begin' }).click()
   await expect(page.getByRole('heading', { name: /timing check/ })).toBeVisible()

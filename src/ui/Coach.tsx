@@ -152,8 +152,8 @@ function DrillSetup({ cfg, mode, setMode, onStart, head }: { cfg: CoachSettings;
     <section className="section" aria-labelledby="coach-drill">
       <h2 id="coach-drill" ref={head} tabIndex={-1}>Timed calls</h2>
       <p className="lead">
-        A whole match in real time: AUTO, the transition, then TELEOP. Each event plays a tone and shows what you see; make the call within 3 seconds.
-        It uses a {cfg.cycle}-second tip cycle (change it under Team).
+        A whole match in real time. A tone plays, you see what happens, and you have 3 seconds to make the call.
+        It uses a {cfg.cycle}-second tip cycle, which you can change under Team.
       </p>
       <div className="field">
         <span id="coach-mode">How you answer</span>
@@ -236,7 +236,7 @@ function TeamForm({ cfg }: { cfg: CoachSettings }) {
         {input('team', 'Team number', 'Your team makes its own choices in the mock selection.', { inputMode: 'numeric', autoComplete: 'off', maxLength: 6 })}
         {input('event', 'Event code', `From the event’s FTCScout address: ftcscout.org/events/${SEASON}/ then the code.`, { autoComplete: 'off', autoCapitalize: 'characters', spellCheck: false, maxLength: 20 })}
         {input('cycle', 'Tip cycle, in seconds', 'Load, drive and launch, timed on the real robot. The drill paces its tips with it.', { type: 'number', inputMode: 'numeric', min: CYCLE.min, max: CYCLE.max, step: 1 })}
-        {input('next', 'Next event', 'In the 7 days before it, sessions plan three FTC dives instead of two.', { type: 'date' })}
+        {input('next', 'Next event', 'In the week before it, sessions have FTC practice three times, not two.', { type: 'date' })}
         <div className="fb-actions">
           <button type="submit" className="secondary">Save</button>
         </div>

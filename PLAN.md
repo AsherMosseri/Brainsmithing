@@ -505,7 +505,7 @@ This replaces a separate 1/3/7/14/30/45 ladder for mental math (in the sim it co
 - An independent re-run of the sim came out 10–40% cheaper. The size is right, but the numbers aren't exact.
 - What this limits is what gets carded for long-term memory. Teaching and practice in deep dives are not limited.
 
-**A session** is 20 minutes by default, or 10 or 30 on tap. The home screen shows the date, one plain sentence of plan with its minutes, and **Begin**. The planner fills it from these blocks:
+**A session** is 20 minutes by default, or 10 or 30 on tap. The home screen shows the date, how long the plan is, its subjects in a line, and **Begin**. The planner fills it from these blocks:
 
 | Block | ~Min (20-min session) | What |
 |---|---|---|
@@ -1651,3 +1651,12 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D434: FOLD_VERSION stays 19.
 - D435: A unit test may take 30 seconds, not 5.
 - D436: Nobody has seen any of this on a real phone, and its browser tests were written without being run.
+- D437: Lessons and games are open from the first day, and while a session is paused. The sleep rules are as they were.
+- D438: Under the plan, Today has rows: "Go on with" the subject used last, Lessons, and Games and puzzles.
+- D439: Nothing of a subject is fetched to name its next lesson, and the first load is under 2 KB bigger, compressed.
+- D440: The plan's heading is how long it takes, with the subjects in a line under it and its parts in a fold.
+- D441: The 60-second sprint and the 24 game are under Games and puzzles.
+- D442: "I was right" in a lesson no longer ends a paused session.
+- D443: A switch in Settings says what it does in 90 characters or fewer, and the rest is in a fold.
+- D444: Words that would stop someone new are plainer on the bedtime question, Stats, Coach and Games.
+- D445: Nobody has seen the new Today on a real phone, and its browser tests were written without being run.

@@ -14,7 +14,14 @@ const MONDAY = (h: number, m = 0, s = 0) => new Date(2027, 0, 4, h, m, s)
 const BEDTIME = { school: '22:00', weekend: '23:00' }
 const WAKE = { school: '06:30', weekend: '08:30' }
 
+const games = (page: Page) => page.getByRole('button', { name: 'Games and puzzles' })
 const entry = (page: Page) => page.getByRole('button', { name: '60-second sprint' })
+/** Opens it from Today, by way of Games and puzzles. */
+async function openIt(page: Page) {
+  await games(page).click()
+  await expect(headingOf(page)).toHaveText('Games and puzzles')
+  await entry(page).click()
+}
 const seconds = (page: Page) => page.locator('.sess-head .count')
 
 type Ev = { k: string; key?: string; val?: unknown }
@@ -47,7 +54,7 @@ async function withMastered(page: Page, now: Date, settings: Record<string, unkn
 /** Starts a sprint from Today with the clock stopped at `at`. */
 async function start(page: Page, at: Date) {
   await page.clock.pauseAt(at)
-  await entry(page).click()
+  await openIt(page)
   await expect(headingOf(page)).toHaveText('60-second sprint')
   await page.keyboard.press('Enter')
   await expect(page.locator('h1.prompt')).toBeVisible()
@@ -74,7 +81,9 @@ async function answer(page: Page, how: 'right' | 'wrong' | 'skip'): Promise<{ pr
 
 test('nothing is offered until times tables are known', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.plan-line')).toBeVisible()
+  await games(page).click()
+  await expect(headingOf(page)).toHaveText('Games and puzzles')
+  await expect(page.getByRole('button', { name: 'Sudoku' })).toBeVisible()
   await expect(entry(page)).toHaveCount(0)
   // Not by its address either.
   await page.goto('/sprint')
@@ -89,7 +98,7 @@ test('a minute: the score, the right answers after it, and a best that’s kept'
   await withMastered(page, MONDAY(17))
   const before = (await events(page)).length
   await page.clock.pauseAt(MONDAY(17, 5))
-  await entry(page).click()
+  await openIt(page)
   await expect(headingOf(page)).toHaveText('60-second sprint')
   await expect(headingOf(page)).toBeFocused()
   await expect(page.getByText('There’s no best yet, so the first one sets it.')).toBeVisible()
@@ -168,7 +177,7 @@ test('a minute: the score, the right answers after it, and a best that’s kept'
   await expect.poll(async () => (await bests(page)).map((e) => e.val).sort()).toEqual([3, 4])
   await page.clock.runFor(1500)
   await page.getByRole('button', { name: 'Back to today' }).click()
-  await entry(page).click()
+  await openIt(page)
   await expect(page.getByText('Your best is 4 right with the keyboard.')).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -214,18 +223,18 @@ test('the minute waits while the app is away, asleep or paused, and leaving keep
   expect(await bests(page)).toEqual([])
 
   // The Back button mid-minute is the same.
-  await entry(page).click()
+  await openIt(page)
   await page.getByRole('button', { name: /^Start/ }).click()
   await answer(page, 'right')
   await page.goBack()
-  await expect(page.locator('.plan-line')).toBeVisible()
+  await expect(headingOf(page)).toHaveText('Games and puzzles')
   await page.clock.runFor(60_000)
   expect(await bests(page)).toEqual([])
 })
 
 test('nothing timed in wind-down or after bedtime, even one paused before it', async ({ page }) => {
   await withMastered(page, MONDAY(20, 0), { bedtime: BEDTIME, wake: WAKE, windDown: 60 })
-  await expect(entry(page)).toBeVisible()
+  await expect(games(page)).toBeVisible()
   await start(page, MONDAY(20, 58))
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible()
@@ -235,14 +244,14 @@ test('nothing timed in wind-down or after bedtime, even one paused before it', a
   await expect(page.getByRole('button', { name: 'Resume' })).toHaveCount(0)
   await page.keyboard.press('Enter')
   await expect(page.locator('.plan-line')).toBeVisible()
-  await expect(entry(page)).toHaveCount(0)
+  await expect(games(page)).toHaveCount(0)
   // After bedtime too, and not by its address.
   await page.clock.resume()
   await page.clock.setSystemTime(MONDAY(22, 30))
   await page.goto('/sprint')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
-  await expect(entry(page)).toHaveCount(0)
+  await expect(games(page)).toHaveCount(0)
 })
 
 test('a minute that runs past midnight counts like any other', async ({ page }) => {
@@ -266,9 +275,10 @@ for (const scheme of ['light', 'dark'] as const) {
       const fits = async (where: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBeLessThanOrEqual(320)
       // The clock runs by itself here: axe needs its timers.
       await withMastered(page, MONDAY(17))
+      await games(page).click()
       expect((await entry(page).boundingBox())!.height).toBeGreaterThanOrEqual(44)
-      await fits('Today')
-      await scan(page, 'Today with the sprint')
+      await fits('Games and puzzles')
+      await scan(page, 'the games, with the sprint')
       await entry(page).click()
       await expect(headingOf(page)).toHaveText('60-second sprint')
       await fits('the intro')

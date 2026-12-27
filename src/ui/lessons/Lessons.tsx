@@ -12,6 +12,8 @@ import { storage, useKeys } from '../play/keys.ts'
 import { Ask, Head } from '../play/kit.tsx'
 import { Hint } from '../Session.tsx'
 import { Unkept, type QuestionProps } from './Question.tsx'
+import { keepingPaused } from '../session.ts'
+import { takeOn } from './next.ts'
 import { steps } from './steps.ts'
 import './lessons.css'
 import { Paragraphs } from '../Paragraphs.tsx'
@@ -78,6 +80,15 @@ export function LessonsPage<K extends string, S extends Skilled, P, A>({ on: x }
     const half = sit.resume(storage(), 'practice'), s = half ?? sit.startPractice(store.derived, today(), name())
     if (s) { if (half) setOpen({ k: 'sit', s, again: true }); else begin(s) }
   }
+  // Opened by "Go on with" on Today: straight to what this page's own first button would open.
+  useLayoutEffect(() => {
+    const to = takeOn(x.screen)
+    if (!to) return
+    const up = x.cat.nextLesson(store.derived)
+    if (to === 'practice' || !up) practice()
+    else if (sit.halfDone(storage()).includes(up.id)) lesson(up.id)
+    else setOpen({ k: 'skill', id: up.id })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const go = (s: Mine) => {
     const at = `${s.name} ${s.at}`
     if (gone.current === at) return
@@ -86,7 +97,7 @@ export function LessonsPage<K extends string, S extends Skilled, P, A>({ on: x }
     hold(to.s)
     let ref = ''
     // The mark, if there is one, is on the first of them, the answer.
-    log.add(...events.map((ev, i) => async () => { const { id } = await store.record(ev); if (i === 0) ref = id }), ...(fix ? [() => store.record({ k: 'fx', ref, fix })] : []))
+    log.add(...events.map((ev, i) => async () => { const { id } = await store.record(ev); if (i === 0) ref = id }), ...(fix ? [() => keepingPaused(store, () => store.record({ k: 'fx', ref, fix }))] : []))
     // The end waits for the log, so what the page says next is up to date.
     if (to.s.over) void log.tried().then(() => setOpen({ k: 'end', s: to.s }))
     else setOpen({ k: 'sit', s: to.s, again: false })

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan } from './helpers'
+import { headingOf, planOf, scan } from './helpers'
 
 // The brain games: found on Today after a first session, each played to its
 // end from the keyboard on a controlled clock, with what it leaves in the log
@@ -81,9 +81,11 @@ async function play(page: Page, name: Name) {
   await expect(headingOf(page)).toHaveText('That’s it for this one.')
 }
 
-test('not there on the first day, by its address either', async ({ page }) => {
+test('there from the first day, and not after bedtime, by its address either', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.plan-line')).toBeVisible()
+  await more(page).click()
+  await expect(headingOf(page)).toHaveText('Games and puzzles')
+  await afterASession(page, MONDAY(22, 30), { bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '08:30' } })
   await expect(more(page)).toHaveCount(0)
   await page.goto('/games')
   await expect(page.locator('.plan-line')).toBeVisible()
@@ -96,7 +98,7 @@ for (const names of [['Number recall', 'Lit path', 'Look back'], ['Missing piece
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await afterASession(page, MONDAY(17))
-    const plan = await page.locator('.plan-line').textContent()
+    const plan = await planOf(page).textContent()
     await list(page)
     for (const name of names) {
       await play(page, name)
@@ -109,7 +111,7 @@ for (const names of [['Number recall', 'Lit path', 'Look back'], ['Missing piece
     }
     await page.keyboard.press('Escape')
     // What was played changes nothing about the day's plan.
-    await expect(page.locator('.plan-line')).toHaveText(plan!)
+    await expect(planOf(page)).toHaveText(plan!)
     await page.getByRole('link', { name: 'Stats' }).click()
     const rows = page.locator('section').filter({ hasText: 'What you’ve played' }).locator('.rows .k')
     await expect(rows).toHaveCount(names.length)

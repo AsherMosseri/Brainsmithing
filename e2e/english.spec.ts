@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { ENGLISH } from './grammar'
-import { blockOf, enter, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
+import { blockOf, enter, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan } from './helpers'
 import { MATH } from './math-map.ts'
 
 // English, on a controlled clock: its check (first screen, "I haven't learned
@@ -125,7 +125,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await start(page)
-    await expect(page.locator('.plan-line')).toContainText('an English check to see what you already know', { ignoreCase: true })
+    await expect(planOf(page)).toContainText('an English check to see what you already know', { ignoreCase: true })
     await toEnglish(page, 'English check')
 
     await expect(headingOf(page)).toHaveText('A short English check')
@@ -191,7 +191,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await start(page, onlyLesson())
-    await expect(page.locator('.plan-line')).toContainText(`English: ${LESSON.title.toLowerCase()}`, { ignoreCase: true })
+    await expect(planOf(page)).toContainText(`English: ${LESSON.title.toLowerCase()}`, { ignoreCase: true })
     await toEnglish(page, 'English lesson')
 
     await expect(headingOf(page)).toHaveText(LESSON.title)

@@ -126,10 +126,12 @@ describe('games and everything else', () => {
 })
 
 describe('when, and what Stats says', () => {
-  it('waits for the first session’s end, and stops for wind-down and bedtime', () => {
+  it('is there from the first day, and stops for wind-down and bedtime, then too', () => {
     const s = { ...DEFAULTS, bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '08:00' }, windDown: 60 }
     const d = { ...empty(), lastEnd: { day: 1, left: 0 } }, at = (h: number, m = 0) => new Date(2027, 0, 4, h, m)
-    expect(gamesOffered(empty(), at(17), s)).toBe(false)
+    expect(gamesOffered(empty(), at(17), s)).toBe(true)
+    expect(gamesOffered(empty(), at(21, 5), s)).toBe(false)
+    expect(gamesOffered(empty(), at(22, 30), s)).toBe(false)
     expect(gamesOffered(d, at(17), s)).toBe(true)
     expect(gamesOffered(d, at(21, 5), s)).toBe(false)
     expect(gamesOffered(d, at(22, 30), s)).toBe(false)

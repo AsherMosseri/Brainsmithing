@@ -10,7 +10,7 @@ import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
-import { firstAlternatives, firstSwap, openSession, previewPlan, resumable, swapFirst } from '../../ui/session.ts'
+import { firstAlternatives, firstSwap, keepingPaused, openSession, previewPlan, resumable, swapFirst } from '../../ui/session.ts'
 import { GRAPH } from './catalog.ts'
 import { answerText } from './items.ts'
 import { planDay } from './plan.ts'
@@ -171,6 +171,28 @@ describe('opening a session from Today', () => {
     }
     return v
   }
+
+  it('keeps a paused session through “I was right” on a lesson’s answer, and not through one on its own', async () => {
+    const lesson = (n: number): NewEv => ({ k: 'at', skill: 'cs.java.variable', gen: 'cs.java.variable@1', seed: n, tier: 1, prompt: 'q', ans: '1', resp: '2', ok: false, ms: 1000, b: 0, g: null, vis: true, blk: 'lesson', inp: 'kbd' })
+    for (const [how, kept] of [['the lesson page’s way', true], ['any other way', false]] as const) {
+      const clock = { t: T0 }, store = await device(clock), now = () => clock.t
+      const o = await openSession(store, sch, 'kbd', now)
+      const at = await play(o.run, o.view, clock, 20)
+      const { id } = await store.record(lesson(1))
+      expect(await resumable(store, sch, 'kbd', now), how).not.toBeNull()
+      for (const fix of ['right', 'report'] as const) {
+        const say = () => store.record({ k: 'fx', ref: id, fix })
+        if (kept) await keepingPaused(store, say); else await say()
+      }
+      const again = await resumable(store, sch, 'kbd', now)
+      expect(again !== null, how).toBe(kept)
+      if (kept) expect(await again!.resume()).toEqual(at)
+    }
+    // With nothing paused, it only records.
+    const store = await device({ t: T0 }), { id } = await store.record(lesson(1))
+    await keepingPaused(store, () => store.record({ k: 'fx', ref: id, fix: 'right' }))
+    expect(await store.savedSession()).toBeNull(); expect(store.derived.fixed[id]).toBe('right')
+  })
 
   it('keeps a paused session through a settings change, like the bedtime question on Today', async () => {
     const clock = { t: T0 }

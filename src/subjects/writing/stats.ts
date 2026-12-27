@@ -9,7 +9,7 @@ import { written, type Piece } from '../../sync/pieces.ts'
 import { finished, kindOf } from './catalog.ts'
 
 /** With writing and English on, by the games' rule: once a first session has ended, and never in wind-down or after bedtime. */
-export const writeOffered = (d: Derived, now: Date, s: Settings): boolean => s.writing && s.english && gamesOffered(d, now, s)
+export const writeOffered = (d: Derived, now: Date, s: Settings): boolean => s.writing && s.english && d.lastEnd !== null && gamesOffered(d, now, s)
 
 export interface WritingStats { pieces: number; words: number; kinds: number; of: number }
 /** Pieces and words count what's kept, a piece's last version only, so deleting one takes it out. Kinds tried come from the log, which keeps those. */

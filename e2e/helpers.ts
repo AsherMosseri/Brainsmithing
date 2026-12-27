@@ -27,6 +27,8 @@ export async function unfold(page: Page) {
   for (const shut of await page.locator('details.jv-unit:not([open]) > summary').all().then((all) => all.reverse())) await shut.click()
 }
 export const headingOf = (page: Page) => page.locator('main h1')
+/** On Today, "What's in it": the plan's parts, folded or not. Its text is the parts one after another, with nothing between them. */
+export const planOf = (page: Page) => page.locator('.plan-in')
 
 /** The problem's words. Algebra is drawn, so what's on the page isn't its text; the prompt carries that in data-prompt. */
 export const promptOf = async (page: Page): Promise<string> => {

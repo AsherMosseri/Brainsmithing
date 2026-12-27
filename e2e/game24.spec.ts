@@ -5,7 +5,7 @@ import { apply, OPS, stepText, wayFrom, type Op, type Step } from '../src/games/
 import { masteredLog } from '../src/subjects/mental/sprint-fixture.ts'
 import { headingOf, scan } from './helpers'
 
-// The 24 game: offered on Today after a first session, played by tapping and
+// The 24 game: offered under Games and puzzles after a first session, played by tapping and
 // by keyboard, with undo, hints and a whole way shown; nothing recorded; calm
 // in the evening; and a small phone in light and dark. The puzzles are random,
 // so each test reads the numbers and works out its moves with the app's solver
@@ -15,7 +15,14 @@ const MONDAY = (h: number, m = 0) => new Date(2027, 0, 4, h, m)
 const BEDTIME = { school: '22:00', weekend: '23:00' }
 const WAKE = { school: '06:30', weekend: '08:30' }
 
+const games = (page: Page) => page.getByRole('button', { name: 'Games and puzzles' })
 const entry = (page: Page) => page.getByRole('button', { name: '24 game' })
+/** Opens it from Today, by way of Games and puzzles. */
+async function openIt(page: Page) {
+  await games(page).click()
+  await expect(headingOf(page)).toHaveText('Games and puzzles')
+  await entry(page).click()
+}
 const note = (page: Page) => page.locator('.game-note')
 const tiles = (page: Page) => page.locator('.tiles button')
 const op = (page: Page, o: Op) => page.locator('.ops button').nth(OPS.indexOf(o))
@@ -107,9 +114,10 @@ function deadEnd(numbers: number[]): Step | null {
 
 test('it isn’t there on the first day, by its address either', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.plan-line')).toBeVisible()
+  await games(page).click()
+  await expect(headingOf(page)).toHaveText('Games and puzzles')
+  await expect(page.getByRole('button', { name: 'Sudoku' })).toBeVisible()
   await expect(entry(page)).toHaveCount(0)
-  await expect(page.getByText('If you’d like more')).toHaveCount(0)
   await page.goto('/24')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
@@ -120,7 +128,7 @@ test('a puzzle by tapping: merge down to 24, then another, with nothing recorded
   page.on('pageerror', (e) => errors.push(e.message))
   await afterASession(page, MONDAY(17))
   const before = await logged(page)
-  await entry(page).click()
+  await openIt(page)
   await expect(page).toHaveURL(/\/24$/)
   await expect(page).toHaveTitle('24 game – Brainsmithing')
   await expect(headingOf(page)).toBeFocused()
@@ -159,7 +167,7 @@ test('a puzzle by tapping: merge down to 24, then another, with nothing recorded
 
 test('undo, start over, a hint, and a whole way shown', async ({ page }) => {
   await afterASession(page, MONDAY(17))
-  await entry(page).click()
+  await openIt(page)
   let numbers = await numbersOf(page)
   while (!deadEnd(numbers)) {
     const old = await headingOf(page).textContent()
@@ -204,6 +212,7 @@ test('undo, start over, a hint, and a whole way shown', async ({ page }) => {
 
 test('a puzzle with the keyboard only, and focus that stays with the result', async ({ page }) => {
   await afterASession(page, MONDAY(17))
+  await games(page).click()
   await entry(page).focus()
   await page.keyboard.press('Enter')
   const numbers = await numbersOf(page)
@@ -238,7 +247,7 @@ test('a puzzle with the keyboard only, and focus that stays with the result', as
 
 test('no games in wind-down or after bedtime; one already open can be finished', async ({ page }) => {
   await afterASession(page, MONDAY(20, 50), { settings: { bedtime: BEDTIME, wake: WAKE, windDown: 60 } })
-  await entry(page).click()
+  await openIt(page)
   const numbers = await numbersOf(page)
   await expect(page.getByRole('button', { name: 'Another puzzle' })).toBeVisible()
   // Wind-down starts at 9:00 pm.
@@ -250,13 +259,13 @@ test('no games in wind-down or after bedtime; one already open can be finished',
   await expect(page.getByRole('button', { name: 'Another puzzle' })).toHaveCount(0)
   await page.keyboard.press('Enter')
   await expect(page.locator('.plan-line')).toBeVisible()
-  await expect(entry(page)).toHaveCount(0)
+  await expect(games(page)).toHaveCount(0)
   // After bedtime too, and not by its address.
   await page.clock.setSystemTime(MONDAY(22, 30))
   await page.goto('/24')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
-  await expect(entry(page)).toHaveCount(0)
+  await expect(games(page)).toHaveCount(0)
 })
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -273,15 +282,19 @@ for (const scheme of ['light', 'dark'] as const) {
           expect(box.width).toBeGreaterThanOrEqual(44)
         }
       }
-      // The extras share one row on Today.
       await afterASession(page, MONDAY(17), { tricks: ['mm.b1'] })
-      const more = page.getByRole('group', { name: 'If you’d like more' })
-      await expect(more.getByRole('button')).toHaveText(['60-second sprint', '24 game', 'A longer read', 'Write something', 'Games and puzzles', 'Lessons'])
+      const more = page.getByRole('region', { name: 'Whenever you like' })
+      await expect(more.getByRole('button')).toHaveText(['Lessons', 'Games and puzzles', 'A longer read', 'Write something'])
       await targets('.more')
       await fits('Today')
       await scan(page, 'Today with the extras')
+      await games(page).click()
+      const quick = page.getByRole('region', { name: 'Focus and numbers' })
+      await expect(quick.getByRole('button')).toHaveText(['Find the rule', 'Spot on the line', 'Rough guesses', '24 game', '60-second sprint'])
+      await fits('Games and puzzles')
+      await page.getByRole('button', { name: /^Today/ }).click()
 
-      await entry(page).click()
+      await openIt(page)
       const numbers = await numbersOf(page)
       await fits('a puzzle')
       await targets('.game')

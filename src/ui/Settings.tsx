@@ -15,6 +15,17 @@ import { CourseChoice } from './CourseChoice.tsx'
 import { Header } from './Header.tsx'
 import { Status } from './Status.tsx'
 
+/** What the switches' one line each leaves out. */
+const COVERS: readonly (readonly [string, string])[] = [
+  ['Math', 'Arithmetic, fractions, ratios, algebra, functions and graphs, logs, matrices, geometry, trigonometry, statistics and probability, logic and networks, contest problems, and a first look at calculus.'],
+  ['English', 'Grammar, punctuation, verbs, joining sentences, word choice and tone. It takes less of a session than math does.'],
+  ['Word of the day', 'You type the words you’ve met when they come back. With English on, word parts like “re-” and “port” come up now and then.'],
+  ['Spelling', 'It comes in sessions with time to spare. There’s more under Games and puzzles.'],
+  ['Reading', 'A longer passage comes where a session has time for it. “A longer read” is on Today, whenever you like.'],
+  ['Writing', 'You write, look it over yourself, and see two examples. Longer ones are under “Write something” on Today.'],
+  ['FTC drive coaching', 'A few new cards a day, with practice three times in the week before an event. Turn it off when the season ends.'],
+]
+
 export function SettingsScreen() {
   const { booted, router } = useApp()
   const { store } = booted
@@ -74,17 +85,21 @@ export function SettingsScreen() {
       <section className="section">
         <h2>Sessions</h2>
         {radio<Length>('Session length', s.len, [[10, '10 min'], [20, '20 min'], [30, '30 min']], 'len')}
-        {toggle('timer', 'Countdown timer', 'Counts down from twice your usual time on each trick. It never affects scoring.')}
-        {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks, math and English skills, words and cards wait.')}
-        {toggle('math', 'Math', 'Arithmetic, fractions, ratios, algebra, functions and their graphs, logs, matrices, geometry, trigonometry, statistics and probability, logic and networks, contest problems, and a first look at calculus: a short check of what you know, then lessons and practice with gaps first, and reviews.')}
+        {toggle('timer', 'Countdown timer', 'Counts down from twice your usual time. It never affects scoring.')}
+        {toggle('paused', 'Pause new material', 'For trips, sick days or competitions. Reviews still come, and new things wait.')}
+        {toggle('math', 'Math', 'A short check of what you know, then lessons and practice, gaps first.')}
         {s.math && <CourseChoice value={courseNow(d)} onPick={(c) => set(COURSE_KEY, c)} />}
-        {toggle('english', 'English', 'Grammar, punctuation, verbs, joining sentences, word choice and tone, with vocabulary, reading and writing under their own switches below: a short check of what you know, then lessons and practice with gaps first, and reviews. It takes less of a session than math does.')}
-        {toggle('words', 'Word of the day', 'A session ends with one new word, and the words you’ve met come back in reviews, where you type them. With English on, word parts like “re-” and “port” come up now and then too.')}
-        {toggle('spelling', 'Spelling', 'A pattern that trips people up and a few words that have it, about twice a week, in sessions with time to spare. Words you miss come back in reviews. There’s always more under Games and puzzles.')}
-        {s.english && toggle('reading', 'Reading', 'Short passages in some of English’s turns, and a longer one where a session has time for it, each with a few questions. Never timed. Longer reads, whenever you like, are on Today under “If you’d like more”.')}
-        {s.english && toggle('writing', 'Writing', 'A sentence or a short paragraph in some of English’s turns, at most once a day: you write, look it over yourself, and see two examples. Never graded and never timed. Longer ones, whenever you like, are on Today under “If you’d like more”.')}
-        {toggle('trivia', 'Trivia', 'A session ends with one quick fact. One you miss is asked once more a few days later.')}
-        {toggle('ftc', 'FTC drive coaching', 'Match-day cards in reviews, a few new ones a day, FTC practice twice a week (three times in the week before an event), and the Coach screen. Turn it off when the season ends.')}
+        {toggle('english', 'English', 'Grammar, punctuation and word choice: a short check, then lessons, gaps first.')}
+        {toggle('words', 'Word of the day', 'A new word at the end of a session, and reviews of the ones you’ve met.')}
+        {toggle('spelling', 'Spelling', 'A pattern and a few words, about twice a week. Words you miss come back.')}
+        {s.english && toggle('reading', 'Reading', 'Short passages with a few questions, in English’s turns. Never timed.')}
+        {s.english && toggle('writing', 'Writing', 'A sentence or a short paragraph, once a day at most. Never graded or timed.')}
+        {toggle('trivia', 'Trivia', 'One quick fact at the end. One you miss comes back a few days later.')}
+        {toggle('ftc', 'FTC drive coaching', 'Match-day cards, practice twice a week, and the Coach screen.')}
+        <details className="plan-in">
+          <summary>What each one covers</summary>
+          <ul className="covers">{COVERS.map(([k, what]) => <li key={k}><strong>{k}.</strong> {what}</li>)}</ul>
+        </details>
       </section>
 
       <section className="section">
@@ -106,7 +121,7 @@ export function SettingsScreen() {
       <section className="section">
         <h2>Look and keys</h2>
         {radio<Theme>('Theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'theme')}
-        {toggle('shortcuts', 'Single-key shortcuts', 'H for steps, 1 to 4 for choices, and ? for the list. Enter and Esc always work.')}
+        {toggle('shortcuts', 'Single-key shortcuts', 'H for steps, 1 to 4 for choices, “?” for the list. Enter and Esc always work.')}
       </section>
 
       <section className="section">

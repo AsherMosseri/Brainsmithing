@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { allTasks, loadAllWriting } from '../src/gen/writing/writing.ts'
 import { fits, logOf, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enterRight, headingOf, keptWriting as kept, pieceFor, pressAll as type, scan, writePiece } from './helpers'
+import { blockOf, enterRight, headingOf, keptWriting as kept, pieceFor, planOf, pressAll as type, scan, writePiece } from './helpers'
 import { MATH } from './math-map.ts'
 import { day, writingSeed } from './writing-seed'
 
@@ -181,7 +181,7 @@ for (const c of CELLS) test.describe(c.name, () => {
   test('a piece in a session: paused and gone on with, then finished', async ({ page }) => {
     test.setTimeout(180_000)
     await start(page)
-    await expect(page.locator('.plan-line')).toContainText('a short piece of writing')
+    await expect(planOf(page)).toContainText('A short piece of writing')
     await toWriting(page)
     const title = (await headingOf(page).textContent())!
     await expect(headingOf(page)).toBeFocused()
@@ -256,7 +256,7 @@ test('in a session, a task can be passed over, or left for later and gone on wit
 
 test('its switch in Settings takes writing out of the day and off Today', async ({ page }) => {
   await start(page)
-  await expect(page.locator('.plan-line')).toContainText('writing')
+  await expect(planOf(page)).toContainText('writing')
   await expect(button(page, 'Write something')).toBeVisible()
   await page.getByRole('link', { name: 'Settings' }).click()
   // A switch turns once the change is saved, a moment after the click.
@@ -265,7 +265,7 @@ test('its switch in Settings takes writing out of the day and off Today', async 
   await expect(writing).not.toBeChecked()
   await page.getByRole('link', { name: 'Today' }).click()
   await expect(page.locator('.plan-line')).toBeVisible()
-  await expect(page.locator('.plan-line')).not.toContainText('writing')
+  await expect(planOf(page)).not.toContainText('writing')
   await expect(button(page, 'Write something')).toHaveCount(0)
   // What's been written stays within reach.
   await page.goto('/writing')

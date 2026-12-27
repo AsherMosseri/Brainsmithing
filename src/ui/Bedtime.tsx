@@ -27,8 +27,8 @@ export function BedtimeForm({ first = false, onDone }: { first?: boolean; onDone
   )
   return (
     <form className="section bedtime" onSubmit={(e) => { e.preventDefault(); void save() }}>
-      <h2>{first ? 'One thing first: when do you sleep?' : 'Bedtime'}</h2>
-      <p className="lead">After bedtime the app offers only a short, calm review and suggests stopping. It never locks you out.</p>
+      <h2>{first ? 'When do you sleep?' : 'Bedtime'}</h2>
+      <p className="lead">After bedtime there’s only a short, calm review, if you want it. Lessons and games wait until morning.</p>
       <div className="pair">
         {time('School-night bedtime', bed.school, (v) => setBed({ ...bed, school: v }))}
         {time('School-day wake time', wake.school, (v) => setWake({ ...wake, school: v }))}

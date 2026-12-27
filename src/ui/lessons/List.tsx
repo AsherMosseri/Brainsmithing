@@ -14,7 +14,7 @@ import './lessons.css'
 export default function LessonsList() {
   const { router } = useApp(), d = useDerived(), s = useSettings(), now = useNow()
   // Left open into the evening, it says so. Pressing one would only lead back to Today.
-  const late = d.lastEnd !== null && !gamesOffered(d, now, s)
+  const late = !gamesOffered(d, now, s)
   const home = () => router.go('home')
   useKeys((k) => { if (k === 'Escape') { home(); return true } })
   return (

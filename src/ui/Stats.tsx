@@ -81,7 +81,7 @@ export function Stats() {
         <>
           {!seenNote && (
             <div className="banner">
-              <span>Mixed practice feels harder than one kind at a time, and it sticks better, so mixed rounds score a little lower on purpose.</span>
+              <span>Mixed practice feels harder than one kind at a time, and it sticks better. Scoring a little lower in it is expected.</span>
               <button type="button" className="linkish" onClick={() => void booted.store.record({ k: 'st', key: 'seen.mixedNote', val: true })}>Got it</button>
             </div>
           )}
@@ -89,7 +89,7 @@ export function Stats() {
           <section className="section">
             <h3>Predicted accuracy</h3>
             <p className="big">{pct(st.pref)}</p>
-            <p className="lead">The chance you’d get a standard mental-math item right today. Practice is pitched near 80% on purpose, so this, not your session score, is the number that shows progress.</p>
+            <p className="lead">Your chance of getting a typical problem right today. Practice stays near 80% right on purpose, so this number shows progress, not a session’s score.</p>
             {change.last30 !== null && <p className="lead">{changeLine(change.last30, change.prev30)}</p>}
             <Trend series={series} />
           </section>
@@ -97,7 +97,7 @@ export function Stats() {
             <h3>Remembering</h3>
             <ul className="rows">
               <li><span className="k">Reviews right the first time, last 30 days</span><span className="v">{st.reviewSuccess.of ? `${st.reviewSuccess.right} of ${st.reviewSuccess.of}` : 'None yet'}</span></li>
-              <li><span className="k">Tricks you’d likely remember today</span><span className="v">{st.retention === null ? 'None carded yet' : pct(st.retention)}</span></li>
+              <li><span className="k">Tricks you’d likely remember today</span><span className="v">{st.retention === null ? 'None yet' : pct(st.retention)}</span></li>
               <li><span className="k">Known</span><span className="v">{st.counts.known} of {st.tricks.length}</span></li>
               <li><span className="k">Learning</span><span className="v">{st.counts.learning + st.counts.lesson}</span></li>
             </ul>
@@ -112,7 +112,7 @@ export function Stats() {
           {started.length > 0 && (
             <section className="section">
               <h3>Tricks</h3>
-              <p className="lead">Each trick names the hardest kind of problem you’ve shown you handle, once there are enough answers to say.</p>
+              <p className="lead">With enough answers, each one says the hardest kind of problem you handle.</p>
               <ul className="rows">
                 {started.map((t) => (
                   <li key={t.id}>
@@ -168,7 +168,7 @@ export function Stats() {
                 <section className="section">
                   <h3>Predicted accuracy</h3>
                   <p className="big">{pct(ft.pref)}</p>
-                  <p className="lead">The chance you’d get a standard rules or strategy question right today, from FTC practice and card reviews.</p>
+                  <p className="lead">Your chance of getting a typical rules or strategy question right today.</p>
                   {ftcChange.last30 !== null && <p className="lead">{changeLine(ftcChange.last30, ftcChange.prev30)}</p>}
                   <Trend series={ftcSeries} />
                 </section>
@@ -179,7 +179,7 @@ export function Stats() {
                   <li><span className="k">Started</span><span className="v">{ft.cards.started} of {ft.cards.total}</span></li>
                   <li><span className="k">Due today</span><span className="v">{ft.cards.due}</span></li>
                   <li><span className="k">Reviews right the first time, last 30 days</span><span className="v">{ft.reviewSuccess.of ? `${ft.reviewSuccess.right} of ${ft.reviewSuccess.of}` : 'None yet'}</span></li>
-                  <li><span className="k">Cards you’d likely remember today</span><span className="v">{ft.retention === null ? 'None started yet' : pct(ft.retention)}</span></li>
+                  <li><span className="k">Cards you’d likely remember today</span><span className="v">{ft.retention === null ? 'None yet' : pct(ft.retention)}</span></li>
                 </ul>
               </section>
               {ft.fading.length > 0 && (

@@ -7,11 +7,10 @@ import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { MATH, MATH_GRAPH, MATH_ORDER } from './catalog.ts'
 import { PER_PART, strandMark } from './check.ts'
 import { MAX_LEARNING_MATH } from './plan.ts'
+import { DAY_OFF, LATE, PAUSED } from './sim-days.ts'
 import { knowing, simulateMath, type MathDay } from './sim-learner.ts'
 
-export const DAY_OFF = (day: number) => day % 7 === 6 || (day >= 60 && day < 67) || (day >= 120 && day < 134)
-export const LATE = (day: number) => day % 17 === 9
-export const PAUSED = (day: number) => day >= 90 && day < 95
+export { DAY_OFF, LATE, PAUSED }
 
 /** What must hold on every day, whoever the learner is. */
 export function promises(days: MathDay[], len: number) {

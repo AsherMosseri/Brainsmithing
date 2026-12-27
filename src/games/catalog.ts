@@ -87,8 +87,8 @@ export const WORDY: readonly { id: WordyId; title: string }[] = [{ id: 'trivia',
 /** A finished puzzle's skill in the log: one for each size and grade, so Stats can count them. */
 export const puzzleSkill = (id: PuzzleId, size: number, grade: number) => `lp-${id}.${size}-${grade}`
 
-/** On Today once a first session has ended, and never in wind-down or after bedtime, like the 24 game. */
-export const gamesOffered = (d: Derived, now: Date, s: Settings) => d.lastEnd !== null && gameTime(now, s)
+/** The games and the lessons: open from the first day, and never in wind-down or after bedtime. */
+export const gamesOffered = (_: Derived, now: Date, s: Settings) => gameTime(now, s)
 
 // ---------- how hard, quietly ----------
 

@@ -1,6 +1,8 @@
-/* The extras row on Today, and the 24 game. */
-.more { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0 0 16px; }
-.more-label { flex: 0 0 100%; color: var(--mute); font-size: .92rem; }
+/* What there is besides the plan, on Today, and the 24 game. */
+.more { margin: 0 0 24px; }
+.more-label { margin: 0; color: var(--mute); font-size: .92rem; font-weight: 400; }
+.more .jv-subjects p { color: var(--mute); }
+.more-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; }
 
 /* The game: four places for numbers, the operations, then help. Like the
    keypad, it sits in the thumb zone on a phone and in the right pane on a Mac. */

@@ -1,4 +1,5 @@
-// Today: one plain sentence of plan with its minutes, the length, and Begin.
+// Today: how long the plan is and what's in it, the length, and Begin; then the
+// lessons and games, for whenever (More.tsx). The words are in today.ts.
 // Notes appear only when they need doing (install, backup, sync, clock).
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -14,12 +15,14 @@ import type { MentalSession } from '../subjects/mental/runner.ts'
 import { BedtimeForm } from './Bedtime.tsx'
 import { FirstSwap } from './FirstSwap.tsx'
 import { likelyInput, useApp, useAuth, useDerived, useNow, useUnsynced } from './ctx.tsx'
-import { backupText, minutesText } from './format.ts'
+import { backupText } from './format.ts'
 import { Header } from './Header.tsx'
 import { Contours } from './icons.tsx'
+import { askOn } from './lessons/next.ts'
 import { More } from './More.tsx'
 import { previewPlan, resumable } from './session.ts'
 import { Status } from './Status.tsx'
+import { todayWords } from './today.ts'
 
 const LENGTHS: Length[] = [10, 20, 30]
 
@@ -53,6 +56,9 @@ export function Home() {
     const first = days.length ? dayStart(Math.min(...days)).getTime() : null
     void store.lastBackup().then((b) => setBackupDue(needsBackupNudge(b, first, now.getTime()) ? b : undefined))
   }, [store, d.days]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Asked for on an earlier visit, and never opened.
+  useEffect(() => { askOn(null) }, [])
 
   const begin = () => { wantNewRef.current = !paused; router.go('session') }
   // Enter starts (or resumes) from anywhere on Today that isn't a control: Safari doesn't Tab to buttons by default.
@@ -92,10 +98,9 @@ export function Home() {
   const skew = booted.clockSkew()
   const nothing = plan.blocks.length === 0
 
-  let line = plan.line
-  if (snap) {
-    line = snap.answered ? `Paused, ${snap.answered === 1 ? '1 answer' : `${snap.answered} answers`} in.` : 'Paused before the first answer.'
-  } else if (doneToday) line = nothing ? 'Done for today. This keeps until tomorrow.' : 'Done for today. Anything more is extra.'
+  const words = todayWords({ plan, ...(snap ? { answered: snap.answered } : {}), done: doneToday, paused: s.paused })
+  // A session of the usual kind can be made longer or shorter, and its first part swapped.
+  const choices = !snap && !nothing && plan.mode !== 'light' && plan.mode !== 'first'
 
   return (
     <div className="screen home">
@@ -105,25 +110,27 @@ export function Home() {
         <button type="button" className="linkish" onClick={updateReady ?? undefined}>Update now</button>
       </Status>
       <div className="plan">
-        <p className="plan-label">Today</p>
-        <h1 className="plan-line" tabIndex={-1}>{line}</h1>
-        {doneToday && !nothing && <p className="plan-time">If you want more: {plan.line.charAt(0).toLowerCase() + plan.line.slice(1)}</p>}
-        {!snap && !nothing && <p className="plan-time">{minutesText(plan.minutes)}</p>}
-        {snap && <p className="plan-time">It picks up exactly where you stopped, any time today.</p>}
-        {!snap && !nothing && plan.mode !== 'light' && plan.mode !== 'first' && <FirstSwap d={d} plan={plan} writer={store.writer} at={at} />}
+        <p className="plan-label" aria-hidden="true">Today</p>
+        <h1 className="plan-line" tabIndex={-1} aria-describedby="plan-says">{words.title}{words.timed && <span className="visually-hidden"> today</span>}</h1>
+        <div id="plan-says">{words.says.map((x) => <p key={x} className="plan-time">{x}</p>)}</div>
+        {words.parts.length > 0 && (
+          <details className="plan-in">
+            <summary>What’s in it</summary>
+            <ul>{words.parts.map((x) => <li key={x}>{x}</li>)}</ul>
+          </details>
+        )}
+        {choices && <FirstSwap d={d} plan={plan} writer={store.writer} at={at} />}
       </div>
-      {!snap && !nothing && plan.mode !== 'light' && plan.mode !== 'first' && (
+      {choices && (
         <div className="lengths" role="radiogroup" aria-label="Session length">
           {LENGTHS.map((m) => (
             <button key={m} type="button" role="radio" aria-checked={s.len === m} onClick={() => setLen(m)}>{m} min</button>
           ))}
         </div>
       )}
-      {/* After the plan's heading, so the page's h1 comes first. */}
+      <More d={d} now={now} s={store.pieces ? s : { ...s, writing: false }} paused={!!snap} go={(x) => router.go(x)} onGoOn={(x) => { askOn(x); router.go(x.screen) }} />
       {askBedtime ? <BedtimeForm first /> : null}
       <div className="notes">
-        {plan.mode === 'light' && <p className="note">It’s past your bedtime, so today is light review only. Everything else keeps until tomorrow.</p>}
-        {s.paused && <p className="note"><strong>Paused.</strong> Nothing new until you turn Pause off in Settings; reviews still come due.</p>}
         {install && (
           <p className="note">
             <strong>Add Brainsmithing to your Home Screen.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there.
@@ -143,7 +150,6 @@ export function Home() {
           <p className="note">This device’s clock is off by about {Math.round(Math.abs(skew) / 60_000)} minutes. Set it to update automatically, or reviews may land on the wrong day.</p>
         )}
       </div>
-      {!snap && <More d={d} now={now} s={store.pieces ? s : { ...s, writing: false }} go={(x) => router.go(x)} />}
       <div className="actionbar">
         {snap ? (
           <>

@@ -5,7 +5,7 @@ import type { Passage } from '../src/gen/reading/kit.ts'
 import { allPassages, loadLonger } from '../src/gen/reading/reading.ts'
 import { fits, logOf, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enterRight, headingOf, pressAll as type, promptOf, scan, toQuestion } from './helpers'
+import { blockOf, enterRight, headingOf, planOf, pressAll as type, promptOf, scan, toQuestion } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Reading: a passage in a session, on a phone (the passage and its question are
@@ -107,7 +107,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await start(page)
-    await expect(page.locator('.plan-line')).toContainText('reading')
+    await expect(planOf(page).locator('li', { hasText: /^Reading$/ })).toHaveCount(1)
     await toReading(page)
 
     // It opens on the passage, at its title. On a phone the questions are a tap away; on a wide screen, beside it.

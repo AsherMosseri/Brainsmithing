@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { blockOf, headingOf, scan, solve } from './helpers'
+import { blockOf, headingOf, planOf, scan, solve } from './helpers'
 import { MATH } from './math-map.ts'
 
 // A lesson on a story skill, on a controlled clock: how a few sentences sit on
@@ -42,7 +42,7 @@ async function start(page: Page) {
   await page.locator('input[type="file"]').setInputFiles({ name: 'brainsmithing-backup-2027-01-03.json.gz', mimeType: 'application/gzip', buffer: backup() })
   await expect(page.getByRole('status').filter({ hasText: /Restored \d+ answers/ })).toBeVisible()
   await page.getByRole('link', { name: 'Today' }).click()
-  await expect(page.locator('.plan-line')).toContainText(`math: ${LESSON.title.toLowerCase()}`, { ignoreCase: true })
+  await expect(planOf(page)).toContainText(`math: ${LESSON.title.toLowerCase()}`, { ignoreCase: true })
 }
 
 /** Begin, and copy the five timing numbers. */

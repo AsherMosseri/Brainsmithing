@@ -23,7 +23,7 @@ export function previewPlan(d: Derived, sch: Schedulers, writer: string, now: Da
   // Wind-down (before bedtime) works like Pause for new tricks.
   const calm = isWindDown(now, s)
   const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch, ftc: s.ftc, math: s.math, english: s.english, words: s.words, spelling: s.spelling, reading: s.reading, writing: s.writing && keeps, trivia: s.trivia }, rng(`${seedFor(writer, d, now)}:plan`))
-  if (calm && !s.paused && plan.blocks.length) plan.line = `Winding down before bed, so nothing new tonight. ${plan.line}`
+  if (calm && !s.paused && plan.blocks.length) { plan.calm = true; plan.line = `Winding down before bed, so nothing new tonight. ${plan.line}` }
   return plan
 }
 
@@ -74,6 +74,17 @@ export async function resumable(store: EventStore, sch: Schedulers, inp: Input, 
   const run = MentalSession.restore(deps(store, sch, snap.seed, inp, now), snap)
   if (!run) await store.keepSession(null) // stale: drop it
   return run
+}
+
+/**
+ * Records a correction to something the paused session has nothing to do with, a
+ * lesson's answer, without losing that session: its key counts every correction,
+ * and can't tell whose one is.
+ */
+export async function keepingPaused<T>(store: Pick<EventStore, 'derived' | 'savedSession' | 'keepSession'>, record: () => Promise<T>): Promise<T> {
+  const before = sessionKey(store.derived), done = await record(), snap = await store.savedSession<SessionSnap>()
+  if (snap?.key === before) await store.keepSession({ ...snap, key: sessionKey(store.derived) })
+  return done
 }
 
 export interface Opened { run: MentalSession; view: View; resumed: boolean }

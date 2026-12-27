@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan, unfold } from './helpers'
+import { headingOf, planOf, scan, unfold } from './helpers'
 import { isLong, keyAnswer } from '../src/gen/java/program.ts'
 import { answerRight, enterKey, questionOf, sittingOf } from './java-answers'
 
@@ -36,9 +36,10 @@ async function through(page: Page) {
   await expect(verdict(page)).toHaveCount(0)
 }
 
-test('not there on the first day, by its address either', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('.plan-line')).toBeVisible()
+test('there from the first day, and not after bedtime, by its address either', async ({ page }) => {
+  await page.goto('/java')
+  await expect(headingOf(page)).toHaveText('Java')
+  await afterASession(page, MONDAY(22, 30), { bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '08:30' } })
   await expect(lessons(page)).toHaveCount(0)
   await page.goto('/java')
   await expect(page.locator('.plan-line')).toBeVisible()
@@ -50,7 +51,7 @@ test('a whole lesson: every problem, then what the page and the log say, and the
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await afterASession(page, MONDAY(17))
-  const plan = await page.locator('.plan-line').textContent()
+  const plan = await planOf(page).textContent()
   await begin(page)
   const many = (await sittingOf(page)).asks.length
   for (let i = 0; i < many; i++) {
@@ -69,7 +70,7 @@ test('a whole lesson: every problem, then what the page and the log say, and the
   expect(mine.filter((e) => e.k === 'at').map((e) => e.g)).toEqual([...Array.from({ length: many - 1 }, () => null), 3])
   expect(mine.filter((e) => e.k === 'mk')).toHaveLength(2)
   await page.keyboard.press('Escape')
-  await expect(page.locator('.plan-line')).toHaveText(plan!)
+  await expect(planOf(page)).toHaveText(plan!)
   expect(errors).toEqual([])
 })
 

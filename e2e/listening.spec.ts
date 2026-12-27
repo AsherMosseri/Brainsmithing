@@ -4,7 +4,7 @@ import { ORECCHIO } from '../src/gen/listening/it/index.ts'
 import type { Bank, Problem } from '../src/gen/listening/kit.ts'
 import type { Sitting } from '../src/subjects/listening/course.ts'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan, unfold } from './helpers'
+import { headingOf, planOf, scan, unfold } from './helpers'
 
 // Spanish by ear and Italian by ear, with a made-up voice that remembers what it
 // was asked to say and how fast: a lesson by the keyboard alone, a wrong answer
@@ -63,8 +63,13 @@ async function begin(page: Page, x: Ear, title = x.bank.skills[0].title) {
   await expect(hear(page)).toBeVisible()
 }
 
-test('not there on the first day, by address either', async ({ page }) => {
+test('there from the first day, and not after bedtime, by address either', async ({ page }) => {
   await speech(page, 'speaks')
+  for (const x of EARS) {
+    await page.goto(`/${x.screen}`)
+    await expect(headingOf(page)).toHaveText(x.name)
+  }
+  await afterASession(page, MONDAY(22, 30), { bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '08:30' } })
   for (const x of EARS) {
     await page.goto(`/${x.screen}`)
     await expect(page.locator('.plan-line')).toBeVisible()
@@ -78,7 +83,7 @@ for (const x of EARS) test(`${x.name}: a whole lesson by the keyboard alone`, as
   page.on('pageerror', (e) => errors.push(e.message))
   await speech(page, 'speaks')
   await afterASession(page, MONDAY(17))
-  const plan = await page.locator('.plan-line').textContent()
+  const plan = await planOf(page).textContent()
   await begin(page, x)
   // Nothing plays by itself.
   expect(await said(page)).toEqual([])
@@ -102,7 +107,7 @@ for (const x of EARS) test(`${x.name}: a whole lesson by the keyboard alone`, as
   const mine = (await logOf(page)).filter((e) => e.skill?.startsWith('hear.'))
   expect(mine.filter((e) => e.k === 'at')).toHaveLength(many); expect(mine.filter((e) => e.k === 'at' && e.g !== null)).toHaveLength(1)
   await page.goto('/')
-  await expect(page.locator('.plan-line')).toHaveText(plan!)
+  await expect(planOf(page)).toHaveText(plan!)
   expect(errors).toEqual([])
 })
 

@@ -130,11 +130,11 @@ export function Presentation() {
     <section className="section" aria-labelledby="coach-present">
       <h2 id="coach-present">Presentation practice</h2>
       <p className="lead">
-        The judging interview opens with up to 5 minutes the team presents without interruption; the judges’ questions take the rest (rules A205, A207).
-        Run it out loud. Tones at 4:00, 4:30 and 5:00.
+        The team has up to 5 minutes to present before the judges’ questions (rules A205, A207).
+        Run it out loud. Tones play at 4:00, 4:30 and 5:00.
       </p>
       <label className="toggle">
-        <span>Record it to listen back<small>The recording stays on this screen: it’s never saved or sent. While recording, the timer is silent, so its tones aren’t in the recording.</small></span>
+        <span>Record it to listen back<small>It stays on this screen, never saved or sent. The tones are off while it records.</small></span>
         <input type="checkbox" checked={record} disabled={running} onChange={(e) => setRecord(e.target.checked)} />
       </label>
       <div className={`pres-clock${running && ms >= 300_000 ? ' over' : ''}`}>

@@ -1,32 +1,46 @@
-// "If you'd like more": the opt-in extras on Today, in one quiet row. Never
-// part of a plan, and gone in wind-down and after bedtime, as each one's own
-// rule says. A new game is one more line in EXTRAS.
+// What there is besides the plan, under it on Today: the lesson subject used
+// last, all the lessons, the games, and two quiet links. Never part of a plan.
+// The rows are there from the first day and while a session is paused. All of it
+// is gone in wind-down and after bedtime, as each one's own rule says.
 
+import { useMemo } from 'react'
 import type { Screen } from '../app/router.ts'
+import { studyDay } from '../engine/day.ts'
 import type { Derived } from '../engine/fold.ts'
 import type { Settings } from '../engine/settings.ts'
 import { gamesOffered } from '../games/catalog.ts'
-import { game24Offered } from '../games/game24.ts'
 import { longerOffered } from '../subjects/reading/stats.ts'
-import { sprintOffered } from '../subjects/mental/sprint.ts'
 import { writeOffered } from '../subjects/writing/stats.ts'
+import { goOn, LESSONS_LINE, type GoOn } from './lessons/next.ts'
+import { useTitles } from './useWords.ts'
 
-const EXTRAS: { screen: Screen; label: string; offered: (d: Derived, now: Date, s: Settings) => boolean }[] = [
-  { screen: 'sprint', label: '60-second sprint', offered: sprintOffered },
-  { screen: 'game24', label: '24 game', offered: game24Offered },
+const LINKS: { screen: Screen; label: string; offered: (d: Derived, now: Date, s: Settings) => boolean }[] = [
   { screen: 'read', label: 'A longer read', offered: longerOffered },
   { screen: 'write', label: 'Write something', offered: writeOffered },
-  { screen: 'games', label: 'Games and puzzles', offered: gamesOffered },
-  { screen: 'lessons', label: 'Lessons', offered: gamesOffered },
 ]
 
-export function More({ d, now, s, go }: { d: Derived; now: Date; s: Settings; go: (screen: Screen) => void }) {
-  const here = EXTRAS.filter((x) => x.offered(d, now, s))
-  if (!here.length) return null
+/** The look of the Lessons page's rows: the button is the name, and takes a press anywhere in its row (base.css). */
+function Row({ id, name, line, onPress }: { id: string; name: string; line: string; onPress: () => void }) {
+  return <li><button type="button" className="jv-subject" aria-describedby={`more-${id}`} onClick={onPress}>{name}</button><p id={`more-${id}`}>{line}</p></li>
+}
+
+export function More({ d, now, s, paused = false, go, onGoOn }: { d: Derived; now: Date; s: Settings; paused?: boolean; go: (screen: Screen) => void; onGoOn: (x: GoOn) => void }) {
+  const today = studyDay(now), any = useMemo(() => goOn(d, today) !== null, [d, today])
+  // The next lesson's name comes a moment after the row, in a line that's already there for it.
+  const titles = useTitles(any)
+  // oxlint-disable-next-line react/exhaustive-deps
+  const on = useMemo(() => goOn(d, today), [d, today, titles])
+  if (!gamesOffered(d, now, s)) return null
+  const links = paused ? [] : LINKS.filter((x) => x.offered(d, now, s))
   return (
-    <div className="more" role="group" aria-labelledby="more-label">
-      <p id="more-label" className="more-label">If you’d like more</p>
-      {here.map((x) => <button key={x.screen} type="button" className="linkish" onClick={() => go(x.screen)}>{x.label}</button>)}
-    </div>
+    <section className="more" aria-labelledby="more-label">
+      <h2 id="more-label" className="more-label">Whenever you like</h2>
+      <ul className="jv-list jv-subjects">
+        {on && <Row id="on" name={on.label} line={on.line ?? (titles === 'failed' ? 'The next lesson' : '\u00a0')} onPress={() => onGoOn(on)} />}
+        <Row id="lessons" name="Lessons" line={LESSONS_LINE} onPress={() => go('lessons')} />
+        <Row id="games" name="Games and puzzles" line="Sudoku, memory games, trivia and riddles" onPress={() => go('games')} />
+      </ul>
+      {links.length > 0 && <div className="more-links">{links.map((x) => <button key={x.screen} type="button" className="linkish" onClick={() => go(x.screen)}>{x.label}</button>)}</div>}
+    </section>
   )
 }

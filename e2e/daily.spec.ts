@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enter, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
+import { blockOf, enter, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Spelling and trivia in a session, and trivia, riddles and spelling from the
@@ -118,7 +118,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     page.on('pageerror', (e) => errors.push(e.message))
     await speech(page, 'on the device')
     await start(page)
-    await expect(page.locator('.plan-line')).toContainText('some spelling, then a quick fact.')
+    await expect(planOf(page)).toContainText(/Some spellingA quick fact$/)
     await begin(page)
     await goTo(page, 'Spelling')
 
@@ -238,7 +238,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     page.on('pageerror', (e) => errors.push(e.message))
     await speech(page, 'on the device')
     await afterASession(page, MONDAY(17))
-    const plan = await page.locator('.plan-line').textContent()
+    const plan = await planOf(page).textContent()
     await page.getByRole('button', { name: 'Games and puzzles' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Words and facts' })).toBeVisible()
     const open = async (name: string) => {
@@ -319,7 +319,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     await page.getByRole('button', { name: 'Back to today' }).click()
     await expect(page.locator('.plan-line')).toBeVisible()
     // The plan for the day is the one it was: the missed word waits for tomorrow.
-    await expect(page.locator('.plan-line')).toHaveText(plan!)
+    await expect(planOf(page)).toHaveText(plan!)
     expect(errors).toEqual([])
   })
 })
@@ -334,7 +334,7 @@ test.describe('by touch', () => {
       { k: 'mk', skill: `sp.${SECOND}`, mark: 'started' }, { k: 'mk', skill: 'sp', mark: 'dive' },
       { k: 'rv', card: `sp.${SECOND}`, item: `sp.${SECOND}`, skill: 'sp.words', b: 0, cv: 1, g: 1, ok: false, ms: 3000, resp: 'ocurred', blk: 'dive' },
     ])
-    await expect(page.locator('.plan-line')).toContainText('1 spelling word to review')
+    await expect(planOf(page)).toContainText('1 spelling word to review')
     await begin(page)
     await goTo(page, 'Review')
     await expect(hear(page)).toHaveCount(0)

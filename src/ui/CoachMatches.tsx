@@ -46,7 +46,7 @@ export function RealMatches({ cfg }: { cfg: CoachSettings }) {
       ) : shown.k === 'idle' ? (
         <>
           <p className="lead">
-            A played match from {code}, with each team’s OPR. Call it before the score shows: favoured, a toss-up (within 15 points either way) or the underdog.
+            Played matches from {code}, with each team’s OPR, about how many points it adds. Say if a side goes in ahead, behind, or within 15 points (a toss-up), then see the score.
           </p>
           <div className="fb-actions"><button type="button" className="secondary" onClick={() => void fetchMatches()}>Load {code} matches</button></div>
         </>

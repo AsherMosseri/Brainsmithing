@@ -168,7 +168,8 @@ for (const c of CELLS) test.describe(c.name, () => {
     // Day 3, after bedtime: light review only, in dark, and the missed trick is due in it.
     await page.clock.setSystemTime(new Date(2027, 0, 6, 22, 30))
     await page.reload()
-    await expect(page.locator('.plan-line')).toHaveText(/^Light review: .*trick/)
+    await expect(page.locator('.plan-line')).toHaveText('Light review')
+    await expect(page.locator('.plan-time').first()).toHaveText(/^About .*: .*trick.*, then done for today\.$/)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await once(page, 'today after bedtime')
     const day3: Day = { seen: {}, labels: new Set() }

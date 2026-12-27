@@ -2,7 +2,7 @@
 
 import type { Screen } from '../../app/router.ts'
 import type { Derived } from '../../engine/fold.ts'
-import { nextOf } from '../../subjects/lessons/catalog.ts'
+import { nextOf } from '../../subjects/lessons/order.ts'
 import { TITLES } from './titles.ts'
 
 export interface Subject { screen: Screen & keyof typeof TITLES; name: string; line: string }

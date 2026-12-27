@@ -12,6 +12,7 @@ import { isDue, reviewedToday } from '../../engine/fsrs.ts'
 import { Grade } from '../../engine/grades.ts'
 import { rng, type Rng } from '../../engine/rng.ts'
 import type { Input, NewEv } from '../../sync/events.ts'
+import { nextOf } from './order.ts'
 
 /** How many typed questions "I know this" asks. */
 export const CHECKS = 3
@@ -87,12 +88,6 @@ export function standing(d: Derived, id: string): Standing {
   if (!card) return m?.started === undefined ? 'new' : 'learning'
   const shaky = lastWent(d, id) === Grade.Again
   return !shaky && (m?.placed !== undefined || m?.backGood !== undefined) ? 'known' : 'learning'
-}
-
-/** The lesson to offer: one that's been started and not finished, else the first not started, in the units' order. */
-export function nextOf<S extends { id: string }>(skills: readonly S[], d: Derived): S | null {
-  const open = skills.filter((s) => !d.cards[s.id])
-  return open.find((s) => d.marks[s.id]?.started !== undefined) ?? open[0] ?? null
 }
 
 // ---------- questions ----------

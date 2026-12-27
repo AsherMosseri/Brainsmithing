@@ -76,8 +76,16 @@ export interface Plan {
   blocks: Block[]
   /** Rough length, for the home screen. */
   minutes: number
-  /** One plain sentence for the home screen. */
+  /** The whole plan in one plain sentence. Today shows less of it at once (ui/today.ts). */
   line: string
+  /** What the sentence lists, a part at a time: "a mental-math warm-up". Nothing on a first day, or with nothing to do. */
+  parts?: string[]
+  /** Everything else is known well enough that this is all there is today. */
+  solid?: true
+  /** Catching up takes about this many sessions, this one included. Not set when this one does it. */
+  left?: number
+  /** Winding down before bed: nothing new. */
+  calm?: true
   /** Due reviews today, and how many fit in this session. */
   due: number
   planned: number

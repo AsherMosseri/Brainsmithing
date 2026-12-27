@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { blockOf, enterRight, headingOf, pressAll as type, promptOf, scan, solve } from './helpers'
+import { blockOf, enterRight, headingOf, planOf, pressAll as type, promptOf, scan, solve } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Math, on a controlled clock: the check (its first screen, "I haven't learned
@@ -104,7 +104,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await start(page)
-    await expect(page.locator('.plan-line')).toContainText('a math check to see what you already know', { ignoreCase: true })
+    await expect(planOf(page)).toContainText('a math check to see what you already know', { ignoreCase: true })
     await begin(page)
 
     // What it is, and which class to start from.
@@ -156,8 +156,8 @@ for (const c of CELLS) test.describe(c.name, () => {
       if (n > 4) throw new Error('the check never finished')
       await page.clock.setSystemTime(day(n))
       await page.reload()
-      await expect(page.locator('.plan-line')).toContainText(/math/i)
-      if (!/math check/i.test((await page.locator('.plan-line').textContent()) ?? '')) break
+      await expect(planOf(page)).toContainText(/math/i)
+      if (!/math check/i.test((await planOf(page).textContent()) ?? '')) break
       await page.getByRole('button', { name: 'Begin' }).click()
       await expect(headingOf(page)).toHaveText('More of the math check')
       // The class was given, so it isn't asked again.
@@ -186,7 +186,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     await look(page, 'Settings')
     await page.getByRole('link', { name: 'Today' }).click()
     await expect(page.locator('.plan-line')).toBeVisible()
-    await expect(page.locator('.plan-line')).not.toContainText(/math check|math:/i)
+    await expect(planOf(page)).not.toContainText(/math check|math:/i)
     expect(errors).toEqual([])
   })
 
@@ -195,7 +195,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await start(page, onlyLesson)
-    await expect(page.locator('.plan-line')).toContainText(`math: ${LESSON.title.toLowerCase()}`, { ignoreCase: true })
+    await expect(planOf(page)).toContainText(`math: ${LESSON.title.toLowerCase()}`, { ignoreCase: true })
     await begin(page)
 
     await expect(headingOf(page)).toHaveText(LESSON.title)

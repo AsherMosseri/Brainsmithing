@@ -119,10 +119,12 @@ test('day 2: new FTC cards taught, a dive, and the cards recalled at the end', a
   // January 6 is one of the days that teach two new cards.
   await page.clock.setSystemTime(new Date(2027, 0, 6, 17, 0))
   await page.reload()
+  await page.getByText('What’s in it').click()
   await expect(page.getByText(/new FTC card/)).toBeVisible()
   // At 10 minutes the lesson still in progress fills the deep part; 20 leaves room for the dive.
   await page.getByRole('radio', { name: '20 min' }).click()
-  await expect(page.getByText(/FTC practice,( some spelling,)? then a new word and a quick fact/)).toBeVisible()
+  await expect(page.locator('.plan-in')).toContainText(/FTC practice(Some spelling)?A new word and a quick fact$/)
+  await expect(page.locator('.plan-in li').last()).toBeVisible()
   await look(page, 'ftc-01-today')
   await page.getByRole('button', { name: 'Begin' }).click()
   const seen: Seen = { teach: 0, self: 0, dive: 0, diveExplain: 0, recall: 0 }

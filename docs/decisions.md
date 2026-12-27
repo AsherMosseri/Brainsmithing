@@ -1436,3 +1436,28 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 **435. A unit test may take 30 seconds, where Vitest's own limit is 5.** The recent false alarms were a slow machine going past 5, and nothing tests speed by that limit. Tests with a longer limit keep it.
 
 **436. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How grids fit at 320 px is worked out from the markup and from measured lengths.
+
+## A calmer Today, and lessons that can be found
+
+Someone new, on a phone, met three things: the lessons were the last of four small links under everything else, the plan was a sentence of six or seven parts in large type, and Settings was long.
+
+**437. The lessons and the games are open from the first day, and while a session is paused.** This changes the first-session rule of decisions 176, 254 and 299. It was there so that the first day stayed about the first session, and what it did was hide half the app from someone who came for a subject. Begin is still the one strong button. In wind-down and after bedtime nothing changes: no lessons and no games, by their addresses either, and Today says nothing about them. The 24 game, a longer read and a piece of writing still wait for a first session's end, and the sprint for times tables.
+
+**438. Under the plan, rows in place of links.** "Lessons" and "Games and puzzles" look as subjects do on the Lessons page, with a line each. Above them, once a subject has been started, is "Go on with Java", for the one used last and only that one.
+- **What it opens** is what that page's own button would: a lesson left part-way, where it was; then practice, if some is due; then the next lesson, at its first page. A tap from there leads back to the subject's page.
+- **What it says** is the lesson's name, or "Practice". Never how many are left or due.
+- **Where it is:** after the plan and its length, before the bedtime question, so a new phone shows both. That question's heading was "One thing first", and no longer is.
+
+**439. Nothing of a subject is fetched to name its next lesson.** Which subject was used last and what's due come from the fold, by the start of each skill's id. The subjects' names were in the main file already. The lessons' names weren't: they were in the Lessons page's file, so they're now one of their own (20 KB, 9 compressed), fetched after Today is drawn, and only once a subject has been started. The line under "Go on with" is there from the start, so nothing moves when the name comes. "18 more" is counted from the list. The first load is 4.6 KB bigger, 1.6 compressed, and its styles 1.4 (0.3).
+
+**440. The plan's heading is how long it takes.** "About 19 minutes", then a line of subjects ("Mental math, math, spelling, then a word and a fact"), then "What's in it", which unfolds to the whole sentence a part to a line. A review of one subject goes by that subject's name, and one of several is "reviews", so the line stays short: under 90 characters on every day of three simulated years. A screen reader hears "About 19 minutes today", with the line as its description. Days of another kind keep a heading of their own: a first day, light review, winding down, catching up, paused, done, nothing to do. The planner is as it was. It hands over the parts it already made its sentence from.
+
+**441. The 60-second sprint and the 24 game are under Games and puzzles,** beside the rough guesses, with their own addresses and their own rules. They're games, and two fewer lines on Today. It's one more tap for someone who plays them daily.
+
+**442. "I was right" in a lesson no longer ends a paused session.** A paused session is dropped when anything it rests on changes, and that counts every correction, whoever's it is. It hardly mattered while lessons weren't offered beside one. Now the lesson page brings the paused session's mark up to date with its own correction.
+
+**443. A switch in Settings says what it does in 90 characters or fewer.** What that leaves out, the topics in math and how often each thing comes, is in a fold under the switches, "What each one covers". The names of the switches are the same.
+
+**444. Words on the other screens,** changed where they'd stop someone new. The bedtime question says that lessons and games wait until morning, where it had said the app never locks anyone out. Stats says "a typical problem" and "None yet" for "a standard item" and "None carded yet". Coach says what OPR is before it uses it. The introductions to the games, timed calls and presentation practice are shorter.
+
+**445. What hasn't been seen.** Nobody has looked at this Today on a real phone or in a browser, and its browser tests were written without being run. What it says in each state is tested from the markup.

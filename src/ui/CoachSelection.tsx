@@ -54,7 +54,7 @@ export function MockSelection({ cfg }: { cfg: CoachSettings }) {
         <p className="lead">Add the event code under Team to load that event’s rankings from FTCScout.</p>
       ) : shown.k === 'idle' ? (
         <>
-          <p className="lead">Plays a selection on {code}’s real rankings. The other captains invite the strongest team by OPR; you decide for your team.</p>
+          <p className="lead">Plays a selection on {code}’s real rankings. The other captains go by OPR, about how many points a team adds to a match. You decide for your team.</p>
           <div className="fb-actions"><button type="button" className="secondary" onClick={() => void fetchRanks()}>Load {code} rankings</button></div>
         </>
       ) : shown.k === 'loading' ? (

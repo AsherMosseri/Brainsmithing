@@ -1,6 +1,6 @@
 # Spanish
 
-A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`), and a sister of the Java page (`docs/java.md`). It's for someone who has studied Spanish for years and has let it fade, so it goes for making sentences rather than recognizing them. 56 skills in 12 units, each with a short lesson, at least four kinds of question and spaced review. Every idea, sentence and question was written for this app.
+A page of its own, opened from Lessons, on Today (`docs/lessons.md`), and a sister of the Java page (`docs/java.md`). It's for someone who has studied Spanish for years and has let it fade, so it goes for making sentences rather than recognizing them. 56 skills in 12 units, each with a short lesson, at least four kinds of question and spaced review. Every idea, sentence and question was written for this app.
 
 The Spanish is Latin American, Mexico and the United States first: `ustedes` for a group, `tú` for a friend, `usted` where a stranger or a teacher calls for it. There's no `vosotros` and no `vos`. Someone who types either is told what it is, and it isn't counted.
 

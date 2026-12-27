@@ -8,7 +8,7 @@ import { KINDS, type Kind } from '../../gen/reading/kit.ts'
 import { finished, isPassage, KIND_TITLES, kindSkill, resultOf, sizeOf, type Size } from './catalog.ts'
 
 /** With reading and English on, by the games' rule: once a first session has ended, and never in wind-down or after bedtime. */
-export const longerOffered = (d: Derived, now: Date, s: Settings): boolean => s.reading && s.english && gamesOffered(d, now, s)
+export const longerOffered = (d: Derived, now: Date, s: Settings): boolean => s.reading && s.english && d.lastEnd !== null && gamesOffered(d, now, s)
 
 export const hasReading = (d: Derived): boolean => Object.keys(d.marks).some((id) => isPassage(id) && d.marks[id].started !== undefined)
 

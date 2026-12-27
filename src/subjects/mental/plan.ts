@@ -424,7 +424,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
       ? `Light review: ${dueWords(slots.map((x) => x.tech))}, then done for today.`
       : 'Nothing due. Done for today; this keeps until tomorrow.'
     return {
-      mode: 'light', due: allDue.length + dueWord.length + dueSpelling.length, planned: slots.length, line,
+      mode: 'light', due: allDue.length + dueWord.length + dueSpelling.length, planned: slots.length, line, parts: slots.length ? [dueWords(slots.map((x) => x.tech))] : [],
       minutes: Math.max(1, Math.round(used / 60)),
       blocks: slots.length ? [{ kind: 'review', slots, budgetS: LIGHT_MINUTES * 60 }] : [],
     }
@@ -644,7 +644,8 @@ export function planDay(input: DayInput, r: Rng): Plan {
   if (closing || fact) all.push(closing && fact ? 'a new word and a quick fact' : closing ? 'a new word' : 'a quick fact')
   let line = (deep.length || closing || fact) && all.length > 1 ? `${all.slice(0, -1).join(', ')}, then ${all.at(-1)}` : all.join(', ')
   line = line ? line[0].toUpperCase() + line.slice(1) + '.' : 'Nothing to do today. This keeps until tomorrow.'
-  if (!deep.length && !dived && !practiceWorthIt && blocks.length) line += ' Everything else is solid, so that’s all for today.'
+  const solid = !deep.length && !dived && !practiceWorthIt && blocks.length > 0
+  if (solid) line += ' Everything else is solid, so that’s all for today.'
   const mode: Mode = catchup ? 'catchup' : 'normal'
   // A session grades every due item it serves outside a rebuild or lesson (the
   // warm-up and practice too, not just the review list), so that's its pace.
@@ -655,13 +656,15 @@ export function planDay(input: DayInput, r: Rng): Plan {
     for (const sl of b.slots) { t += slotSeconds(sl, secs); if (t > (b.budgetS ?? Infinity)) break; out.push(sl) }
     return out
   }
+  let toGo: number | undefined
   const everyDue = [...allDue, ...dueWord], reaches = everyDue.filter((id) => blocks.some((b) => servedIn(b).some((sl) => sl.tech === id && !sl.decoy && sl.role !== 'probe'))).length
   if (catchup && everyDue.length > reaches) {
     const sessions = Math.ceil(everyDue.length / Math.max(1, reaches))
+    toGo = sessions
     line = `Catching up: about ${plural(sessions, 'session', 'sessions')} left. ${line}`
   }
   const minutes = Math.round(blocks.reduce((t, b) => t + blockSeconds(b, secs), 0) / 60)
-  return { mode, blocks, minutes, line, due: everyDue.length + dueSpelling.length, planned }
+  return { mode, blocks, minutes, line, parts: all, ...(solid ? { solid } : {}), ...(toGo ? { left: toGo } : {}), due: everyDue.length + dueSpelling.length, planned }
 }
 
 /** About how long a block takes: it ends when its items run out or its budget does, whichever comes first. */

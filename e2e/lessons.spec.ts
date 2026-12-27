@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan, unfold } from './helpers'
+import { headingOf, planOf, scan, unfold } from './helpers'
 import { EARLIER, give, giveRight, LANGS, PEOPLE, questionOf, SCIENCE, sittingOf, SUBJECTS, WORLD, wrongTo, type Subject } from './lessons-answers'
 
 // The Lessons page, and the plain subjects, Money and the rest, opened
@@ -30,11 +30,24 @@ async function begin(page: Page, x: Subject) {
   await expect(check(page)).toBeDisabled()
 }
 
-test('not there on the first day, by address either', async ({ page }) => {
+test('there from the first day, by address too', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/')
   await expect(page.locator('.plan-line')).toBeVisible()
+  await lessons(page).click()
+  await expect(headingOf(page)).toHaveText('Lessons')
+  for (const x of SUBJECTS) {
+    await page.goto(`/${x.screen}`)
+    await expect(headingOf(page)).toHaveText(x.name)
+    await expect(page).toHaveURL(new RegExp(`/${x.screen}$`))
+  }
+})
+
+test('not there after bedtime, by address either', async ({ page }) => {
+  test.setTimeout(120_000)
+  await afterASession(page, MONDAY(22, 30), { bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '08:30' } })
   await expect(lessons(page)).toHaveCount(0)
+  await expect(page.getByText('Whenever you like')).toHaveCount(0)
   for (const path of ['/lessons', ...SUBJECTS.map((x) => `/${x.screen}`)]) {
     await page.goto(path)
     await expect(page.locator('.plan-line')).toBeVisible()
@@ -70,7 +83,7 @@ test.describe('at phone size', () => {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
       await afterASession(page, MONDAY(17))
-      const plan = await page.locator('.plan-line').textContent()
+      const plan = await planOf(page).textContent()
       await begin(page, x)
       // Wrong: a pick shows the answer at once, something typed gets one more try.
       const p = await questionOf(page, x), typed = p.kind === 'number' || p.kind === 'word'
@@ -109,7 +122,7 @@ test.describe('at phone size', () => {
       expect(mine.filter((e) => e.k === 'at' && !e.ok)).toHaveLength(1)
       expect(mine.filter((e) => e.k === 'at' && e.g !== null).map((e) => e.g)).toEqual([3])
       await page.goto('/')
-      await expect(page.locator('.plan-line')).toHaveText(plan!)
+      await expect(planOf(page)).toHaveText(plan!)
       expect(errors).toEqual([])
     })
   }

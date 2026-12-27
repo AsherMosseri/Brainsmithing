@@ -13,7 +13,7 @@ const MATH_WORDS: Words = {
     'new topics': 'Math has new topics. A short check of them comes in your next sessions.',
     'not started': 'Math starts with a short check of what you already know.',
   },
-  accuracy: 'The chance you’d get a standard problem right today, across the math here so far.',
+  accuracy: 'Your chance of getting a typical problem right today, across the math here so far.',
 }
 const ENGLISH_WORDS: Words = {
   name: 'English',
@@ -22,7 +22,7 @@ const ENGLISH_WORDS: Words = {
     'new topics': 'English has new topics. A short check of them comes in your next sessions.',
     'not started': 'English starts with a short check of what you already know.',
   },
-  accuracy: 'The chance you’d know the right choice in a standard question today, lucky guesses left out.',
+  accuracy: 'Your chance of knowing the right choice in a typical question today, without a lucky guess.',
 }
 export const MathSection = (p: { m: MathStats; trend: ReactNode }) => <Section {...p} words={MATH_WORDS} />
 export const EnglishSection = (p: { m: MathStats; trend: ReactNode }) => <Section {...p} words={ENGLISH_WORDS} />
@@ -62,7 +62,7 @@ function Section({ m, trend, words }: { m: MathStats; trend: ReactNode; words: W
           <h3>Remembering</h3>
           <ul className="rows">
             <li><span className="k">Reviews right the first time, last 30 days</span><span className="v">{m.reviewSuccess.of ? `${m.reviewSuccess.right} of ${m.reviewSuccess.of}` : 'None yet'}</span></li>
-            <li><span className="k">Skills you’d likely remember today</span><span className="v">{m.retention === null ? 'None carded yet' : pct(m.retention)}</span></li>
+            <li><span className="k">Skills you’d likely remember today</span><span className="v">{m.retention === null ? 'None yet' : pct(m.retention)}</span></li>
           </ul>
         </section>
       )}
