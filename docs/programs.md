@@ -15,7 +15,7 @@
 | `src/subjects/programs/catalog.ts` | Which one is offered next, and what the log hears |
 | `src/ui/programs/` | The page and its screens, the editor (`Editor.tsx`, with its keys worked out in `edit.ts`), and the words (`words.ts`) |
 
-The page is a file of 205 KB (63 compressed) with 3 KB of styles, fetched when it first opens. The worker is another, 176 KB (57 compressed), fetched right after it, and it's the only place the Java reader is in. Both are kept for offline use. The main file grew by 0.7 KB (0.2 compressed), and the Java page by 11 KB (3), for what the reader learned, with 4 KB of that in a file the two pages share.
+The page is a file of 212 KB (64 compressed) with 3 KB of styles, fetched when it first opens. The worker is another, 201 KB (66 compressed), fetched right after it, and it's the only place the Java reader is in. Both are kept for offline use. The main file grew by 0.7 KB (0.2 compressed), and the Java page by 23 KB (8), for what the reader learned, with 4 KB of that in a file the two pages share.
 
 ## A program
 
