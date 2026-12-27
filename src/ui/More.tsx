@@ -32,7 +32,10 @@ export function More({ d, now, s, paused = false, go, onGoOn }: { d: Derived; no
   const titles = useTitles(any)
   // oxlint-disable-next-line react/exhaustive-deps
   const on = useMemo(() => goOn(d, today), [d, today, titles])
-  const askable = useAskable(), few = useMemo(() => fewReady(d, today, askable), [d, today, askable])
+  // With practice on offer in a subject, a row for that subject's questions alone would be the same thing twice.
+  const askable = useAskable(), own = on?.to === 'practice' ? on.screen : null
+  // oxlint-disable-next-line react/exhaustive-deps
+  const few = useMemo(() => fewReady(d, today, askable.filter((p) => p.screen !== own)), [d, today, askable, own, titles])
   if (!gamesOffered(d, now, s)) return null
   const links = paused ? [] : LINKS.filter((x) => x.offered(d, now, s))
   return (

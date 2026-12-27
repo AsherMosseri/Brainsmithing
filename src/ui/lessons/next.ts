@@ -8,6 +8,8 @@ import type { Screen } from '../../app/router.ts'
 import { dayStart } from '../../engine/day.ts'
 import type { Derived } from '../../engine/fold.ts'
 import { isDue, reviewedToday } from '../../engine/fsrs.ts'
+import { settingsOf } from '../../engine/settings.ts'
+import { gamesOffered } from '../../games/catalog.ts'
 import { JAVA } from '../../gen/java/java.ts'
 import { EARS } from '../../gen/listening/listening.ts'
 import { PLAIN } from '../../gen/plain/subjects.ts'
@@ -29,9 +31,12 @@ let titles: typeof TITLES | null = null
 export const titlesLoaded = (): boolean => titles !== null
 export const loadTitles = async (): Promise<void> => { titles = (await import('./titles.ts')).TITLES }
 
+/** Whether this version of the app has the lesson: a newer one can have finished it on another device. Taken as yes until the names are here. */
+export const hasLesson = (screen: LessonPage['screen'], id: string): boolean => titles?.[screen].some((x) => x.id === id) ?? true
+
 /** Whether "Go over a few" has anything to ask: a finished lesson that's due, in a subject that can be asked on this device. */
 export const fewReady = (d: Derived, today: number, pages: readonly LessonPage[]): boolean =>
-  Object.entries(d.cards).some(([id, c]) => isDue(c, today) && !reviewedToday(c, today) && pages.some((p) => id.startsWith(p.prefix)))
+  Object.entries(d.cards).some(([id, c]) => isDue(c, today) && !reviewedToday(c, today) && pages.some((p) => id.startsWith(p.prefix) && hasLesson(p.screen, id)))
 
 /** A subject that's been started, for Stats. */
 export interface Going { screen: LessonPage['screen']; name: string; done: number; /** Null until the names are here. */ of: number | null }
@@ -39,7 +44,7 @@ export interface Going { screen: LessonPage['screen']; name: string; done: numbe
 export function going(d: Derived): Going[] {
   const cards = Object.keys(d.cards), marks = Object.keys(d.marks)
   return PAGES.filter((p) => [...cards, ...marks].some((id) => id.startsWith(p.prefix)))
-    .map(({ screen, name, prefix }) => ({ screen, name, done: cards.filter((id) => id.startsWith(prefix)).length, of: titles?.[screen].length ?? null }))
+    .map(({ screen, name, prefix }) => ({ screen, name, done: cards.filter((id) => id.startsWith(prefix) && hasLesson(screen, id)).length, of: titles?.[screen].length ?? null }))
 }
 
 export type To = 'lesson' | 'practice'
@@ -84,4 +89,13 @@ export function takeOn(screen: Screen): Asked | null {
   const { to } = asked
   asked = null
   return to
+}
+
+/** Not in wind-down, and not after bedtime. */
+export const lessonsOpen = (d: Derived, now: Date): boolean => gamesOffered(d, now, settingsOf(d))
+/** Where a press on a missed lesson goes, with word left there of which one. Pressed just as the lessons closed, it's Today, and nothing is left for another day. */
+export function wayTo({ screen, id }: { screen: LessonPage['screen']; id: string }, d: Derived, now: Date): LessonPage['screen'] | 'home' {
+  const open = lessonsOpen(d, now)
+  askOn(open ? { screen, to: { skill: id } } : null)
+  return open ? screen : 'home'
 }

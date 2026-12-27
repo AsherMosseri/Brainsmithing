@@ -35,6 +35,8 @@ export interface Among {
   /** Which question this is, and of how many, and whether anything comes after it. */
   place: readonly [number, number]
   last: boolean
+  /** It was missed, and another like it is still to come. */
+  back: boolean
   /** Opens the lesson it's from, once it's been missed. */
   onLesson: () => void
   /** Goes on without the ones that have to be heard. */
@@ -113,7 +115,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
   })
 
   const hints = hasHints(s) ? sit.hintsNow(s) : []
-  const back = sit.comesBack(s)
+  const back = among ? among.back : sit.comesBack(s)
   return (
     <div ref={screen} className={`screen session editing jv${room}`} onFocus={onFocus}
       // Everywhere else on the screen Esc is useKeys's. In a box it does what Stop says too, but not while it's closing the phone's or the Mac's own list of words.

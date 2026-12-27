@@ -18,7 +18,7 @@ import { GRAPH } from '../graph.ts'
 import { JAVA_COURSE, JAVA_SHORT } from '../java/course.ts'
 import { javaSittings, javaShort } from '../java/sitting.ts'
 import { plainPage } from '../plain/course.ts'
-import { begin, change, FEW, isLast, isOver, missed, mix, next, oneMore, pageNow, pickFew, sitNow, without, type AnySittings, type Mixed } from './over.ts'
+import { begin, change, comesBack, FEW, isLast, isOver, missed, mix, MOST, next, oneMore, onlyKnown, pageNow, pickFew, sitNow, without, type AnySittings, type Mixed } from './over.ts'
 import type { Took } from './sitting.ts'
 
 let sch: Schedulers
@@ -93,6 +93,22 @@ describe('what’s picked', () => {
   it('is what there is when there’s less than eight', () => {
     expect(ids(new World().learn([IDS.money[3]], 40).d)).toEqual([IDS.money[3]])
   })
+  it('leaves out a lesson that only a newer version of the app has, which would throw', () => {
+    const w = new World().learn(['mo.from-later', 'mo.from-later-too'], 60).learn(IDS.money.slice(0, 2), 40).learn(['logic.from-later'], 60)
+    const has = (page: Name, id: string) => IDS[page].includes(id), few = pickFew(w.d, TODAY, PAGES, 'x')
+    expect(few.flatMap((x) => x.ids)).toContain('mo.from-later')
+    expect(() => begin(few, SITS, 'x')).toThrow()
+    // Known as it's picked, or only once the subjects are here: the same.
+    for (const x of [pickFew(w.d, TODAY, PAGES, 'x', FEW, has), onlyKnown(few, has)]) {
+      expect(x.map((y) => [y.page, [...y.ids].sort()])).toEqual([['money', IDS.money.slice(0, 2).sort()]])
+      expect(begin(x, SITS, 'x').order).toEqual(['money', 'money'])
+    }
+    // With eight to pick, those don't take a place from ones that can be asked.
+    expect(pickFew(new World().learn(Array.from({ length: 9 }, (_, i) => `mo.later${i}`), 60).learn(IDS.money.slice(0, 9), 40).d, TODAY, PAGES, 'x', FEW, has).flatMap((x) => x.ids)).toHaveLength(FEW)
+    // None left: a sitting that's over before it began.
+    const none = begin(onlyKnown(pickFew(new World().learn(['mo.from-later'], 60).d, TODAY, PAGES, 'x'), has), SITS, 'x')
+    expect(isOver(none)).toBe(true); expect(none.at).toBe(0); expect(missed(none)).toEqual([])
+  })
 })
 
 describe('the order', () => {
@@ -148,11 +164,53 @@ describe('a sitting', () => {
       faces.add(JSON.stringify([page, a.skill, page === 'java' ? JAVA_COURSE.face(SITS.java.problemNow(sitNow(m)) as JavaProblem) : (SITS[page].problemNow(sitNow(m)) as Problem).ask, a.kind, a.seed]))
       m = w.go(m, a.how === 'retry')
     }
-    expect(n).toBe(2 * FEW); expect(faces.size).toBe(n)
+    expect(n).toBe(MOST); expect(faces.size).toBe(n)
     expect(w.answers().filter((e) => e.blk === 'review').every((e) => e.g === 1 && !e.ok)).toBe(true)
     // Right on the day of its miss settles it, as on its own page.
-    expect(w.answers().filter((e) => e.blk === 'retry').map((e) => e.g)).toEqual(Array.from({ length: FEW }, () => 3))
+    expect(w.answers().filter((e) => e.blk === 'retry').map((e) => e.g)).toEqual(Array.from({ length: MOST - FEW }, () => 3))
     expect(missed(m).map((x) => x.skill).sort()).toEqual([...new Set(w.answers().map((e) => e.skill))].sort())
+  })
+  it('is eleven questions at most, however many are missed, and says so each time', () => {
+    expect(MOST).toBe(FEW + 3)
+    for (const name of ['a', 'b', 'c', 'd']) for (const w of [three(), new World().learn(IDS.money.slice(0, 9), 40)]) {
+      let m = w.start(name), n = 0
+      const more: string[] = [], again: string[] = [], first: string[] = []
+      for (; !isOver(m); n++) {
+        const a = asked(m), over = change(m, SITS[pageNow(m)].showMe(sitNow(m), TOOK)), back = comesBack(over, SITS), was = m.order.length
+        if (a.how === 'retry') again.push(a.skill); else first.push(a.skill)
+        if (back) more.push(a.skill)
+        expect(isLast(over, SITS)).toBe(was === m.at + 1 && !back)
+        m = w.go(m, false)
+        expect(m.order.length).toBe(was + (back ? 1 : 0))
+        // Each subject has as many questions left as it has turns.
+        for (const [page, s] of Object.entries(m.of)) expect(s.asks.length - s.went.length, page).toBe(m.order.slice(m.at).filter((x) => x === page).length)
+      }
+      expect(n).toBe(MOST); expect(first).toHaveLength(FEW)
+      // Whichever was said to come back did, and no other.
+      expect([...again].sort()).toEqual([...more].sort()); expect(again).toHaveLength(3)
+      // The rest are at the end with the others, and the log has their miss.
+      expect(missed(m).map((x) => x.skill).sort()).toEqual([...first].sort())
+      expect(w.answers().filter((e) => e.blk === 'review').map((e) => [e.ok, e.g])).toEqual(first.map(() => [false, 1]))
+    }
+  })
+  it('asks the right one again after some were left out for want of room, and then others skipped', () => {
+    const w = three()
+    let m = w.start('b')
+    for (let i = 0; i < 4; i++) m = w.go(m, false)
+    expect(m.order).toHaveLength(MOST)
+    // Room again, and a subject that already had a miss with none.
+    const gone = (['money', 'thinking', 'java'] as const).find((x) => x !== pageNow(m))!
+    m = without(m, [gone])
+    expect(m.order.length).toBeLessThan(MOST)
+    const more: string[] = [], again: string[] = []
+    while (!isOver(m)) {
+      const a = asked(m)
+      if (a.how === 'retry') again.push(a.skill)
+      if (comesBack(change(m, SITS[pageNow(m)].showMe(sitNow(m), TOOK)), SITS)) more.push(a.skill)
+      m = w.go(m, false)
+    }
+    expect(more.length).toBeGreaterThan(0)
+    for (const id of more) expect(again).toContain(id)
   })
   it('stopped part-way keeps what’s done, and the rest is still due', () => {
     const w = three()

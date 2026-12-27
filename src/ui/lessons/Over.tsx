@@ -6,8 +6,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { studyDay } from '../../engine/day.ts'
 import type { Skilled } from '../../subjects/lessons/catalog.ts'
-import { begin, change, isLast, isOver, missed, next, pageNow, pickFew, sitNow, without, type Chosen, type Mixed, type Sits } from '../../subjects/lessons/over.ts'
-import { useApp } from '../ctx.tsx'
+import { begin, change, comesBack, FEW, isLast, isOver, missed, next, onlyKnown, pageNow, pickFew, sitNow, without, type Chosen, type Mixed, type Sits } from '../../subjects/lessons/over.ts'
+import { useApp, useDerived, useNow } from '../ctx.tsx'
 import { Paragraphs } from '../Paragraphs.tsx'
 import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
@@ -16,7 +16,7 @@ import { HEARD, useAskable } from './askable.ts'
 import { Failed } from './Door.tsx'
 import { keepAnswer } from './keep.ts'
 import { fetchPages, type Pages } from './load.ts'
-import { askOn, type LessonPage } from './next.ts'
+import { hasLesson, lessonsOpen, wayTo, type LessonPage } from './next.ts'
 import type { Borrowed } from './page.ts'
 import { steps } from './steps.ts'
 import './lessons.css'
@@ -28,7 +28,7 @@ type Name = LessonPage['screen']
 export default function Over() {
   const { router, booted: { store } } = useApp(), askable = useAskable()
   const [name] = useState(() => `${store.writer}:${Date.now()}`)
-  const [few] = useState(() => pickFew(store.derived, studyDay(new Date()), askable, name))
+  const [few] = useState(() => pickFew(store.derived, studyDay(new Date()), askable, name, FEW, hasLesson))
   const [pages, setPages] = useState<Pages | null>(null)
   useEffect(() => {
     if (!few.length) { router.go('home', { replace: true }); return }
@@ -37,11 +37,11 @@ export default function Over() {
     return () => { live = false }
   }, [few, router])
   if (!pages) return <div className="screen session" aria-busy="true" />
-  const here = few.filter((x) => pages[x.page])
-  return here.length ? <Few few={here} pages={pages} name={name} /> : <Failed name="The questions" />
+  if (!few.some((x) => pages[x.page])) return <Failed name="The questions" />
+  return <Few few={onlyKnown(few, (page, id) => !!pages[page]?.skillOf(id))} pages={pages} name={name} />
 }
 
-/** The sitting, with its subjects here. */
+/** The sitting, with its subjects here. With nothing to ask, it's back to Today. */
 export function Few({ few, pages, name }: { few: readonly Chosen<Name>[]; pages: Pages; name: string }) {
   const { router, booted: { store } } = useApp()
   const [sits] = useState<Sits<Name>>(() => Object.fromEntries(few.map(({ page }) => [page, pages[page]!.sit])))
@@ -69,18 +69,18 @@ export function Few({ few, pages, name }: { few: readonly Chosen<Name>[]; pages:
   useEffect(() => () => leave.current(), [])
 
   const over = isOver(m), none = over && m.at === 0
-  // Nothing could be heard, and there was nothing else.
+  // Nothing could be heard and there was nothing else, or this version of the app has none of the lessons.
   useEffect(() => { if (none) router.go('home', { replace: true }) }, [none, router])
   if (none) return null
   if (over) {
     const again = missed(m).map(({ page, skill }): Missed => ({ screen: page, from: pages[page]!.name, id: skill, title: pages[page]!.skillOf(skill)!.title }))
-    return <End missed={again} unkept={!inLog} onHome={home} onLesson={(screen, skill) => { askOn({ screen, to: { skill } }); router.go(screen) }} />
+    return <End missed={again} unkept={!inLog} onHome={home} onLesson={(x) => router.go(wayTo(x, store.derived, new Date()))} />
   }
   const page = pageNow(m), s = sitNow(m), x = pages[page]!, { Question } = x
   if (look) return <Look x={x} skill={x.skillOf(s.asks[s.at].skill)!} onBack={() => setLook(false)} />
   return (
     <Question key={`${m.at} ${page}`} s={s} title={TITLE} again={false} unkept={!inLog} onChange={(to) => setM(change(m, to))} onStop={home} onNext={go}
-      among={{ from: x.name, place: [m.at + 1, m.order.length], last: isLast(m, sits), onLesson: () => setLook(true), onSkip: () => setM(without(m, HEARD)) }} />
+      among={{ from: x.name, place: [m.at + 1, m.order.length], last: isLast(m, sits), back: comesBack(m, sits), onLesson: () => setLook(true), onSkip: () => setM(without(m, HEARD)) }} />
   )
 }
 
@@ -102,19 +102,20 @@ export function Look({ x, skill, onBack }: { x: Pick<Borrowed, 'name' | 'idea' |
   )
 }
 
-/** The end: which lessons to open, if they want to, and the way out. No score. */
-export function End({ missed, unkept, onLesson, onHome }: { missed: readonly Missed[]; unkept: boolean; onLesson: (screen: Name, skill: string) => void; onHome: () => void }) {
+/** The end: which lessons to open, if they want to, and the way out. No score. In the evening the lessons are closed, so none is offered. */
+export function End({ missed, unkept, onLesson, onHome }: { missed: readonly Missed[]; unkept: boolean; onLesson: (x: Missed) => void; onHome: () => void }) {
+  const d = useDerived(), list = lessonsOpen(d, useNow()) ? missed : []
   useKeys((k) => { if (k === 'Escape' || k === 'Enter') { onHome(); return true } })
   return (
     // The second half of a double tap on Finish can land here, and isn't meant for anything on this page.
     <div className="screen session jv-lesson" onClickCapture={(e) => { if (e.detail > 1) e.stopPropagation() }}>
       <div className="item">
         <Ask on="end">That’s a few gone over.</Ask>
-        <p className="lead">{missed.length ? 'These come back another day. Open one if you like.' : 'They come back another day.'}</p>
+        <p className="lead">{list.length ? 'These come back another day. Open one if you like.' : 'They come back another day.'}</p>
         {unkept && <p role="status" className="note">This device isn’t saving right now, so some of this may not be kept.</p>}
-        {missed.length > 0 && (
+        {list.length > 0 && (
           <ul className="jv-list jv-subjects">
-            {missed.map((x) => <li key={x.id}><button type="button" className="jv-subject" aria-describedby={`ov-${x.id}`} onClick={() => onLesson(x.screen, x.id)}>{x.title}</button><p id={`ov-${x.id}`}>{x.from}</p></li>)}
+            {list.map((x) => <li key={x.id}><button type="button" className="jv-subject" aria-describedby={`ov-${x.id}`} onClick={() => onLesson(x)}>{x.title}</button><p id={`ov-${x.id}`}>{x.from}</p></li>)}
           </ul>
         )}
       </div>
