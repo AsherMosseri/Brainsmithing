@@ -6,17 +6,17 @@ import { four, whole } from '../help.ts'
 
 /** What an answer is missing, and what to say to someone who thought it was that. */
 const LACKS = [
-  ['It’s too vague to check', 'It has something exact in it. The trouble is elsewhere.'],
+  ['It’s too vague to check', 'It’s clear enough what it says. The trouble is elsewhere.'],
   ['It only says the question again', 'It does add something to the question. It isn’t the right thing.'],
   ['It says what happened, not why', 'What’s missing here isn’t a reason.'],
-  ['It answers another question', 'It’s on the subject. It just doesn’t finish the job.'],
+  ['It’s turned around, like a gain for a cost', 'Nothing in it is turned around.'],
 ] as const
 /** A part, a near miss, and what it lacks. */
 const NEAR = [
   ['Explain why the port grew.', 'The port grew from 3 docks to 20 in ten years.', 2], ['Explain why the farmers left.', 'The farmers left in 1934, most of them by truck.', 2], ['Explain why the law was changed.', 'The council changed the law in May, by nine votes to four.', 2],
-  ['Describe one effect of the new road.', 'The new road had a big effect on the area.', 0], ['Identify one thing the map shows about rainfall.', 'The map shows some differences in rainfall.', 0], ['Describe one way the city changed.', 'The city became different in various ways.', 0],
+  ['Describe one effect of the new road.', 'It made things harder for some people.', 0], ['Identify one thing the map shows about rainfall.', 'There’s quite a lot of it in places.', 0], ['Describe one way the city changed.', 'It got nicer in certain areas.', 0],
   ['Explain why the mine closed.', 'The mine closed because it was shut down.', 1], ['Explain why the harvest failed.', 'The harvest failed because the crops didn’t succeed.', 1], ['Explain why the town is crowded.', 'It’s crowded because there are so many people in it.', 1],
-  ['Describe one effect of the strike.', 'The strike started because pay had been cut by a fifth.', 3], ['Identify one cost of the dam.', 'The dam made enough power for 40,000 homes.', 3], ['Explain one reason people moved to the city.', 'People in the city lived in tall, narrow houses with six families each.', 3],
+  ['Describe one effect of the strike.', 'The strike started because pay had been cut by a fifth.', 3], ['Identify one cost of the dam.', 'The dam made enough power for 40,000 homes.', 3], ['Explain one reason people moved to the city.', 'So many people came that six families shared one house.', 3],
 ] as const
 
 export const MARKS: Unit = { title: 'Time and marks', skills: [
@@ -57,7 +57,7 @@ Part A says: “Identify ONE cause of the fire.”
 > The points are there, but someone has to dig them out, letter by letter.
 @wrong depends own
 Part A asks for the year with the most rain, and you’ve read the wrong bar. Part B asks for a reason why rain can flood a town.
-? Which is true?
+? Which of these isn’t so?
 - A is lost. ~ It asked for one year, and that isn’t the one.
 = B is lost too, since it comes after A.
 - B can still be earned. ~ It’s a question of its own.
@@ -278,7 +278,7 @@ Part C asks for one reason. An answer has a good reason, then two lines that say
   }),
   skill({
     id: 'src.near', title: 'Nearly there', facts: 'own',
-    idea: 'Most lost points are near misses, by people who knew the answer. There are four usual kinds. It’s too vague to check. It says the question again. It says what happened when you were asked why. Or it answers another question. Each is cured by one more look at the verb, and usually by one more sentence.',
+    idea: 'Most lost points are near misses, by people who knew the answer. There are four usual kinds. It’s too vague to check. It says the question again. It says what happened when you were asked why. Or it’s turned around: a cause for an effect. Each is cured by one more look at the verb, and usually by one more sentence.',
     hint: 'Check four things: is it exact, is it new, does it do what the verb says, is it about what was asked?',
     example: `Part C: “Explain why the lake shrank.”
 | It got smaller over time | The question again
@@ -289,7 +289,7 @@ Part C asks for one reason. An answer has a good reason, then two lines that say
     make: {
       choose: [['what-lacks', (r) => {
         const [ask, said, k] = r.pick(NEAR)
-        return { scene: { text: [`The part: “${ask}”`, `The answer: “${said}”`] }, ask: 'What’s wrong with it?', options: four(LACKS[k][0], LACKS.flatMap(([t, not], i): [string, string][] => (i === k ? [] : [[t, not]]))), why: ['It says that there’s an effect, a change or a difference, and never which one.', 'Take away the words of the question, and nothing is left.', 'You’d read it and still ask “but why?” It needs a reason.', 'It may be right, and it’s about something else. Read the part once more.'][k] }
+        return { scene: { text: [`The part: “${ask}”`, `The answer: “${said}”`] }, ask: 'What’s wrong with it?', options: four(LACKS[k][0], LACKS.flatMap(([t, not], i): [string, string][] => (i === k ? [] : [[t, not]]))), why: ['Harder how? How much is a lot? Nobody could go and see whether it’s so.', 'Take away the words of the question, and nothing is left.', 'You’d read it and still ask “but why?” It needs a reason.', 'It gives what came before for what came after, or what was won for what was lost. Read the part once more.'][k] }
       }]],
     },
     items: `

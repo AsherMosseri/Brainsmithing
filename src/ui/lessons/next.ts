@@ -19,7 +19,7 @@ export interface LessonPage { screen: Screen & keyof typeof TITLES; name: string
 /** Every page of lessons: the Lessons page's own list (subjects.ts), without its lines. next.test.tsx holds the two together. */
 export const PAGES: readonly LessonPage[] = [{ screen: 'java', name: 'Java', prefix: JAVA }, { screen: 'spanish', name: 'Spanish', prefix: SPANISH }, ...PLAIN, ...EARS]
 const FIRST = ['Java', 'Spanish', 'history']
-/** "Java, Spanish, history and 18 more" */
+/** "Java, Spanish, history and 19 more" */
 export const LESSONS_LINE = `${FIRST.join(', ')} and ${PAGES.length - FIRST.length} more`
 
 /** In a sentence: "Go on with clear thinking", and "with Spanish by ear". */

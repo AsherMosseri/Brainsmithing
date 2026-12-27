@@ -18,12 +18,12 @@ export type Change = (was: KeptAnswer) => Partial<Omit<KeptAnswer, 'id' | 'at'>>
 interface Shared { x: KeptAnswer; unkept: boolean; onChange: (c: Change) => void; onOut: () => void }
 const put = <T,>(all: readonly T[], i: number, v: T): T[] => all.map((y, n) => (n === i ? v : y))
 
-/** What to read first. */
+/** What to read first. On a wide screen it's a column that scrolls, so it takes focus. */
 function Source({ task }: { task: Task }) {
   const { scene, from } = task, real = scene.rows ?? scene.atlas ?? scene.chart ?? from
   return (
-    <section className="ex-source" aria-labelledby="ex-source">
-      <h2 id="ex-source" tabIndex={-1}>{real ? 'The source' : 'What it’s about'}</h2>
+    <section id="ex-box" className="ex-source" aria-labelledby="ex-source" tabIndex={0}>
+      <h2 id="ex-source">{real ? 'The source' : 'What it’s about'}</h2>
       <div className="pn"><SceneView scene={scene} label="The source" of={`src.${task.id}`} /></div>
       {from && <p className="jv-under ex-from">From: {from}</p>}
     </section>
@@ -40,7 +40,7 @@ function Box({ label, by, value, rows, onType, onOut }: { label?: string; by?: s
 export function WriteParts({ x, task, unkept, onChange, onOut, onNext }: Shared & { task: Task; onNext: () => void }) {
   const ready = wrote(x)
   useKeys((k) => { if (k === 'Escape') { onOut(); return true } })
-  const toSource = () => { const h = document.getElementById('ex-source'); h?.scrollIntoView({ block: 'start' }); h?.focus({ preventScroll: true }) }
+  const toSource = () => { const h = document.getElementById('ex-box'); h?.scrollIntoView({ block: 'start' }); h?.focus({ preventScroll: true }) }
   return (
     <div className="screen session ex">
       <header className="sess-head"><button type="button" className="quiet" onClick={onOut}>Close<Hint k="Esc" /></button></header>

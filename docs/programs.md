@@ -11,7 +11,7 @@
 | `src/gen/java/whole.ts`, `wide.ts`, `limits.ts` | A whole program read, run and checked; what only whole programs may use; how far one may go |
 | `src/gen/java/says.ts`, `ends.ts` | What's said of Java the app doesn't know, with what does the same; and a loop that can never end, or two chars added where text was meant, found in the program itself |
 | `src/app/java-worker.ts`, `java-runner.ts` | The worker a program runs in, and what the page does with it: run, stop, give up on it |
-| `src/sync/programs.ts` | The programs on this device |
+| `src/sync/programs.ts`, `kept.ts` | The programs on this device |
 | `src/subjects/programs/catalog.ts` | Which one is offered next, and what the log hears |
 | `src/ui/programs/` | The page and its screens, the editor (`Editor.tsx`, with its keys worked out in `edit.ts`), and the words (`words.ts`) |
 

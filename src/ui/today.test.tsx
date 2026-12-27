@@ -58,7 +58,7 @@ const read = (html: string) => ({
   links: /class="more-links">(.*?)<\/div>/.exec(html) ? texts(/class="more-links">(.*?)<\/div>/.exec(html)![1], /<button[^>]*>(.*?)<\/button>/g) : [],
   begin: texts(/<div class="actionbar">(.*?)<\/div>/.exec(html)![1], /<button[^>]*>(.*?)<\/button>/g),
 })
-const LESSONS = ['Java, Spanish, history and 18 more', 'Sudoku, memory games, trivia and riddles']
+const LESSONS = ['Java, Spanish, history and 19 more', 'Sudoku, memory games, trivia and riddles']
 
 describe('Today, as it’s drawn', () => {
   it('on a new device: what comes first, and the lessons and games already there', () => {

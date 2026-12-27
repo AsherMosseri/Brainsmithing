@@ -3,8 +3,8 @@
 
 .ex .prompt, .ex .page-title { overflow-wrap: break-word; }
 .ex > .lead { max-width: 36em; }
-.ex-source { margin-top: 12px; }
-.ex-source h2, .ex-part h2 { font-size: 1.12rem; font-weight: 600; outline: none; scroll-margin-top: 12px; }
+.ex-source { margin-top: 12px; scroll-margin-top: 12px; }
+.ex-source h2, .ex-part h2 { font-size: 1.12rem; font-weight: 600; }
 .ex-from { margin-top: 10px; }
 .ex-part { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
 .ex-part h3 { margin-top: 16px; color: var(--mute); font-size: .95rem; font-weight: 600; }

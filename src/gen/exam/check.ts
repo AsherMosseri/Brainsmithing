@@ -35,8 +35,8 @@ const CLAIM: readonly (readonly [RegExp, RegExp])[] = [[/canal help/, /only its 
 /** Claim, evidence and reasoning, by a word that each of the three has. */
 const JOINS: readonly (readonly [claim: RegExp, evidence: RegExp, reasoning: RegExp])[] = [[/Mill Street/, /5 of the 9/, /takes drivers around/], [/village moved/, /1931/, /can’t live long/], [/museum should/, /900 to 300/, /there to be seen/], [/protect children/, /set 9 as/, /with an age in it/], [/wolves’ return/, /3 times as many/, /eat the deer/]]
 const LACK: readonly (readonly [RegExp, RegExp])[] = [
-  [/a big effect on the area|some differences in|different in various/, /too vague/], [/it was shut down|didn’t succeed|so many people in it/, /the question again/],
-  [/3 docks to 20|left in 1934|nine votes to four/, /not why/], [/cut by a fifth|power for 40,000|six families each/, /another question/],
+  [/harder for some|quite a lot|got nicer/, /too vague/], [/it was shut down|didn’t succeed|so many people in it/, /the question again/],
+  [/3 docks to 20|left in 1934|nine votes to four/, /not why/], [/cut by a fifth|power for 40,000|six families shared/, /turned around/],
 ]
 const by = (list: readonly (readonly [RegExp, RegExp])[], text: string): RegExp => { const all = list.filter(([when]) => when.test(text)); if (all.length !== 1) throw new Error(`${all.length} keys fit ${text}`); return all[0][1] }
 

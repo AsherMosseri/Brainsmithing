@@ -1,4 +1,4 @@
-// The seventeen pages' screens, drawn. No browser: what can be read off the markup,
+// The eighteen pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 

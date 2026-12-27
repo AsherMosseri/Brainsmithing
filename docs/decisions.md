@@ -1547,3 +1547,28 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 **483. Small programs is a row on the Lessons page, and not a subject there,** as Out loud is: nothing in it is due or next. The Java page has a line that leads to it. On the widget's list it's a subject with 24 programs.
 
 **484. What hasn't been seen.** Nobody has written a program with this on a real phone or with a real screen reader, and its browser tests were written without being run. What to try on an iPhone is listed at the end of `docs/programs.md`.
+
+
+## Sources and short answers
+
+**510. How to read a source and answer on paper has a page, Sources and short answers, at `/sources`.** The plan had practice in the form of one course's exam. This is for any class: 24 lessons on verbs, tables, graphs, maps, old texts and pictures, a claim with its evidence and reasoning, and time and marks, and 16 longer questions in lettered parts. It stands under Tests, after SAT. How it works is in `docs/exam.md`.
+- **No exam or board is named,** and no question copies the look of one. So there's no trademark line, and nobody takes a count here for an exam's score.
+
+**511. The longer questions are on the same page, behind a line under Practice.** As a row of their own on the Lessons page they'd look like another subject to begin. Someone who has done a few lessons is who they're for.
+
+**512. The learner marks their own.** Each part shows what earns its point, one answer that would, and the usual near misses with what they lack, beside what was written. Deciding whether one's own sentence says the thing is the skill, and no reader costs money or gets it wrong.
+- **"5 of 7 parts" is all it says,** once every part has a mark, and only of this question. No percent, no grade, no list of counts.
+- **"Not yet" opens a box to write it again,** while what was missing is fresh. It's never asked for.
+- **Going back to writing after seeing the answers is allowed.** There's nothing to win by it.
+
+**513. The answers stay on the device,** in a database of their own, for the reasons in 479: a page of half-answers changes at every letter. A finished one could go the way finished writing does. But that way holds a title and one text of a set shape, and My writing would fill up with fragments. They can be copied out.
+- **The store is Small programs' own, made general** (`src/sync/kept.ts`), so there's one of it to get right.
+- **The log hears that one was finished,** as `part.` and its name. FOLD_VERSION stays 19, and a waiting session leaves out marks that start with `part.`.
+
+**514. A near miss is told what it lacks, and never only that it's off.** "Close. That's why there are many deaths. Say that there are more of them than births." Most lost points on paper are near misses, so they're the part most worth writing well.
+
+**515. Maps carry years in circles.** Maps and flags' shapes and its numbers in circles were there already, so two real maps came without a new drawing: when ten countries in West Africa joined the United Nations, and when women won the vote in eleven western states. A map shaded by a value isn't in the kit, and the lessons tell such maps in words.
+
+**516. A skill here comes back at the pace of words and facts,** as Business and Geography do. The engine's own list wasn't touched.
+
+**517. What hasn't been seen.** Nobody has used this on a real phone or with a real screen reader, and its browser tests were written without being run. The questions were written and checked by the same hand, so packets for fresh readers come next. What to try is at the end of `docs/exam.md`.
