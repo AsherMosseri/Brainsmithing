@@ -4,7 +4,7 @@
 // have their sources. Every other study in here is made up.
 
 import { count, good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { whole } from '../slips.ts'
+import { roughly, whole } from '../slips.ts'
 
 const PLACES = [
   ['Two cafés sell tea and coffee, and each customer is as likely to buy one as the other.', 'café', 'tea', 'days'],
@@ -214,7 +214,7 @@ A friend says they can tell which of two cups has the expensive tea.
           return {
             scene: { rows: [['Study', 'People', 'Got better'], ['A', String(n), String(x)], ['B', String(big), String(y)]] }, ask: 'Put the two together. What percent got better, to the nearest percent?', num: count(p, '%'),
             slips: [[plain, `That counts the ${n} people as much as the ${big}.`], [whole(x, n), 'That’s study A alone, the small one.']],
-            why: `${x} + ${y} = ${x + y} of ${all} people is about ${p}%. It lands near the big study’s ${low}%, since most of the people were in that one.`,
+            why: `${x} + ${y} = ${x + y} of ${all} people is ${roughly(x + y, all)}. It lands near the big study’s ${low}%, since most of the people were in that one.`,
           }
         }],
         ['drawer', (r) => {
@@ -222,7 +222,7 @@ A friend says they can tell which of two cups has the expensive tea.
           return {
             scene: { text: [`${all} studies tested the same memory game. ${shown} were printed, and ${yes} of those say it works. The others found nothing, and were never printed.`] }, ask: `Of all ${all} studies, what percent say it works, to the nearest percent?`, num: count(p, '%'),
             slips: [[whole(yes, shown), 'That’s out of the printed ones. It’s what a reader would think.'], [whole(shown, all), 'That’s the share that got printed.']],
-            why: `${yes} of ${all} is ${Number.isInteger(yes / all * 100) ? '' : 'about '}${p}%. A reader sees ${yes} of ${shown}, about ${whole(yes, shown)}%, and has no way to know about the rest.`,
+            why: `${yes} of ${all} is ${roughly(yes, all)}. A reader sees ${yes} of ${shown}, ${roughly(yes, shown)}, and has no way to know about the rest.`,
           }
         }],
       ],
@@ -307,17 +307,18 @@ One study says that naps help memory. Another says they don’t.
           return {
             scene: { rows: [['With the old lock', `${a} bikes in 1,000 stolen`], ['With the cheap lock', `${num(b)} bikes in 1,000 stolen`]] }, ask: 'A headline wants it to sound big. The risk with the cheap lock is how many percent higher?', num: count(pct, '%'),
             slips: [[(b - a) / 10, `That’s in points: from ${num(a / 10)}% to ${num(b / 10)}%. It’s honest, and it wouldn’t make a headline.`], [b - a, 'That’s how many more bikes in 1,000. Compare it with where it began.']],
-            look: `It went up by ${num(b - a)}. What part of ${a} is that?`, why: `${num(b - a)} more on top of ${a} is ${pct}% higher. It’s also ${num(b - a)} more ${b - a === 1 ? 'bike' : 'bikes'} in 1,000. Both are true, and only one tells you what to buy.`,
+            look: `It went up by ${num(b - a)}. What part of ${a} is that?`, why: `${num(b - a)} more on top of ${a} is ${pct}% higher. It’s also ${num(b - a)} more ${b - a === 1 ? 'bike' : 'bikes'} in 1,000. Both are true. The count is the one that helps you choose.`,
           }
         }],
       ],
       predict: [
         ['saves-more', (r) => {
-          const rare = r.pick([1, 2, 4]), often = r.int(2, 6) * 50, cut = r.pick([10, 20]), big = r.pick([50, 100].filter((x) => rare * x % 100 === 0)), a = rare * big / 100, b = often * cut / 100, flip = r.bool(), [x, y] = r.pick([['jams', 'smudges'], ['lost bags', 'late bags'], ['burned loaves', 'flat loaves']] as const)
-          const A = `The one that cuts ${x} by ${big}%`, B = `The one that cuts ${y} by ${cut}%`, no = opt(A, `${big}% of ${rare} is ${a}. What’s ${cut}% of ${often}?`), yes = good(B)
+          // Mostly the small cut in the common one wins. Sometimes the big cut does, where both are common enough.
+          const close = r.bool(0.35), rare = close ? r.int(4, 8) * 10 : r.pick([1, 2, 4]), often = close ? r.int(10, 14) * 10 : r.int(2, 6) * 50, cut = close ? 10 : r.pick([10, 20]), big = r.pick([50, 100].filter((x) => rare * x % 100 === 0)), a = rare * big / 100, b = often * cut / 100, flip = r.bool(), [x, y] = r.pick([['jams', 'smudges'], ['lost bags', 'late bags'], ['burned loaves', 'flat loaves']] as const)
+          const A = `The one that cuts ${x} by ${big}%`, B = `The one that cuts ${y} by ${cut}%`, one = a > b ? good(A) : opt(A, `${big}% of ${rare} is ${a}. What’s ${cut}% of ${often}?`), two = a > b ? opt(B, `${cut}% of ${often} is ${b}. What’s ${big}% of ${rare}?`) : good(B)
           return {
-            scene: { rows: [[`${x[0].toUpperCase()}${x.slice(1)}`, `${rare} in every 1,000`], [`${y[0].toUpperCase()}${y.slice(1)}`, `${often} in every 1,000`]], text: ['You can buy one of two fixes.'] }, ask: 'Which one saves you more trouble?', options: flip ? [yes, no] : [no, yes],
-            then: `One saves ${a} in 1,000. The other saves ${b}.`, why: 'A small cut in something common can beat a huge cut in something rare.',
+            scene: { rows: [[`${x[0].toUpperCase()}${x.slice(1)}`, `${rare} in every 1,000`], [`${y[0].toUpperCase()}${y.slice(1)}`, `${often} in every 1,000`]], text: ['You can buy one of two fixes. One of either costs you about as much trouble as one of the other.'] }, ask: 'Which one saves you more trouble?', options: flip ? [two, one] : [one, two],
+            then: `One saves ${a} in 1,000. The other saves ${b}.`, why: a > b ? 'This time the bigger percent wins. You only know once you’ve turned both into counts.' : 'A small cut in something common can beat a huge cut in something rare.',
           }
         }],
       ],

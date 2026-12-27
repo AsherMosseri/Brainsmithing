@@ -3,7 +3,7 @@
 // other case in here is made up.
 
 import { count, good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { whole } from '../slips.ts'
+import { roughly, whole } from '../slips.ts'
 
 /** A clue, seen this often in 100 with the thing and this often in 100 without it. */
 const CLUES = [
@@ -140,7 +140,7 @@ A 3D print came loose from the bed three times. It happened only near the window
   }),
   skill({
     id: 'logic.clue', title: 'What a clue is worth', facts: 'own',
-    idea: 'A clue helps only if you’d see it more often under one story than under the other. Muddy shoes fit “I was gardening”. They fit “I ran in the rain” just as well, so they can’t choose. So ask how often you’d see it if it’s so, and how often if it isn’t. The gap is what the clue is worth.',
+    idea: 'A clue helps only if you’d see it more often under one story than under the other. Muddy shoes fit “I was gardening”. They fit “I ran in the rain” as well, so they can’t choose. So ask how often you’d see it if it’s so, and how often if it isn’t. The gap is what the clue is worth.',
     hint: 'How often would you see it if it’s so? And if it isn’t?',
     example: `| The question | Will this used bike hold up?
 | The clue | “It shines!”
@@ -161,15 +161,15 @@ A 3D print came loose from the bed three times. It happened only near the window
       ],
       predict: [
         ['stronger', (r) => {
-          const [what, yes, no, x, y] = r.pick(CLUES), big = r.int(7, 9) * 10, weak = big - r.int(1, 3) * 10, low = r.int(2, 4) * 10, tiny = low / r.pick([5, 10]), flip = r.bool()
-          // The common clue is seen nearly as often without the thing. The rarer one hardly ever is.
-          const common = [x, big, weak] as const, rare = [y, low, tiny] as const, [first, second] = flip ? [rare, common] : [common, rare], say = (c: readonly [string, number, number]) => `They ${c[0]}`
+          const [what, yes, no, x, y] = r.pick(CLUES), big = r.int(7, 9) * 10, low = r.int(3, 4) * 10, often = r.bool(0.35), flip = r.bool()
+          // One clue is seen nearly as often without the thing, and the other hardly ever is: mostly the rarer of the two.
+          const common = [x, often ? low : big, often ? low - 10 : big - r.int(1, 3) * 10] as const, rare = [y, often ? big : low, (often ? big : low) / r.pick([5, 10])] as const, [first, second] = flip ? [rare, common] : [common, rare], say = (c: readonly [string, number, number]) => `They ${c[0]}`
           return {
             scene: { text: [`Someone wants to know if ${what}. How many of 100 show each clue:`], rows: [['The clue', yes, no], ...[first, second].map(([c, a, b]) => [say([c, a, b]), String(a), String(b)])] },
             ask: 'Which clue tells you more, when you see it?',
-            options: [first, second].map((c) => (c === rare ? good(say(c)) : opt(say(c), `You’d see it a lot either way: ${c[1]} in 100, and ${c[2]} in 100.`))),
+            options: [first, second].map((c) => (c === rare ? good(say(c)) : opt(say(c), `You’d see it either way: ${c[1]} in 100, and ${c[2]} in 100.`))),
             then: `${rare[1]} against ${rare[2]} is ${num(rare[1] / rare[2])} times as often. ${common[1]} against ${common[2]} isn’t even twice.`, look: 'Divide the first number of each clue by the second.',
-            why: 'A clue doesn’t have to be common to be good. It has to be rare when the thing isn’t so.',
+            why: 'How often you see it when it’s so is only half. A good clue is rare when it isn’t so.',
           }
         }],
         ['favors', (r) => {
@@ -256,7 +256,7 @@ A new helper gives you three names to call. All three say the helper’s great.
           return {
             scene: { rows: [[`Of 100 ${many}`, `${has} ${yes}, ${rest} ${no}`], [`Of those ${has}`, `${hit} with the clue: ${clue}`], [`Of the other ${rest}`, `${wrong} with the clue`]] }, ask: `This time ${clue}. What’s the chance that ${what}, to the nearest percent?`, num: count(now, '%'),
             slips: [[has, 'That’s where you were before the clue.'], [whole(hit, has), `That starts from the ${has}. You’re starting from the clue.`], [hit, `Divide by all of the ${hit + wrong} that show the clue.`]],
-            look: `How many of the 100 show the clue? Of those, how many are among the ${has}?`, why: `${hit} + ${wrong} = ${hit + wrong} show the clue, and ${hit} ÷ ${hit + wrong} is about ${now}%. You came from ${has}%.`,
+            look: `How many of the 100 show the clue? Of those, how many are among the ${has}?`, why: `${hit} + ${wrong} = ${hit + wrong} show the clue, and ${hit} ÷ ${hit + wrong} is ${roughly(hit, hit + wrong)}. You came from ${has}%.`,
           }
         }],
         ['without', (r) => {
@@ -264,7 +264,7 @@ A new helper gives you three names to call. All three say the helper’s great.
           return {
             scene: { rows: [[`Of 100 ${many}`, `${has} ${yes}, ${rest} ${no}`], [`Of those ${has}`, `${hit} with the clue: ${clue}`], [`Of the other ${rest}`, `${wrong} with the clue`]] }, ask: `This time ${none}. What’s the chance that ${what}, to the nearest percent?`, num: count(now, '%'),
             slips: [[has, 'That’s if the missing clue told you nothing. It does tell you something.'], [whole(hit, hit + wrong), 'That’s with the clue. This time it isn’t there.'], [0, 'It can happen without the clue as well. How often?']],
-            look: 'Count only the ones without the clue, in both groups.', why: `Without the clue there are ${left} and ${others}. ${left} ÷ ${left + others} is about ${now}%. No clue is news too: you came down from ${has}%.`,
+            look: 'Count only the ones without the clue, in both groups.', why: `Without the clue there are ${left} and ${others}. ${left} ÷ ${left + others} is ${roughly(left, left + others)}. No clue is news too: you came down from ${has}%.`,
           }
         }],
         ['again', (r) => {
@@ -273,7 +273,7 @@ A new helper gives you three names to call. All three say the helper’s great.
           return {
             scene: { text: ['Is the package a book? One clue is in already, and this is what fits it.'], rows: [['Books that fit so far', String(a)], ['Others that fit so far', String(b)], ['New clue: it’s flat and heavy', `true of ${p}% of the books and ${q}% of the others`]] }, ask: 'It’s flat and heavy. What’s the chance now that it’s a book, to the nearest percent?', num: count(now, '%'),
             slips: [[whole(a, a + b), 'That’s where the first clue left you. Now use the second.'], [p, 'That’s how many books are flat and heavy. Some of the others are too.']],
-            look: `How many of the ${a} books are left? And how many of the ${b} others?`, why: `${x} books and ${y} others are left. ${x} ÷ ${x + y} is about ${now}%. The first clue had you at ${whole(a, a + b)}%.`,
+            look: `How many of the ${a} books are left? And how many of the ${b} others?`, why: `${x} books and ${y} others are left. ${x} ÷ ${x + y} is ${roughly(x, x + y)}. The first clue had you at ${whole(a, a + b)}%.`,
           }
         }],
       ],

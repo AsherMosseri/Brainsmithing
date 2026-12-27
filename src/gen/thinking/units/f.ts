@@ -27,7 +27,7 @@ const LOOKS = [['boxes', 'box', 'blue', 'heavy', 'open'], ['bikes', 'bike', 'old
 
 export const FOLLOW: Unit = { title: 'Does it follow?', skills: [
   skill({
-    id: 'logic.follows', title: 'Does it follow?', facts: 'valid own',
+    id: 'logic.follows', title: 'True isn’t enough', facts: 'valid own',
     idea: 'An argument can fail in two ways. A reason can be false. Or the reasons are fine, and the conclusion still doesn’t come out of them. To check the second, pretend every reason is true. Can you still picture the conclusion being false? Then it doesn’t follow. It may even be true. These reasons just don’t show it.',
     hint: 'Pretend the reasons are true. Can you still picture the conclusion being false?',
     example: `| Reason | Every bus on Route 9 is blue.
@@ -38,17 +38,17 @@ export const FOLLOW: Unit = { title: 'Does it follow?', skills: [
     make: {
       predict: [
         ['numbers', (r) => {
-          const [big, small] = r.pick([[10, 5], [6, 3], [9, 3], [8, 4], [12, 6], [20, 10]] as const), forward = r.bool(), swap = r.pick([false, false, true])
-          // "Every multiple of 10 is a multiple of 5" is true. Turned around it's false.
+          const [big, small] = r.pick([[10, 5], [6, 3], [9, 3], [8, 4], [12, 6], [20, 10]] as const), forward = r.bool(), swap = forward && r.bool(0.4)
+          // "Every multiple of 10 is a multiple of 5" is true. Turned around it's false, and that's only used where the rest follows from it.
           const [a, b] = swap ? [small, big] : [big, small], says = forward ? a : b, end = forward ? b : a
           const n = says * r.int(3, 9) + (r.pick([0, 0, 1]) ? 1 : 0), second = n % says === 0, sound = !swap && second
           const right = (forward ? 0 : 2) + (sound ? 0 : 1)
           const force = forward ? 'Take both reasons as true. Then the conclusion has to be true as well.' : 'Take both reasons as true. The conclusion can still be false.', check = sound ? 'Both reasons are true. Try them out.' : 'One of the reasons is false. Try them both out.'
-          const facts = [swap ? `${small} is a multiple of ${small} and not of ${big}` : `every multiple of ${big} is one of ${small}`, `${n} ${second ? 'is' : 'isn’t'} a multiple of ${says}`]
+          const facts = [swap ? `${small} is a multiple of ${small} and not of ${big}` : `every multiple of ${big} is a multiple of ${small}`, `${n} ${second ? 'is' : 'isn’t'} a multiple of ${says}`]
           return {
             scene: { text: [`“Every multiple of ${a} is a multiple of ${b}. ${n} is a multiple of ${says}. So ${n} is a multiple of ${end}.”`] }, ask: 'What’s true of this argument?', options: FOLLOWS.map((t, i) => (i === right ? good(t) : opt(t, i >> 1 === right >> 1 ? check : force))),
             then: `${cap(facts[0])}, and ${facts[1]}.`, look: 'First pretend both reasons are true. Then check them.',
-            why: forward ? `If both reasons were true, ${n} would have to be a multiple of ${end}. That’s all “it follows” means.` : `Not every multiple of ${b} has to be one of ${a}, so the conclusion could be false with both reasons true.`,
+            why: forward ? `If both reasons were true, ${n} would have to be a multiple of ${end}. That’s all “it follows” means.` : `A multiple of ${b} needn’t be a multiple of ${a}. So the conclusion could be false with both reasons true.`,
           }
         }],
       ],
@@ -280,9 +280,9 @@ If the door’s open, the light’s on. The light’s off.
           const line2 = q === 'back' ? `All of the ${front(c, many)} are ${b}.` : is(b, c, q)
           return {
             scene: { text: [`A store has ${many} of each sort: ${a}, ${b} and ${c}.`, is(a, b, p), line2] }, ask: `Is any ${a} ${one} ${c}?`,
-            options: three(['At least one is', 'None is', 'You can’t tell'], right, ['Can you picture it with none? Then it isn’t forced.', 'Can you picture it with one? Then it isn’t ruled out.', 'Draw three circles. There’s only one way they can sit.']),
+            options: three(['At least one is', 'None is', 'You can’t tell'], right, ['Can you picture it with none? Then it isn’t forced.', 'Can you picture it with one? Then it isn’t ruled out.', 'Draw three circles, in any way that fits. This part comes out the same each time.']),
             then: say(a, b, c, (x) => front(x, one)),
-            look: 'Draw a circle for each sort. Where are you free to put the third circle?', why: right === 2 ? 'Both pictures fit what you were told, so nothing you were told can choose.' : 'You can’t draw it any other way. That’s what makes it certain.',
+            look: 'Draw a circle for each sort. Where are you free to put the third circle?', why: right === 2 ? 'Both pictures fit what you were told, so nothing you were told can choose.' : 'However you draw the circles, that part comes out the same. That’s what makes it certain.',
           }
         }],
       ],

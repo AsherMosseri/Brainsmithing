@@ -50,7 +50,7 @@ export const SHOWN: Unit = { title: 'What you’re shown', skills: [
     },
     items: `
 @predict bones incentive
-A scientist on Java was looking for very old skulls, and paid local people for each piece they brought.
+A scientist on the island of Java was looking for very old skulls, and paid local people for each piece they brought.
 ? What did the scientist find out later?
 = Whole skulls were being broken into pieces
 - People brought in the biggest pieces first ~ A small one paid the same, so why look for big ones?
@@ -134,7 +134,7 @@ You’ve thought of a rule with a reward in it.
           }
         }],
         ['real-share', (r) => {
-          const all = r.pick([200, 400, 500, 1000]), p = r.pick([2, 4, 5, 10, 15]), x = all * p / 100, seen = r.int(6, 9), say = r.pick(['the new gym is ugly', 'the lunch is awful', 'the game was fixed', 'the bridge isn’t safe'])
+          const all = r.pick([200, 400, 500, 1000]), p = r.pick([2, 4, 5, 10, 15].filter((k) => all * k >= 1000)), x = all * p / 100, seen = r.int(6, 9), say = r.pick(['the new gym is ugly', 'the lunch is awful', 'the game was fixed', 'the bridge isn’t safe'])
           return {
             scene: { text: [`${num(all)} people posted about something today, and ${x} of them say that ${say}. Your feed shows you ten of those posts. ${seen} of the ten say it.`] }, ask: 'What percent of all the posts say so?', num: count(p, '%'),
             slips: [[seen * 10, 'That’s your feed. It chose those ten.'], [x, `That’s how many. Divide by ${num(all)}.`]],
@@ -163,7 +163,7 @@ Researchers compared the ten posts a big site’s feed chose for each person wit
 < Of all the feelings they asked about, anger went up the most.
 > And people didn’t like the political posts it chose any better. The feed learns from what you stop for, and that isn’t always what you’d choose.
 @predict false-fast false-news
-Researchers followed about 126,000 stories on one site for more than ten years, some true and some false.
+Researchers looked at how news stories, some true and some false, were passed on at one site. They followed about 126,000 chains of sharing, over more than ten years.
 ? How did the false ones do?
 = They were about 70% more likely to be passed on
 - They were passed on less often ~ You’d hope so. It went the other way.
@@ -171,7 +171,7 @@ Researchers followed about 126,000 stories on one site for more than ten years, 
 < False ones went further and faster.
 > They seemed newer and more surprising. That’s easy to manage when it doesn’t have to be true.
 @sure bots false-news
-? In that study of 126,000 stories, false ones spread faster mainly because of bots.
+? In a study of ten years of sharing, false stories spread faster than true ones, and bots were the main reason.
 = false
 > With the bots taken out, the gap was still there. It was people passing them on.
 @wrong everyone own
@@ -251,7 +251,7 @@ In 2023, two lawyers in New York gave a court papers that named old cases a chat
 = It suggests ten names for your robot
 = It finds the typo in your sentence
 - It tells you which mushroom is safe to eat ~ You’d find out in the worst way.
-= It writes a line of code, and you run it
+= It writes a line of code, and you run it on a case you know
 - It gives you the year an old bridge was built ~ 1911 and 1923 look equally good.
 > Where you can see for yourself, it’s a fast helper. Where you can’t, it’s a rumor.
 @wrong report-card own
@@ -292,7 +292,7 @@ You ask a chatbot for the total of 48 prices. It writes “$1,312.60”, neat an
 ? Before you look: what can you say about its total?
 = It may be off, however exact it looks
 - It’s right, since computers can’t add wrong ~ A calculator adds. A chatbot may only write what a total tends to look like.
-- It’s right to the dollar, at least ~ If it’s off, it can be off by any amount.
+- It’s probably right to the dollar, at least ~ If it’s off, it can be off by any amount.
 < Yours comes to $1,287.10. The neat cents were part of the look.
 > For sums, use something that really adds. A chatbot that runs a program for it is fine, if you can see the program.
 @choose half-right own

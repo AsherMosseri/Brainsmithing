@@ -79,6 +79,14 @@ You and a friend keep going around in circles.
 + Ask which of those would change a mind if it turned out false
 + Go and check that one thing
 > It turns “you against me” into “the two of us against a question”.
+@wrong moved-crux crux own
+Kai won’t lend Jo the good camera. “It could get wet.” Jo says it’ll stay in a dry bag, and Kai says yes.
+? What was the crux?
+- Whether Jo is careful ~ It never came up. Kai didn’t ask.
+- Whether the camera’s a good one ~ Both of them think so.
+- Whether friends should lend things ~ Kai was willing the moment the water was dealt with.
+= Whether it could get wet
+> One thing changed, and the answer changed with it. That’s how you know you’ve found it.
 @order narrow own
 Two friends try to say what they disagree about.
 ? Put these from the widest to the one they can settle tonight.
@@ -273,6 +281,13 @@ You think you’ve understood how a rainbow comes about.
 - Ask yourself if it makes sense ~ It does, as long as nobody asks the next question.
 - Look at a photo of a rainbow ~ It’s pretty, and it won’t ask you anything.
 > Wherever you say “and then it sort of…”, there’s your next thing to look up.
+@wrong too-much own
+? Which of these claims more than its speaker could know?
+- “I saw smoke over the shed.” ~ They saw it, and they stop there.
+- “The sign on the door says ‘closed’.” ~ That’s what the sign says. They don’t say it’s true.
+- “I think it was about 8.” ~ “I think” and “about” tell you how far to trust it.
+= “The dog next door did it, and everyone knows.”
+> Try “How do you know?” on each one. Only that one has nothing to say back.
 @wrong stuck-reply own
 You’re explaining how a fridge gets cold, and you get stuck at step 3.
 ? Which thought is no help?

@@ -36,7 +36,7 @@ export const ROUGH: Unit = { title: 'Rough numbers and plans', skills: [
         ['each', (r) => {
           const people = r.pick([20, 40, 50, 80, 200, 500]) * 1000, each = r.pick([3, 5, 12, 25, 40, 150]), total = people * each, [thing, per] = r.pick([['plastic bags', 'day'], ['text messages', 'hour'], ['pizzas', 'month'], ['bottles', 'day']] as const)
           return {
-            scene: { text: [`“The ${num(people)} people of our city use ${num(total)} ${thing} a ${per}!”`] }, ask: `Share it out. How many is that for one person, each ${per}?`, num: count(each),
+            scene: { text: [`“The ${num(people)} people of our city go through ${num(total)} ${thing} ${per === 'hour' ? 'an' : 'a'} ${per}!”`] }, ask: `Share it out. How many is that for one person, each ${per}?`, num: count(each),
             slips: [[each * 10, 'One zero too many. Cross off the same number of zeros from both.'], [each / 10, 'One zero too few. Cross off the same number of zeros from both.']],
             look: `Cross off three zeros from each: ${num(total / 1000)} for ${num(people / 1000)}.`, why: `${num(total)} ÷ ${num(people)} = ${each}. That’s a number you can picture. ${each >= 25 ? 'It’s worth asking where the claim came from.' : 'Now ask yourself if that sounds like anyone you know.'}`,
           }
@@ -44,7 +44,7 @@ export const ROUGH: Unit = { title: 'Rough numbers and plans', skills: [
         ['build', (r) => {
           const [who, some, thing, pack] = r.pick([['students', 'eat pizza at lunch on Fridays', 'slices', 'pizzas'], ['visitors', 'buy lemonade at the fair', 'cups', 'jugs'], ['neighbors', 'come to the cookout', 'hot dogs', 'packs']] as const), share = r.int(2, 5), each = r.int(2, 3), per = 8, packs = r.int(3, 12) * each, eaters = packs * per / each, people = eaters * share
           return {
-            scene: { text: [`There are about ${num(people)} ${who}. About 1 in ${share} ${some}, and they take about ${each} ${thing} each. There are ${per} ${thing} in ${pack === 'pizzas' ? 'a pizza' : pack === 'jugs' ? 'a jug' : 'a pack'}.`] }, ask: `About how many ${pack} is that?`, num: count(packs),
+            scene: { text: [`There are ${num(people)} ${who}. About 1 in ${share} ${some}, and they take about ${each} ${thing} each. There are ${per} ${thing} in ${pack === 'pizzas' ? 'a pizza' : pack === 'jugs' ? 'a jug' : 'a pack'}.`] }, ask: `About how many ${pack} is that?`, num: count(packs),
             slips: [[packs * per, `That’s how many ${thing}. Now put them in ${pack}.`], [people * each / per, `Only 1 in ${share} of them take any.`]],
             look: `First, how many people? Then how many ${thing}? Then how many ${pack}?`, why: `${num(people)} ÷ ${share} = ${num(eaters)} people. Times ${each} is ${num(eaters * each)} ${thing}, and ÷ ${per} is ${packs} ${pack}.`,
           }
@@ -130,7 +130,7 @@ How long would it take to walk across your state? You really don’t know.
           return {
             scene: { text: [`On any day, about 1 of every ${num(n)} ${who} ${what}. There are ${num(all)} ${who}.`] }, ask: 'About how many times will it happen today?', num: count(k),
             slips: [[1, `That’s for ${num(n)} ${who}. How many times does that fit into ${num(all)}?`], [0, 'It’s rare for one of them. Count all of them.']],
-            why: `${num(all)} ÷ ${num(n)} = ${k}. Each of those may feel like a small miracle. With this many ${who}, a day without one would be the strange thing.`,
+            why: `${num(all)} ÷ ${num(n)} = ${k}. Each of those is a story for somebody. With this many ${who}, a day without one would be the strange thing.`,
           }
         }],
         ['tipster', (r) => {

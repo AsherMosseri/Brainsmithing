@@ -118,7 +118,7 @@ export const CHECK_TWO: Checkers = {
   'logic.get-around/favorite': (q) => top(q, (o) => { const [, minutes, points] = q.rows.find((r) => r[0] === o)!; let earned = 0; for (let t = Number(minutes); t <= 60; t += Number(minutes)) earned += Number(points); return earned }),
   'logic.get-around/by-the-page': ({ nums: [pay, small, big, words] }) => { let s = 0, b = 0; for (let w = words; w > 0; w -= small) s += pay; for (let w = words; w > 0; w -= big) b += pay; return b - s },
   'logic.feed/taps': (q) => { const [a, c] = q.rows.slice(1).map((r) => numbers(r[0])[0] * Number(r[1])); return percent(a, a + c) },
-  'logic.feed/real-share': ({ nums: [all, x] }) => percent(x, all),
+  'logic.feed/real-share': ({ nums: [all, x, seen] }) => { if (seen > x) throw new Error('more in the feed than there are'); return percent(x, all) },
   'logic.feed/first': (q) => top(q, (o) => { const [, stop, stay] = q.rows.find((r) => r[0] === o)!; return sum(Array<number>(Number(stop)).fill(Number(stay))) }),
 
   // ---------- settling it ----------
