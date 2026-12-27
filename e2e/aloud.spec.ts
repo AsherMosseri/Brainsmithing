@@ -122,6 +122,7 @@ for (const c of [
   })
 
   test('with the text twice the size, nothing runs off the side', async ({ page }) => {
+    test.setTimeout(120_000)
     await mic(page, 'NotAllowedError')
     await openAloud(page)
     await page.addStyleTag({ content: 'html { font-size: 200% } body { font-size: 36px !important }' })

@@ -63,7 +63,15 @@ jobs:
           for try in 1 2 3; do sudo timeout -k 30s 5m env "PATH=$PATH" npx playwright install-deps chromium webkit && break; done
           sudo dpkg --configure -a
           npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e -- --shard=${{ matrix.part }}/4
+      # On a claude/try- branch a failure is only reported, in the log: it's where browser
+      # tests written without a browser run for the first time. What goes to dev and main
+      # has passed on another branch, where nothing is let through.
+      - id: e2e
+        continue-on-error: ${{ startsWith(github.ref_name, 'claude/try-') }}
+        run: npm run test:e2e -- --shard=${{ matrix.part }}/4
+      # What was on the page when a test failed.
+      - if: always() && steps.e2e.outcome == 'failure'
+        run: for f in test-results/*/error-context.md; do case "$f" in *retry*) ;; *) echo "== $f"; head -c 6000 "$f"; echo;; esac; done
 
   rules:
     runs-on: ubuntu-latest

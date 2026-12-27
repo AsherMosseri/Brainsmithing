@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { blockOf, headingOf, scan, solve } from './helpers'
+import { blockOf, headingOf, scan, solve, planOf } from './helpers'
 
 // Typing a fraction answer: the fraction bar on the keypad and on a hardware
 // keyboard, "right value, now simplify" before anything is scored, and the
@@ -36,7 +36,7 @@ async function toLesson(page: Page) {
   await page.locator('input[type="file"]').setInputFiles({ name: 'brainsmithing-backup-2027-01-03.json.gz', mimeType: 'application/gzip', buffer: backup() })
   await expect(page.getByRole('status').filter({ hasText: /Restored \d+ answers/ })).toBeVisible()
   await page.getByRole('link', { name: 'Today' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('simplifying fractions')
+  await expect(planOf(page)).toContainText('simplifying fractions')
   await page.getByRole('button', { name: 'Begin' }).click()
   await page.getByRole('button', { name: /^Start/ }).click()
   // The timing check copies whole numbers: its keypad has no fraction bar.

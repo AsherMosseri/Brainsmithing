@@ -283,7 +283,8 @@ body:not(.kb) .kbd-hint { display: none; }
   .keypad button:hover:not(:disabled), .secondary:hover, .rate button:hover { filter: brightness(.97); }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 120ms !important; animation: none !important; }
+  /* A short fade is all that moves. Anything else, given a time, would slide from one size or place to the next. */
+  *, *::before, *::after { transition-property: opacity !important; transition-duration: 120ms !important; animation: none !important; }
 }
 .toggle { padding: 10px 0; }
 .toggle small, .rows .v small { display: block; color: var(--mute); font-size: .85rem; }

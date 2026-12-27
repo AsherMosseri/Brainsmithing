@@ -141,6 +141,7 @@ for (const c of [
     // Most of the screen is still the text, to read from.
     expect(await page.locator('.actionbar').evaluate((e) => e.getBoundingClientRect().height / window.innerHeight)).toBeLessThan(0.35)
     await button(page, STOP).click()
+    await expect(headingOf(page)).toHaveText('Hear it back')
     await look(page, 'one take')
     await button(page, 'Try it again').click()
     await record(page)
