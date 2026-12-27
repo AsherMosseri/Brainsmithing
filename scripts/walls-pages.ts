@@ -117,7 +117,9 @@ export async function bankPages(load: Load): Promise<Page[]> {
   for (const [id, e] of EXPLANATIONS) {
     const t = tricks.byId.get(id)
     if (!t) continue
-    add('Trick, first page', `${t.title} (${id})`, [t.title, t.when, ...e.steps, ...e.examples.flatMap((x: unknown) => { const p = exampleOf(t, x); return [p.prompt, ...t.steps(p).map((y: { text: string }) => y.text)] }), ...e.notes, e.origin], true)
+    const worked = (x: unknown): string[] => { const p = exampleOf(t, x); return [p.prompt, ...t.steps(p).map((y: { text: string }) => y.text)] }, later: { title: string; lines: string[]; example?: unknown }[] = e.later ?? []
+    add('Trick, first page', `${t.title} (${id})`, [t.title, t.when, ...e.steps, ...e.examples.flatMap(worked), ...later.map((x) => x.title), ...e.notes, e.origin], true)
+    if (later.length) out.at(-1)!.folded = later.flatMap((x) => [...x.lines, ...(x.example ? worked(x.example) : [])])
   }
   await (await load('/src/gen/math/story.ts')).loadStories()
   const math = await load('/src/gen/math/index.ts'), { storyParts, NUMBERED } = await load('/src/gen/math/story.ts')

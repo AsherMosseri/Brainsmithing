@@ -160,7 +160,7 @@ export const WRITING: Unit = { title: 'Writing it down', skills: [
   }),
   skill({
     id: 'sci.chem.balance', title: 'Balancing equations', facts: 'conserve own',
-    idea: 'A reaction only rearranges atoms. None appear and none vanish. So both sides of an equation need the same count of each element. You get there with the big numbers in front. Leave the small ones alone, since turning H₂O into H₂O₂ makes it another substance. Start with an element that shows up in one place on each side, save anything that’s on its own for last, and count again at the end.',
+    idea: 'A reaction only rearranges atoms. None appear and none vanish. So both sides of an equation need the same count of each element.\nChange only the big numbers in front. A new small number makes another substance: H₂O isn’t H₂O₂.\n- Start with an element that’s in one place on each side.\n- Save anything that’s on its own for last.\n- Count again at the end.',
     hint: 'Count each element on both sides, and change only the big numbers in front.',
     example: `| | Left | Right
 | CH₄ + O₂ → CO₂ + H₂O | 4 H, 2 O | 2 H, 3 O

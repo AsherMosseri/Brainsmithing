@@ -68,6 +68,20 @@ describe('technique explanations', () => {
     for (const m of MIXES) expect(EXPLANATIONS.get(m.intro)!.examples).toEqual([])
   })
 
+  it('keeps what a page leaves for later to the same rules, and shows the weekday tricks a part at a time', () => {
+    const later = TECHNIQUES.flatMap((t) => (EXPLANATIONS.get(t.id)!.later ?? []).map((x) => ({ t, x })))
+    expect([...new Set(later.map(({ t }) => t.id))]).toEqual(['mm.e12', 'mm.e13', 'mm.e14'])
+    for (const { t, x } of later) if (x.example) {
+      const p = exampleOf(t, x.example)
+      expect(p.prompt, t.id).toBe(x.example.prompt)
+      expect(p.decoy, x.title).toBe(false)
+      expect(t.applies(p), x.title).toBe(true)
+    }
+    // Every anchor date is on the page, open or folded.
+    const e = EXPLANATIONS.get('mm.e12')!, all = [...e.steps, ...e.later!.flatMap((x) => x.lines)].join(' ')
+    for (const day of ['January 3', 'January 4', 'last day of February', 'March 7', 'April 4', 'May 9', 'June 6', 'July 11', 'August 8', 'September 5', 'October 10', 'November 7', 'December 12']) expect(all).toContain(day)
+  })
+
   it('shows doubling and halving both, each with more than two places', () => {
     const { examples } = EXPLANATIONS.get('mm.a3')!
     expect(examples.map((e) => e.prompt)).toEqual(['Double 367', 'Half of 476'])

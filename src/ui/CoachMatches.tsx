@@ -40,7 +40,7 @@ export function RealMatches({ cfg }: { cfg: CoachSettings }) {
   const shown = load.k === 'ready' && load.code !== code ? { k: 'idle' as const } : load
 
   return (
-    <Fold id="coach-matches" title="Real matches" line="Call them, then see how they went">
+    <Fold id="coach-matches" title="Real matches" line="Say who goes in ahead, then see the score">
       {!code ? (
         <p className="lead">Add the event code under Team to call that event’s real matches from FTCScout.</p>
       ) : shown.k === 'idle' ? (

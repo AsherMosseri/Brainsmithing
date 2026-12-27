@@ -213,7 +213,7 @@ You test a new keyboard: a week on the old one, then a week on the new one. You�
   }),
   skill({
     id: 'logic.cherry', title: 'Picked cherries', facts: 'cherry own',
-    idea: 'You can say something false with true numbers. Pick the best week, or the one test out of ten that came out right. Leave the rest in the drawer. That’s cherry-picking. The number you’re shown is fine. The question is how it was chosen. So ask why this year, why this group, and what the others said.',
+    idea: 'You can say something false with true numbers. Pick the best week, the worst year to start from, or the one test out of ten that came out right. Leave the rest in the drawer. That’s cherry-picking. The number you’re shown is fine. The question is how it was chosen. So ask why this year, why this group, and what the others said.',
     hint: 'Ask why it starts there, and what was left out.',
     example: `| Year | 2019 | 2020 | 2021 | 2022 | 2023
 | Visitors | 900 | 400 | 600 | 700 | 800

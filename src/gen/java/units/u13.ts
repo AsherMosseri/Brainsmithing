@@ -154,7 +154,7 @@ export const U13: Unit = {
     },
     {
       id: 'cs.java.follow-null', title: 'Where the null came from',
-      idea: '`NullPointerException` names the line that used the null. The mistake is usually somewhere else. Ask which thing on that line can be null, then go back to where it should have been filled. Usual suspects: a setup line that never ran, a type in front that made a second variable, and an array of objects nobody put anything in.',
+      idea: '`NullPointerException` names the line that used the null. The mistake is usually somewhere else. Ask which thing on that line can be null, then go back to where it should have been filled. The usual causes:\n- a setup line that never ran\n- a type in front, which made a second variable\n- an array of objects that nobody put anything in',
       hint: 'What on that line is null, and where should it have been filled?',
       example: { level: 'class', robot: true, code: '@TeleOp\npublic class Go extends OpMode {\n  DcMotor intake;\n  @Override\n  public void init() {\n    intake = hardwareMap.get(DcMotor.class, "intake");\n  }\n  @Override\n  public void loop() {\n    intake.setPower(0.4);\n  }\n}', notes: ['', '', 'A field for an object starts out as null.', '', '', 'Filled here. Leave this out, or write DcMotor in front, and the field stays null.', '', '', '', 'The trace would name this line, where the null is used. Nothing’s wrong with it.', '', ''], run: RUN },
       make: {

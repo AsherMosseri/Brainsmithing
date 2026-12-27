@@ -202,7 +202,7 @@ In the 1200s to 1500s, Islam spread through the islands of today’s Indonesia, 
 - With an army from Arabia ~ No such army came. The ships came for spices.
 - In printed books from Arabia ~ Printed books weren’t there yet. People learned it from other people.
 < Traders and traveling teachers settled in the ports, local rulers took up the faith, and it spread from there over generations.
-> The faith followed the shipping lanes. Buddhism had gone to China much the same way, on the Silk Road.
+> The faith followed the shipping lanes. Buddhism had gone to China much the same way, with merchants and monks, by land.
 @wrong map-lines faiths
 ? Someone reads the map of religions in 2020. Which line is wrong?
 = Most Muslims live in the Middle East and North Africa.
@@ -272,7 +272,7 @@ In 1848 the Rio Grande became the border between Texas and Mexico. In the 1860s,
 = The two countries argued over it for a hundred years
 - It went to the U.S. at once, and nobody minded ~ A Mexican family’s land was on the wrong side of the river, and Mexico objected.
 - The river was put back within a year ~ It stayed where the floods had left it for about a century.
-< A treaty in 1963 settled it, and they dug the river a new channel along the line.
+< A treaty in 1963 settled it, and they dug the river a new channel along the agreed border.
 > A river is a border that can get up and walk. That’s one reason so many borders are now fixed by coordinates.
 @wrong words state own
 ? Which line mixes something up?

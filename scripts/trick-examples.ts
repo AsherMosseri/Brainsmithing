@@ -17,7 +17,7 @@ let missing = 0
 for (const strand of ['A', 'B', 'C', 'D', 'E']) {
   const file = new URL(`../content/mental/strand${strand}.json`, import.meta.url)
   const doc = JSON.parse(readFileSync(file, 'utf8')) as { items: Explanation[] }
-  for (const item of doc.items) for (const e of item.examples) {
+  for (const item of doc.items) for (const e of [...item.examples, ...(item.later ?? []).flatMap((x) => x.example ?? [])]) {
     const t = byId.get(item.id)!
     if (e.seed !== undefined && exampleOf(t, e).prompt === e.prompt) continue
     let seed = 0

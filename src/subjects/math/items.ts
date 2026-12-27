@@ -13,7 +13,7 @@ import type { Slot } from '../../engine/session.ts'
 import { feq, fromDec, parseFraction, parseMixed, type Frac } from '../../gen/frac.ts'
 import { parseTyped } from '../../gen/dec.ts'
 import { makeMath, mathById } from '../../gen/math/index.ts'
-import { canLead } from '../../gen/math/leads.ts'
+import { canLead, leadTier } from '../../gen/math/leads.ts'
 import { matchSet, sameAnswer } from '../../gen/math/alg/judge.ts'
 import { somePoints } from '../../gen/math/alg/plane.ts'
 import type { Problem, Tier } from '../../gen/math/types.ts'
@@ -56,7 +56,7 @@ export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: Rea
   const lead = (x: ReturnType<typeof draw>) => {
     if (slot.role !== 'explain' || canLead(g, x.problem)) return x
     const own = rng(`lead:${x.seed}`)
-    for (let i = 0; i < TRIES; i++) { const y = draw(x.tier, own); if (good(y.problem) && canLead(g, y.problem)) return y }
+    for (let i = 0; i < TRIES; i++) { const y = draw(leadTier(g.id) ?? x.tier, own); if (good(y.problem) && canLead(g, y.problem)) return y }
     return x
   }
   const served = ({ tier, seed, problem }: { tier: Tier; seed: number; problem: Problem }): Served => ({ slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}` })

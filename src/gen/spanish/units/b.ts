@@ -223,7 +223,7 @@ export const SELF: Unit = {
     },
     {
       id: 'es.g.change-verbs', title: 'Me voy, me quedo, me puse',
-      idea: 'With some verbs the pronoun changes the meaning. `Voy` is I go, `me voy` is I’m leaving. `Duermo` is I sleep, `me duermo` is I fall asleep. `Quedarse` is to stay. A change of mood or state is `ponerse`: `se puso nervioso`; `enojarse` is to get mad, `aburrirse` to get bored, `perderse` to get lost, `divertirse` to have fun.',
+      idea: 'With some verbs the pronoun changes the meaning.\n- `Voy` is I go, and `me voy` is I’m leaving.\n- `Duermo` is I sleep, and `me duermo` is I fall asleep.\n- `Quedarse` is to stay.\n- `Ponerse` is for a change of mood or state: `se puso nervioso`.\n- `Enojarse` is to get mad, and `aburrirse` to get bored.\n- `Perderse` is to get lost, and `divertirse` to have fun.',
       hint: 'The pronoun often marks a change: leaving, falling asleep, getting mad.',
       examples: ['Ya me voy. = I’m leaving now.', 'Me puse muy nervioso antes del examen. = I got really nervous before the test.'],
       lines: [

@@ -17,6 +17,8 @@ export interface Explanation {
   rules?: boolean
   /** One or two worked examples that need the trick. A mixed round has none. */
   examples: TrickExample[]
+  /** What the first steps leave for later, each part folded to its title until it’s wanted: the odd months, then January and February. */
+  later?: { title: string; lines: string[]; example?: TrickExample }[]
   /** Up to three short lines: a slip to watch for, or when to leave the trick alone. */
   notes: string[]
   /** Optional one line on where the method comes from. */
@@ -53,11 +55,14 @@ export const LINE_WORDS = 24, PAGE_WORDS = 85
 
 export function lintExplanation(e: Explanation): string[] {
   const errs: string[] = []
-  const lines = [...e.steps, ...e.notes]
+  const later = e.later ?? [], lines = [...e.steps, ...later.flatMap((x) => x.lines), ...e.notes]
+  const examples = [...e.examples, ...later.flatMap((x) => x.example ?? [])]
   if (e.steps.length < 2 || e.steps.length > (e.rules ? 5 : 4)) errs.push(`${e.steps.length} steps (2 to 4, or 5 rules)`)
   if (e.notes.length > 3) errs.push(`${e.notes.length} notes (max 3)`)
   if (e.examples.length > 2) errs.push(`${e.examples.length} examples (max 2)`)
-  if (e.examples.length && e.examples.every((x) => x.tier === 1)) errs.push('every example is from the easiest tier')
+  if (later.length > 2) errs.push(`${later.length} parts for later (max 2)`)
+  for (const x of later) if (x.lines.length < 1 || x.lines.length > 3 || wordsIn(x.title) > 6) errs.push(`“${x.title}”: 1 to 3 lines, under a title of 6 words at most`)
+  if (examples.length && examples.every((x) => x.tier === 1)) errs.push('every example is from the easiest tier')
   const total = lines.reduce((n, l) => n + wordsIn(l), 0)
   if (total > PAGE_WORDS) errs.push(`${total} words (max ${PAGE_WORDS})`)
   if (e.origin && wordsIn(e.origin) > 25) errs.push('origin line over 25 words')

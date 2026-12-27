@@ -594,7 +594,7 @@ const dateSteps = (p: Problem, year: boolean): Step[] => {
 
 const E12: Technique = {
   id: 'mm.e12', v: 1, strand: 'E', title: 'The weekday of a date this year', prereqs: ['mm.b1'],
-  when: 'Any date in a year whose anchor day you know: go to the anchor date in its month, then count.',
+  when: 'Any date in a year whose anchor day you know.',
   softTime: [12, 14, 16],
   ranges: ['Even months, from April to December', 'March, and the odd months to November', 'Any month, January and February most of all'],
   gen(r, tier) {
@@ -609,7 +609,7 @@ const E12: Technique = {
 
 const E13: Technique = {
   id: 'mm.e13', v: 1, strand: 'E', title: 'The weekday of any date, 2000 to 2099', prereqs: ['mm.e12', 'mm.a3'],
-  when: 'Any date from 2000 to 2099: work out the year’s anchor day from its last two digits, then count from there.',
+  when: 'Any date from 2000 to 2099. The year’s anchor day comes first.',
   softTime: [15, 24, 27],
   ranges: ['The anchor day of a year', 'Dates from 2001 to 2049', 'Dates from 2050 to 2099'],
   gen(r, tier) {
@@ -627,7 +627,7 @@ const E13: Technique = {
 
 const E14: Technique = {
   id: 'mm.e14', v: 1, strand: 'E', title: 'Weekdays in other centuries', prereqs: ['mm.e13'],
-  when: 'Optional. A date from 1800 to 2199: the same as for this century, counting from a different day.',
+  when: 'Optional. The same, for dates from 1800 to 2199.',
   softTime: [25, 25, 28],
   ranges: ['Dates in the 1900s', 'Dates in the 1800s', 'Dates in the 2100s, and years ending in 00'],
   gen(r, tier) {

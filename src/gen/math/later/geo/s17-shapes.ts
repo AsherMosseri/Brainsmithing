@@ -531,7 +531,7 @@ const S1713: PlainMaker = {
 const S1714: PlainMaker = {
   id: 'ma.s17.14',
   when: 'How much it takes to cover the outside of a solid.',
-  idea: 'Surface area is every face added up, as if the solid were unfolded flat. Go face by face so none is missed. A cylinder unrolls into two circles and a rectangle as long as the circle’s edge: 2 × π × radius² + 2 × π × radius × height.',
+  idea: 'Surface area is every face added up, as if the solid were unfolded flat. Go face by face so none is missed. A cylinder unrolls into two circles and a rectangle as long as the circle’s edge. The circles make 2 × π × radius², and the rectangle is 2 × π × radius × height.',
   gen(r, tier) {
     const u = unit(r), long = UNITS[u], len = (x: number | string) => `${x} ${u}`, plainQ = `What is the area of its whole surface, in square ${long}?`, piQ = `Its whole surface is ? × π square ${long}. What number is missing?`
     const form = tier === 1 ? 'box' : tier === 2 ? r.pick(['wedge', 'cylinder', 'cylinder'] as const) : r.pick(['pyramid', 'cone', 'cylinder14'] as const)

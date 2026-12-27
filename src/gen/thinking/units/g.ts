@@ -87,7 +87,7 @@ A lamp keeps flickering. It’s either a loose bulb, or trouble in the whole hou
 = Whether it stops with the cooled bulb screwed in tighter
 - How bright the lamp is ~ It would be just as bright in both stories.
 - How long you’ve had it ~ An old lamp fits both.
-> Look for something that one story says you’ll see and the other says you won’t. Let the bulb cool first. If the whole house flickers, tell an adult, who can call an electrician.
+> Look for something that one story says you’ll see and the other says you won’t. Switch the lamp off and let the bulb cool first. If the whole house flickers, tell an adult, who can call an electrician.
 @wrong simplest explain
 “The simplest explanation is the true one.”
 ? Which reply goes wrong?

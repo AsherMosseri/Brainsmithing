@@ -72,9 +72,9 @@ a { color: var(--accent); }
 .plan-time { margin-top: 10px; color: var(--mute); }
 /* What folds: a line with a small arrow that turns when it's open. The plan's parts here, and a lesson page's units. */
 .plan-in summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 4px; color: var(--mute); cursor: pointer; list-style: none; }
-:is(.plan-in, .jv-unit, .fold) > summary::-webkit-details-marker { display: none; }
-:is(.plan-in, .jv-unit, .fold) > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--mute); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-:is(.plan-in, .jv-unit, .fold)[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+:is(.plan-in, .jv-unit, .fold, .later) > summary::-webkit-details-marker { display: none; }
+:is(.plan-in, .jv-unit, .fold, .later) > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--mute); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+:is(.plan-in, .jv-unit, .fold, .later)[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
 /* A part of Stats, Coach or About: its name, a line on how it stands, and the arrow beside both. */
 .fold { border-bottom: 1px solid var(--line); }
 .fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 56px; padding: 10px 2px 10px 0; cursor: pointer; list-style: none; }
@@ -204,6 +204,11 @@ ul.how-to { list-style: disc; }
 .how-to.notes { margin-top: 8px; font-size: 1rem; }
 .origin { margin-top: 12px; color: var(--mute); font-size: .9rem; max-width: 34em; }
 .worked { margin-top: 24px; }
+/* What a trick's page keeps for later: a title to tap, in line with the ones above it. */
+.later { margin-top: 12px; border-top: 1px solid var(--line); }
+.later > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 2px 8px 0; cursor: pointer; list-style: none; }
+.later h2:not(.skill) { font-size: 1.05rem; font-weight: 600; }
+.later > :last-child:not(summary) { margin-bottom: 20px; }
 h2.skill { font-weight: 400; }
 .worked .prompt { font-size: 1.6rem; }
 .rate { display: flex; gap: 8px; margin-top: 16px; }

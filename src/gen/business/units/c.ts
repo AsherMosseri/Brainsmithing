@@ -167,7 +167,7 @@ Four friends want to sell a zine.
   }),
   skill({
     id: 'biz.contract', title: 'The few lines that matter', facts: 'contract signed minors work-owner terms in-writing outside own',
-    idea: 'A contract is a promise the law can hold you to. Before you sign, find six things:\n- What exactly will be done, and by when?\n- How much, and when is it paid?\n- Who owns the work?\n- How do changes happen?\n- How does it end?\nIf one’s missing, ask. If someone promised you something out loud, ask for it to go in. And if you’re under 18, have a parent read it with you.',
+    idea: 'A contract is a promise the law can hold you to. Before you sign, find six things:\n- What exactly will be done?\n- By when?\n- How much, and when is it paid?\n- Who owns the work?\n- How do changes happen?\n- How does it end?\nIf one’s missing, ask. If someone promised you something out loud, ask for it to go in. And if you’re under 18, have a parent read it with you.',
     hint: 'What, when, how much, who owns it, how it changes, and how it ends.',
     example: `| 1. Work | One logo
 | 2. Date | March 14

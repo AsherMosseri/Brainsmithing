@@ -8,7 +8,7 @@ import { clock } from '../help.ts'
 export const SIGNS: Unit = { title: 'First aid: knowing the signs', skills: [
   skill({
     id: 'life.do.burns', title: 'Burns, and too much heat', facts: 'burn burn-more burn-seen power-off heat own',
-    idea: '- A burn: cool running water, 5 to 20 minutes. More than a red patch? See a doctor.\n- Call 911 if it’s deep, white or dark, from electricity or chemicals, or blistered on the face, hands or feet.\n- Heat stroke is confused or passed out in the heat: 911, and cool them now with any water.\n- Hot and dizzy: shade, wet cloths, sips.\n- Shock: power off at the breaker before touching. Can’t turn it off? Stay back, call 911.',
+    idea: '- A burn: cool running water, 5 to 20 minutes.\n- More than a red patch? See a doctor.\n- Deep, white or dark, from electricity or chemicals, or blistered on the face, hands or feet? Call 911.\n- Confused or passed out in the heat is heat stroke: call 911, and cool them now with any water.\n- Hot and dizzy, but thinking clearly: shade, wet cloths, sips.\n- A shock: power off at the breaker before touching them. Can’t? Stay back, and call 911.',
     hint: 'Cool water, 5 to 20 minutes. Confused, fainting or throwing up in the heat: 911, and start cooling now.',
     example: `| Hand on a hot pan | Cool running water, rings off
 | Confused after a race | 911, and cold water up to the neck

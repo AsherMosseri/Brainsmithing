@@ -177,7 +177,7 @@ export const SAY_UNITS: readonly SayUnit[] = [
   },
   {
     title: 'What you made', well: 'Which part would you say the same way again?', tasks: [
-      say('bug-fix', 'The bug, and the fix', 'Tell someone about a thing you made that didn’t work, in code or out of it. Or use this one.\n- What was it meant to do, and what did it do?\n- How did you find out why?\n- What did you change?', 60,
+      say('bug-fix', 'The bug, and the fix', 'Tell someone about a thing you made that didn’t work, in code or out of it. Or borrow the bug below.\n- What was it meant to do, and what did it do?\n- How did you find out why?\n- What did you change?', 60,
         ['newcomer', 'Say what it was meant to do before you say what it did.'],
         ['Would they know what should have happened?', 'Could they follow how you found out why?', 'Would they know that it works now, and how you can tell?'],
         { show: lines('A bug to borrow', 'A lamp that comes on by itself when the room gets dark.', 'It flashed on and off all evening.', 'Its own light was reaching the sensor, so it took night for day.', 'Now the sensor sits behind the lamp, and it stays on.') }),

@@ -19,6 +19,7 @@ import { rng } from '../engine/rng.ts'
 import { isLight, isWindDown } from '../engine/settings.ts'
 import { EXPLANATIONS } from '../gen/mental/content.ts'
 import { exampleOf } from '../gen/mental/examples.ts'
+import type { TrickExample } from '../gen/mental/explain-lint.ts'
 import { byId } from '../gen/mental/index.ts'
 import { loadTricks, otherWays } from '../gen/mental/tricks.ts'
 import type { ItemAnswer, Step } from '../gen/mental/types.ts'
@@ -707,7 +708,8 @@ function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: '
   const tech = math ? { title: skillById.get(slot.tech)!.title, when: math.when } : trick!
   const ex = EXPLANATIONS.get(slot.tech)
   // A trick's own examples need the trick; the one served could be as easy as double 15.
-  const examples: Served[] = trick && ex?.examples.length ? ex.examples.map((e) => ({ ...served, lines: undefined, problem: exampleOf(trick, e) })) : [served]
+  const own = (e: TrickExample): Served => ({ ...served, lines: undefined, problem: exampleOf(trick!, e) })
+  const examples: Served[] = trick && ex?.examples.length ? ex.examples.map(own) : [served]
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { arrive(heading.current) }, [])
   useKeys({ single: s.shortcuts, input: null }, (a) => {
@@ -724,6 +726,13 @@ function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: '
         {math && <div className="explain-text lines">{sentences(math.idea).map((x) => <p key={x}><MathText>{x}</MathText></p>)}</div>}
         {ex && <List className="how-to">{ex.steps.map((x) => <li key={x}><MathText>{x}</MathText></li>)}</List>}
         {examples.map((e, i) => <WorkedExample key={i} served={e} label={examples.length > 1 ? `Example ${i + 1}` : 'Worked example'} />)}
+        {ex?.later?.map((x) => (
+          <details key={x.title} className="later">
+            <summary><h2>{x.title}</h2></summary>
+            <ul className="how-to">{x.lines.map((l) => <li key={l}><MathText>{l}</MathText></li>)}</ul>
+            {x.example && <WorkedExample served={own(x.example)} label="Worked example" />}
+          </details>
+        ))}
         {ex && ex.notes.length > 0 && (
           <div className="worked">
             <h2 className="skill">Good to know</h2>

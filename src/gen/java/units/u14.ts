@@ -228,7 +228,7 @@ export const U14: Unit = {
     },
     {
       id: 'cs.java.distance', title: 'A distance you can trust',
-      idea: '`getDistance(DistanceUnit.CM)` says how far away the nearest thing is. With nothing in reach the number means nothing: about 819 cm on a REV 2m sensor, and `DistanceSensor.distanceOutOfRange` on some others. So check that a reading could be true, like `cm < 200`, before you act on it, and give any wait for the sensor a time limit.',
+      idea: '`getDistance(DistanceUnit.CM)` says how far away the nearest thing is. With nothing in reach, the number means nothing. It’s about 819 cm on a REV 2m sensor, and `DistanceSensor.distanceOutOfRange` on some others.\n- Before you act on a reading, check that it could be true, like `cm < 200`.\n- Give any wait for the sensor a time limit.',
       hint: 'Ask in one unit, check that the number could be true, and have a time limit.',
       example: { ...rig(['left', 'right', 'front']), given: 'int wall', cases: ['100', '300'], says: ['a wall 100 cm away', 'nothing in sight'], code: 'while (opModeIsActive() && timer.seconds() < 1.5 && front.getDistance(DistanceUnit.CM) > 30) {\n  left.setPower(0.5);\n  right.setPower(0.5);\n}\nleft.setPower(0);\nright.setPower(0);', notes: ['Drives until something is 30 cm away. Without the timer, a sensor that sees nothing would let it drive on for good.', '', '', '', '', ''], run: `${plug(['left', 'right'])} Sim.eye("front", wall); ${go(5000)}` },
       make: {

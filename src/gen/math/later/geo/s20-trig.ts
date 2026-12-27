@@ -26,7 +26,7 @@ const special = (r: R, names: [string, string, string], deg: 30 | 45, labels: { 
 }
 const S2001 = skill('ma.s20.01',
   'Getting exact sides in triangles with 45°, or 30° and 60°, angles.',
-  'Two right triangles come up so often that their sides are worth knowing. With two 45° angles, the legs are equal and the longest side is a leg times √2. With 30° and 60°, the longest side is twice the shortest, which is across from 30°, and the other leg is the shortest times √3.',
+  'Two right triangles come up so often that their sides are worth knowing. With two 45° angles, the legs are equal. The longest side is a leg times √2. With 30° and 60°, the shortest side is across from 30°. The longest side is twice that, and the other leg is the shortest side times √3.',
   [
     {
       kind: 'half a square', at: [6, 0, 0], tight: true,

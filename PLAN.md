@@ -1701,6 +1701,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D492: Stats, Coach and About say one line first, and the rest is folded. D493: The bedtime question asks one thing.
 - D495: 31 math lessons no longer open on an example anyone does in their head.
 - D496: A letter to watch is drawn large.
+- D498: The weekday tricks come a part at a time, with the harder months folded. Settings says one line for each thing, 183 words where it had 270.
 - D500: No taught word is a wrong choice in more than twelve sentences, and no untaught one in more than six. 1,532 questions have new ones.
 - D501: No two wrong choices mean the same, none is told apart by grammar, and the right one isn't the longest more than one time in four.
 - D502: The new versions change no card, due date or history, and the sentences already used still count.

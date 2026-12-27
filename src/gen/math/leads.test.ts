@@ -5,7 +5,7 @@ import { rng } from '../../engine/rng.ts'
 import { GRAPH } from '../../subjects/graph.ts'
 import { serveMath } from '../../subjects/math/items.ts'
 import { makeMath, mathById } from './index.ts'
-import { canLead, LED } from './leads.ts'
+import { canLead, leadTier, LED } from './leads.ts'
 import { loadStories } from './story.ts'
 
 await loadStories()
@@ -30,5 +30,27 @@ describe('a lesson’s first example', () => {
       const x = serveMath({ tech: id, role: 'explain', tier: 1, block: 'learn', fresh: true } as unknown as Parameters<typeof serveMath>[0], d, 0.8, rng(`${id}:${i}`), new Set())
       expect(canLead(mathById.get(id)!, x.problem as Parameters<typeof canLead>[1]), `${id}: ${x.problem.prompt}`).toBe(true)
     }
+  })
+  it('comes from a harder tier where the easiest one never needs the idea', async () => {
+    const d = fold(await createSchedulers(), [], empty(), GRAPH), g = mathById.get('ma.s2.08')!
+    expect(leadTier(g.id)).toBe(2)
+    expect(leadTier('ma.s1.04')).toBeUndefined()
+    // Tier 1 never carries or borrows, so none of it can lead.
+    expect(plainest(g.id).filter((p) => canLead(g, p))).toEqual([])
+    for (let i = 0; i < 40; i++) {
+      const slot = { tech: g.id, role: 'explain', tier: 1, block: 'learn', fresh: true } as unknown as Parameters<typeof serveMath>[0]
+      const x = serveMath(slot, d, 0.8, rng(`carry:${i}`), new Set())
+      expect(x.tier).toBe(2)
+      expect(g.steps(x.problem as Parameters<typeof canLead>[1]).map((s) => s.text).join(' '), x.problem.prompt).toMatch(/so carry the 1/)
+      expect(g.steps(x.problem as Parameters<typeof canLead>[1]).length, x.problem.prompt).toBeLessThanOrEqual(5)
+    }
+  })
+  it('keeps the ones that say the least off the page', () => {
+    const lead = (id: string) => plainest(id).filter((p) => canLead(mathById.get(id)!, p))
+    for (const p of lead('ma.s6.01')) expect(Number(p.params.b) ** Number(p.params.k), p.prompt).toBeLessThanOrEqual(130)
+    for (const p of lead('ma.s2.20')) expect(p.params.frame, p.prompt).not.toBe('sixgames')
+    for (const p of lead('ma.s2.22')) expect(p.prompt).toMatch(/^0\./)
+    for (const p of lead('ma.s5.07')) expect([p.params.a, p.params.x], p.prompt).not.toContain(10)
+    for (const p of lead('ma.s1.14')) expect(p.params.k, p.prompt).not.toBe(10)
   })
 })
