@@ -55,10 +55,11 @@ export function todayWords({ plan, answered, done, paused }: {
   }
   const nothing = plan.blocks.length === 0, about = minutesText(plan.minutes), parts = (plan.parts ?? []).map(cap)
   if (plan.mode === 'light') {
-    const some = `${parts.join()}, then done for today.`
-    if (done) return { title: 'Done for today.', says: ['It’s past your bedtime, so this keeps until tomorrow.', ...(nothing ? [] : [`There’s a light review if you want it. ${about}: ${some}`])], parts: [] }
+    // Three kinds of card or more would be a list to read at bedtime, so they're only "reviews", with the list in the fold.
+    const kinds = parts.join().split(/, | and /), many = kinds.length > 2, some = `${many ? 'reviews' : parts.join()}, then done for today.`, list = many ? kinds : []
+    if (done) return { title: 'Done for today.', says: ['It’s past your bedtime, so this keeps until tomorrow.', ...(nothing ? [] : [`There’s a light review if you want it. ${about}: ${some}`])], parts: list }
     if (nothing) return { title: 'Done for today.', says: ['Nothing is due, and it’s past your bedtime. This keeps until tomorrow.'], parts: [] }
-    return { title: 'Light review', says: [`${about}: ${some}`, BED], parts: [] }
+    return { title: 'Light review', says: [`${about}: ${some}`, BED], parts: list }
   }
   const also = [...(plan.calm ? ['Nothing new tonight.'] : []), ...(paused ? ['New material is paused in Settings. Reviews still come due.'] : [])]
   if (nothing) return { title: done ? 'Done for today.' : 'Nothing to do today.', says: ['This keeps until tomorrow.', ...also], parts: [] }

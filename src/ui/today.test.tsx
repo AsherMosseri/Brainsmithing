@@ -152,6 +152,12 @@ describe('the words for days that don’t come up often', () => {
     // One that does it all is a day like any other.
     expect(say({ mode: 'catchup' }).title).toBe('About 9 minutes')
   })
+  it('a light review of many kinds is only reviews, with the list in the fold', () => {
+    const light = (part: string, more = {}) => say({ mode: 'light', blocks: [block('review', ['vo.a'])], parts: [part] }, more)
+    expect(light('10 words, 2 spelling words and 1 trick')).toEqual({ title: 'Light review', says: ['About 9 minutes: reviews, then done for today.', 'It’s past your bedtime, so everything else keeps until tomorrow.'], parts: ['10 words', '2 spelling words', '1 trick'] })
+    expect(light('10 words, 2 spelling words and 1 trick', { done: true }).says[1]).toBe('There’s a light review if you want it. About 9 minutes: reviews, then done for today.')
+    expect(light('10 words and 1 trick')).toMatchObject({ says: ['About 9 minutes: 10 words and 1 trick, then done for today.', 'It’s past your bedtime, so everything else keeps until tomorrow.'], parts: [] })
+  })
   it('nothing to do, and a short day because the rest is solid', () => {
     expect(say({ blocks: [], parts: [], minutes: 0 })).toEqual({ title: 'Nothing to do today.', says: ['This keeps until tomorrow.'], parts: [] })
     expect(say({ blocks: [], parts: [], minutes: 0 }, { done: true }).title).toBe('Done for today.')
