@@ -1,13 +1,37 @@
 import { describe, expect, it } from 'vitest'
+import sources from '../../../data/lessons/thinking.json'
 import { checkBank } from '../plain/check/checks.ts'
-import { kindsOf, type Problem } from '../plain/problem.ts'
+import { bankOf, kindsOf, type Problem } from '../plain/problem.ts'
+import { CHECK_TWO } from './check-two.ts'
 import { CHECK_THINKING } from './check.ts'
-import { THINKING } from './index.ts'
+import { PART_ONE, THINKING } from './index.ts'
+import { PART_TWO } from './two.ts'
 
-checkBank(THINKING, 'logic.', CHECK_THINKING, { choose: 33 })
+// Each part is as big as a subject, and is held to what a subject is.
+const ONE = bankOf(PART_ONE), TWO = bankOf(PART_TWO), BOTH = bankOf([...PART_ONE, ...PART_TWO])
+describe('part one', () => checkBank(ONE, 'logic.', CHECK_THINKING, { choose: 33 }))
+describe('part two', () => checkBank(TWO, 'logic.', CHECK_TWO, { choose: 33 }))
+
+describe('the two parts together', () => {
+  it('have no name twice, and no question', () => {
+    for (const all of [BOTH.skills.map((s) => s.id), BOTH.skills.map((s) => s.title), BOTH.units.map((u) => u.title)]) expect(new Set(all).size).toBe(all.length)
+    const asked = BOTH.skills.flatMap((s) => kindsOf(s).flatMap((k) => s.bank[k]!.flatMap(([name], i) => (name in s.cites ? [BOTH.problem(s.id, k, i)] : [])))).map((p) => JSON.stringify([p.scene.text, p.scene.rows, p.ask]).toLowerCase())
+    // "Put these in order." with nothing before it is the same words for other steps.
+    const twice = asked.filter((x, i) => asked.indexOf(x) !== i && !/^\[null,null,"(\?? ?put these in order|which |put )/.test(x))
+    expect(twice).toEqual([])
+  })
+  it('keep an idea of part two to 60 words', () => { for (const s of TWO.skills) expect(s.idea.split(/\s+/).length, s.id).toBeLessThanOrEqual(60) })
+  it('have a source for every fact that part two names, and none that nothing names', () => {
+    // The new ones wait under "two", until part two is on the page (docs/thinking.md).
+    const { facts, two = {} } = sources as unknown as Record<'facts' | 'two', Record<string, { says: string; pages: string[] }>>, all = { ...facts, ...two }, named = new Set<string>()
+    for (const s of BOTH.skills) { for (const f of s.facts) named.add(f); for (const [q, cites] of Object.entries(s.cites)) for (const f of cites) if (f !== 'own') expect(s.facts, `${s.id}/${q}`).toContain(f) }
+    named.delete('own'); expect(Object.keys(all).sort()).toEqual([...named].sort())
+    for (const [id, f] of Object.entries(two)) { expect(facts[id], id).toBeUndefined(); expect(f.says.split(' ').length, id).toBeLessThanOrEqual(60); for (const url of f.pages) expect(url, id).toMatch(/^https:\/\/[a-z0-9.-]+\/[^ ]*$/) }
+  })
+})
 
 /** A few dozen of every question. */
-const some: Problem[] = THINKING.skills.flatMap((s) => kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * 40 }, (_, i) => THINKING.problem(s.id, k, i))))
+const some: Problem[] = BOTH.skills.flatMap((s) => kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * 40 }, (_, i) => BOTH.problem(s.id, k, i))))
 
 describe('what’s said about an answer', () => {
   // Choices are shuffled on the screen, and only two notes are ever shown. So "the last one" and "same thing" point at nothing.
