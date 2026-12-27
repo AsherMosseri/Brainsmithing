@@ -189,7 +189,7 @@ export function sessionKey(d: Derived): string {
 }
 
 /** What the games list and the lesson pages can add to while a session waits. */
-const aside = (id: string) => isJava(id) || isSpanish(id) || isPlain(id) || isEar(id) || ['tr', 'rd', 'sp', 'say', READING, WRITING].includes(subjectOf(id))
+const aside = (id: string) => isJava(id) || isSpanish(id) || isPlain(id) || isEar(id) || ['tr', 'rd', 'sp', 'say', 'hand', READING, WRITING].includes(subjectOf(id))
 
 export type View =
   /** `subject` is set on math's and English's blocks; `canSkip` offers "I haven't learned this". */

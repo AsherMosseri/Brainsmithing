@@ -5,7 +5,7 @@ import type { Derived } from '../../engine/fold.ts'
 import { nextOf } from '../../subjects/lessons/order.ts'
 import { TITLES } from './titles.ts'
 
-/** A row on the page. Nearly all of them are subjects with lessons; Out loud has tasks to say, and nothing that's next. */
+/** A row on the page. Nearly all of them are subjects with lessons; Out loud has tasks to say and Handwriting has letters to write, and nothing that's next. */
 export interface Entry { screen: Screen; name: string; line: string }
 export interface Subject extends Entry { screen: Screen & keyof typeof TITLES }
 /** The list under its headings. A new subject is one more line here, and its titles in titles.ts. */
@@ -32,6 +32,7 @@ export const GROUPS: readonly { title: string; of: readonly Entry[] }[] = [
       { screen: 'skills', name: 'Everyday skills', line: 'Cooking, fixing things, first aid, work and plans.' },
       { screen: 'speaking', name: 'Speaking and people', line: 'Say it so it lands: talks, questions, asking, apologizing.' },
       { screen: 'aloud', name: 'Out loud', line: 'Something to say, with or without recording it, to hear back.' },
+      { screen: 'hand', name: 'Handwriting', line: 'Print and cursive, letter by letter, then joined and fast.' },
       { screen: 'thinking', name: 'Clear thinking', line: 'Weighing claims, numbers, sources and choices.' },
     ],
   },

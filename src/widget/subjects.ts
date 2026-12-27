@@ -7,6 +7,7 @@ import type { Screen } from '../app/router.ts'
 import { GAMES, PUZZLES } from '../games/catalog.ts'
 import { SAY_TASKS } from '../gen/aloud/bank.ts'
 import { ENGLISH_SKILLS } from '../gen/english/map.ts'
+import { LETTERS } from '../gen/hand/bank.ts'
 import { MATH_SKILLS } from '../gen/math/map.ts'
 import { TECHNIQUES } from '../gen/mental/index.ts'
 import { allPassages } from '../gen/reading/reading.ts'
@@ -33,6 +34,7 @@ export const subjectLines = (): SubjectLine[] => [
   { name: 'Reading', count: allPassages().length, unit: 'passages', line: 'Short passages, longer reads, and questions on them.', screen: 'home' },
   { name: 'Writing', count: allTasks().length, unit: 'tasks', line: 'From one good sentence to about a page.', screen: 'home' },
   { name: 'Out loud', count: SAY_TASKS.length, unit: 'tasks', line: 'Something to say, and to hear back if you like.', screen: 'aloud' },
+  { name: 'Handwriting', count: LETTERS.length, unit: 'letters', line: 'Print and cursive, to watch, trace and write.', screen: 'hand' },
   { name: 'Spelling', count: allFamilies().reduce((n, f) => n + f.words.length, 0), unit: 'words', line: 'Patterns that trip people up, spelled by ear.', screen: 'home' },
   { name: 'Trivia', count: allFacts().length, unit: 'facts', line: 'A fact to guess at, and why it’s so.', screen: 'home' },
   { name: 'Riddles', count: allRiddles().length, unit: 'riddles', line: 'Five at a sitting, with a hint if you want one.', screen: 'games' },

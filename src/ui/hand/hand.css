@@ -1,0 +1,85 @@
+/* Handwriting. The list and its folds are the lesson pages' own (lessons.css);
+   this is the paper, the models on it, and what's pointed out. Colors come from
+   field-notes.css. Lengths inside a picture are units: 100 is from the base line
+   to the middle line. */
+
+/* The four lines. The base line is the one to sit on, so it's the clearest. */
+.hw-lines line { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.hw-lines .mid { stroke: var(--grid); stroke-dasharray: 5 5; }
+.hw-lines .base { stroke: var(--mute); }
+
+.hw-glyph { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.hw-glyph circle { fill: var(--ink); stroke: none; }
+/* To trace, to copy from, and over what was written. */
+.hw-glyph.faint { stroke: var(--grid); stroke-width: 11; }
+.hw-glyph.faint circle { fill: var(--grid); }
+.hw-glyph.beside { stroke: var(--mute); }
+.hw-glyph.beside circle { fill: var(--mute); }
+.hw-glyph.lay { stroke: var(--ochre); stroke-width: 3.5; }
+.hw-glyph.lay circle { fill: var(--ochre); }
+/* Drawn as a pen would. With reduced motion asked for there's no animation (base.css), so it all shows from the start, with its numbers. */
+.hw-glyph.moving path { stroke-dasharray: 1 1; animation: hw-draw 1s linear backwards; }
+.hw-glyph.moving circle { animation: hw-dot .1s linear backwards; }
+@keyframes hw-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hw-dot { from { opacity: 0; } }
+.hw-marks path { fill: none; stroke: var(--ochre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hw-marks text { fill: var(--ochre); font-family: var(--font-ui); font-size: 27px; font-weight: 700; }
+.hw-here { fill: none; stroke: var(--ochre); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+
+.hw-picture { display: block; width: auto; max-width: 100%; height: 230px; margin-top: 8px; }
+.hw-up .hw-picture { height: 150px; }
+.hw-text svg { display: block; width: 100%; height: auto; }
+.hw-text { margin-top: 16px; }
+
+/* The paper. Touches on it are writing, so nothing there scrolls, zooms, selects or offers to look a word up. */
+.hw-paper { position: relative; width: 100%; margin-top: 14px; overflow: hidden; background: var(--surface); border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+.hw-paper svg, .hw-paper canvas { position: absolute; top: 0; left: 0; display: block; }
+.hw-paper canvas { color: var(--ink); cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.hw-paper .over { pointer-events: none; }
+.hw-paper.still canvas { cursor: default; touch-action: auto; pointer-events: none; }
+.hw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.hw-tools [aria-disabled='true'], .hw .primary[aria-disabled='true'] { opacity: .55; }
+.hw-finger { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-left: auto; color: var(--mute); }
+.hw-finger input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
+.hw-says { display: grid; gap: 6px; margin-top: 14px; max-width: 34em; scroll-margin-bottom: 110px; font-family: var(--font-read); font-size: 1.15rem; line-height: 1.4; text-wrap: pretty; }
+.hw-says:empty { margin-top: 0; }
+.hw-says .try { padding-left: 12px; border-left: 3px solid var(--ochre); }
+.hw-says + .lead { margin-top: 8px; }
+.hw-again { margin-top: 4px; }
+
+/* The page. */
+.hw-phone { display: none; }
+@media (max-width: 699px) and (pointer: coarse) { .hw-phone { display: block; } }
+/* For whoever goes by the keyboard. A screen reader has the same words on every paper. */
+.hw-keys { display: none; }
+body.kb .hw-keys { display: block; }
+.hw-hands { margin: 18px 0 0; }
+.hw .lengths { flex-wrap: wrap; }
+.hw-group { padding-bottom: 14px; }
+.hw-group h4 { margin: 0 0 6px; color: var(--mute); font-size: .92rem; font-weight: 400; }
+.hw-chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
+.hw-group .hw-chips { padding-bottom: 0; }
+.jv-unit .jv-under + .hw-chips { margin-top: 10px; }
+.hw-chips button { position: relative; min-width: 58px; min-height: 48px; padding: 6px 12px; background: none; border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-read); font-size: 1.12rem; }
+.hw-chips .hw-picture { height: 56px; margin: 0 auto; }
+.hw-chips .hw-lines { display: none; }
+.hw-chips.long { display: grid; }
+.hw-chips.long button { width: 100%; text-align: left; }
+/* A dot in the corner: it's been done. */
+.hw-done::after { content: ''; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.hw-note { color: var(--mute); }
+.hw-note:empty { display: none; }
+#hw-mine:focus { outline: none; }
+
+/* A text to copy, and both copies. */
+.hw-copy { padding-left: 14px; border-left: 2px solid var(--line); }
+.hw-far { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.hw-far button { min-width: 44px; min-height: 44px; padding: 4px 8px; background: none; border: 1px solid var(--line); border-radius: 6px; font-family: var(--font-read); font-size: 1.12rem; }
+.hw-both { display: grid; gap: 24px; margin-top: 16px; }
+.hw-both figure { min-width: 0; margin: 0; }
+.hw-both figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; color: var(--mute); }
+.hw-both :is(h2, h4) { margin: 0; color: var(--ink); font-size: 1.1rem; font-weight: 600; }
+.hw-both .hw-paper { margin-top: 8px; }
+@media (min-width: 600px) { .hw-both { grid-template-columns: 1fr 1fr; } }
+/* A phone on its side: the paper is what there's room for. */
+@media (max-height: 480px) { .hw-picture { height: 170px; } }

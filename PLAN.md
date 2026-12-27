@@ -960,6 +960,11 @@ Critical thinking, public speaking, business and persuasion, respect and clean s
 ### Handwriting and cursive (phase 5, iPad and Pencil)
 From the handwriting research.
 
+**In the app now:** the page Handwriting (D460; `docs/hand.md`), with letters, joins, words, and a neat copy beside a fast one, all judged on the device or by the learner. It differs from what follows in these ways:
+- The letters are our own strokes, drawn for the app, and no font was used or downloaded (D461).
+- There's no paid reader, no legibility score, no target for speed, no 12-week program and no cards (D462, D466).
+- The ink is our own, not perfect-freehand's, and the line size is a choice of three, not a card held to the screen (D464).
+
 **Two letter models.**
 - **Cursive** defaults to a model built from Playwrite US Trad: slanted, looped and fully joined, in the Zaner-Bloser/D'Nealian style. Playwrite US Modern (upright, no loops) is the alternative.
   - On day 1 the learner writes one sentence in cursive from memory. The app suggests the closer model, and the learner confirms.
@@ -1254,7 +1259,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).
 - SAT/PSAT. A first part, a page of 24 lessons, is in the app already (D354). It has no practice test, no scores and no clock, and its deep dives aren't in it.
 
-**Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
+**Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key. Handwriting has a page already, without a paid reader (D460).
 
 **Phase 6:**
 - Java/FTC coding with CheerpJ. A first part, up to recursion, lambdas and testing your own methods and without CheerpJ, is in the app already (D254, D393, D428).
@@ -1670,3 +1675,12 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D456: Out loud is a row on the Lessons page and not a subject: nothing in it is next.
 - D457: One browser project has a made-up microphone.
 - D458: Nobody has recorded with this on a real phone, and its browser tests were written without being run.
+- D460: Handwriting has a page: print and cursive, letter by letter, then joined and fast. Nothing in it is scored or due.
+- D461: The letters are our own strokes, a few points each with a direction. No font was used.
+- D462: The judge says one thing that's right and at most one to try, only from geometry, and nothing when it can't tell.
+- D463: Cursive is joined by rule: how a letter is come to, how it's left, and a table of how far apart.
+- D464: Once a pen has been seen only the pen draws. Ink is our own outline, on lines of a real size.
+- D465: Writing stays on the device, in a database of its own: the newest try of each letter and the newest fast copies.
+- D466: Letters a minute is a plain fact beside each copy, with no target and no comparing.
+- D467: Handwriting is a row on the Lessons page and not a subject, and FOLD_VERSION stays 19.
+- D468: Nobody has written with this on a real iPad, and its browser tests were written without being run.

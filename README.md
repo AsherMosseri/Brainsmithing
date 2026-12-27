@@ -9,7 +9,7 @@ Spanish, Italian, both languages by ear, how computers work, money, business, ev
 people, clear thinking, geography, maps and flags, history, biology, chemistry,
 physics, earth and space, engineering and the SAT each have a page of lessons, opened from Today and
 never part of the daily session. Beside them are things to say out loud, recorded on the
-device if you like and never sent anywhere.
+device if you like, and print and cursive to write by hand. Neither is ever sent anywhere.
 
 - Vite + React + TypeScript, installable as a web app
 - Firebase (Google sign-in, Firestore) for sync across devices
