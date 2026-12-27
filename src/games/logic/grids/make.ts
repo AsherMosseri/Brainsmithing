@@ -59,6 +59,11 @@ function shared(x: { a: Ref; b: Ref }, y: { a: Ref; b: Ref }): [Ref, Ref, Ref] |
   return null
 }
 
+/** Whether one clue settles another outright: "the broom or the rake", and then "not the rake". That's one plain clue said in two. */
+const flat = (clues: readonly Clue[]) => clues.some((c) => (c.k === 'or' || c.k === 'one') && clues.some((d) => (d.k === 'is' || d.k === 'not' || d.k === 'neither')
+  && [d.b, ...(d.k === 'neither' ? [d.c] : [])].some((b) => [c.b, c.c].some((x) => (same(c.a, d.a) && same(x, b)) || (same(c.a, b) && same(x, d.a))))))
+const same = (a: Ref, b: Ref) => a[0] === b[0] && a[1] === b[1]
+
 /** One try. */
 export function* tryGrid(size: number, grade: Grade, r: Rng): Generator<void, GridPuzzle | null> {
   const n = peopleIn(size), count = listsIn(size) - 1, setting = r.pick(SETTINGS)
@@ -87,15 +92,16 @@ export function* tryGrid(size: number, grade: Grade, r: Rng): Generator<void, Gr
     if (next.length < left.length) { left = next; clues.push(c) }
     if (k % 5 === 4) yield
   }
+  const enough = (these: readonly Clue[]) => { let fits = 0; for (const x of worlds) if (these.every((y) => isTrue(y, x)) && ++fits > 1) return false; return true }
   for (const c of [...clues]) {
     const rest = clues.filter((x) => x !== c)
-    let fits = 0
-    for (const x of worlds) if (rest.every((y) => isTrue(y, x)) && ++fits > 1) break
-    if (fits === 1) clues = rest
+    if (enough(rest)) clues = rest
+    // Of two noes in one clue, both have to be needed.
+    else if (c.k === 'neither') { const half = [c.b, c.c].map((b): Clue => ({ k: 'not', a: c.a, b, turn: c.turn })).find((x) => enough([...rest, x])); if (half) clues = [...rest, half] }
     yield
   }
   clues = joined(clues)
-  if (clues.length > MOST[size]) return null
+  if (clues.length > MOST[size] || flat(clues)) return null
   const p: GridPuzzle = { kind: 'grids', n: size, grade, setting: setting.id, people, lists, ordered, clues: r.shuffle(clues), solution: boardOf(size, w) }
   const got = solveGrid(p, grade)
   return got && got.grade === grade ? p : null

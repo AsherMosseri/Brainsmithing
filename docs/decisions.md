@@ -1699,7 +1699,7 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 ## Logic grids and cryptarithms
 
 **530. Two more kinds of logic puzzle, made by code like the rest.** Logic grids: three or four people, and lists of things, places and times that each of them has one of. Cryptarithms: two words that add up to a third, each letter a digit of its own. Both were in the plan from the start.
-- **A grid starts from a true answer.** Clues that are true of it are drawn until only that answer fits, by a solver that goes through every answer there could be (13,824 on the largest board). Then each clue that isn't needed is taken out, and two plain noes about one thing are said as one. A test takes every clue of every grid away in turn and finds a second answer each time.
+- **A grid starts from a true answer.** Clues that are true of it are drawn until only that answer fits, by a solver that goes through every answer there could be (13,824 on the largest board). Then each clue that isn't needed is taken out, and two plain noes about one thing are said as one. An either/or that another clue settles outright isn't used. A test takes every clue of every grid away in turn and finds a second answer each time.
 - **The sizes are people by lists:** 3 by 3, 4 by 3 and 4 by 4, with the people as one of the lists. The largest has six blocks and at most ten clues.
 - **14 settings,** each with two lists and one in order: an animal shelter, a bake sale, a robot meet, trains, a garden. Names come from many places, and no two in a grid start alike. A clue is one sentence, about someone by name or by what they did ("whoever adopted the rabbit"). No clue has a pronoun for anyone in it.
 - **PLAN.md said that the first puzzles were ported from Simon Tatham's collection.** They never were (decision 173), and it now says so.
@@ -1721,5 +1721,6 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 
 **534. They share the other puzzles' saved shape, log and Stats.** So "half done", "Hardest finished" and sync work with no new code, and FOLD_VERSION stays 19. A grid keeps a ticked clue, and that a no came with a yes, in the places the other boards use for notes.
 - **What's new on the device is one choice,** `puzzle.fill`, there only while "Fill in noes" is on. It doesn't sync.
-- **Their code is a file of its own,** fetched when one of the two first opens, and in the offline copy from the start: SIZES
+- **Their code is a file of its own,** fetched when one of the two first opens, and in the offline copy from the start: 63 KB (24 compressed), styles included. The games' own file is 99 KB (34), and the first load is 0.3 KB bigger.
+- **On the build machine** most take under 15 ms. The slowest kind, a steady 4 by 4 grid, takes 40 at the middle and 220 for 1 in 100. It's made in slices like the others, so a slow phone waits a second or so at worst and never freezes.
 - **What hasn't been seen.** Nobody but the solvers has solved one yet. Nobody has seen either board on a real phone, or heard one with a real screen reader, and the browser tests were written without being run.

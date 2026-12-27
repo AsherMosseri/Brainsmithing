@@ -28,6 +28,9 @@ function prove(p: GridPuzzle, size: number, grade: Grade, name: string) {
   expect(all.length, `${name}: one answer`).toBe(1)
   expect(boardOf(size, all[0]), name).toEqual(p.solution)
   for (const c of clues) expect(answers(size, clues.filter((x) => x !== c)).length, `${name}: “${sayClue(p, c)}” is needed`).toBe(2)
+  // Both halves of a double no are needed, and no clue settles an either/or outright.
+  for (const c of clues) if (c.k === 'neither') for (const b of [c.b, c.c]) expect(answers(size, [...clues.filter((x) => x !== c), { k: 'not', a: c.a, b, turn: 0 }]).length, `${name}: “${sayClue(p, c)}”`).toBe(2)
+  for (const c of clues) if (c.k === 'or' || c.k === 'one') for (const b of [c.b, c.c]) for (const d of clues) if (d.k === 'is' || d.k === 'not') expect([[d.a, d.b].map(String).sort().join()], `${name}: “${sayClue(p, c)}” and “${sayClue(p, d)}”`).not.toEqual([[c.a, b].map(String).sort().join()])
   const got = solveGrid(p)
   expect(got?.marks, name).toEqual(p.solution)
   expect(got!.grade, `${name}: its grade`).toBe(grade)
