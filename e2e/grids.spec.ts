@@ -165,7 +165,7 @@ test.describe('on a phone', () => {
     await page.clock.runFor(11 * 60_000)
     for (const [k, v] of g.vals.entries()) {
       if (v) continue
-      await page.getByRole('gridcell', { name: new RegExp(`^${p.letters[k]},`) }).first().tap()
+      await page.getByRole('gridcell', { name: new RegExp(`^${p.letters[k]}[ ,]`) }).first().tap()
       await page.locator('.sm-pad').getByRole('button', { name: new RegExp(`^${p.solution[k] - 1}(, used)?$`) }).tap()
     }
     await expect(page.getByText(/games are done for today/)).toBeVisible()
@@ -212,7 +212,7 @@ test('a cryptarithm by keyboard alone', async ({ page }) => {
   const g = (await kept<SumPuzzle>(page, 'sums'))!, { p } = g
   for (const [k, v] of g.vals.entries()) {
     if (v) continue
-    const cell = page.getByRole('gridcell', { name: new RegExp(`^${p.letters[k]},`) }).first()
+    const cell = page.getByRole('gridcell', { name: new RegExp(`^${p.letters[k]}[ ,]`) }).first()
     await cell.focus()
     await page.keyboard.press(`Shift+Digit${p.solution[k] - 1}`)
     await expect(cell).toHaveAccessibleName(/^. \d, .+, only notes$/)
