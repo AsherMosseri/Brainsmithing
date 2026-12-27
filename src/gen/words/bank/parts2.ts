@@ -61,7 +61,7 @@ syn|prefix|syn-, sym-|together, with|Greek
 
 uni|prefix|uni-|one|Latin
 *unicycle:a bike with one wheel;unite:join into one;unique:the only one of its kind;unicorn:a made-up animal with one horn
-?The dancers moved in [unison], every foot landing at the same instant.|agreement, as one;pairs;slow motion;heavy wooden shoes
+?The dancers moved in [unison], every foot landing at the same instant.|perfect time together;pairs;slow motion;heavy wooden shoes
 ?It was a [unilateral] decision: the owner made it without asking the other partners.|made by one side alone;made in a hurry;announced in the newspaper;fair to everyone
 ?Cut the carrots into [uniform] pieces so that they all cook at the same speed.|all of one size;extremely thin;peeled and washed;oddly shaped
 !The {unification} of the two clubs took one long meeting.|unify,unified,unifiable
@@ -85,7 +85,7 @@ micro|prefix|micro-|very small|Greek
 ~The opposite is “macro-”, large.
 ?The sunny wall gives that corner its own [microclimate], and figs grow there.|weather of one small spot;kind of dark soil;nest where birds return each year;shade from trees
 ?The school bus is a [microcosm] of the town, with every kind of person on it.|small version of something large;map drawn by hand;favorite meeting place for neighbors;large vehicle
-?A boss who [micromanages] checks every comma in every email.|controls the smallest details;works from home;hires too few people;gives the same speech every morning
+?A boss who [micromanages] checks every comma in every email.|controls the smallest details;works from home;hires too few people;changes plans at the last minute
 !The crack is {microscopic}, so you’ll need a strong lens to find it.|microscope,microscopes,microscopically
 
 ven|root|ven, vent|come|Latin venire
@@ -119,7 +119,7 @@ serv|root|serv|keep, save|Latin servare
 
 sens|root|sens, sent|feel|Latin sentire
 *sensitive:quick to feel;sensation:a feeling in the body;consent:agree, feel the same way;resent:feel bitter about
-?Cooking is a [sensory] pleasure: the sizzle, the smell, the first hot bite.|felt through hearing, smell, and taste;costly and rare;done alone and in silence;learned only by reading a great many books
+?Cooking is a [sensory] pleasure: the sizzle, the smell, the first hot bite.|felt through hearing, smell, and taste;costly and rare;done alone and in silence;learned from an old book
 ?My old watch hardly works, but its [sentimental] value is huge: my grandfather wore it.|based on feelings;based on gold;measured by experts;printed on the back
 ?In the film, the ship’s computer becomes [sentient] and is afraid of being turned off.|able to feel;cheap to run;badly damaged;larger
 !The {sensitivity} of the scale lets it weigh a single feather.|sensitive,sensitively,sensible
@@ -251,7 +251,7 @@ morph|root|morph|form, shape|Greek morphe
 ist|suffix|-ist|a person who does, studies, or believes|Greek, through Latin
 *cyclist:a person who rides a bike;biologist:a person who studies living things;optimist:a person who expects the best;novelist:a person who writes novels
 ?A [linguist] spent a year in the valley, recording its three languages.|person who studies languages;singer in a choir;traveler who never stays in one place;builder of roads
-?The museum’s [archivist] found the letter in a box marked “Bills, 1911”.|keeper of old records;guard who works at night;youngest visitor;best customer
+?The museum’s [archivist] found the letter in a box marked “Bills, 1911”.|keeper of old records;guard who works at night;painter of portraits;owner of the building
 ?Ask a [botanist] which of these berries are safe.|person who studies plants;person who sells jam;person who lives near the forest;person who cooks
 !The {pianist} bowed and sat down to play.|piano,pianos,pianistic
 

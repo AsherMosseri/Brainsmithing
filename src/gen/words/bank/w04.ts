@@ -36,7 +36,7 @@ dichotomy|n|dy-KOT-uh-mee|a sharp split between two opposite things
 ?The {dichotomy} between good and evil is clear in fairy tales and blurry in life.|intuition,implication,contingency
 ?Must a car be either fast or safe? That’s a false {dichotomy}; many are both.|barrage,predecessor,endeavor
 ?The film sets up a {dichotomy} between head and heart, and its hero has to choose one.|camaraderie,surplus,milestone
-?There’s a {dichotomy} between what the ad promises and what the product does: they are complete opposites.|correlation,niche,conviction
+?The poem is built on a {dichotomy} between sea and land: one is all motion, the other all rest.|correlation,niche,conviction
 #sharp division|close friendship,slow change,common mistake
 
 formidable|adj|FOR-mih-duh-bul|so strong, large, or difficult that it inspires fear or respect
@@ -321,7 +321,7 @@ benign|adj|bih-NYN|gentle, kind, or not harmful
 .The snake looks alarming but is completely {benign}.
 .The old man watched the children with a {benign} smile.
 ?Most spiders are {benign} and couldn’t hurt you if they tried.|insidious,radical,caustic
-?The island has a {benign} climate, never too hot and never too cold.|bleak,vehement,painstaking
+?The old dog’s growl sounds fierce but is {benign}, and nobody has ever been bitten.|bleak,malicious,painstaking
 ?It turned out that the strange noise had a {benign} cause: a loose shutter.|insidious,adverse,formidable
 ?What sounded like an insult was {benign}; the two of them always tease each other.|grueling,insidious,cumbersome
 #harmless|helpless,wicked,boring

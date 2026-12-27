@@ -35,7 +35,7 @@ mediocre|adj|mee-dee-OH-kur|only average, and not very good
 .I’m a {mediocre} dancer with good shoes.
 ?After three brilliant albums, the fourth was {mediocre}, neither bad nor good.|exhaustive,unprecedented,ominous
 ?The reviews were {mediocre}: two stars, two and a half, two.|jubilant,exemplary,ardent
-?Why settle for a {mediocre} pizza when the best one in the city is next door?|prevalent,perceptive,abrupt
+?Why settle for a {mediocre} pizza when the best one in the city is next door?|prevalent,extravagant,quaint
 ?A {mediocre} team can win a game now and then, but it won’t win the title.|formidable,exemplary,tenacious
 #so-so|top-notch,old-fashioned,second-hand
 
@@ -97,8 +97,8 @@ tangential|adj|tan-JEN-shul|only slightly connected to the main subject
 .That’s an interesting point, but it’s {tangential}.
 .The memoir is full of {tangential} stories about dogs.
 ?The question about lunch was {tangential} to the meeting’s real subject, the budget.|inevitable,pertinent,vulnerable
-?Your third paragraph is only {tangential} to your argument, so cut it.|integral,pertinent,abundant
-?The spy’s cousin is a {tangential} character who appears in one scene and never matters again.|salient,mandatory,rampant
+?Your third paragraph is only {tangential} to your argument, so cut it.|integral,indebted,conducive
+?The cousin’s wedding is a {tangential} part of the novel. It fills one chapter and changes nothing.|salient,mandatory,rampant
 ?We drifted into a {tangential} discussion of parrots and forgot what we’d come to decide.|symmetrical,salient,succinct
 #loosely related|closely watched,easily solved,widely known
 
@@ -108,7 +108,7 @@ qualm|n|kwahm|an uneasy feeling that something may be wrong
 =doubt, misgiving, uneasiness, scruple
 .I had {qualms} about reading the diary, so I put it back.
 .The thief had no {qualms} about stealing from a friend.
-?The driver felt a {qualm} about leaving before the note was found, and turned back.|hierarchy,fallacy,facet
+?Rosa had {qualms} about leaving without a note, and turned back to write one.|hierarchies,anecdotes,euphemisms
 ?Having no {qualms} about telling the truth, Jo said exactly what had happened.|artifacts,precedents,milestones
 ?If you have any {qualms} about the deal, don’t sign.|prototypes,epochs,relics
 ?I felt a {qualm} as I threw the old letters away; was it a mistake?|criterion,pinnacle,facet
@@ -248,7 +248,7 @@ homogeneous|adj|hoh-muh-JEE-nee-us|made up of parts or people that are all alike
 .The town was once {homogeneous}, but now fifty languages are spoken there.
 .Stir until the mixture is {homogeneous}, with no lumps.
 ?The class was far from {homogeneous}: ages ran from nineteen to eighty.|tangible,frugal,emphatic
-?Shake the paint until the color is {homogeneous} from top to bottom.|cumbersome,erratic,disparate
+?Shake the can until the paint is {homogeneous}, with no streaks left in it.|cumbersome,erratic,disparate
 ?When every house has the same roof and the same lawn, a street looks {homogeneous}.|disparate,eccentric,lofty
 ?The oil and vinegar kept separating, so the dressing was never a {homogeneous} mixture.|disparate,haphazard,solitary
 #all the same|all alone,all finished,all mixed up
@@ -263,7 +263,7 @@ sardonic|adj|sar-DON-ik|making fun of someone or something in a bitter, scornful
 ?The waiter’s {sardonic} “Take your time” made us feel foolish for reading the menu so slowly.|idyllic,altruistic,finite
 ?The host’s {sardonic} jokes about the guests left everyone a little stung.|painstaking,porous,concurrent
 ?Readers who expected praise got a {sardonic} review that mocked the book from start to finish.|jubilant,benevolent,ardent
-#mocking|admiring,sorrowful,sunburned
+#mocking|admiring,sorrowful,excited
 
 revive|v|rih-VYV|to bring something back to life, health, or use
 <re-:again + viv:live
@@ -333,7 +333,7 @@ scour|v|SKOW-ur|to search a place thoroughly, or to clean something by rubbing h
 =search, comb, scrub, hunt through, rummage
 .We {scoured} the beach for the lost ring.
 .The cook {scoured} the burnt pot with salt.
-?Police {scoured} the woods for the missing child until dawn.|attributed,conveyed,synthesized
+?We {scoured} the park for the missing puppy until it was too dark to see.|attributed,conveyed,synthesized
 ?Collectors {scour} flea markets for old records.|differentiate,isolate,compel
 ?I {scoured} the whole house for my keys, and they were in my pocket.|conceded,commended,emulated
 ?It took an hour to {scour} the greasy pan until it shone.|refute,infer,evade

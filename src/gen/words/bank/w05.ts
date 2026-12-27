@@ -87,7 +87,7 @@ cryptic|adj|KRIP-tik|having a meaning that is hidden or hard to work out
 ?What did that {cryptic} text mean? I’ve read it five times, and I’m still guessing.|robust,intrepid,candid
 ?The old man’s {cryptic} answer raised more questions than it settled.|candid,definitive,lucid
 ?Nobody could explain the {cryptic} symbols scratched on the door.|lucid,impartial,gregarious
-#puzzling|friendly,careless,crispy
+#puzzling|friendly,careless,shocking
 
 synthesize|v|SIN-thuh-syz|to combine different parts or ideas into one new whole
 <syn-:together + thes:put, place + -ize:to do
@@ -136,7 +136,7 @@ allude|v|uh-LOOD|to mention something indirectly, without naming it
 .The speaker {alluded} to “a certain town up the road”, and everyone laughed.
 .The title {alludes} to a line in a famous play.
 ?The coach {alluded} to changes on the team but wouldn’t say what they were.|reverted,subsided,yearned
-?In the letter, the writer {alludes} to an old quarrel without ever explaining it.|aspires,prevails,contends
+?In the letter, the writer {alludes} to an old quarrel without ever explaining it.|aspires,adheres,contends
 ?The poem never names the city; it only {alludes} to it.|succumbs,adheres,subscribes
 ?Without saying the word “surprise”, Mom {alluded} to big plans for Saturday.|deteriorated,recoiled,conformed
 #hint|insist,escape,object
@@ -162,7 +162,7 @@ threshold|n|THRESH-hohld|the point at which something begins or changes
 ?Income above a certain {threshold} is taxed at a higher rate.|anecdote,motif,mentor
 ?Sounds below that {threshold} are too soft for people to hear.|chronicle,adversary,dilemma
 ?When the water reaches the {threshold} marked in red, the alarm goes off.|spectrum,connotation,aptitude
-?The team is on the {threshold} of its first championship, one win away.|critique,spectrum,panacea
+?The team is on the {threshold} of its first championship, one win away.|critique,trajectory,panacea
 #starting point|final result,average amount,empty space
 
 instigate|v|IN-stuh-gayt|to cause something to start, often trouble
@@ -312,7 +312,7 @@ gullible|adj|GUL-uh-bul|too easily fooled or tricked
 .The trick works only on {gullible} tourists.
 ?The ad promised a flying carpet for ten dollars, and one {gullible} shopper sent the money.|skeptical,stoic,shrewd
 ?Don’t be so {gullible}: check whether a story is true before you pass it on.|skeptical,astute,vigilant
-?Tell my {gullible} cousin that the ice cream truck plays music when it’s sold out, and you’ll be believed.|caustic,astute,skeptical
+?The {gullible} king in the old story pays for clothes that aren’t there, because two strangers say they are.|caustic,astute,skeptical
 ?Scams depend on {gullible} people who never stop to ask questions.|emphatic,eminent,wary
 #easily fooled|easily bored,easily angered,easily found
 
@@ -425,7 +425,7 @@ elucidate|v|ih-LOO-sih-dayt|to make something clear by explaining it
 .Could you {elucidate} that last point for those of us who are lost?
 ?The diagram {elucidates} what two pages of text had left confusing.|withstands,diverts,derides
 ?When the class looked puzzled, the teacher {elucidated} the idea with a simple example.|exacerbated,concealed,relinquished
-?Your answer is short; please {elucidate} by giving your reasons.|yield,waver,diminish
+?Your answer is hard to follow. Please {elucidate} it by giving an example.|abridge,supplant,divert
 ?New letters found in the attic {elucidate} why the poet stopped writing.|enhance,surpass,impose
 #clarify|calculate,shorten,eliminate
 

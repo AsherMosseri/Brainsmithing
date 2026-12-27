@@ -57,7 +57,7 @@ diverse|adj|dih-VURSS|made up of many different kinds
 .People gave {diverse} answers to the question.
 ?The city is {diverse}, with a hundred languages spoken in its schools.|wary,obtuse,concise
 ?The jobs in the hospital are {diverse}: nurse, cook, engineer, librarian, and plumber.|brittle,shrewd,homogeneous
-?In a forest with {diverse} trees, a blight on one kind leaves all the other kinds standing.|shrewd,uniform,identical
+?In a forest with {diverse} trees, a blight on one kind leaves all the other kinds standing.|synthetic,uniform,barren
 ?My friends have {diverse} tastes, so we can never agree on a film.|identical,uniform,unanimous
 #varied|divided,deserved,distant
 
@@ -146,7 +146,7 @@ abridge|v|uh-BRIJ|to make a book or other text shorter while keeping the main pa
 .I listened to the {abridged} recording and missed the best chapter.
 ?For the radio, the editors {abridged} the book from twelve hours to three.|perpetuated,exaggerated,transcribed
 ?If you {abridge} the story, please keep the part with the whale.|simulate,embellish,anticipate
-?The {abridged} dictionary fits in a pocket; the full one fills a shelf.|imposed,compelled,amplified
+?The {abridged} dictionary fits in a pocket; the full one fills a shelf.|compiled,revived,amplified
 ?The play was {abridged} for the school stage, and two whole scenes are gone.|embellished,replicated,prolonged
 #shorten|connect,build,translate
 

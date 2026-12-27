@@ -21,7 +21,7 @@ obscure|adj|ub-SKYOOR|not well known, or hard to see or understand
 ?Everyone knows the hit song, but only true fans know the {obscure} ones.|notorious,ubiquitous,prominent
 ?The answer turned up in an {obscure} journal that only six libraries keep.|ubiquitous,prominent,contemporary
 ?For some {obscure} reason that nobody can explain, the clock runs only on Mondays.|blatant,explicit,tangible
-?An {obscure} painter in those days, the artist is now known around the world.|eminent,imminent,notorious
+?Once an {obscure} painter whom nobody had heard of, the artist is now known around the world.|eminent,imminent,notorious
 #little known|badly made,often used,widely loved
 
 panacea|n|pan-uh-SEE-uh|something said to be the answer to every problem
@@ -232,7 +232,7 @@ obtuse|adj|ahb-TOOS|slow to understand something that should be plain
 .The detective’s {obtuse} partner missed every clue, even the footprints.
 ?Stop being {obtuse}; you know perfectly well what I’m asking.|perceptive,viable,prolific
 ?Even the most {obtuse} reader could guess who the thief was by page ten.|perceptive,luminous,durable
-?I dropped hints for a month, but my {obtuse} brother never realized what I wanted for my birthday.|articulate,perceptive,brittle
+?I was being {obtuse}: three people hinted that my sweater was on backward before I caught on.|articulate,perceptive,brittle
 ?Was the guard {obtuse}, or only pretending not to understand the question?|perceptive,forthright,lucid
 #slow to understand|slow to anger,quick to forgive,eager to help
 
@@ -282,7 +282,7 @@ salvage|v|SAL-vij|to save something useful from a wreck, a loss, or a failure
 ?After the flood, the family {salvaged} a few photographs from the mud.|exaggerated,inhibited,admonished
 ?The builder {salvaged} old bricks from the ruined mill to make a garden wall.|scrutinized,fabricated,convened
 ?The day started badly, but a sunny afternoon helped {salvage} the trip.|thwart,sabotage,ascertain
-?Is there any way to {salvage} a sweater that has shrunk in the wash?|hasten,convey,coerce
+?Is there any way to {salvage} a sweater that has shrunk in the wash?|condense,impede,surpass
 #rescue|damage,polish,replace
 
 consecutive|adj|kun-SEK-yuh-tiv|one right after another, with no gaps
@@ -342,7 +342,7 @@ dissuade|v|dih-SWAYD|to talk someone out of doing something
 .We couldn’t {dissuade} Max from swimming in the icy lake.
 .The price {dissuaded} me from buying the bigger one.
 ?The warden tried to {dissuade} the hikers from starting up the mountain in the fog.|elicit,infuse,exonerate
-?Nothing could {dissuade} my sister from keeping a pig in the backyard.|accentuate,elucidate,convey
+?Nothing could {dissuade} my sister from keeping a pig in the backyard.|salvage,differentiate,convey
 ?A growling dog behind the gate {dissuaded} us from taking the shortcut.|distorted,replicated,evoked
 ?We tried to {dissuade} Ari from quitting the team, but it was too late.|enumerate,deduce,attribute
 #talk out of|talk about,talk over,talk back to
@@ -408,7 +408,7 @@ desolate|adj|DESS-uh-lut|empty and lonely, with no people or life
 ?Not a tree, not a house, not a light: it was the most {desolate} place I’d ever seen.|exuberant,lavish,verdant
 ?The station felt {desolate} at midnight, with one lamp and no passengers.|elaborate,boisterous,populous
 ?The moon’s surface is {desolate}, a wide gray plain of dust and rock.|verdant,populous,gregarious
-#deserted|delicious,decorated,crowded
+#deserted|steep,decorated,crowded
 
 hamper|v|HAM-pur|to make it hard for someone to move or for work to go forward
 +hamper progress, hamper the search, hampered by bad weather

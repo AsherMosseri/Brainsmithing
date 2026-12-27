@@ -188,7 +188,7 @@ eclectic|adj|ih-KLEK-tik|made up of things chosen from many different sources or
 =varied, diverse, mixed, wide-ranging, assorted
 .My playlist is {eclectic}: opera, country, and the sound of whales.
 .The {eclectic} menu has tacos, dumplings, and pie.
-?The house has an {eclectic} style, with a steel table, a Persian rug, and a barn door.|intermittent,monotonous,uniform
+?The house has an {eclectic} style, with a steel table, a Persian rug, and a barn door.|intermittent,austere,uniform
 ?An {eclectic} reader, Cam goes from poetry to car manuals to detective stories.|reluctant,illiterate,uniform
 ?The market is wonderfully {eclectic}; one stall sells honey, and the next sells tubas.|imminent,uniform,austere
 ?The festival’s {eclectic} program put a jazz trio between a puppet show and a choir.|reluctant,monotonous,homogeneous
@@ -264,7 +264,7 @@ indignation|nm|in-dig-NAY-shun|anger at something that seems unfair or wrong
 .The unfair ruling filled the fans with {indignation}.
 ?To the clerk’s {indignation}, the customer called the handmade scarf “a rag”.|serenity,longevity,hindsight
 ?The news that the mill had poisoned the stream was met with {indignation} by the whole town.|rapport,gusto,serenity
-?Accused of a theft I hadn’t done, I answered with {indignation}.|momentum,nuance,complacency
+?Accused of a theft I hadn’t committed, I answered with {indignation}.|momentum,nuance,complacency
 ?There was {indignation} in the hall when the prize went to the judge’s own cousin.|composure,gusto,solidarity
 #righteous anger|quiet pride,sudden fear,deep sadness
 
@@ -363,7 +363,7 @@ painstaking|adj|PAYNZ-tay-king|done with great care and effort
 ?Restoring the broken vase, chip by chip, was {painstaking} work.|haphazard,cursory,effortless
 ?The model ship is accurate in {painstaking} detail, down to the ropes.|cursory,haphazard,vague
 ?It took {painstaking} research, letter by letter, to uncover the poet’s real name.|cursory,haphazard,impetuous
-?It took {painstaking} packing, each plate in its own box, to get the dishes there whole.|reckless,careless,cynical
+?It took {painstaking} packing, each plate in its own box, to get the dishes there whole.|reckless,spontaneous,abrupt
 #very careful|very painful,quite sudden,rather dull
 
 discreet|adj|dih-SKREET|careful not to attract attention or give away secrets
@@ -373,7 +373,7 @@ discreet|adj|dih-SKREET|careful not to attract attention or give away secrets
 .With a {discreet} cough, the butler let us know that the soup was getting cold.
 .Be {discreet}: the party is supposed to be a surprise.
 ?The reporter made a few {discreet} phone calls so that nobody would hear about the story early.|flamboyant,threadbare,overt
-?A {discreet} sign, no bigger than a postcard, marks the door of the famous restaurant.|hectic,blatant,flamboyant
+?A {discreet} sign, no bigger than a postcard, marks the door of the famous restaurant.|hectic,belligerent,flamboyant
 ?Can you be {discreet}, or will the whole school know by lunch?|candid,conspicuous,articulate
 ?The host gave me a {discreet} nod to tell me there was spinach in my teeth.|conspicuous,rhetorical,vehement
 #careful not to be noticed|unwilling to be rushed,easy to understand,separate from the others

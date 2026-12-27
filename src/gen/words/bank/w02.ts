@@ -35,7 +35,7 @@ objective|adj|ub-JEK-tiv|based on facts instead of personal feelings
 .It’s hard to be {objective} about your own cooking.
 ?A stopwatch gives an {objective} result, while a style score depends on taste.|elusive,colloquial,unruly
 ?Reporters try to stay {objective} and keep their own opinions out of the story.|nostalgic,ambiguous,audacious
-?Since the judge was a friend of one contestant, nobody expected an {objective} score.|uncanny,arbitrary,irate
+?Since the judge was a friend of one contestant, nobody expected an {objective} score.|uncanny,subjective,irate
 ?Instead of asking who felt faster, the coach wanted {objective} data: times and distances.|quixotic,haphazard,spurious
 #based on facts|based on feelings,based on rumor,based on luck
 @Our main [objective] this week is to finish the first draft.|goal|fact;complaint;reason
@@ -88,7 +88,7 @@ adhere|v|ad-HEER|to follow a rule or plan closely
 .The builders {adhered} closely to the original plans.
 ?If we {adhere} to the schedule, we’ll be home by six.|allude,contend,succumb
 ?Everyone in the lab must {adhere} to the same steps, or the results can’t be compared.|succumb,allude,yearn
-?The chef {adheres} strictly to a recipe that is two hundred years old.|oscillates,dissents,falters
+?The chef {adheres} strictly to a recipe that is two hundred years old.|oscillates,caters,falters
 ?Members who don’t {adhere} to the rules may lose their place in the club.|retaliate,allude,aspire
 #stick|object,refer,travel
 @The sticker won’t [adhere] to a wet surface.|stick physically|follow a rule;show clearly;slide back and forth
@@ -218,7 +218,7 @@ diminish|v|dih-MIN-ish|to become or make smaller, weaker, or less important
 .One mistake doesn’t {diminish} all the good work you’ve done.
 ?As the candle burned down, its light slowly {diminished}.|amplified,wondered,concurred
 ?A scratch on the cover will {diminish} the book’s value.|forbid,scour,augment
-?Our chances of winning {diminished} with every missed shot.|objected,catered,hesitated
+?Our chances of winning {diminished} with every missed shot.|escalated,meandered,lingered
 ?Nothing can {diminish} what the two of them achieved.|infuse,anticipate,devise
 #shrink|grow,wander,shine
 
@@ -320,7 +320,7 @@ attribute|v|uh-TRIB-yoot|to say that something was caused or made by a certain p
 .The coach {attributes} the win to a week of extra practice.
 .The poem is often {attributed} to the wrong writer.
 ?Experts {attribute} the painting to a student of the famous artist.|reconcile,condense,hamper
-?Many people {attribute} the town’s growth to the new railroad.|divert,endure,aggravate
+?Many people {attribute} the town’s growth to the new railroad.|divert,relegate,delegate
 ?Lin {attributed} the good harvest to an unusually wet spring.|accentuated,devised,ascertained
 ?A saying that is {attributed} to a famous scientist was really written by a reporter.|relegated,compelled,deplored
 #credit|distribute,object,surrender
@@ -347,7 +347,7 @@ deviate|v|DEE-vee-ayt|to turn away from the usual or planned course
 .Grandpa’s morning never {deviates}: paper, toast, crossword.
 ?If you {deviate} from the recipe, the bread may not rise.|ensue,revert,aspire
 ?The speaker {deviated} from the script and told a story about the river.|plummeted,languished,succumbed
-?The bus never {deviates} from its route, whatever the traffic.|recoils,reminisces,wanes
+?The bus never {deviates} from its route, whatever the traffic.|recoils,detracts,stems
 ?The satellite {deviated} from its path by less than a mile.|abstained,retaliated,recovered
 #stray|devote,recover,dissolve
 
@@ -397,7 +397,7 @@ speculate|v|SPEK-yuh-layt|to guess about something without knowing the facts
 =guess, wonder, theorize, suppose, extrapolate, ponder
 .Reporters {speculated} about who would replace the coach.
 .I can only {speculate}; I wasn’t there.
-?Until the report comes out, we can only {speculate} about what went wrong.|plummet,persevere,concede
+?Until the report comes out, we can only {speculate} about what went wrong.|reminisce,persevere,concede
 ?Fans {speculated} for months about how the series would end.|faltered,subsided,yielded
 ?The detective refused to {speculate} and would talk only about proven facts.|acquiesce,oscillate,profit
 ?Scientists {speculate} that the planet may have an ocean under its ice.|lament,refrain,yearn
@@ -450,7 +450,7 @@ facilitate|v|fuh-SIL-uh-tayt|to make something easier or help it happen
 .A shared calendar {facilitates} planning.
 .The guide’s job is to {facilitate} the discussion, not to give a lecture.
 ?Clear labels {facilitate} the search for a tool.|hinder,deplete,savor
-?Moving the chairs into a circle {facilitated} conversation.|bestowed,precluded,impeded
+?Moving the chairs into a circle {facilitated} conversation, and soon everyone was talking.|bestowed,supplanted,impeded
 ?The new ramp {facilitates} loading, which used to take two people and a lot of patience.|exacerbates,precludes,refutes
 ?An interpreter was hired to {facilitate} the talks between the two companies.|adorn,preclude,alienate
 #make easier|make fun of,make worse,make a list
@@ -492,5 +492,5 @@ feasible|adj|FEE-zuh-bul|possible to do with the time and tools you have
 ?Is it {feasible} to build a bridge here, or is the river too wide?|nostalgic,redundant,capricious
 ?A trip to Mars is a dream today, but it may be {feasible} within our lifetimes.|colloquial,hypocritical,mutual
 ?We chose the cheapest plan that was still {feasible} before winter.|quixotic,hypothetical,futile
-#doable|washable,believable,fashionable
+#doable|washable,enjoyable,fashionable
 `

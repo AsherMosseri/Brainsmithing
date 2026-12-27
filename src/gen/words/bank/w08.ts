@@ -58,7 +58,7 @@ inception|n|in-SEP-shun|the beginning of something, such as a group or project
 .The club has met every month since its {inception}.
 .From its {inception}, the magazine paid its writers fairly.
 ?Founded forty years ago, the festival has been held every summer since its {inception}.|grievance,pinnacle,euphemism
-?From the {inception} of the project to its final day, the same person kept the records.|antidote,metaphor,zenith
+?The same person kept the records for the project’s whole life, from its {inception} to its final day.|antidote,metaphor,zenith
 ?The school opened in 1950 and has had only three principals since its {inception}.|protagonist,aftermath,zenith
 ?At its {inception}, the company had two workers and one desk; now it fills a building.|affinity,pinnacle,aftermath
 #beginning|exception,ending,success
@@ -97,7 +97,7 @@ turmoil|nm|TUR-moyl|a state of great confusion and trouble
 ?The news threw the whole office into {turmoil}, and no work got done that day.|camaraderie,foresight,conformity
 ?The poem describes the {turmoil} of a mind that can’t decide.|proficiency,rapport,reciprocity
 ?After weeks of {turmoil}, the household settled back into its quiet routine.|tact,acumen,prudence
-#chaos|peace,luggage,fuel
+#chaos|peace,hunger,debt
 
 rigorous|adj|RIG-ur-us|very thorough, strict, and demanding
 <rigor:stiffness, strictness + -ous:having
@@ -144,7 +144,7 @@ ramification|n|ram-uh-fih-KAY-shun|a result of an action, often one of many and 
 =consequence, result, effect, repercussion, implication, outcome
 .Before you sign, think through the {ramifications}.
 .A change in one law had {ramifications} for a hundred others.
-?Quitting school has {ramifications} that may not show for years.|artifacts,chronicles,traits
+?Paving over a wetland has {ramifications} that may not show for years.|artifacts,chronicles,traits
 ?The lawyers explained the legal {ramifications} of breaking the contract.|motifs,novices,relics
 ?Nobody had foreseen the {ramifications} of building the dam, from empty villages to missing fish.|tenets,metaphors,euphemisms
 ?One late train can have {ramifications} for the whole schedule.|genres,hypotheses,queries
@@ -368,9 +368,9 @@ mediate|v|MEE-dee-ayt|to help two sides settle a disagreement
 =settle, negotiate, step in, arbitrate, reconcile, intervene
 .A teacher {mediated} between the two angry students.
 .The town asked a retired judge to {mediate} the dispute.
-?Both sides trusted Noor, so they asked Noor to {mediate} their argument.|instigate,exacerbate,distort
+?Both sides trusted Noor, who agreed to {mediate} their argument.|instigate,exacerbate,distort
 ?The two countries wanted a third, neutral one to {mediate} the talks.|confound,differentiate,deride
-?When my cousins fight over the remote, I’m the one who has to {mediate}.|deteriorate,plummet,revert
+?When my cousins fight over the remote, I’m the one who has to {mediate}.|differentiate,congregate,meander
 ?The counselor {mediated} the quarrel by letting each friend speak without interruption.|instigated,squandered,exacerbated
 #help settle|help hide,help pay,help win
 
@@ -396,7 +396,7 @@ curator|n|KYOO-ray-tur|a person in charge of a museum collection
 ?The museum’s {curator} explained how each fossil had been found.|culprit,prodigy,protagonist
 ?It’s the {curator} who decides which objects go on display and which stay in storage.|critic,pioneer,scapegoat
 ?The {curator} of the costume collection wears gloves to handle the oldest dresses.|proponent,pioneer,novice
-?Before the exhibit opened, the {curator} checked the label beside every statue.|faction,retort,harbinger
+?Before the exhibit opened, the {curator} chose a place for every statue and checked every label.|protagonist,culprit,prodigy
 #museum keeper|museum visitor,ticket seller,portrait painter
 
 detrimental|adj|det-ruh-MEN-tul|causing harm or damage
@@ -472,7 +472,7 @@ subordinate|adj|suh-BOR-duh-nut|lower in rank or importance
 .On the ship, the mate is {subordinate} to the captain.
 .The love story is {subordinate} to the mystery.
 ?The assistant manager holds a {subordinate} position and reports to the store manager.|autonomous,prominent,opulent
-?In a good chart, the decoration is {subordinate} to the facts.|susceptible,integral,contentious
+?In a good chart, the facts come first, and the decoration is {subordinate} to them.|susceptible,indebted,contentious
 ?For years the younger brother played a {subordinate} role in the business, following the older one’s orders.|autonomous,spontaneous,eminent
 ?All other concerns are {subordinate} to safety, which comes first.|abundant,tenacious,plausible
 #lower in rank|higher in cost,similar in size,equal in value
@@ -562,7 +562,7 @@ yearn|v|yurn|to want something very much, often something out of reach
 ?Stuck indoors all winter, the children {yearned} to run outside.|procrastinated,conceded,alluded
 ?The prisoner in the story {yearns} for freedom and scratches the days on the wall.|ensues,deteriorates,interferes
 ?After months of noise, I {yearned} for one silent hour.|complied,succumbed,alluded
-?The poem’s speaker {yearns} to see the hills of childhood again.|speculates,acquiesces,wavers
+?The homesick speaker of the poem {yearns} to see the hills of childhood again.|declines,acquiesces,wavers
 #long|earn,agree,search
 
 nimble|adj|NIM-bul|quick and light in movement or thought

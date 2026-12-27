@@ -36,7 +36,7 @@ empathy|nm|EM-puh-thee|the ability to understand and share another person’s fe
 ?Having once been the new kid, Noor felt {empathy} for the student eating alone.|decorum,clout,brevity
 ?A counselor needs {empathy}, the ability to feel what someone else is going through.|prowess,conformity,foresight
 ?The actor’s {empathy} for the lonely old king brought the audience to tears.|animosity,discourse,prowess
-?“I know how that feels” can be the start of {empathy}.|hyperbole,influx,plight
+?“I’ve been lonely too, so I know how it feels” is a sentence full of {empathy}.|hyperbole,indifference,prowess
 #shared feeling|sharp memory,strong will,quick thinking
 
 convoluted|adj|KON-vuh-loo-tid|so complicated and twisted that it’s hard to follow
@@ -85,7 +85,7 @@ meager|adj|MEE-gur|too small in amount, or poor in quality
 ?The {meager} portion of soup, three spoonfuls, left everyone hungry.|intrinsic,ample,incessant
 ?After a month without rain, the harvest was {meager}, barely one basket.|stoic,paramount,ample
 ?We pooled our {meager} savings and found that we had enough for one ticket.|sardonic,ample,boisterous
-?The evidence was {meager}: one footprint and half a button.|caustic,overwhelming,ample
+?The evidence was {meager}: one footprint and half a button.|caustic,overwhelming,consecutive
 #scanty|shiny,hungry,generous
 
 prelude|n|PREL-yood|something that comes before and leads up to something else
@@ -223,7 +223,7 @@ frugal|adj|FROO-gul|careful with money and not wasteful
 ?Being {frugal}, Ty patched the old jacket instead of buying a new one.|smug,fickle,ominous
 ?A {frugal} traveler takes the bus and packs a lunch.|impetuous,wasteful,opulent
 ?Years of {frugal} living paid for the little house by the sea.|opulent,extravagant,tumultuous
-#thrifty|hungry,stingy,sleepless
+#thrifty|hungry,brave,sleepless
 
 testimony|n|TES-tuh-moh-nee|a formal statement about what someone saw or knows, or proof of something
 <testi:witness + -mony:state, result
@@ -255,7 +255,7 @@ wary|adj|WAIR-ee|careful because of possible danger or trickery
 =cautious, careful, watchful, suspicious, vigilant, skeptical, apprehensive
 .Be {wary} of any deal that has to be made today.
 .The deer took a few {wary} steps into the open.
-?Once stung, I was {wary} of the garden shed where the wasps lived.|devoid,eminent,authentic
+?Once stung, I was {wary} of the garden shed where the wasps lived.|devoid,envious,appreciative
 ?The {wary} cat sniffed the new food for a long time before tasting it.|gullible,jubilant,complacent
 ?Shoppers should be {wary} of websites that ask for a password by email.|appreciative,supportive,nostalgic
 ?Having been fooled before, the villagers were {wary} of the smiling stranger.|gullible,envious,oblivious
@@ -281,7 +281,7 @@ expedite|v|EK-spuh-dyt|to make something happen faster
 .A clear form {expedites} the whole process.
 ?To {expedite} the repairs, the city had crews working day and night.|impede,scrutinize,relinquish
 ?If you need the passport this week, you can pay to {expedite} it.|hinder,refine,depict
-?Sorting the mail by street first {expedites} delivery.|hinders,depicts,heeds
+?Sorting the mail by street first {expedites} delivery, so letters arrive a day sooner.|hinders,depicts,heeds
 ?The judge agreed to {expedite} the case, and it was heard in days instead of months.|impede,postpone,squander
 #speed up|clean up,make up,give up
 
@@ -346,7 +346,7 @@ lethargic|adj|luh-THAR-jik|without energy, and slow to move or act
 .After the long flight we were too {lethargic} to unpack.
 ?On hot afternoons the lions are {lethargic} and barely lift their heads.|vigilant,nimble,tumultuous
 ?I felt {lethargic} all morning and couldn’t make myself get off the couch.|nimble,avid,vehement
-?The {lethargic} pace of the first act nearly put the audience to sleep.|contentious,nimble,brisk
+?The {lethargic} pace of the first act nearly put the audience to sleep.|contentious,jarring,brisk
 ?A {lethargic} fly crawled up the cold window, too slow to bother flying.|avid,boisterous,agile
 #sluggish|careless,sleepless,energetic
 
@@ -487,7 +487,7 @@ subtle|adj|SUT-ul|so slight or delicate that it’s hard to notice
 ?The change was so {subtle} that only the painter’s sister noticed it.|blatant,emphatic,radical
 ?A {subtle} hint of lemon is hiding in the cookies; most people can’t name it.|steadfast,overt,stark
 ?The actor’s performance was {subtle}, all small looks and quiet pauses.|blatant,verbose,tumultuous
-?Between “I see” and “Oh, I see” there is a {subtle} shift in meaning.|blatant,stark,arid
+?Between “I see” and “Oh, I see” there is a {subtle} shift in meaning that many listeners would miss.|blatant,mandatory,arid
 #hard to notice|hard to lift,hard to please,hard to break
 
 relic|n|REL-ik|an object or custom that has survived from the distant past

@@ -1605,6 +1605,13 @@ The 31, worst first: times tables (1.04), adding decimals (2.14), a percent of a
 
 **504. What hasn't been seen.** Whoever wrote the new choices also read each finished question through, and nobody else has answered them yet. Code can't tell whether a second choice could be defended, so they need fresh readers.
 
+**505. Fresh readers have answered them, and 108 questions changed.** Four answered the 1,532 questions of decision 500 without the answers. Every key held. 15 had a second choice someone could defend, and about a hundred more had a smaller note. 101 words and word parts went up a version (`REREAD` in `words.ts`), with the same ids, and nothing else about them changed.
+- **A second answer is ruled out by the sentence.** “New measurements ____ the idea that the lake had no bottom” took “substantiated” as well as “discredited”. Now people said so once, “until” new measurements did.
+- **Nobody is the butt of a sentence.** A gullible cousin, an obtuse brother and a slow runner called Turtle are gone.
+- **Choices nobody would pick are gone where a better one was free:** “bell-shaped” for belligerent, “luggage” for turmoil.
+- **Six noted questions stayed.** “Refrain from”, “contend that” and “ascertain that” are how those words are used, and another choice takes the same little word. “A fraught hour” is the word's second sense, and it's there to be learned.
+- **The changed ones have been read again only by whoever changed them.**
+
 ## Sources and short answers
 
 **510. How to read a source and answer on paper has a page, Sources and short answers, at `/sources`.** The plan had practice in the form of one course's exam. This is for any class: 24 lessons on verbs, tables, graphs, maps, old texts and pictures, a claim with its evidence and reasoning, and time and marks, and 16 longer questions in lettered parts. It stands under Tests, after SAT. How it works is in `docs/exam.md`.

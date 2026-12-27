@@ -34,7 +34,7 @@ covert|adj|KOH-vurt|secret and hidden
 .I stole a {covert} glance at the clock.
 ?The spy’s mission was {covert}, and not even the family knew.|susceptible,blatant,abundant
 ?They passed {covert} notes under the desk while the teacher wrote on the board.|overt,exhaustive,arduous
-?A {covert} camera hidden in the clock filmed the thief.|buoyant,overt,tenacious
+?The thief never noticed the {covert} camera in the clock.|buoyant,overt,tenacious
 ?What began as a {covert} plan became public when someone left the papers on a bus.|prevalent,overt,notorious
 #secret|open,forgotten,warm
 
@@ -196,7 +196,7 @@ refrain|v|rih-FRAYN|to stop yourself from doing something
 .Please {refrain} from feeding the ducks.
 .I wanted to laugh but {refrained}.
 ?Visitors are asked to {refrain} from touching the paintings.|profit,detract,stem
-?It was hard to {refrain} from peeking at the presents.|revert,profit,recover
+?It was hard to {refrain} from peeking at the presents.|revert,dissent,diverge
 ?The judge told the witness to {refrain} from guessing and to say only what happened.|benefit,profit,emanate
 ?Kindly {refrain} from talking during the film; other people are listening.|profit,recover,languish
 #hold back|carry on,give back,sing along
@@ -382,7 +382,7 @@ benefactor|n|BEN-uh-fak-tur|a person who gives money or help
 ?The school’s {benefactor} gave enough money for a new gym.|adversary,novice,skeptic
 ?Years later, the artist learned the name of the secret {benefactor} who had paid the rent.|critic,curator,pioneer
 ?Thanks to a generous {benefactor}, the hospital could buy the machine.|repercussion,skeptic,adversary
-?The orphan in the story is helped by an unknown {benefactor}, whose identity is the book’s great surprise.|refuge,omen,pinnacle
+?The orphan in the story is helped by an unknown {benefactor}, whose identity is the book’s great surprise.|beneficiary,predecessor,scapegoat
 #donor|villain,student,beggar
 
 stoic|adj|STOH-ik|accepting pain or trouble without complaining

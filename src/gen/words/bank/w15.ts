@@ -9,7 +9,7 @@ culprit|n|KUL-prit|the person or thing responsible for something bad
 ?Someone had eaten the pie, and a trail of blueberry prints led to the {culprit}.|adage,mediator,platitude
 ?The engine wouldn’t start; the {culprit} was a loose wire.|impetus,antidote,endeavor
 ?Detectives questioned six people before they caught the real {culprit}.|benefactor,archetype,bystander
-?If your essay sounds dull, the usual {culprit} is a page of long sentences.|antidote,benchmark,paradox
+?If your phone dies by noon, the usual {culprit} is a screen that’s too bright.|antidote,benchmark,paradox
 #guilty one|lucky one,first one,missing one
 
 intermittent|adj|in-tur-MIT-unt|stopping and starting again, over and over
@@ -44,7 +44,7 @@ buoyant|adj|BOY-unt|able to float, or cheerful and full of hope
 =floating, light, cheerful, lighthearted, upbeat, happy, jubilant
 .Cork is so {buoyant} that it was once used in life jackets.
 .After the good news, the whole family was in a {buoyant} mood.
-?A life vest is filled with {buoyant} foam that keeps your head above the water.|dense,poignant,porous
+?A life vest is filled with {buoyant} foam that keeps your head above the water.|dense,poignant,toxic
 ?The mood in the locker room was {buoyant} after the surprise win.|somber,vindictive,dormant
 ?Salt water is denser than fresh, so swimmers are more {buoyant} in the sea.|vigilant,autonomous,porous
 ?Even in the rain, the {buoyant} guide joked and sang the whole way.|lethargic,somber,apprehensive
@@ -132,7 +132,7 @@ divert|v|dih-VURT|to make something change direction, or to draw attention away
 ?A loud crash outside {diverted} my attention from the exam.|exerted,substantiated,enumerated
 ?The pilot {diverted} the flight to another airport because of the snow.|condensed,synthesized,exerted
 ?The guide told jokes to {divert} the children during the long wait.|coerce,corroborate,circumvent
-#turn aside|turn off,turn up,turn upside down
+#turn aside|turn off,turn up,turn over
 
 preposterous|adj|prih-POSS-tur-us|completely unreasonable and hard to believe
 <pre-:before + poster:coming after + -ous:having

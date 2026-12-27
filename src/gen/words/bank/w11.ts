@@ -95,7 +95,7 @@ apt|adj|apt|just right for the situation, or likely to do something
 .I’m {apt} to forget my umbrella on sunny mornings.
 ?Calling the crowded bus “a can of sardines” was an {apt} comparison.|arbitrary,impartial,ambivalent
 ?“Home again” was an {apt} title for a story about a long return.|humid,adverse,audacious
-?The nickname was {apt}: Turtle was the slowest runner on the team.|dubious,porous,ironic
+?The name Shadow was {apt}, since the cat followed us from room to room.|dubious,futile,ironic
 ?The quotation made an {apt} ending, because it said in six words what the speech had said in sixty.|extraneous,adverse,erratic
 #fitting|enormous,open,funny
 @Tired drivers are [apt] to miss a turn.|likely|unable;eager;asked
@@ -204,7 +204,7 @@ abundant|adj|uh-BUN-dunt|existing in large amounts, more than enough
 .After {abundant} rain, the hills turned green overnight.
 .Fish were once so {abundant} here that boats came home full every day.
 ?Wild berries are {abundant} along the trail, so bring a big bucket.|reluctant,meager,tacit
-?Thanks to {abundant} sunshine, the tomatoes ripened early.|sparse,cynical,deficient
+?Thanks to {abundant} sunshine, the tomatoes ripened early.|sparse,cynical,ominous
 ?Coal was cheap and {abundant}; there seemed to be no end to it.|marginal,sparse,quaint
 ?The library has {abundant} space for quiet work, with forty empty tables on most days.|vehement,sheepish,sparse
 #plentiful|priceless,astonishing,bouncing
@@ -388,7 +388,7 @@ avid|adj|AV-id|very eager and enthusiastic about something
 .The magazine is written for {avid} gardeners.
 ?My uncle is an {avid} birdwatcher who gets up at four to see an owl.|reluctant,indifferent,uninformed
 ?Only an {avid} fan would stand in line overnight for a ticket.|aloof,impartial,indifferent
-?The {avid} skiers were on the mountain before the lifts had opened.|lethargic,barren,antique
+?The {avid} skiers were on the mountain before the lifts had opened.|lethargic,imminent,adjacent
 ?An {avid} collector of maps, I couldn’t walk past the shop without going in.|ambivalent,erroneous,impartial
 #eager|bored,former,undecided
 

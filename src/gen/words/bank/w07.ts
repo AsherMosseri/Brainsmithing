@@ -221,7 +221,7 @@ ample|adj|AM-pul|more than enough
 .There’s {ample} parking behind the store.
 .We had {ample} time to catch the train and even stopped for lunch.
 ?The closet has {ample} space for all your coats and half of mine.|ironic,subjective,caustic
-?With {ample} warning, everyone left before the storm arrived.|meager,ironic,sullen
+?The sirens gave {ample} warning, so everyone had time to pack before the storm arrived.|meager,ironic,sullen
 ?The prosecutor had {ample} evidence, boxes and boxes of it.|imperceptible,meager,flippant
 ?There was {ample} food for everyone, and we took some home.|onerous,meager,condescending
 #plentiful|affordable,scarce,rapid
@@ -443,8 +443,8 @@ extraneous|adj|ik-STRAY-nee-us|not needed because it comes from outside or isn�
 =irrelevant, unrelated, unnecessary, superfluous, tangential
 .Cut the {extraneous} details and get to the point.
 .Headphones block out {extraneous} noise.
-?The word problem includes {extraneous} numbers that you don’t need for the answer.|pertinent,buoyant,integral
-?The lab is kept dark so that no {extraneous} light reaches the film.|pertinent,smug,integral
+?The word problem gives more than you need, so cross out the {extraneous} numbers first.|pertinent,consecutive,credible
+?The lab is kept dark so that no {extraneous} light reaches the film.|pertinent,intrinsic,theoretical
 ?Your story about the parking lot is {extraneous}; tell us what happened in the store.|susceptible,salient,integral
 ?A clean title page has no {extraneous} words, just the title and your name.|integral,tenacious,salient
 #irrelevant|extravagant,essential,exhausted
@@ -495,7 +495,7 @@ salient|adj|SAY-lee-unt|most noticeable or important
 .Take notes on the {salient} points and skip the rest.
 .The {salient} feature of the building is its round tower.
 ?In two minutes, the officer gave us the {salient} facts: who, where, and when.|contentious,extraneous,fickle
-?The summary leaves out the small details and keeps only the {salient} ideas.|tangential,transient,trivial
+?The summary leaves out the small details and keeps only the {salient} ideas.|dubious,transient,trivial
 ?The bird’s most {salient} feature is its enormous orange bill.|spontaneous,credible,preliminary
 ?Before the test, review the {salient} events of each chapter instead of every date.|wry,extraneous,vague
 #most important|most recent,most expensive,least known

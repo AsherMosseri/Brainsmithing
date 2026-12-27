@@ -8,7 +8,7 @@ elaborate|adj|ih-LAB-uh-rut|having many careful details or parts
 .The twins had an {elaborate} plan, with maps, disguises, and a whistle code.
 .An {elaborate} cake, five tiers high, stood in the window.
 ?The costume was {elaborate}, with six layers, forty buttons, and a tail that moved.|spartan,nondescript,cursory
-?It was an {elaborate} joke that took a week and eleven people to set up.|obtuse,illiterate,impromptu
+?It was an {elaborate} joke that took a week and eleven people to set up.|inadvertent,literal,impromptu
 ?Why build such an {elaborate} machine when a simple hook would do?|austere,succinct,inept
 ?The dance is {elaborate}, and learning all its steps can take years.|nondescript,cursory,succinct
 #detailed|delayed,plain,collaborative
@@ -20,7 +20,7 @@ resent|v|rih-ZENT|to feel bitter about something that seems unfair
 =dislike, begrudge, take offense at, object to, be bitter about
 .I {resented} having to wash dishes that I hadn’t used.
 .The older players {resent} the attention that the new star gets.
-?Zoe {resented} being called “the little one” long after growing taller than all the rest.|savored,derived,advocated
+?Zoe {resented} being called “the little one” and finally told everyone to stop.|savored,derived,advocated
 ?It’s normal to {resent} a rule that seems to apply only to you.|savor,solicit,commemorate
 ?The workers {resented} the new boss, who took credit for their ideas.|revered,renovated,cherished
 ?My brother {resents} having to share a room while I have my own.|savors,anticipates,devises
@@ -72,7 +72,7 @@ query|n|KWEER-ee|a question, often one that needs an official answer
 ?The librarian can answer almost any {query}, from “What do owls eat?” to “Who built this town?”|remedy,premonition,mandate
 ?My {query} about the late train got a one-word answer: “Snow.”|mandate,legacy,premonition
 ?Please send your {queries} to the front desk, and someone will write back.|pretenses,ramifications,anomalies
-#question|quilt,quarrel,quantity
+#question|guess,quarrel,insult
 
 indigenous|adj|in-DIJ-uh-nus|living or growing in a place from the earliest times, and not brought from elsewhere
 <indi-:within + gen:born + -ous:having
@@ -255,7 +255,7 @@ discredit|v|dis-KRED-it|to make people stop believing or respecting someone or s
 =disprove, damage, undermine, debunk, disgrace
 .The lawyer tried to {discredit} the witness by bringing up an old lie.
 .The theory was {discredited} when no one could repeat the test.
-?New measurements {discredited} the idea that the lake had no bottom.|enhanced,designated,substantiated
+?People once said that the lake had no bottom, until new measurements {discredited} the idea.|enhanced,designated,substantiated
 ?The rival company spread rumors to {discredit} the inventor.|captivate,endorse,accommodate
 ?One faked photo was enough to {discredit} the whole magazine.|juxtapose,resolve,substantiate
 ?The diary, once thought to be real, was {discredited} when the ink proved to be new.|adorned,authenticated,commemorated
@@ -283,7 +283,7 @@ emphatic|adj|em-FAT-ik|said or done with force, to leave no doubt
 ?The team sealed an {emphatic} win, nine goals to nothing.|ambiguous,inaudible,marginal
 ?“Do you want to try again?” I asked, and the {emphatic} “Yes” shook the windows.|vague,inaudible,sheepish
 ?The doctor was {emphatic}: no running for six weeks, not even once.|ambivalent,evasive,vague
-?My little sister gave an {emphatic} shake of the head when I offered spinach.|ambivalent,imperceptible,eclectic
+?When I offered spinach, my little sister gave an {emphatic} shake of the head that sent both braids flying.|ambivalent,imperceptible,eclectic
 #forceful|frequent,doubtful,friendly
 
 pitfall|n|PIT-fawl|a hidden danger or a mistake that’s easy to make
@@ -418,7 +418,7 @@ tenet|n|TEN-it|one of the main beliefs or principles of a group or a system
 .A central {tenet} of science is that a claim must be testable.
 .The first {tenet} of the club is that nobody eats alone.
 ?One {tenet} of good design is that a thing should be easy to use.|outcry,setback,aftermath
-?The group’s main {tenet}, that all food should be shared, is painted over the door.|mirage,enigma,absence
+?The group’s main {tenet}, that all food should be shared, is painted over the door.|mirage,enigma,hindrance
 ?It’s a basic {tenet} of the sport that you never argue with the referee.|mirage,outcry,rift
 ?The two schools of painting share a few {tenets} but disagree about color.|grievances,setbacks,excerpts
 #principle|renter,argument,tent

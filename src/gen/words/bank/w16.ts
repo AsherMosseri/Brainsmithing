@@ -35,7 +35,7 @@ sustain|v|suh-STAYN|to keep something going, or to give the strength to go on
 ?The runners {sustained} a steady pace for the whole race.|implored,pondered,exonerated
 ?Letters from home {sustained} the sailors through the long voyage.|debunked,alienated,assessed
 ?The island is too small to {sustain} a herd that size; there isn’t enough grass.|divulge,assess,induce
-#keep going|slow down,give back,set out for home
+#keep going|slow down,give back,start over
 @The bridge [sustained] serious damage in the storm.|suffered|repaired;prevented;carried on
 
 impromptu|adj|im-PROMP-too|done without planning or practice
@@ -83,7 +83,7 @@ belligerent|adj|buh-LIJ-uh-runt|eager to fight or argue
 ?There’s no need to be {belligerent}. We can settle this calmly.|amicable,conscientious,modest
 ?The {belligerent} player argued with the referee, the coach, and the crowd.|reflective,reticent,amicable
 ?“You want to fight about it?” said the {belligerent} stranger, stepping closer.|timid,benevolent,sheepish
-#quarrelsome|polite,bell-shaped,intelligent
+#quarrelsome|polite,lonely,intelligent
 
 improvise|v|IM-pruh-vyz|to make or perform something on the spot, with no plan
 <im-:not + pro-:ahead + vis:see + -e:verb ending
@@ -134,7 +134,7 @@ robust|adj|roh-BUST|strong, healthy, and able to stand up to hard use
 ?My grandfather is ninety and still in {robust} health, walking five miles a day.|meager,feeble,provisional
 ?A {robust} plan still works when one or two things go wrong.|tenuous,haphazard,feeble
 ?The old farm truck is {robust}; it has survived two ditches and a river.|feeble,ephemeral,timid
-#sturdy|rusty,slender,reddish
+#sturdy|clumsy,slender,shiny
 
 oscillate|v|OSS-uh-layt|to swing back and forth between two points, moods, or choices
 +oscillate between, an oscillating fan, oscillate wildly
@@ -154,7 +154,7 @@ forthright|adj|FORTH-ryt|direct and honest, saying plainly what you mean
 .I like Dr. Osei’s {forthright} way of giving bad news.
 .Be {forthright}: if you can’t come, say so today.
 ?The mayor was {forthright} about the mistake and named the person who made it: the mayor.|cryptic,evasive,reticent
-?Ask Lou for a {forthright} opinion, and you’ll get one, whether you like it or not.|evasive,ambiguous,nomadic
+?Ask Lou for a {forthright} opinion, and you’ll get one, whether you like it or not.|evasive,unanimous,lenient
 ?In a {forthright} reply, the company admitted that the product had failed.|preventable,ambiguous,evasive
 ?A {forthright} “no” is kinder than a “maybe” that goes on for weeks.|vague,sheepish,ambivalent
 #straightforward|well-timed,backward,upright
@@ -194,7 +194,7 @@ dissipate|v|DISS-uh-payt|to break up, spread out, and slowly disappear
 ?My anger {dissipated} on the walk home, and I couldn’t remember what the fight was about.|hesitated,intensified,culminated
 ?The crowd slowly {dissipated} after the last song, until the square was empty.|collaborated,commenced,congregated
 ?The metal fins on the back help {dissipate} the heat before it can harm the machine.|amass,ascertain,intensify
-#fade away|dig deep,run away,throw away
+#fade away|dig deep,run away,catch up
 
 adage|n|AD-ij|an old, short saying that people believe is true
 +a familiar adage, the adage goes, as the adage says
@@ -214,8 +214,8 @@ methodical|adj|muh-THOD-ih-kul|done step by step, in a careful and orderly way
 =orderly, systematic, careful, organized, disciplined, meticulous
 .With a {methodical} search, room by room, they found the ring.
 .I’m not quick at puzzles, but I’m {methodical}.
-?The detective was {methodical}, checking each alibi in order and writing everything down.|haphazard,negligent,luminous
-?A {methodical} worker, Jun cleans each brush before picking up the next.|reckless,erratic,sullen
+?The detective was {methodical}, checking each alibi in order and writing everything down.|haphazard,lenient,flamboyant
+?A {methodical} worker, Jun cleans each brush before picking up the next.|ostentatious,erratic,sullen
 ?Instead of trying keys at random, take a {methodical} approach and start from the left.|flamboyant,skeptical,arbitrary
 ?The {methodical} gardener keeps a chart of every seed, its row, and its date.|impetuous,careless,wasteful
 #orderly|elderly,hurried,musical
@@ -241,8 +241,8 @@ inadvertent|adj|in-ud-VUR-tunt|not done on purpose
 .I sent the message to the whole school with an {inadvertent} tap.
 .The painter’s {inadvertent} drip became the best part of the picture.
 ?The insult was {inadvertent}; I had no idea that Lee was from the town I was joking about.|deliberate,malicious,elaborate
-?An {inadvertent} bump of the elbow sent the whole tower of blocks down.|ample,elaborate,deliberate
-?The leak of the surprise was {inadvertent}: someone left the invitation on the table.|deliberate,coherent,inevitable
+?No one meant to do it, but an {inadvertent} bump of the elbow sent the whole tower of blocks down.|ample,elaborate,deliberate
+?The leak of the surprise was {inadvertent}: someone had left the invitation on the table and forgotten it.|deliberate,coherent,reluctant
 ?A typing slip led to the {inadvertent} order of nine hundred bananas instead of nine.|scrupulous,judicious,deliberate
 #accidental|important,upside-down,advertised
 
@@ -344,7 +344,7 @@ malleable|adj|MAL-ee-uh-bul|easy to bend, shape, or influence
 ?Warm the wax in your hands until it’s {malleable} enough to shape.|brittle,rigid,adamant
 ?The plan is still {malleable}, so tell us now if you want changes.|definitive,rigid,irrevocable
 ?Copper is {malleable} and can be pressed into sheets without breaking.|brittle,volatile,rigid
-?Young minds are {malleable}, which is why early teachers matter so much.|threadbare,rigid,adamant
+?Young minds are {malleable}, which is why early teachers matter so much.|threadbare,rigid,symmetrical
 #easy to shape|easy to break,hard to find,quick to melt
 
 nuisance|n|NOO-sunss|a person, thing, or situation that is annoying

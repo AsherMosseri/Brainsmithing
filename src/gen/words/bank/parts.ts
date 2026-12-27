@@ -169,7 +169,7 @@ ize|suffix|-ize|to make, to do|Greek, through Latin
 ~American spelling uses z where British spelling often uses s.
 ?The town plans to [modernize] the old train station, adding elevators and wider doors.|bring up to date;close;paint gray;take a photograph of
 ?The editor asked me to [italicize] every book title.|put in slanted letters;put quotation marks around;spell out;remove
-?To [neutralize] the acid, the student added a little baking soda.|cancel the effect of;raise the temperature of;pour out;color
+?To [neutralize] the acid, the student added a little baking soda.|cancel the effect of;raise the temperature of;pour out;give a brighter color to
 !At the end of the chapter, write a short {summary}.|summarize,summarized,summarizing
 
 ence|suffix|-ence, -ance|the state, quality, or act of|Latin
@@ -323,7 +323,7 @@ mot|root|mot, mov, mob|move|Latin movere
 
 tend|root|tend, tens, tent|stretch|Latin tendere
 *contend:strain or struggle against;tendency:a leaning toward;attend:stretch your mind toward;intense:stretched tight, very strong
-?The rope was under such [tension] that it hummed in the wind.|tightness from stretching;water;weight of the passengers;shade from the trees
+?The rope was under such [tension] that it hummed in the wind.|tightness from stretching;protection from the rain;weight of the passengers;heat from the sun
 ?The snake had swallowed a whole egg, and its body was [distended].|stretched and swollen;striped in green and gold;cold;still
 ?The librarian [extended] my loan by a week.|made longer;wrote down the date of;recorded;canceled
 !The {extension} of the deadline gave everyone two more days.|extend,extended,extensive
@@ -345,7 +345,7 @@ sequ|root|sequ, secut|follow|Latin sequi
 clud|root|clud, clus|shut, close|Latin claudere
 *include:shut in with the rest;exclude:shut out;conclude:close, finish;preclude:shut out ahead of time
 ?The writer became a [recluse], seeing no one and leaving the house once a year.|person who lives shut away;traveler who writes about far places;celebrity;teacher
-?The cottage stands in a [secluded] corner of the woods where nobody goes.|shut off from view;noisy;filled with tall flowers;famous
+?The cottage stands in a [secluded] corner of the woods where nobody goes.|shut off from view;noisy;damp and muddy;famous
 ?The windows are [occluded] by ivy, and no light gets in.|blocked;decorated;broken;opened
 !We reached the {conclusion} that the map was wrong.|conclude,conclusive,conclusively
 
@@ -373,8 +373,8 @@ log|root|log, logy|word, reason, study of|Greek logos
 tele|root|tele|far, distant|Greek tele
 *telescope:a tool for seeing far things;telephone:a tool for hearing far voices;television:pictures sent from far away;telegraph:a machine for writing from far away
 ?With a [telephoto] lens, the photographer got a close shot of the lion from a safe distance.|made for faraway subjects;made for taking pictures in the dark;very light;broken
-?The weather balloon sends back its readings by [telemetry].|measuring and reporting from far away;letters sent by mail;a crew of two who ride inside the balloon;accident
-?Some people claim to be [telepathic], but no test has ever shown it.|able to send thoughts over a distance;able to live forever;able to remember every single word they read;able to see in the dark
+?The weather balloon sends back its readings by [telemetry].|measuring and reporting from far away;letters sent by mail;flashes of bright light;a cable that hangs to the ground
+?Some people claim to be [telepathic], but no test has ever shown it.|able to send thoughts over a distance;able to live forever;able to remember everything;able to see in the dark
 !Galileo improved the {telescope} and aimed it at Jupiter.|telescopic,telescopically,telescoped
 
 phon|root|phon|sound, voice|Greek phone
@@ -423,7 +423,7 @@ path|root|path|feeling, suffering|Greek pathos
 *sympathy:feeling with someone;apathy:lack of feeling;telepathy:feeling another’s thoughts from afar;pathos:power to stir pity
 ?The two cats have a deep [antipathy] and hiss whenever they meet.|strong dislike;close and lasting friendship;resemblance;hunger
 ?The hungry dog’s [pathetic] whine got it half my sandwich.|causing pity;angry;faint;musical, like a song
-?The new nurse was so [empathetic] that patients asked for that nurse by name.|good at sharing others’ feelings;strict about the rules;well paid;quick to finish every job on the list
+?The nurse was so [empathetic] that patients felt understood before they had said much.|good at sharing others’ feelings;strict about the rules;well paid;quick to finish every job on the list
 !The crowd was {sympathetic} and cheered when the singer began again.|sympathy,sympathize,sympathetically
 
 phil|root|phil|love, friend of|Greek philos

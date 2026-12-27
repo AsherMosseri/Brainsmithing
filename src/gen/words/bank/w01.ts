@@ -219,7 +219,7 @@ alleviate|v|uh-LEE-vee-ayt|to make a problem or a bad feeling easier to bear
 ?A clear schedule can {alleviate} some of the stress of exam week.|admonish,amplify,transcribe
 ?The guide’s calm voice {alleviated} our worries about the narrow path.|instigated,delegated,exaggerated
 ?The town dug new wells to {alleviate} the water shortage.|simulate,lament,envision
-#relieve|reveal,collect,remove a label from
+#relieve|reveal,collect,imagine
 
 inherent|adj|in-HEER-unt|built into something as a natural part of it
 <in-:in + her:stick, cling + -ent:being
@@ -344,7 +344,7 @@ scrutinize|v|SKROO-tuh-nyz|to examine something very closely
 .Asha {scrutinized} the coin under a magnifying glass.
 .Always {scrutinize} a contract before you sign it.
 ?The expert {scrutinized} every brushstroke to decide whether the painting was real.|proclaimed,replenished,instigated
-?Reporters {scrutinize} the city’s budget line by line.|infuse,feign,deserve
+?Reporters {scrutinize} the city’s budget line by line.|infuse,feign,surpass
 ?The judges {scrutinized} the replay before calling the runner safe.|refuted,feigned,provoked
 ?Before the launch, a second team {scrutinizes} the first team’s work for mistakes.|conserves,constrains,envisions
 #examine closely|praise loudly,copy quickly,throw away
@@ -425,7 +425,7 @@ advocate|v|AD-vuh-kayt|to speak in favor of something in public
 ?The nurses’ group {advocates} longer breaks between shifts.|evokes,tarnishes,eludes
 ?For years they {advocated} for a later school start, and last fall they got it.|compensated,convened,reminisced
 ?The report {advocates} planting more trees in the hottest parts of the city.|resents,endures,deciphers
-?Parents spoke at the meeting to {advocate} for a new crosswalk.|plummet,flounder,differ
+?Parents spoke at the meeting to {advocate} for a new crosswalk.|yearn,flounder,compensate
 #speak in favor of|listen in on,look away from,write a history of
 
 obsolete|adj|ob-suh-LEET|no longer used because something newer has replaced it
@@ -435,7 +435,7 @@ obsolete|adj|ob-suh-LEET|no longer used because something newer has replaced it
 .Cheap digital cameras made film nearly {obsolete}.
 .The drawer was full of {obsolete} phone chargers.
 ?Once the bridge opened, the old ferry became {obsolete}.|gregarious,imminent,eloquent
-?The software is {obsolete}, and no computer sold today can run it.|compatible,novel,viable
+?The software is {obsolete}: it was written in 1985, and no computer sold today can run it.|compatible,novel,viable
 ?Email has made the fax machine all but {obsolete}.|indispensable,ubiquitous,innate
 ?The museum displays {obsolete} tools whose uses few people remember.|ubiquitous,inquisitive,indispensable
 #outdated|outstanding,updated,oversized
@@ -463,7 +463,7 @@ contend|v|kun-TEND|to argue that something is true
 ?Critics {contend} that the new design is less safe than the old one.|conceal,persevere,refrain
 ?The lawyer {contended} that the contract had never been signed.|exaggerated,stagnated,persevered
 ?Several scientists {contend} that the lake was once part of the sea.|meander,recoil,lament
-?The owners {contended} that the noise came from next door.|exaggerated,wavered,lingered
+?Though the meter showed otherwise, the owners {contended} that the noise came from next door.|exaggerated,wavered,ascertained
 #argue|agree,apologize,wonder
 @The sailors had to [contend] with high waves and a broken mast.|struggle against|argue that something is true;agree;make a list of
 @Four teams will [contend] for the trophy.|compete|claim;suffer;explain

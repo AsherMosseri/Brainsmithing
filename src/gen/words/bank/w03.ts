@@ -112,7 +112,7 @@ latent|adj|LAY-tunt|present but hidden or not yet active
 .The art class brought out a {latent} talent for drawing.
 .Dusting with powder made the {latent} fingerprints show up.
 ?Nobody guessed at Omar’s {latent} gift for singing until the school play.|blatant,jarring,hypocritical
-?The defect was {latent} and didn’t show itself until the machine was a year old.|forthright,ostentatious,overt
+?The defect was {latent} and didn’t show itself until the machine was a year old.|ominous,incessant,overt
 ?The old rivalry had been {latent} for years, but one careless remark brought it out into the open.|overt,flamboyant,radical
 ?A good teacher can spot {latent} ability in a student who has never shown it.|skewed,overt,exorbitant
 #hidden|recent,borrowed,obvious
@@ -307,7 +307,7 @@ replenish|v|rih-PLEN-ish|to fill something up again
 .Rain {replenished} the lake after a dry summer.
 .Someone has to {replenish} the paper towels.
 ?Workers {replenish} the shelves every night after the store closes.|deplete,scrutinize,evade
-?After the long hike, we stopped at the spring to {replenish} our water.|justify,mediate,proclaim
+?After the long hike, we stopped at the spring to {replenish} our water.|exhaust,disperse,authenticate
 ?A week of rain {replenished} the wells, and the garden recovered.|contradicted,precluded,implicated
 ?The host kept {replenishing} the bowl of popcorn, and it kept getting emptied.|depleting,rendering,attributing
 #refill|refuse,relax,repair
@@ -349,7 +349,7 @@ astute|adj|uh-STOOT|quick to see what matters and how to use it
 ?Only the most {astute} players saw the trap before it closed.|gullible,docile,complacent
 ?Your {astute} comment about the budget saved us from a costly mistake.|unruly,gratuitous,obtuse
 ?Reading the signs better than anyone, Ravi was an {astute} investor and sold just before the price fell.|gullible,uninformed,impetuous
-#perceptive|absent-minded,stubborn,overcrowded
+#perceptive|absent-minded,stubborn,restless
 
 relinquish|v|rih-LING-kwish|to give up something you hold, often unwillingly
 <re-:back + linqu:leave + -ish:verb ending
@@ -399,7 +399,7 @@ reiterate|v|ree-IT-uh-rayt|to say something again, usually to make it clear
 .The pilot {reiterated} the instructions in a calmer voice.
 ?I’ve said it once, and I’ll {reiterate} it now: lock the gate.|probe,delineate,unravel
 ?At the end of the talk, the speaker {reiterated} the three main points.|dispelled,diminished,diverted
-?The sign at the bottom of the trail {reiterates} the warning posted at the top.|discredits,accommodates,rekindles
+?The sign at the bottom of the trail {reiterates}, word for word, the warning posted at the top.|discredits,accommodates,rekindles
 ?We’d heard it all week, and now the coach {reiterated} it word for word: pass first, shoot second.|eclipsed,thwarted,surmounted
 #repeat|reply,regret,remove
 
@@ -423,7 +423,7 @@ criterion|n|kry-TEER-ee-un|a standard used to judge or decide something
 =standard, measure, test, requirement, benchmark
 .Price shouldn’t be the only {criterion} when you choose a bike.
 .The judges scored each pie on three {criteria}: crust, filling, and looks.
-?The most important {criterion} for the job is a good sense of direction.|correlation,pitfall,upheaval
+?The most important {criterion} for choosing the house was how close it stood to the school.|correlation,pitfall,upheaval
 ?What {criteria} did the judges use to pick the winner?|predecessors,counterparts,follies
 ?If speed is your only {criterion}, take the train; if it’s cost, take the bus.|enigma,excerpt,inkling
 ?Entries that don’t meet every {criterion} on the list will be sent back.|chronicle,vestige,mentor

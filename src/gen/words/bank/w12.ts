@@ -60,7 +60,7 @@ authentic|adj|aw-THEN-tik|real, and exactly what it claims to be
 ?Tests on the paper showed that the old map was {authentic} and not a clever copy.|spurious,flippant,hypothetical
 ?The museum has an {authentic} suit from the first moon landing, not a costume from a film.|analogous,inquisitive,spurious
 ?The accent sounded {authentic}, but the actor had learned it in a week.|nascent,gradual,homogeneous
-?How can you tell an {authentic} antique from one made last year?|absurd,spurious,agile
+?How can you tell an {authentic} antique from a copy made last year?|absurd,spurious,agile
 #genuine|athletic,artificial,famous
 
 isolate|v|EYE-suh-layt|to separate something or someone from everything around it
@@ -109,7 +109,7 @@ absurd|adj|ub-SURD|so unreasonable or silly that it’s laughable
 ?The excuse was so {absurd} that even the person telling it began to laugh.|brisk,credible,tedious
 ?The rule led to {absurd} results, such as a fine for whistling.|equitable,optimal,plausible
 ?To say that a mouse stole the piano is {absurd}.|plausible,shrewd,pertinent
-#ridiculous|rough,absorbent,mathematical
+#ridiculous|upsetting,believable,difficult
 
 prerequisite|n|pree-REK-wuh-zit|something you must have or do before something else is possible
 <pre-:before + requisit:needed
@@ -168,7 +168,7 @@ composure|nm|kum-POH-zhur|calm control of your feelings, especially under pressu
 .When the microphone died, the singer smiled and never lost {composure}.
 ?The speaker lost {composure} for a moment, took a breath, and started again.|proximity,ingenuity,longevity
 ?It takes {composure} to answer a rude question politely.|impetus,trepidation,gusto
-?Even with smoke in the hall, the teacher’s {composure} kept the class calm.|longevity,complacency,disparity
+?Even with smoke in the hall, the teacher’s {composure} kept the class calm.|longevity,contempt,disparity
 ?I managed to keep my {composure} until I was out of the room, and then I burst out laughing.|brevity,scrutiny,reciprocity
 #calmness|courage,kindness,wealth
 
@@ -183,7 +183,7 @@ deliberate|adj|dih-LIB-uh-rut|done on purpose, or done slowly and with care
 ?The author’s choice to leave out the names is {deliberate}: it makes the story feel like anyone’s.|inadvertent,arbitrary,erroneous
 ?The painter works in slow, {deliberate} strokes, thinking before each one.|haphazard,frantic,impetuous
 ?The delay was {deliberate}. They wanted the news to come out after the vacation.|inevitable,inadvertent,imaginary
-#intentional|devastating,gradual,unsuccessful
+#intentional|devastating,surprising,unsuccessful
 
 tact|nm|takt|skill at saying or doing the right thing without hurting feelings
 >From the Latin word for “touch”: the light touch it takes with people.
@@ -244,7 +244,7 @@ finite|adj|FY-nyt|having an end or a limit
 ?Oil is a {finite} resource: once it’s used up, there’s no more.|timeless,superfluous,homogeneous
 ?A deck has a {finite} number of cards, but the ways to shuffle it seem endless.|humid,ambivalent,sincere
 ?My patience is {finite}, and you’ve nearly reached the end of it.|invincible,immense,resilient
-?With a {finite} budget, we had to pick either the lights or the costumes.|robust,contrite,ample
+?Our budget is {finite}: if we pay for the lights, we can’t buy the costumes.|provisional,contrite,ample
 #limited|perfect,final,delicate
 
 influx|n|IN-fluks|the arrival of many people or things at once
@@ -266,7 +266,7 @@ contradict|v|kon-truh-DIKT|to say the opposite of, or to disagree with
 =deny, oppose, dispute, disagree with, conflict with, refute, negate
 .The two witnesses {contradicted} each other about the color of the car.
 .You {contradicted} yourself: first it was Tuesday, and then it was Friday.
-?The new evidence {contradicts} the suspect’s story that nobody was home.|mediates,substantiates,exemplifies
+?The suspect says that nobody was home, but the new evidence {contradicts} that story.|mediates,substantiates,exemplifies
 ?The two weather reports {contradict} each other: one says sun, and the other says snow.|resent,corroborate,captivate
 ?Nobody dared to {contradict} the king, even when the king said that fish could fly.|entice,renovate,adorn
 ?The last chapter {contradicts} the first, where the same character had never seen the sea.|implores,replicates,anticipates
@@ -302,9 +302,9 @@ incessant|adj|in-SESS-unt|going on without stopping, usually in an annoying way
 =constant, nonstop, ceaseless, endless, unending, continual, perpetual, relentless
 .The {incessant} barking next door kept us up all night.
 .After three weeks of {incessant} rain, even the ducks looked tired of it.
-?The {incessant} beeping of the smoke alarm drove everyone out of the house.|intermittent,judicious,porous
+?The smoke alarm’s {incessant} beeping didn’t pause for a second until someone changed the battery.|intermittent,judicious,porous
 ?A five-year-old’s {incessant} questions can wear out even a patient aunt.|reticent,sparse,barren
-?The {incessant} hum of the refrigerator is something you notice only when it stops.|radical,intermittent,vivid
+?The old refrigerator’s {incessant} hum never let up, day or night.|radical,intermittent,vivid
 ?We couldn’t hear the film over the {incessant} chatter of the row behind us.|sporadic,latent,tacit
 #nonstop|loud,pleasant,sudden
 
@@ -363,7 +363,7 @@ judicious|adj|joo-DISH-us|showing good judgment and careful thought
 =wise, sensible, careful, prudent, thoughtful, sound, astute
 .With {judicious} planning, the money lasted all year.
 .A {judicious} pinch of salt improves almost any soup.
-?It would be {judicious} to read the whole contract before you sign it.|flagrant,superfluous,reckless
+?It would be {judicious} to read the whole contract before you sign it.|flagrant,hypocritical,reckless
 ?The {judicious} coach rested the best players early and had them fresh for the final.|reckless,sheepish,capricious
 ?Spending every dollar in the first week was not a {judicious} use of the prize.|seamless,contingent,meager
 ?Make {judicious} use of quotations: two good ones beat ten dull ones.|copious,remorseful,indiscriminate

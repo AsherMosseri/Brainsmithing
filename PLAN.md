@@ -1706,6 +1706,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D502: The new versions change no card, due date or history, and the sentences already used still count.
 - D503: FOLD_VERSION stays 19.
 - D504: Nobody but their writer has answered the new questions yet.
+- D505: Four fresh readers have. Every key held, and 108 questions were reworded or got a better wrong choice.
 - D510: Sources and short answers has a page: 24 lessons and 16 longer questions in lettered parts, for any class, with no exam named.
 - D512: the learner marks their own answers beside what earns each point. All it says is "5 of 7 parts".
 - D513: the answers stay on the device, in a database of their own, and the log hears only that one was finished. FOLD_VERSION stays 19.

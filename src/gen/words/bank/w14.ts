@@ -323,7 +323,7 @@ exploit|v|ik-SPLOYT|to use something fully, or to use someone unfairly for your 
 .The company was fined for {exploiting} its youngest workers.
 ?The smaller team {exploited} its speed and ran circles around the giants.|lamented,forfeited,omitted
 ?The hacker {exploited} a flaw in the software to get in.|rectified,impersonated,alleviated
-?Some shops {exploit} a shortage by doubling their prices.|delineate,mitigate,rectify
+?Some shops {exploit} a shortage by doubling their prices.|delineate,juxtapose,supplant
 ?It’s wrong to {exploit} a friend’s kindness by borrowing money you’ll never pay back.|validate,articulate,commemorate
 #take advantage of|take care of,take leave of,take pride in
 @The book tells of the pilot’s daring [exploits] in the Arctic.|bold and exciting acts|unfair tricks;long illnesses;useful tools and machines
@@ -337,7 +337,7 @@ reluctant|adj|rih-LUK-tunt|not wanting to do something, and so slow to do it
 .The film’s {reluctant} hero wants nothing but a quiet life.
 ?The witness was {reluctant} to speak until the reporter promised to use no names.|eager,amenable,oblivious
 ?The family was {reluctant} to sell the farm, and turned down four good offers.|oblivious,susceptible,eager
-?The cat gave one {reluctant} hop onto the scale after ten minutes of refusing to budge.|avid,symmetrical,industrious
+?The cat gave one {reluctant} hop onto the scale after ten minutes of refusing to budge.|avid,consecutive,riveting
 ?Most of the class was {reluctant} to go first, so the teacher drew a name from a hat.|eager,impartial,amenable
 #unwilling|unable,relaxed,forgetful
 
