@@ -140,6 +140,8 @@ for (const c of [
     await look(page, 'recording')
     // Most of the screen is still the text, to read from.
     expect(await page.locator('.actionbar').evaluate((e) => e.getBoundingClientRect().height / window.innerHeight)).toBeLessThan(0.35)
+    // A press in its first 0.6 seconds isn't counted, and the test's clock can stand still while axe is at work.
+    await expect(time(page)).not.toHaveText('0:00')
     await button(page, STOP).click()
     await expect(page.locator('main h1, main [role=alert]')).toHaveText(['Hear it back'])
     await look(page, 'one take')
