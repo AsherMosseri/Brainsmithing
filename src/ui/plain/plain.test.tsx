@@ -1,4 +1,4 @@
-// The seventeen pages' screens, drawn. No browser: what can be read off the markup,
+// The eighteen pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 
@@ -16,6 +16,7 @@ import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import { EARTH_SPACE } from '../../gen/earth/index.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
+import { EXAM } from '../../gen/exam/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
 import { ITALIAN } from '../../gen/italian/index.ts'
@@ -51,6 +52,7 @@ import Maps from '../maps/Maps.tsx'
 import Money from '../money/Money.tsx'
 import Physics from '../physics/Physics.tsx'
 import Sat from '../sat/Sat.tsx'
+import Sources from '../exam/Sources.tsx'
 import Skills from '../skills/Skills.tsx'
 import Speaking from '../speaking/Speaking.tsx'
 import Thinking from '../thinking/Thinking.tsx'
@@ -75,7 +77,7 @@ const PAGES: { Page: ComponentType; x: PlainPage; tongue?: Tongue }[] = [
   { Page: Biology, x: plainPage('biology', BIOLOGY) }, { Page: Chemistry, x: plainPage('chemistry', CHEMISTRY) }, { Page: Physics, x: plainPage('physics', PHYSICS) },
   { Page: Business, x: plainPage('business', BUSINESS) }, { Page: Skills, x: plainPage('skills', SKILLS) }, { Page: Speaking, x: plainPage('speaking', SPEAKING) },
   { Page: Geography, x: plainPage('geography', GEOGRAPHY) }, { Page: History, x: plainPage('history', HISTORY) }, { Page: Engineering, x: plainPage('engineering', ENGINEERING) },
-  { Page: Sat, x: plainPage('sat', SAT) }, { Page: Italian, x: plainPage('italian', ITALIAN), tongue: ITALIAN_TONGUE }, { Page: Lectura, x: plainPage('spanish-reading', LECTURA), tongue: LECTURA_TONGUE },
+  { Page: Sat, x: plainPage('sat', SAT) }, { Page: Sources, x: plainPage('sources', EXAM) }, { Page: Italian, x: plainPage('italian', ITALIAN), tongue: ITALIAN_TONGUE }, { Page: Lectura, x: plainPage('spanish-reading', LECTURA), tongue: LECTURA_TONGUE },
   { Page: Maps, x: plainPage('maps', MAPS) }, { Page: Earth, x: plainPage('earth', EARTH_SPACE) },
 ]
 /** A page's question, as its page draws it. */

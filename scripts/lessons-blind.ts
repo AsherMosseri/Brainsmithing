@@ -19,6 +19,7 @@ import { MAPS } from '../src/gen/maps/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { ENGINEERING } from '../src/gen/engineering/index.ts'
 import { EARTH_SPACE } from '../src/gen/earth/index.ts'
+import { EXAM } from '../src/gen/exam/index.ts'
 import { GEOGRAPHY } from '../src/gen/geography/index.ts'
 import { HISTORY } from '../src/gen/history/index.ts'
 import { KINDS, type Kind, type Scene } from '../src/gen/plain/kit.ts'
@@ -31,7 +32,7 @@ import { THINKING } from '../src/gen/thinking/index.ts'
 
 const [out, keys, all, seed = '1', only] = process.argv.slice(2)
 if (!out || !keys || new Set([out, keys, ...(all ? [all] : [])].map((x) => resolve(x))).size < (all ? 3 : 2)) { console.error('Say where the packets go, another folder for the key, and maybe a third for all of it.'); process.exit(1) }
-const BANKS = { money: MONEY, thinking: THINKING, computers: COMPUTERS, biology: BIOLOGY, chemistry: CHEMISTRY, physics: PHYSICS, business: BUSINESS, skills: SKILLS, speaking: SPEAKING, geography: GEOGRAPHY, history: HISTORY, engineering: ENGINEERING, sat: SAT, italian: ITALIAN, lectura: LECTURA, maps: MAPS, earth: EARTH_SPACE } as const satisfies Record<string, Bank>
+const BANKS = { money: MONEY, thinking: THINKING, computers: COMPUTERS, biology: BIOLOGY, chemistry: CHEMISTRY, physics: PHYSICS, business: BUSINESS, skills: SKILLS, speaking: SPEAKING, geography: GEOGRAPHY, history: HISTORY, engineering: ENGINEERING, sat: SAT, exam: EXAM, italian: ITALIAN, lectura: LECTURA, maps: MAPS, earth: EARTH_SPACE } as const satisfies Record<string, Bank>
 if (only && !Object.hasOwn(BANKS, only)) { console.error(`Say one of ${Object.keys(BANKS).join(', ')}, or nothing for all of them.`); process.exit(1) }
 for (const dir of [out, keys, all]) if (dir) mkdirSync(dir, { recursive: true })
 

@@ -503,6 +503,30 @@ ratios|Let the units steer
 percents|A percent of what?
 data|Middles, spreads and chances
 shapes|Find the right length`),
+  sources: read('src.', `verbs|The word that says what to do
+short|When a few words are enough
+describe|Describe it, or explain it
+sides|Compare, and weigh up
+heads|Before you read a number
+change|Saying what a graph does
+share|How many, or how many for its size
+cant|What the numbers can’t tell you
+map-kinds|What kind of map is it?
+map-scale|How close the map stands
+pattern|Saying a pattern
+map-cant|What a map hides
+who|Who, when, for whom, why
+good-for|What it’s good evidence for
+disagree|Two that disagree
+picture|A picture is a source too
+claim|A claim that answers the question
+evidence|Evidence: one exact thing
+reasoning|The sentence that joins them
+three|Three sentences, and stop
+parts|Parts A to G, a point each
+time|Your minutes
+reader|What the reader looks for
+near|Nearly there`),
   italian: read('it.', `c-g|C, g and sc
 gn-gli|Gn and gli
 double|Double letters

@@ -728,6 +728,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 - **Sources:** OpenStax (CC BY-NC-SA, and its terms forbid LLM use) and CK-12 are never used.
 
 ### Geography, history and AP prep (phase 4)
+- **In the app now:** the page Sources and short answers (D510 to D517; `docs/exam.md`), for any class and no one exam: 24 lessons on reading tables, graphs, maps, texts and pictures and on answering in parts, and 16 longer questions that the learner marks against an original rubric. What follows, for one course and its exam, isn't built.
 - **Prep for the current AP social-science course leads,** aimed at its May exam.
   - Format follows the exam's published structure (multiple choice, then FRQs).
   - Items are original stimulus-based multiple choice plus FRQ practice: self-checked against an original rubric, then Haiku-graded once writing ships.
@@ -1701,3 +1702,6 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D502: The new versions change no card, due date or history, and the sentences already used still count.
 - D503: FOLD_VERSION stays 19.
 - D504: Nobody but their writer has answered the new questions yet.
+- D510: Sources and short answers has a page: 24 lessons and 16 longer questions in lettered parts, for any class, with no exam named.
+- D512: the learner marks their own answers beside what earns each point. All it says is "5 of 7 parts".
+- D513: the answers stay on the device, in a database of their own, and the log hears only that one was finished. FOLD_VERSION stays 19.

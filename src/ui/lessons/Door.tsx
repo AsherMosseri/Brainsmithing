@@ -40,7 +40,7 @@ const money = () => import('../money/Money.tsx'), thinking = () => import('../th
 const biology = () => import('../biology/Biology.tsx'), chemistry = () => import('../chemistry/Chemistry.tsx'), physics = () => import('../physics/Physics.tsx')
 const business = () => import('../business/Business.tsx'), skills = () => import('../skills/Skills.tsx'), speaking = () => import('../speaking/Speaking.tsx'), aloud = () => import('../aloud/Aloud.tsx'), hand = () => import('../hand/Hand.tsx')
 const geography = () => import('../geography/Geography.tsx'), history = () => import('../history/History.tsx'), engineering = () => import('../engineering/Engineering.tsx')
-const sat = () => import('../sat/Sat.tsx'), italian = () => import('../italian/Italian.tsx'), lectura = () => import('../lectura/Lectura.tsx')
+const sat = () => import('../sat/Sat.tsx'), sources = () => import('../exam/Sources.tsx'), italian = () => import('../italian/Italian.tsx'), lectura = () => import('../lectura/Lectura.tsx')
 const spanishEar = () => import('../listening/SpanishEar.tsx'), italianEar = () => import('../listening/ItalianEar.tsx')
 const maps = () => import('../maps/Maps.tsx'), earth = () => import('../earth/Earth.tsx'), guesses = () => import('../Guesses.tsx')
 export const JavaScreen = () => <Door name="Java" load={java} />
@@ -66,6 +66,7 @@ export const HistoryScreen = () => <Door name="History" load={history} />
 export const EarthScreen = () => <Door name="Earth and space" load={earth} />
 export const EngineeringScreen = () => <Door name="Engineering" load={engineering} />
 export const SatScreen = () => <Door name="SAT" load={sat} />
+export const SourcesScreen = () => <Door name="Sources and short answers" load={sources} />
 export const ItalianScreen = () => <Door name="Italian" load={italian} />
 export const SpanishReadingScreen = () => <Door name="Spanish reading" load={lectura} />
 export const SpanishEarScreen = () => <Door name="Spanish by ear" load={spanishEar} />

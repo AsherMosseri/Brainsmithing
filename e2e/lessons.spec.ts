@@ -13,7 +13,7 @@ const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
 /** The list, in its order. */
-const NAMES = ['Spanish', 'Spanish reading', 'Spanish by ear', 'Italian', 'Italian by ear', 'Java', 'Small programs', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Out loud', 'Handwriting', 'Clear thinking', 'Geography', 'Maps and flags', 'History', 'Biology', 'Chemistry', 'Physics', 'Earth and space', 'Engineering', 'SAT']
+const NAMES = ['Spanish', 'Spanish reading', 'Spanish by ear', 'Italian', 'Italian by ear', 'Java', 'Small programs', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Out loud', 'Handwriting', 'Clear thinking', 'Geography', 'Maps and flags', 'History', 'Biology', 'Chemistry', 'Physics', 'Earth and space', 'Engineering', 'SAT', 'Sources and short answers']
 const subject = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 async function open(page: Page, x: Subject) {
@@ -58,7 +58,7 @@ test('not there after bedtime, by address either', async ({ page }) => {
 test.describe('at phone size', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
 
-  test('Lessons lists the twenty-one, Small programs, Out loud and Handwriting under six headings, and opens each; Today has one way in', async ({ page }) => {
+  test('Lessons lists the twenty-two, Small programs, Out loud and Handwriting under six headings, and opens each; Today has one way in', async ({ page }) => {
     test.setTimeout(120_000)
     await afterASession(page, MONDAY(17))
     await expect(subject(page, 'Java')).toHaveCount(0)

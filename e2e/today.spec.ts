@@ -30,7 +30,7 @@ for (const scheme of ['light', 'dark'] as const) test.describe(`a small phone, $
     await page.goto('/')
     await expect(headingOf(page)).toHaveText('First, what you already know')
     await expect(rows(page)).toHaveText(['Lessons', 'Games and puzzles'])
-    await expect(page.locator('#more-lessons')).toHaveText('Java, Spanish, history and 18 more')
+    await expect(page.locator('#more-lessons')).toHaveText('Java, Spanish, history and 19 more')
     // One strong button, and it's Begin.
     await expect(page.locator('.primary')).toHaveText(['Begin'])
     await expect(button(page, 'Begin')).toBeInViewport({ ratio: 1 })

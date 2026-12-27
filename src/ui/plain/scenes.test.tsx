@@ -15,6 +15,7 @@ import { COMPUTERS } from '../../gen/computers/index.ts'
 import { EARTH_SPACE } from '../../gen/earth/index.ts'
 import { earthSaid } from '../../gen/earth/said.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
+import { EXAM } from '../../gen/exam/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
 import { ITALIAN } from '../../gen/italian/index.ts'
@@ -40,7 +41,7 @@ const scenes = (bank: Bank): { of: string; scene: Scene }[] => bank.skills.flatM
   { of: s.id, scene: s.example.scene },
   ...kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * TIMES }, (_, i) => ({ of: s.id, scene: bank.problem(s.id, k, i).scene }))),
 ])
-const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), LANGS = [SAT, ITALIAN, LECTURA].flatMap(scenes), ATLAS = scenes(MAPS), EARTH = scenes(EARTH_SPACE), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
+const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), LANGS = [SAT, EXAM, ITALIAN, LECTURA].flatMap(scenes), ATLAS = scenes(MAPS), EARTH = scenes(EARTH_SPACE), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
 const draw = (x: { of: string; scene: Scene }) => renderToStaticMarkup(<Tongues.Provider value={x.of.startsWith('it.') ? ITALIAN_TONGUE : x.of.startsWith('es.r.') ? LECTURA_TONGUE : null}><SceneView {...x} label="It" /></Tongues.Provider>)
 /** 15.2 px letters, 0.6 of that wide in a fixed-width face, a hair more in some. */
 const ACROSS = Math.floor(262 / (15.2 * 0.62))

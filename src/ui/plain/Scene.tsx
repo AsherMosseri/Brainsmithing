@@ -13,11 +13,11 @@ import { useTongue } from './tongue.ts'
 /** Only Maps and flags draws these, so what draws them is fetched with the first one. */
 const AtlasView = lazy(() => import('../maps/Atlas.tsx'))
 
-/** A situation is set in short paragraphs. On two pages it's a text to read, which stands as it was written. */
-const TEXTS = /^(?:sat|es\.r)\./
-/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. The subjects about people, Geography, History, Engineering, and Earth and space, and SAT, Italian and Spanish reading keep the words of a wide table whole. Geography's lines are maps of districts, Earth's a cliff in layers or a map of air pressure, whose places matter, and a column of its own in Spanish reading is a text to read. */
+/** A situation is set in short paragraphs. On three pages it's a text to read, which stands as it was written. */
+const TEXTS = /^(?:sat|src|es\.r)\./
+/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. The subjects about people, Geography, History, Engineering, and Earth and space, and SAT, Sources and short answers, Italian and Spanish reading keep the words of a wide table whole. Geography's lines are maps of districts, Earth's a cliff in layers or a map of air pressure, whose places matter, and a column of its own in Spanish reading is a text to read. */
 export function SceneView({ scene, label, of }: { scene: Scene; label: string; of: string }) {
-  const { text, rows, code, chart, atlas } = scene, science = of.startsWith('sci.'), whole = /^(biz|life|geo|hist|eng|earth|sat|it|es\.r|map)\./.test(of), tongue = useTongue()
+  const { text, rows, code, chart, atlas } = scene, science = of.startsWith('sci.'), whole = /^(biz|life|geo|hist|eng|earth|sat|src|it|es\.r|map)\./.test(of), tongue = useTongue()
   return (
     <>
       {(TEXTS.test(of) ? text : text?.flatMap(paragraphs))?.map((x, i) => <p key={i} className="pn-text">{coded(x, tongue)}</p>)}

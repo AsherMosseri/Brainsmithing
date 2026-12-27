@@ -56,6 +56,7 @@ export const GROUPS: readonly { title: string; of: readonly Entry[] }[] = [
   {
     title: 'Tests', of: [
       { screen: 'sat', name: 'SAT', line: 'Reading, writing and math for the test, a skill at a time.' },
+      { screen: 'sources', name: 'Sources and short answers', line: 'Read a table, a map or a text, and answer so it counts.' },
     ],
   },
 ]
