@@ -23,6 +23,7 @@ import type { Open } from './partner/Partner.tsx'
 import { Fold } from './Fold.tsx'
 import { Header } from './Header.tsx'
 import { Status } from './Status.tsx'
+import { isSecondHalf } from './tap.ts'
 import { primeTones } from './tones.ts'
 
 export function CoachScreen() {
@@ -35,6 +36,8 @@ export function CoachScreen() {
   const drillHead = useRef<HTMLHeadingElement>(null), talkHead = useRef<HTMLHeadingElement>(null), afterHead = useRef<HTMLHeadingElement>(null)
   /** The part a drill, a talk or a made-up match was opened from. */
   const back = useRef<RefObject<HTMLHeadingElement | null> | null>(null)
+  /** When a talk or a made-up match was left: the second half of a double tap on its way out lands on this page, where it would open another. */
+  const left = useRef<number | null>(null)
 
   // Back from one of them: to its part, with focus on the heading.
   useEffect(() => {
@@ -49,9 +52,9 @@ export function CoachScreen() {
   if (drill) {
     return <Drill key={drill.run} mode={drill.mode} cycle={cfg.cycle} onAgain={() => start(drill.mode)} onExit={() => { back.current = drillHead; setDrill(null) }} />
   }
-  if (open) return <PartnerDoor open={open} onOut={() => { back.current = open.k === 'talk' ? talkHead : afterHead; setOpen(null) }} />
+  if (open) return <PartnerDoor open={open} onOut={() => { left.current = performance.now(); back.current = open.k === 'talk' ? talkHead : afterHead; setOpen(null) }} />
   return (
-    <div className="screen coach">
+    <div className="screen coach" onClickCapture={(e) => { if (isSecondHalf(left.current, performance.now(), e.detail)) { e.preventDefault(); e.stopPropagation() } }}>
       <Header at="coach" />
       <h1 className="page-title" tabIndex={-1}>Drive coach</h1>
       <div className="coach-cols">

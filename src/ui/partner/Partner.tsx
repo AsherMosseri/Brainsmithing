@@ -14,6 +14,7 @@ import { useApp } from '../ctx.tsx'
 import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
+import { isSecondHalf } from '../tap.ts'
 import './partner.css'
 
 export type Open = { k: 'talk'; id: string } | { k: 'match' }
@@ -26,15 +27,14 @@ export default function Partner({ open, onOut }: { open: Open; onOut: () => void
 }
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
-/** Both taps of a double tap are one: the second would land on whatever has come up in the same place. */
-const TWICE_MS = 300
+/** Both taps of a double tap are one. Past the way out, it's the Coach page that drops the second. */
 function useOnce(): (what: () => void) => void {
   const last = useRef<number | null>(null)
   // The tap that brought this up counts as the first.
   useLayoutEffect(() => { last.current ??= performance.now() }, [])
   return (what) => {
     const now = performance.now()
-    if (now - (last.current ?? 0) < TWICE_MS) return
+    if (isSecondHalf(last.current, now)) return
     last.current = now
     what()
   }
@@ -95,7 +95,7 @@ export function TalkView({ talk, walk, lines, onPick, onShow, onOut }: { talk: T
         {now && <p className="pt-you"><b>You:</b> “{now.you}”</p>}
         <Ask on={walk.turns.length} className="prompt long pt-they"><span>{talk.name}:</span> “{now ? now.they : talk.start}”</Ask>
         {now && (
-          <details className="later pt-far">
+          <details key={walk.turns.length} className="later pt-far">
             <summary>The talk so far</summary>
             <ol>
               <li><b>{talk.name}:</b> “{talk.start}”</li>

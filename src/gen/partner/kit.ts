@@ -98,7 +98,7 @@ export function say(t: Talk, w: Walk, x: Line): Walk {
 export interface Ending { settled: string[]; left: string[]; next: string }
 /** How it stands once the talk is over. */
 export function ending(t: Talk, w: Walk): Ending {
-  const back = w.recap === 'whole' ? `You said the plan back, and ${t.name} agreed.` : w.recap === 'gap' ? 'You said the plan back, and that turned up something you’d both missed.' : null
+  const back = w.recap === 'whole' ? `You said the plan back, and ${t.name} agreed.` : w.recap === 'gap' ? 'You said the plan back, and that turned up something still open.' : null
   const missing = (Object.keys(t.open) as (Topic | 'back')[]).filter((k) => (k === 'back' ? !back : !w.got[k]))
   const order = [...TOPICS, 'back'] as const
   return {
