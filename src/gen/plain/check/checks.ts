@@ -17,12 +17,12 @@ const face = (p: Problem): string => JSON.stringify([p.kind, p.scene, p.ask, p.o
 const ABSOLUTE = /\b(always|never|only|all|none|every|nobody|no one|everyone|anything|nothing|impossible|must)\b/i, CAREFUL = /\b(?:(?:usually|often|may|might|could|likely|probably|sometimes|generally|tends?)\b|about (?:\d|as |half|the same))/i
 const BANNED = /\ball of the above|none of the above|both a and b|\bneither of\b/i
 /** The voice of a brochure, a textbook or a machine; and pronouns nobody gave. */
-const VOICE = /—|\b(delve|leverage|utilize|crucial|pivotal|robust|seamless|empower|unlock|navigate the|landscape|journey|it is important to note|in today’s (?:world|age|fast)|game.changer|dive in|furthermore|moreover|whilst|colour|favour|organise|realise|behaviour|centre|cheque)\b|great job|well done/i
+export const VOICE = /—|\b(delve|leverage|utilize|crucial|pivotal|robust|seamless|empower|unlock|navigate the|landscape|journey|it is important to note|in today’s (?:world|age|fast)|game.changer|dive in|furthermore|moreover|whilst|colour|favour|organise|realise|behaviour|centre|cheque)\b|great job|well done/i
 /** Zheng He is a name. */
-const HE = /\b(?<!Zheng )(he|she|him|her|his|hers|himself|herself)\b/i
+export const HE = /\b(?<!Zheng )(he|she|him|her|his|hers|himself|herself)\b/i
 /** "The first two need air. The third doesn’t." */
 const LEANS = /\b(?:the|these|those) (?:first|last|other) (?:two|three|four)\b|\bthe (?:second|third|fourth|fifth|last) (?:one )?(?:is|isn’t|does|doesn’t|needs|can|can’t)\b|\bthe (?:former|latter)\b|\b(?:first|second|third|fourth|last) (?:choice|option|answer)s?\b/i
-const STRAIGHT = /['"]/
+export const STRAIGHT = /['"]/
 
 interface Spot { where: string; text: string }
 /** Everything a page says, and where. */

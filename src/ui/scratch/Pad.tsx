@@ -14,6 +14,8 @@ export interface PadProps {
   of: string
   /** A keypad is on the screen too. */
   keys: boolean
+  /** The question can be gone back to, and its paper with it. */
+  stays?: boolean
   /** It was opened just now, and wasn't open already when the question came up. */
   byHand: boolean
   onClose: (e: MouseEvent) => void
@@ -23,9 +25,9 @@ const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
 const putKeysAway = () => { if (isTextEntry(document.activeElement)) (document.activeElement as HTMLElement).blur() }
 const sawPen = () => desk.set({ pen: true })
 
-export default function Pad({ of, keys, byHand, onClose }: PadProps) {
+export default function Pad({ of, keys, stays = false, byHand, onClose }: PadProps) {
   const { plain, pen, finger } = useSyncExternalStore(desk.subscribe, desk.read, desk.read)
-  const [page] = useState(() => desk.page(of, () => new Page({ pen, finger }))), { pad } = page
+  const [page] = useState(() => desk.page(of, () => new Page({ pen, finger })).met({ pen, finger })), { pad } = page
   const [rooms, setRooms] = useState(page.rooms), [erasing, setErasing] = useState(false), [said, setSaid] = useState('')
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), end = useRef<HTMLDivElement>(null)
   const { px, ratio, theme } = useScreen(box)
@@ -73,7 +75,7 @@ export default function Pad({ of, keys, byHand, onClose }: PadProps) {
         <button type="button" className="secondary" aria-disabled={rooms >= MOST || undefined} onClick={more}>More room</button>
         <button type="button" className="secondary" onClick={onClose}>Close the pad</button>
       </div>
-      <p id="scratch-note" className="scratch-note">Only for you. It isn’t graded or read, and it’s gone when you go on.</p>
+      <p id="scratch-note" className="scratch-note">Only for you. It isn’t graded or read, {stays ? 'and it stays with this question until the set is done or the app is closed' : 'and it’s gone when you go on'}.</p>
     </section>
   )
 }

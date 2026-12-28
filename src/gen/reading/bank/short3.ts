@@ -96,15 +96,15 @@ You may feel that it plainly was, since at no moment did it stop being the ship 
 - Who has the right to decide what an old object is ~half: Each ship “has a claim,” but the writer doesn’t ask who should judge between them.
 
 @ first-digits|s3|explain|The worn pages
-In 1881 the astronomer Simon Newcomb noticed that the books of logarithms in his library were dirty at the front and clean at the back. People were looking up numbers that began with 1 far more than numbers that began with 9. He worked out why, and few people paid attention until Frank Benford found the pattern again in 1938 in twenty thousand numbers of every kind.
+In 1881 the astronomer Simon Newcomb noticed that the books of logarithms in his library were dirty at the front and clean at the back. People were looking up numbers that began with 1 far more than numbers that began with 9. He worked out how often each digit leads, with only a sketch of why, and few people paid attention until Frank Benford found the pattern again in 1938 in twenty thousand numbers of every kind.
 
-In many collections, from town populations to electricity bills, about 30 percent of the numbers start with 1 and fewer than 5 percent start with 9. Growth is the reason. Something worth 100 has to double before it stops beginning with 1. Something worth 900 needs only a small push to reach 1,000 and start again. People who invent figures tend to spread the first digits out evenly, which is why auditors look.
-? detail|What does the writer say is the cause of the pattern in the numbers?
+In many collections, from town populations to electricity bills, about 30 percent of the numbers start with 1 and fewer than 5 percent start with 9. Growth is one reason. Something worth 100 has to double before it stops beginning with 1. Something worth 900 needs only a small push to reach 1,000 and start again. People who invent figures tend to spread the first digits out evenly, which is why auditors look.
+? detail|What reason does the writer give for the pattern in the numbers?
 = Things that grow stay longer at some first digits than at others
 > “Something worth 100 has to double” to leave 1 behind, but something worth 900 “needs only a small push.”
 * Something worth 100 has to double before it stops beginning with 1.
 - Small amounts of most things are more common than large ones ~absent: The passage speaks of growth, not of how common small amounts are.
-- Things are numbered in order, so some digits get used before others ~absent: It sounds likely, but “Growth is the reason.”
+- Things are numbered in order, so some digits get used before others ~absent: It sounds likely, but the reason given here is growth.
 - People tend to round a figure to the nearest one that’s simple ~absent: Rounding isn’t mentioned. The pattern is in the amounts themselves.
 ? infer|What would make an auditor suspect that a set of figures had been invented?
 = The first digits were spread too evenly from 1 to 9
@@ -115,13 +115,13 @@ In many collections, from town populations to electricity bills, about 30 percen
 - The same amounts turned up again and again ~absent: Repeated amounts aren’t the sign given here.
 
 @ two-seasons|s3|data|Better twice, worse once
-Here are the batting averages of two baseball players in two seasons.
+The table shows the batting averages of two baseball players in two seasons.
 
 | Player | 1995 | 1996 | Both years
 | Derek Jeter | .250 (12 of 48) | .314 (183 of 582) | .310 (195 of 630)
 | David Justice | .253 (104 of 411) | .321 (45 of 140) | .270 (149 of 551)
 
-Read down the first two columns and Justice is the better hitter each year. Read down the last and Jeter is ahead by a distance. No one has made a mistake in adding. The numbers in parentheses explain it. Nearly all of Jeter’s turns at bat came in 1996, when both men hit well, and most of Justice’s came in 1995, when neither did. An average forgets how many things went into it. When you combine two of them, the forgotten numbers come back and vote.
+Read down the 1995 and 1996 columns, and Justice is the better hitter each year. Read down the last one, and Jeter is well ahead. No one has made a mistake in adding. The numbers in parentheses explain it. Nearly all of Jeter’s turns at bat came in 1996, when both men hit well, and most of Justice’s came in 1995, when neither did. An average forgets how many things went into it. When you combine two of them, the forgotten numbers come back and vote.
 ? data|Which figures from the table does the writer’s explanation depend on most?
 = Jeter’s 582 turns at bat in 1996 and Justice’s 411 in 1995
 > Nearly all of Jeter’s turns came in the good year, “and most of Justice’s came in 1995, when neither did” well.
@@ -178,7 +178,7 @@ Desert ants manage something like it on their way home from a search for food, a
 @ a440|s3|history|An agreement about a note
 Before a concert the oboe plays an A and everyone tunes to it. It feels like a fact of nature. It is closer to a treaty.
 
-For centuries each town had its own A, set by whatever organ happened to be there, and a singer who traveled could find the same song suddenly out of reach. During the 1800s orchestras crept upward, since a slightly higher pitch sounds brighter, and each one hoped to be brighter than the last. Singers, whose instrument can’t be tightened, complained. In 1859 the French government fixed the note at 435 vibrations a second. An international meeting in 1939 settled on 440, and even that is a suggestion. The Berlin Philharmonic now plays at 443. Agreements about beauty, it seems, need renewing.
+For centuries each town had its own A, set by whatever organ happened to be there, and a singer who traveled could find the same song suddenly out of reach. During the 1800s orchestras crept upward, since a slightly higher pitch sounds brighter, and each one hoped to be brighter than the last. Singers, whose instrument can’t be tightened, complained. In 1859 the French government fixed the note at 435 vibrations a second. An international meeting in 1939 settled on 440, and even that is a suggestion. The Berlin Philharmonic has played at about 443. Agreements about beauty, it seems, need renewing.
 ? evidence|Which line best shows why the rise in pitch was harder on some musicians than on others?
 = Singers, whose instrument can’t be tightened, complained.
 > A string can be tightened to match a higher note, and a voice can’t.
@@ -191,7 +191,7 @@ For centuries each town had its own A, set by whatever organ happened to be ther
 > A government fixed it, then a meeting did, “and even that is a suggestion.” Such agreements “need renewing.”
 * Agreements about beauty, it seems, need renewing.
 - fought over by rival cities until they made peace ~absent: Orchestras tried to outdo one another, but no fight or peace is described.
-- made a rule that orchestras everywhere have to keep ~reversed: “The Berlin Philharmonic now plays at 443.”
+- made a rule that orchestras everywhere have to keep ~reversed: “The Berlin Philharmonic has played at about 443.”
 - set halfway between what singers and players wanted ~absent: The passage doesn’t say that anyone split the difference.
 
 @ germain|s3|profile|Monsieur Le Blanc
@@ -225,11 +225,11 @@ Ibn al-Haytham, working about a thousand years ago, thought that arguing was not
 - His use of a dark room long before there were cameras ~absent: He did use one, but the writer draws no line from it to cameras.
 - His patience in going on after others had given up ~absent: No one is said to have given up.
 ? structure|What do the last two sentences of paragraph 1 do?
-= Give the older idea its due
+= Show why the idea about rays was easy to believe
 > “It’s a natural thought,” the writer says, because looking “feels like something that we do.”
 * It’s a natural thought. Looking feels like something that we do.
-- Say how the older idea was first tested ~absent: No test comes until paragraph 2.
-- Name the older idea’s weak point ~reversed: They say why someone would believe it. The case against it comes in paragraph 2.
+- Say how the idea about rays was first tested ~absent: No test comes until paragraph 2.
+- Point out what was weak in the idea about rays ~reversed: They say why someone would believe it. The case against it comes in paragraph 2.
 - Show what the two sides had in common ~absent: They speak up for one side only.
 
 @ math-pair|s3|pair|Found or made
@@ -287,7 +287,7 @@ Your two letters are the easy ones, and I would not fight for either. But whose 
 - show which language a word came from ~half: That was the scholars’ idea for the b, and the reply “would not fight” for it.
 - are kept out of respect for the past ~absent: The example shows a letter that’s still useful, not one that’s only old.
 - are said differently in different places ~half: It’s whole words that a Texan and a Scot say differently.
-? compare|What difficulty does the reply raise that the first letter had passed over?
+? compare|What problem does the reply raise that the first letter doesn’t mention?
 = People say the same word in different ways
 > “But whose speech will the new spelling follow?” The first letter never asks.
 * A Texan, a Scot, and a New Yorker say the same word three ways

@@ -748,6 +748,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - Items carry `skill` and `subSkill` fields.
   - Each frequent math skill gets 8–15 template families, with exact student-produced-response answer rules.
   - Desmos is a link-out.
+- **Mixed sets are in the app now** (D560 to D564; `docs/sat.md`): ten questions of one half in the test's own mix, with no clock unless it's asked for and no score. They aren't the deep dives below, and nothing in the daily session depends on them.
 - **SAT formats enter through English first** (D21): from phase 2, words-in-context and reading items use the SAT's question types. Only the junior-year PSAT counts for National Merit; any earlier sitting is treated as a rehearsal.
 - **No FSRS cards.** In the sim, carding one SAT skill a day costs about 15 review minutes a day.
   - Instead: one SAT deep dive a week in the year before the scored tests, and more in the 10–12 weeks before a booked test.
@@ -1262,7 +1263,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - AP social-science prep, geography and history. A first part, a page of 24 lessons each for geography and history, is in the app already (D345), and so are maps and flags, 24 more (D364). Practice in the exam's own format isn't in it.
 - Engineering. A first part, a page of 24 lessons, is in the app already (D345). It isn't aligned to a course, and statics worked out bar by bar isn't in it.
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).
-- SAT/PSAT. A first part, a page of 24 lessons, is in the app already (D354). It has no practice test, no scores and no clock, and its deep dives aren't in it.
+- SAT/PSAT. A first part, a page of 24 lessons, is in the app already (D354), and so are mixed sets of ten (D560). It has no practice test, no scores and no clock unless it's asked for, and its deep dives aren't in it.
 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key. Handwriting has a page already, without a paid reader (D460).
 
@@ -1745,8 +1746,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D548: One note a turn on one word of the line, each kind read in two places and held to the word's spelling. A word written out by its beats goes by English sounds alone ("ow-toh-BOOS"), and a test reads it back. What the device's voice may not show is left out.
 - D549: Two fresh readers went over every line, and what they found is fixed. Nobody who grew up with either language has read them, and nobody has used it on a real phone. Its browser tests were written without being run.
 - D550: A scratch pad on math questions, mental math's and SAT's math half: under the question on a phone, beside it on a wide screen, closed until it's opened. The keys stay in reach. Not under a countdown, in the first check, in Sprint or in games. Its button is in the head, where it takes no room.
-- D551: What's drawn is in the page's memory, one question at a time, and goes when the question is gone on from. After a miss it's still there beside the steps. Only the choices (open, grid, pen, finger) stay on the device.
+- D551: What's drawn is in the page's memory, one question at a time, and goes when the question is gone on from. A mixed set keeps each question's until it's done (D560). After a miss it's still there beside the steps. Only the choices (open, grid, pen, finger) stay on the device.
 - D552: Opening it is thinking time like any other. The answer's clock goes on, nothing records that it was open, and FOLD_VERSION stays 19.
 - D553: Handwriting and the pad share one ink, now in `src/ui/pen`. It gained an eraser that takes whole lines, and a finger that scrolls once a pen draws. Nobody has used the pad on a real device. Its browser tests were written without being run.
+- D560: Mixed sets on the SAT page: ten questions of one half, in the shares the makers publish and in the test's order. Most are borrowed from the app's own subjects. New are typed fractions, inequalities, a scatter plot, parallel lines, notes put to a goal, and 11 texts.
+- D561: A set leans to the middle and upper end. Eight right moves the next one up a step, and four or fewer moves it down, unless more than two were left blank. The step is a setting in the log, and the page never mentions it. The top step has five of math's ten that turn on an idea. No text comes back while others in its part are unread, and no set has two questions on one idea.
+- D562: Ten answers go in the log at the end, with no grade, so no review moves. A set that's going is kept on the device as names and seeds. FOLD_VERSION stays 19.
+- D563: "7 of 10", what to go over, and why: no percent, no rank, and nothing about the test's score. The time shows only if it's asked for, counts up, and the test's pace is said once.
+- D564: Every made question is worked out a second way by code, 200 seeds of each. Two fresh solvers, with six sets each, matched the key on all 120, and what they tripped on is reworded. The harder math still needs a reader, and nobody has used it on a real device. Its browser tests were written without being run.
 - D565: 150 word parts, as planned. The last fifty come after the hundred, with look-alikes told apart, and a day is as long as it was. At twenty minutes they're done in about 19 months. At ten, 87 are met in two years.
 - D566: The first hundred read again: 47 questions no longer say what their word means, or ask about one that another part asked about. 37 parts went up a version. Nobody but their writer has answered the new or changed ones yet.

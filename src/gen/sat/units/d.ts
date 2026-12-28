@@ -510,7 +510,7 @@ We’d saved seats for six. ____ nine people came.
 = Mars and Earth take about the same time to spin once.
 - Jupiter takes less than half as long as Earth to spin once. ~ That’s a difference.
 - Venus takes about 5,832 hours to spin around once. ~ That’s one planet, and a likeness needs two.
-- Mars turns more slowly than Jupiter, by about 15 hours a spin. ~ “More slowly” is a difference, not a likeness.
+- Mars and Jupiter take about the same time to spin once. ~ It sounds like a likeness, but the notes say 25 hours and 10.
 > A likeness needs two things and something they share. Only Mars and Earth are close.
 @all cost-notes pony
 The goal: show that the Pony Express cost far more than ordinary mail.

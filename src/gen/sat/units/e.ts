@@ -307,7 +307,7 @@ Pens cost $2 and pads cost $5. Someone buys 9 things for $30.
         }],
         whole('read-off', '%', (r) => {
           const p = r.pick([3, 4, 6, 8, 12, 15, 24, 35]), up = r.bool(), start = r.int(2, 30) * 50, m = up ? 1 + p / 100 : 1 - p / 100
-          return { scene: { text: [`The number of ${r.pick(['fish in a lake', 'riders on a bus line', 'books in a store'])} after x years is ${num(start)} × ${m.toFixed(2)}ˣ.`] }, ask: `By what percent does it ${up ? 'grow' : 'shrink'} each year?${up ? '' : NO_MINUS}`, value: p, slips: [[Math.round(m * 100), up ? 'That’s what you have after a year, next to the year before. How much of it is new?' : 'That’s what’s left after a year. How much is gone?'], [Math.round(m * 100) / 100, 'That’s what it multiplies by.']], why: `Each year ${up ? 'comes to' : 'leaves'} ${Math.round(m * 100)}% of the year before. That’s ${p}% ${up ? 'more' : 'less'}.` }
+          return { scene: { text: [`The number of ${r.pick(['fish in a lake', 'riders on a bus line', 'books in a store'])} after x years is ${num(start)} × ${m.toFixed(2)}ˣ.`] }, ask: `By what percent does that number ${up ? 'grow' : 'shrink'} each year?${up ? '' : NO_MINUS}`, value: p, slips: [[Math.round(m * 100), up ? 'That’s what you have after a year, next to the year before. How much of it is new?' : 'That’s what’s left after a year. How much is gone?'], [Math.round(m * 100) / 100, 'That’s what it multiplies by.']], why: `Each year ${up ? 'comes to' : 'leaves'} ${Math.round(m * 100)}% of the year before. That’s ${p}% ${up ? 'more' : 'less'}.` }
         }),
       ],
       choose: [

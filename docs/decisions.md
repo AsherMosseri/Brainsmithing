@@ -1812,6 +1812,29 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 - **Once a pen draws, a finger on this paper scrolls,** since the paper can be longer than the screen. On Handwriting's it still does nothing. Which touch is a palm goes by its width and by when the pen last lifted, and both numbers are guesses.
 - **What hasn't been seen.** Nobody has used it on a real phone or iPad, or with a real screen reader, and its browser tests were written without being run. What to try is at the end of `docs/scratch.md`.
 
+## Mixed sets for the SAT
+
+**560. The SAT page has mixed sets: ten questions of one half, in the test's own mix.** A line under Practice opens them. How they work is in `docs/sat.md`.
+- **The mix is the makers' published one.** Two questions for each part and a draw for the rest come to 28, 26, 26 and 20 of a hundred in reading and writing, and 35, 35, 15 and 15 in math. The order is the test's too: math from easy to hard, and reading and writing part by part.
+- **Most of it was in the app already,** and is borrowed with its key and its reasons. New are the math the lessons don't have, notes put to a goal, and 11 longer texts. Every question of grammar is asked the same way, since telling which rule it's about is the point.
+- **Every question belongs to one of the page's lessons,** so there's always something to go over. Parallel lines go under shapes and inequalities under lines, though those lessons don't teach them yet.
+- **No old poem or novel,** since the app has none, and none was fetched for this.
+
+**561. A set starts in the middle and moves with how the last one went.** Someone quick is bored by easy questions, and the lessons have enough of those. Four steps, one up at eight right and one down at four. A set with more than two blanks moves nothing down: it was cut short, and says little of how hard it was. The step is a setting in the log, so another device knows it, and the page never says that there is one: a step would be read as a score.
+- **What's been met comes last,** and what's been met least comes first among that. The log knows which written questions have come up, and how often each made kind has. What the last set asked is known from the device. That was there already, and nothing had to be added to the fold. A text counts as read whichever of its questions was asked, and nothing read comes back while its part of the test has something unread, even if that's easier or harder than the step asks for.
+- **The top step has five that turn on an idea.** Two fresh solvers worked through twelve sets between them without the key, matched it on all 120, and said that the math stopped at one or two steps. So seventeen harder kinds were made, and four borrowed ones went down a level. The first step still has none.
+- **One idea comes once in a set.** f(g(x)) came twice in one of those twelve.
+- **The levels are a judgment,** made question by question and tier by tier. No one has been timed on them. The log has the level of each answer, so they can be put right later.
+
+**562. Ten answers in the log, none of them a review, and FOLD_VERSION stays 19.** They go in together, at "See how it went", as the same event that a lesson's answers use, with no grade. A set mixes on purpose, so a miss may be a misread question and not a forgotten lesson. Moving a review for it would punish trying. The lesson is named at the end, to open or not.
+- **A blank counts as missed,** as on the test, and is in the log as "left blank".
+- **A set that's going is on this device alone.** It's kept as names and seeds, and made again from them. If a new version of the app would ask something else, it's dropped, and the page says so. A sum of each question's words and its answer tells.
+
+**563. No clock unless it's asked for, and no score.** "7 of 10", what to go over, and why. The page has no percent, no rank, no level, and nothing about the test's own score, since nobody has checked these questions against it. The time counts up in gray, and the test's pace is said once at the end. Nothing runs out.
+- **The mark for coming back is a box with a tick,** not a flag in a color, and the list says it in words.
+
+**564. What's been checked, and what hasn't.** Code works out every made question a second way, 200 seeds of each. No right answer among what's made here stands out by its length, and one kind that did was mended. The 11 texts and the borrowed passages were then read by two fresh solvers, twelve sets between them. Every answer matched the key, and what they tripped on was reworded: tables whose choices used other words than the table, a second sentence that would also do, wrong choices no one could take for right. The harder math has been worked out only by code, so six more sets are written out for the next reader. Nobody has used this on a real device, and its browser tests were written without being run.
+
 ## Word parts, all 150
 
 **565. The word bank has the plan's 150 word parts.** The last fifty are seventeen prefixes, thirty roots and three suffixes, picked for the words they open in biology, history, math and the SAT: hyper- and hypo-, “jur” and “leg”, “volv” and “solv”. They come after the first hundred, whose order hasn't moved. These are the new numbers for decisions 186 and 432.

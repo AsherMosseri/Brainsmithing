@@ -46,5 +46,5 @@ export function titlePlain(id: string): string | undefined {
 }
 
 /** Bump a skill's version when its questions change after it has shipped. Anything not listed is at 1. */
-const VERSIONS: Readonly<Record<string, number>> = {}
+const VERSIONS: Readonly<Record<string, number>> = { 'sat.numbers': 2, 'sat.notes': 2, 'sat.growth': 2, 'sat.data': 2 }
 export const plainVersion = (id: string): number => VERSIONS[id] ?? 1

@@ -1,6 +1,7 @@
 // What the scratch pad keeps, and for how long. The choices (open, plain paper,
 // whether a pen draws) stay on this device. What's drawn is in this page's memory
 // alone: one question's at a time, and it goes when the question is gone on from.
+// A set whose questions can be gone back to keeps each one's until the set is over.
 // This file is in the main one, so it knows nothing of how ink works.
 
 import type { Page } from './paper.ts'
@@ -26,7 +27,7 @@ export function loadChoices(s: Kept | null): Choices {
 
 export class Desk {
   private choices: Choices | null = null
-  private sheet: { of: string; page: Page } | null = null
+  private readonly sheets = new Map<string, Page>()
   private readonly listeners = new Set<() => void>()
   private readonly where: () => Kept | null
   constructor(where: () => Kept | null) { this.where = where }
@@ -40,13 +41,14 @@ export class Desk {
 
   /** The page for a question: the one it had, or a clean one. */
   page(of: string, make: () => Page): Page {
-    if (this.sheet?.of !== of) this.sheet = { of, page: make() }
-    return this.sheet.page
+    let page = this.sheets.get(of)
+    if (!page) { page = make(); this.sheets.set(of, page) }
+    return page
   }
-  /** Another question is up, so the last one's page goes, open or not. */
-  turnTo(of: string): void { if (this.sheet && this.sheet.of !== of) this.sheet = null }
+  /** Another question is up, so the last one's page goes, open or not. Pages of the same `set` stay: their names begin with its name. */
+  turnTo(of: string, set?: string): void { for (const had of this.sheets.keys()) if (had !== of && !(set !== undefined && had.startsWith(`${set}:`))) this.sheets.delete(had) }
   /** Gone on from. */
-  clear(): void { this.sheet = null }
+  clear(): void { this.sheets.clear() }
   /** Whether anything is held, for the tests. */
-  get empty(): boolean { return this.sheet === null }
+  get empty(): boolean { return this.sheets.size === 0 }
 }
