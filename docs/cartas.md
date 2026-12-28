@@ -19,7 +19,7 @@ Two pages for Spanish that isn't a drill: sixteen texts to read, at `/spanish-re
 | `data/lessons/cartas.json` | What the facts and the claims about usage rest on |
 | `scripts/cartas-packets.ts` | All of it on paper for someone fluent, with the key apart |
 
-The reads are a file of 59 KB (23 compressed), the letters one of 38 KB (14), and the two share 6 KB (3). Each is fetched whole when its page first opens, as Say it's lines are, and kept for offline use. The main file grew by 1 KB (0.4).
+The reads are a file of 59 KB (23 compressed), the letters one of 40 KB (15), and the two share 6 KB (3). Each is fetched whole when its page first opens, as Say it's lines are, and kept for offline use. The main file grew by 1 KB (0.4).
 
 ## A longer read
 
