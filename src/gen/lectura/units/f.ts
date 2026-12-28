@@ -55,7 +55,7 @@ const CARTA = `| Entrenador: Le escribo para decirle que no voy a seguir en el e
 const CONEJO = `| Cuentan que el dios Quetzalcóatl quiso conocer la tierra, y caminó todo el día con forma de hombre.
 | Por la noche se sentó a descansar. Tenía hambre, pero no llevaba nada.
 | Un conejo que comía hierba le ofreció la mitad. “Gracias”, dijo el viajero, “pero yo no como hierba”.
-| “No soy más que un conejo”, contestó el animal. “Pero si tienes hambre, aquí estoy yo.”
+| “No soy más que un conejo”, contestó el animal. “Pero si tienes hambre, aquí estoy yo”.
 | El dios lo tomó en sus brazos y lo levantó tan alto que su figura quedó marcada en la luna.
 | “Ahora todos te van a recordar”, le dijo.
 | Si esta noche hay luna llena, búscalo.`
@@ -172,9 +172,9 @@ ${ELEVADOR}
 @all irony own
 ${ELEVADOR}
 ? ¿Qué frases dicen una cosa y quieren decir la contraria?
-= “Qué bonito es subir seis pisos a pie.”
-= “Se lo merece, supongo.”
-- “La señora Paz tiene 81 años.” ~ That’s plain fact, and it carries the letter.
+= “Qué bonito es subir seis pisos a pie”
+= “Se lo merece, supongo”
+- “La señora Paz tiene 81 años” ~ That’s plain fact, and it carries the letter.
 - “Queridos vecinos:” ~ That’s how any letter like this starts.
 > Six floors on foot isn’t lovely, and a machine doesn’t earn a rest.
 @sure serious own
