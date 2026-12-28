@@ -113,7 +113,7 @@ describe('on the screen', () => {
     expect(words(b).trim()).toBe('Scratch pad'); expect(b).toContain('aria-expanded="false"'); expect(b).not.toContain('aria-controls'); expect(b).toContain('aria-describedby="scratch-what"')
     expect(x).toMatch(/<span id="scratch-what" hidden="">Optional\./); expect(x).not.toContain('<section')
   })
-  it('open, it names what it controls', () => { desk.set({ open: true }); const x = html(<Host offered />); expect(buttons(x)[1]).toMatch(/aria-expanded="true" aria-controls="scratch"/); expect(x).toContain('<section id="scratch"') })
+  it('open, it says so; until its file is here, nothing is laid out and no name points at nothing', () => { desk.set({ open: true }); const x = html(<Host offered />); expect(buttons(x)[1]).toContain('aria-expanded="true"'); expect(x).not.toContain('aria-controls'); expect(x).not.toContain('<section') })
   it('where it isn’t offered there’s none, though it was left open, and the head is as it was', () => { desk.set({ open: true }); expect(html(<Host offered={false} />)).toBe(html(<SessHead label="Math practice" onPause={nothing} />)) })
   it('the paper: every button named, what’s switched on said, nothing that takes typing, and who it’s for', () => {
     const x = html(<Pad of="q" keys byHand={false} onClose={nothing} />), names = buttons(x).map((b) => words(b).trim())

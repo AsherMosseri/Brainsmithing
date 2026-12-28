@@ -14,6 +14,7 @@ let Pad: ComponentType<PadProps> | null = null
 const load = async () => { Pad = (await import('./Pad.tsx')).default }
 
 export interface Scratch {
+  /** The paper is on the screen, and the rest makes room for it. */
   open: boolean
   /** For the screen's head: it stays in one place, and takes no room from the question. */
   tool: ReactNode
@@ -48,25 +49,23 @@ export function useScratch(of: string, { offered, keys }: { offered: boolean; ke
   }
   // Closed from its own button, which goes with it: whoever goes by the keyboard is back at the one that opens it.
   const close = () => { const inside = document.getElementById('scratch')?.contains(document.activeElement); toggle(); if (inside) button.current?.focus({ preventScroll: true }) }
+  const Paper = on ? Pad : null, ready = Paper !== null
   return {
-    open: on,
+    open: ready,
     done: () => desk.clear(),
     tool: (
       <>
         {/* A press keeps the focus where it was, so that Enter still checks and not this. */}
-        <button ref={button} type="button" className="scratch-on" aria-expanded={on} aria-controls={on ? 'scratch' : undefined} aria-describedby="scratch-what" onMouseDown={(e) => e.preventDefault()} onClick={toggle}>Scratch pad</button>
+        <button ref={button} type="button" className="scratch-on" aria-expanded={on} aria-controls={ready || (on && failed) ? 'scratch' : undefined} aria-describedby="scratch-what" onMouseDown={(e) => e.preventDefault()} onClick={toggle}>Scratch pad</button>
         <span id="scratch-what" hidden>Optional. Paper to work it out on. It isn’t graded or read.</span>
       </>
     ),
-    paper: !on ? null : Pad ? <Pad key={of} of={of} keys={keys} byHand={byHand} onClose={close} /> : (
-      <section id="scratch" className="scratch" aria-label="Scratch pad" aria-busy={!failed}>
-        {failed && (
-          <div role="status">
-            <p className="note">The scratch pad didn’t load. Check the connection, then try again. After the first time, it works without one.</p>
-            <button type="button" className="secondary" onClick={() => setFailed(false)}>Try again</button>
-          </div>
-        )}
+    // While its file comes there's nothing to lay out yet, and its styles come with it.
+    paper: Paper ? <Paper key={of} of={of} keys={keys} byHand={byHand} onClose={close} /> : on && failed ? (
+      <section id="scratch" className="scratch-failed" aria-label="Scratch pad">
+        <p role="alert" className="note">The scratch pad didn’t load. Check the connection, then try again. After the first time, it works without one.</p>
+        <button type="button" className="secondary" onClick={() => setFailed(false)}>Try again</button>
       </section>
-    ),
+    ) : null,
   }
 }

@@ -118,6 +118,8 @@ a { color: var(--accent); }
 .scratch-on[aria-expanded='true'] { color: var(--ink); text-decoration: underline 2px; text-underline-offset: 4px; }
 /* Its place beside the keys, once it's open on a wide screen. Until then it's no box at all. */
 .beside { display: contents; }
+.scratch-failed { display: grid; gap: 8px; justify-items: start; padding: 4px 0 12px; }
+@media (min-width: 900px) { .beside:has(> .scratch-failed) { display: block; align-self: end; } }
 @media (max-width: 599px) { .scratch-on { width: min-content; } }
 .sess-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; justify-self: end; gap: 0 12px; }
 .sess-right .count { white-space: nowrap; }
