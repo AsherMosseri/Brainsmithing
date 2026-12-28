@@ -15,11 +15,11 @@ const chosen = (seed = 1) => [...allWords().flatMap((w) => wordAsks(w.id).map((a
 const answer = (id: string, text: string, n = 0) => { const a = makeWord(id, `t${n}`, 1).answer; if (a.kind !== 'word') throw new Error(id); return { verdict: judgeWord(a, text), note: wordNote(a, text) } }
 
 describe('the word bank', () => {
-  it('has 693 words and a hundred word parts, none twice', () => {
+  it('has 693 words and 150 word parts, none twice', () => {
     expect(allWords()).toHaveLength(693)
     expect(new Set(allWords().map((w) => w.word)).size).toBe(allWords().length)
-    expect(allParts()).toHaveLength(100)
-    expect(new Set(allParts().map((p) => p.id)).size).toBe(100)
+    expect(allParts()).toHaveLength(150)
+    expect(new Set(allParts().map((p) => p.id)).size).toBe(150)
     expect(EXTRA.filter((x) => allWords().some((w) => w.word === x.word && w.pos === x.pos)), 'a word both taught and only a wrong choice').toEqual([])
   })
 

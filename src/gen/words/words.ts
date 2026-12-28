@@ -8,7 +8,7 @@
 import { rng } from '../../engine/rng.ts'
 import { BLANK } from '../english/blank.ts'
 import type { Choice, ChoiceAnswer, Problem, Tier, WordAnswer } from '../mental/types.ts'
-import { formIs, formsOf, inflect, type Cloze, type Gap, type Part, type Sense, type Word } from './kit.ts'
+import { formIs, formsOf, inflect, partId, type Cloze, type Gap, type Part, type Sense, type Word } from './kit.ts'
 
 type Bank = typeof import('./bank/index.ts')
 interface Loaded extends Bank { words: ReadonlyMap<string, Word>; parts: ReadonlyMap<string, Part>; pos: ReadonlyMap<string, { word: string; pos: Word['pos']; mass?: true; means?: string }[]> }
@@ -49,7 +49,9 @@ const CHANGED_PARTS = new Set('able ize ence duc pos ced mot tend clud bio log t
 const REREAD = new Set('abridge absurd abundant adhere advocate alleviate allude ample apt astute attribute authentic avid belligerent benefactor benign buoyant composure contend contradict covert criterion cryptic culprit curator deliberate desolate deviate dichotomy diminish discredit discreet dissipate dissuade diverse divert eclectic elaborate elucidate empathy emphatic expedite exploit extraneous facilitate feasible finite forthright frugal gullible homogeneous inadvertent inception incessant indignation judicious latent lethargic malleable meager mediate mediocre methodical objective obscure obsolete obtuse p.clud p.ist p.ize p.micro p.path p.sens p.tele p.tend p.uni painstaking qualm query ramification refrain reiterate reluctant replenish resent robust salient salvage sardonic scour scrutinize speculate subordinate subtle sustain tangential tenet threshold turmoil wary yearn'.split(' '))
 /** The few changed once more after another fresh reader answered those (decision 506). */
 const REREAD_AGAIN = new Set('ascertain avid contend fraught inadvertent incessant obscure p.clud p.sens p.tele refrain subtle'.split(' '))
-export const wordVersion = (id: string): number => VERSIONS[id] ?? ((id.startsWith('vo.p.') ? CHANGED_PARTS.has(id.slice(5)) : !KEPT.has(id.slice(3))) ? 2 : 1) + (REREAD.has(id.slice(3)) ? 1 : 0) + (REREAD_AGAIN.has(id.slice(3)) ? 1 : 0)
+/** The first hundred parts with a sentence that said what its word means, or a word asked about twice (decision 566): one more. */
+const SAID = new Set('auto bio chron circum de equ fin flu fore gen geo hydr inter ist loc log mis morph multi nym pel per phil photo plic port post pre sect sequ spect super syn therm tract trans uni'.split(' '))
+export const wordVersion = (id: string): number => VERSIONS[id] ?? ((id.startsWith('vo.p.') ? CHANGED_PARTS.has(id.slice(5)) : !KEPT.has(id.slice(3))) ? 2 : 1) + (REREAD.has(id.slice(3)) ? 1 : 0) + (REREAD_AGAIN.has(id.slice(3)) ? 1 : 0) + (id.startsWith('vo.p.') && SAID.has(id.slice(5)) ? 1 : 0)
 
 /**
  * The questions a word or part can ask, by the end of their item id
@@ -129,13 +131,23 @@ export function makePart(id: string, ask: Ask, seed: number): WordProblem {
   return problem(id, 200, '', `What does “${p.shown}” mean in ${some[0]}, ${some[1]}, and ${some[2]}?`, choices(p.means, plainWrong(otherMeanings(p, salt)), salt), B.m)
 }
 const said = (s: string) => new Set(s.split(/[ ,]+/))
-/** The first parts written. Their questions draw on each other alone, so adding parts didn't change them. */
-const FIRST_PARTS = 60
+/** How many parts there were each time some were added. A part's questions draw on the ones it came with and before, so adding parts doesn't change them. */
+const PART_SETS = [60, 100, 150]
+/** A part's look-alike, whose meaning is always one of the wrong choices: the two are easy to mix up. From the 101st part on. */
+const TWINS: Readonly<Record<string, string>> = { into: 'in', hyper: 'hypo', hypo: 'hyper', ante: 'anti', intra: 'inter', ped: 'paed', paed: 'ped', ver: 'vert', bi: 'bio', loqu: 'loc' }
+/** Parts so near in meaning, in other words, that neither is a fair wrong choice for the other. From the 101st part on. */
+const NEAR_PARTS: readonly (readonly string[])[] = [
+  'extra ex', 'extra in', 'extra an', 'extra dis', 'ab ex', 'ab in', 'ab an', 'intra into', 'intra en', 'ambi bi', 'para con', 'para syn', 'para ad', 'homo con', 'homo syn',
+  'ver cred', 'viv anim', 'anim spir', 'anim mot', 'fus flu', 'tort vert', 'tort volv', 'tort plic', 'loqu voc', 'loqu log', 'loqu phon', 'cogn log', 'mut vert', 'mut morph',
+  'her ten', 'arch duc', 'crat duc', 'reg duc', 'reg leg', 'reg jur', 'crat leg', 'crat jur', 'solv frag', 'solv rupt', 'solv sect', 'frag sect',
+].map((x) => x.split(' '))
 /** Three other parts' meanings, of the same kind, none sharing a word with this one or with each other. */
 function otherMeanings(p: Part, salt: string): string[] {
-  const out: string[] = [], from = allParts().indexOf(p) < FIRST_PARTS ? allParts().slice(0, FIRST_PARTS) : allParts()
-  for (const x of rng(`${salt}:others`).shuffle(from.filter((q) => q.kind === p.kind && q.id !== p.id))) {
+  const all = allParts(), size = PART_SETS.find((n) => all.indexOf(p) < n) ?? all.length, key = p.id.slice(5), late = size > 100
+  const twin = late && TWINS[key] ? thePart(partId(TWINS[key])).means : undefined, out: string[] = twin ? [twin] : []
+  for (const x of rng(`${salt}:others`).shuffle(all.slice(0, size).filter((q) => q.kind === p.kind && q.id !== p.id))) {
     if (out.length === 3) break
+    if (late && NEAR_PARTS.some((g) => g.includes(key) && g.includes(x.id.slice(5)))) continue
     if ([p.means, ...out].every((m) => ![...said(m)].some((w) => w.length > 2 && !SMALL.has(w) && said(x.means).has(w)))) out.push(x.means)
   }
   return out

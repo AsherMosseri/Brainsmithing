@@ -34,7 +34,7 @@ en|prefix|en-, em-|to put into, to cause to be|French, from Latin
 mis|prefix|mis-|wrongly, badly|Old English
 *misjudge:judge wrongly;misplace:put in the wrong place;mislead:lead in the wrong direction;misinterpret:understand wrongly;misconduct:bad behavior
 ?The headline [misrepresented] what the scientist had said, and a correction ran the next day.|described falsely;printed in large type;praised;copied word for word
-?Our plan rested on a [miscalculation]: we had counted nine days in a week.|mistake in figuring;clever shortcut;strict rule;secret agreement between two people
+?Our plan rested on a [miscalculation].|mistake in figuring;clever shortcut;strict rule;secret agreement between two people
 ?It was a [misnomer] to call the tiny dog Titan.|name that doesn’t fit;funny story;common habit;kind of award given to small animals
 !Reading too fast can lead to {misinterpretation} of the question.|misinterpret,misinterpreted,misinterpreting
 
@@ -49,15 +49,15 @@ sub|prefix|sub-|under, below|Latin
 pre|prefix|pre-|before|Latin
 *preview:see before others;precaution:care taken beforehand;prehistoric:from before written history;preheat:heat beforehand
 ?It would be [premature] to celebrate with half the season still to play.|too early;too costly;against the rules;good for the team
-?The two families had a [preexisting] agreement about the well, made long before the new owner arrived.|already in place;recently changed;unfair;written in code
+?The two families had a [preexisting] agreement about the well.|already in place;recently changed;unfair;written in code
 ?Because the cook had [premeasured] the flour, the cake came together in minutes.|measured ahead of time;measured wrongly;measured twice;forgotten to measure
 !Wearing a life jacket is a sensible {precaution}.|precautionary,cautiously,cautious
 
 inter|prefix|inter-|between, among|Latin
 *international:between countries;interrupt:break in between;interact:act on each other;intersect:cross each other;intermission:a break between parts
-?The two stories are [interwoven], with a chapter of one and then a chapter of the other.|mixed together;written long ago;told backward;copied from life
-?A diplomat acted as an [intermediary], carrying messages from one side to the other.|go-between;judge;secret enemy;interpreter of dreams
-?The new road has an [interchange] where drivers can move from one highway to another.|place where highways connect;toll booth;rest stop;long tunnel for trucks and buses
+?The two stories are [interwoven].|mixed together;written long ago;told backward;copied from life
+?A diplomat acted as an [intermediary].|go-between;judge;secret enemy;interpreter of dreams
+?The new road has an [interchange].|place where highways connect;toll booth;rest stop;long tunnel for trucks and buses
 !The {interaction} between the two chemicals gives off heat.|interact,interactive,interactively
 
 fore|prefix|fore-|before, front|Old English
@@ -65,19 +65,19 @@ fore|prefix|fore-|before, front|Old English
 ~Don’t mix it up with “for-”, as in “forbid”.
 ?A dream in chapter one [foreshadows] the shipwreck at the end.|hints at ahead of time;explains in detail afterward;makes fun of;prevents
 ?The gray clouds gave us a sense of [foreboding] about the trip.|a feeling that something bad is coming;a great excitement about something new;knowledge of the past;relief
-?The band’s [forerunner] was a trio that played the same songs ten years earlier.|one that came before;youngest member of the group;manager;biggest rival
+?The band’s [forerunner] was a trio.|one that came before;most famous song;backup group;biggest rival
 !With more {foresight}, we would have packed a second tire.|foresee,foreseeable,foreseen
 
 de|prefix|de-|down, away, the reverse of|Latin
 *descend:go down;deflate:let the air out of;detach:take off or away;decode:turn a code back into plain words
-?After lunch the crew had to [defrost] the old freezer, which was thick with ice.|remove the ice from;move to another room;lock;paint
+?After lunch, the crew had to [defrost] the old freezer.|remove the ice from;move to another room;lock;paint
 ?Over the years, the sunlight had [degraded] the old film until the picture was a blur.|lowered the quality of;made extra copies of;brightened;hidden
 ?Before painting, we had to [declutter] the room.|clear things out of;measure the walls of;decorate;lock
 !The plane’s slow {descent} gave us a long look at the city.|descend,descends,descended
 
 trans|prefix|trans-|across, through, beyond|Latin
 *translate:carry across into another language;transatlantic:crossing the Atlantic;transform:change the form of;transfer:move from one place to another
-?The [transcontinental] railroad joined the East Coast to the West.|crossing a continent;running mostly under the ground;for goods only;built by hand
+?The [transcontinental] railroad was finished in 1869.|crossing a continent;running mostly under the ground;for goods only;built by hand
 ?The radio tower can [transmit] a signal two hundred miles.|send across a distance;listen in secret to;shorten;block
 ?The gardener [transplanted] the rosebush from the back yard to the front.|dug up and planted elsewhere;cut back almost to the ground;gave away;watered
 !The {transformation} of the old mill into a theater took three years.|transform,transformative,transformed
@@ -86,7 +86,7 @@ super|prefix|super-|above, over, beyond|Latin
 *supervise:watch over;supernatural:beyond nature;superior:higher or better;superscript:small letters set above the line
 ?The map lets you [superimpose] the old streets on the new ones to see what changed.|lay on top;rub out;sell;measure exactly
 ?The [superstructure] of the ship rose five decks above the hull.|part built above;engine that drives it;crew;anchor
-?The newer guide [supersedes] the old one, so throw the old one away.|takes the place of;agrees completely with;is based on;is cheaper than
+?The newer guide [supersedes] the old one.|takes the place of;agrees completely with;is based on;is cheaper than
 !New drivers need the {supervision} of an adult.|supervise,supervisory,supervised
 
 anti|prefix|anti-, ant-|against, opposite|Greek
@@ -192,7 +192,7 @@ port|root|port|carry|Latin portare
 *import:carry in;portable:able to be carried;transport:carry across;porter:a person who carries bags;deport:send out of a country
 ?To get past the waterfall, we faced a half-mile [portage], with the canoe on our shoulders.|walk over land, carrying a boat;meal cooked over a campfire;map of the river;swimming race
 ?The artist unzipped a flat black [portfolio] and took out the drawings.|case for carrying papers;letter of praise from a teacher;stack of canvases;set of brushes
-?The factory [exports] half of its shoes to other countries.|sends out for sale;gives as gifts;repairs;buys back from stores
+?In the story, the crew can [teleport].|be carried far away in an instant;read minds from a distance;stop time for a moment;breathe under water
 !The {transportation} of ice across the desert was no small job.|transportable,transported,portably
 
 rupt|root|rupt|break|Latin rumpere
@@ -211,7 +211,7 @@ scrib|root|scrib, script|write|Latin scribere
 
 spect|root|spect, spic|look, see|Latin specere
 *inspect:look closely into;perspective:way of looking;prospect:something you look forward to;spectator:person who looks on
-?In [retrospect], we should have brought a map.|looking back;a great hurry;the dark;secret
+?In [retrospect], we should have brought a map.|looking back;planning ahead;speaking honestly;asking around
 ?The fireworks were a [spectacle] that people talked about for years.|sight worth seeing;foolish waste of money;sudden noise;danger
 ?Be [circumspect] when you answer; the walls have ears.|careful, as if looking all around;loud enough for everyone to hear;quick;truthful
 !The health department’s {inspection} found nothing wrong with the kitchen.|inspect,inspected,inspects
@@ -238,7 +238,7 @@ duc|root|duc, duct|lead|Latin ducere
 !The {reduction} of noise made the street more pleasant.|reduce,reduced,reducible
 
 fer|root|fer|carry, bring|Latin ferre
-*transfer:carry across;refer:send back to for help;infer:carry a meaning in from clues;differ:be carried apart, not agree
+*transfer:carry across;refer:send someone back to a source;infer:carry a meaning in from clues;differ:be carried apart, not agree
 ?The two coaches stepped aside to [confer] before announcing the decision.|talk together;argue loudly;rest;shake hands with the players
 ?We live near the river, where the land is [fertile].|able to produce good crops;flat and often covered by floods;cool all year;cheap
 ?Pine trees are [coniferous]; you can find their cones all over the forest floor.|cone-bearing;fast-growing;easy to climb;short-lived
@@ -267,7 +267,7 @@ pos|root|pos, pon|put, place|Latin ponere
 
 tract|root|tract|pull, drag|Latin trahere
 *attract:pull toward;extract:pull out;distract:pull the mind away;tractor:a machine that pulls
-?A cat can [retract] its claws when it doesn’t need them.|pull back in;sharpen;grow;count on for climbing
+?The talks were [protracted].|drawn out over a long time;kept secret from everyone;calm and polite;canceled at the last minute
 ?The newspaper had to [retract] the story when it proved false.|take back;print again;sell;shorten
 ?It took two engines to give the train enough [traction] on the icy hill.|pulling grip;light;speed on the way down;noise
 !Phones are a constant {distraction} during homework.|distract,distracted,distracting
@@ -337,7 +337,7 @@ voc|root|voc, vok|call, voice|Latin vocare
 
 sequ|root|sequ, secut|follow|Latin sequi
 *sequel:story that follows another;consequence:what follows from an act;prosecute:follow through in a court of law;non sequitur:remark that doesn’t follow from the last one
-?It rained for nine [consecutive] days, without a single break.|one after another;spread out over a whole month;scattered;cold
+?The library was closed for six [consecutive] days.|one after another;spread out over a whole month;very hot;snowy
 ?The first letter was friendly, but [subsequent] ones were cold.|later;shorter;handwritten;secret
 ?Put the photos in the right [sequence] to tell the story.|order;album;light;frame
 !Every action has a {consequence}.|consequent,consequently,consequential
@@ -351,7 +351,7 @@ clud|root|clud, clus|shut, close|Latin claudere
 
 bio|root|bio|life|Greek bios
 *biology:study of living things;biography:written life story;antibiotic:medicine that acts against living germs;biosphere:all the places on Earth with life
-?The cups are [biodegradable] and will rot away in a few months.|able to be broken down by living things;sold only in very large packs;very cheap;able to hold both hot and cold drinks safely
+?The cups are [biodegradable].|able to be broken down by living things;sold only in very large packs;very cheap;able to hold both hot and cold drinks safely
 ?Bees and flowers have a kind of [symbiotic] bond: each needs the other.|between living things that help each other;that ends as soon as the summer does;brief;between two people who used to be close friends
 ?The rain forest is one of the richest [biomes] on Earth.|large communities of living things;farms;mines;places to dig for gold and silver
 !The library has a new {biography} of the inventor of the telephone.|biographical,biographically,biographer
@@ -365,8 +365,8 @@ graph|root|graph, gram|write, draw|Greek graphein
 
 log|root|log, logy|word, reason, study of|Greek logos
 *geology:the study of the earth;dialogue:words between people;logical:following reason;zoology:the study of animals
-?The actor’s [monologue] lasted ten minutes, and nobody else on stage said a word.|long speech by one person;fight between two characters;silence;dance
-?A student of [ornithology], my aunt can name any bird by its song.|the study of birds;the study of music;the study of names;the study of weather
+?The actor’s [monologue] lasted ten minutes.|long speech by one person;fight between two characters;silence;dance
+?My aunt’s great passion is [ornithology].|the study of birds;the making of hats;the sport of rowing;the collecting of coins
 ?The article’s [terminology] was so technical that I needed a dictionary.|set of special words;artwork;list of the writer’s sources;number of pages
 !The argument is clear, {logical}, and easy to follow.|logic,logically,logician
 
@@ -388,27 +388,27 @@ chron|root|chron|time|Greek chronos
 *chronological:in order of time;chronometer:a very exact clock;chronograph:watch that times events;chronology:the order in which things happened
 ?A wristwatch in a film about ancient Rome is an [anachronism].|thing in the wrong time;clue the director hid on purpose;costly prop;joke
 ?The swimmers [synchronized] their strokes so well that they looked like one person.|timed together;counted aloud;forgot;slowed little by little
-?The city has a [chronic] shortage of parking that has gone on for decades.|lasting a long time;happening only in the summer;sudden;small
+?The city has a [chronic] shortage of parking.|lasting a long time;happening only in the summer;sudden;small
 !List the events in {chronological} order, earliest first.|chronology,chronologically,chronicle
 
 auto|root|auto|self|Greek autos
 *autograph:your name in your own writing;automobile:vehicle that moves by itself;autopilot:system that flies a plane by itself;autocrat:ruler who holds all the power alone
 ?The doors are [automated], so you don’t have to touch them.|working by themselves;locked every night;made of glass;heavy
-?The colony wanted [autonomy], not orders from a king across the sea.|self-rule;protection;more ships;lower prices
+?The colony wanted [autonomy].|self-rule;protection;more ships;lower prices
 ?After forty years on stage, the actor wrote an [autobiography].|story of the writer’s own life;book about the history of a country;collection of letters;book of laws
 !The lights come on {automatically} at dusk.|automatic,automate,automation
 
 geo|root|geo|earth|Greek ge
 *geography:study of Earth’s places;geometry:measuring of shapes, at first of land;geomagnetic:of Earth’s magnetism;geoscience:any science of Earth
-?Iceland heats many homes with [geothermal] energy from hot springs.|using the earth’s heat;bought from other countries;very expensive;wind-powered
+?Iceland heats many of its homes with [geothermal] energy.|using the earth’s heat;bought from other countries;very expensive;wind-powered
 ?Most ancient Greek astronomers had a [geocentric] picture of the sky, with everything circling us.|earth-centered;accurate;beautiful;full of monsters and heroes
-?A [geologist] tapped the cliff with a hammer and named each layer of rock.|person who studies the earth;artist who carves figures in stone;mountain guide;builder
+?A [geologist] came to speak to our class.|person who studies the earth;artist who carves figures in stone;mountain guide;builder
 !The {geology} of the island is shaped by its volcano.|geologist,geological,geologically
 
 therm|root|therm|heat|Greek therme
 *hypothermia:having too little body heat;thermometer:tool that measures heat;hyperthermia:having too much body heat;isotherm:line on a map joining places equally warm
 ?Turn down the [thermostat]; it’s like an oven in here.|device that controls heat;oven door;window shade;radio that wakes you up
-?The reaction is [exothermic], and the beaker became too warm to hold.|giving off heat;changing color again and again;slow;silent
+?The reaction is [exothermic].|giving off heat;changing color again and again;slow;silent
 ?Birds rise in circles on [thermals] above the sunny fields.|currents of warm air;cold winds;small hills;tall trees with bare branches
 !Wear {thermal} socks if you’ll be out on the ice all day.|thermally,thermometer,thermostat
 
@@ -428,7 +428,7 @@ path|root|path|feeling, suffering|Greek pathos
 
 phil|root|phil|love, friend of|Greek philos
 *philosophy:love of wisdom;Philadelphia:city named for brotherly love;philharmonic:loving music, as an orchestra;Anglophile:person who loves England
-?A true [bibliophile], my uncle has books on the stairs, in the oven, and under the bed.|lover of books;bad housekeeper;writer;collector of ovens
+?My uncle is a true [bibliophile].|lover of books;hater of crowds;keeper of bees;collector of clocks
 ?The hospital wing was paid for by a [philanthropist] who asked for no thanks.|person who gives to help others;builder;banker;doctor who worked there for years
 ?My friend is an [audiophile] and owns four sets of speakers.|lover of good sound;person who repairs old radios;light sleeper;singer
 !The question of what makes a good life belongs to {philosophy}.|philosophical,philosopher,philosophize

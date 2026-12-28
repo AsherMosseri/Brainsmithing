@@ -10,16 +10,16 @@ ad|prefix|ad-, ac-, af-, at-|to, toward|Latin
 
 per|prefix|per-|through, thoroughly|Latin
 *pervade:spread all through;perforate:make holes through;persist:keep on through trouble;perspire:sweat through the skin
-?The bed is full of [perennial] flowers that come up again every spring.|lasting through the years;blooming for a single day;brightly colored;grown under glass
+?The garden is full of [perennial] flowers.|lasting through the years;blooming for a single day;brightly colored;grown under glass
 ?Hot water slowly [percolates] down past the coffee grounds and into the pot.|passes through;boils over;turns to ice;runs around
 ?In the dim light, I could just [perceive] a shape by the door.|become aware of;draw a picture of;chase away;speak to
 !Learning the trumpet takes {persistence}.|persist,persistent,persistently
 
 circum|prefix|circum-|around|Latin
 *circumference:the distance around a circle;circumnavigate:sail all the way around;circumscribe:draw a line around;circumstance:a condition that surrounds an event
-?A [circumspect] buyer reads every line of a contract before signing it.|careful, looking at every side;bold, making up your mind fast;rich, with money to waste;new to the business
+?The crew is training for a [circumlunar] flight.|going around the moon;landing on the moon;guided by moonlight;lasting a month
 ?“The place where one keeps the forks” is a [circumlocution] for “drawer”.|roundabout way of saying something;very short nickname;word from another language;word that very few people can still spell
-?From our camp, we watched the [circumpolar] stars wheel overhead all night and never set.|circling the pole;falling to Earth;too faint to see;newly discovered
+?From our camp, we watched the [circumpolar] stars.|circling the pole;falling to Earth;too faint to see;newly discovered
 !With no witnesses, the case rests on {circumstantial} evidence.|circumstance,circumstantially,circumstances
 
 contra|prefix|contra-, counter-|against, opposite|Latin
@@ -34,7 +34,7 @@ post|prefix|post-|after|Latin
 *postpone:put off until later;postscript:words added after a letter;posttest:a test taken after a lesson;postgraduate:a student who already has a degree
 ~The mail kind of “post” has another origin.
 ?In the [postgame] interview, the tired pitcher talked about the last inning.|after the game;on the radio;private;very short
-?It was only May, but I [postdated] the check, writing “June 1” at the top.|put a later date on;signed in pencil;forgot to sign;lost
+?I [postdated] the check.|put a later date on;signed in pencil;forgot to sign;lost
 ?The letters were saved for [posterity], and we’re glad to read them now.|people who come after;a small fee;safety from fire;the writer’s boss
 !Heavy rain led to the {postponement} of the match.|postpone,postponed,postponing
 
@@ -54,23 +54,23 @@ bene|prefix|bene-|good, well|Latin
 syn|prefix|syn-, sym-|together, with|Greek
 *synchronize:make happen at the same time;symphony:sounds played together;sympathy:feeling with someone;synthesis:a putting together
 ~It’s sym- before b, m, and p.
-?The clownfish and the sea anemone have a [symbiotic] life, each helping to protect the other.|shared and helpful to both;short and dangerous;quiet and lonely;spent mostly in shallow water
+?The university is holding a [symposium].|meeting where experts share ideas;concert by a single pianist;race around the campus;sale of used books
 ?Five small papers formed a [syndicate] so that all of them could print the same stories.|group working as one;school for writers;set of rules;contest with a prize
 ?Good [synergy] between the two cooks let them do the work of five.|combined power;loud argument;long silence;distance
 !The rope is {synthetic}, made in a factory and not from any plant.|synthesis,synthesize,synthetically
 
 uni|prefix|uni-|one|Latin
 *unicycle:a bike with one wheel;unite:join into one;unique:the only one of its kind;unicorn:a made-up animal with one horn
-?The dancers moved in [unison], every foot landing at the same instant.|perfect time together;pairs;slow motion;heavy wooden shoes
-?It was a [unilateral] decision: the owner made it without asking the other partners.|made by one side alone;made in a hurry;announced in the newspaper;fair to everyone
+?The dancers moved in [unison].|perfect time together;pairs;slow motion;heavy wooden shoes
+?It was a [unilateral] decision.|made by one side alone;made in a hurry;announced in the newspaper;fair to everyone
 ?Cut the carrots into [uniform] pieces so that they all cook at the same speed.|all of one size;extremely thin;peeled and washed;oddly shaped
 !The {unification} of the two clubs took one long meeting.|unify,unified,unifiable
 
 multi|prefix|multi-|many|Latin
 *multiply:make many times more;multicolored:of many colors;multimedia:using sound, pictures, and words;multitude:a great many
-?Our [multilingual] guide switched from Greek to Thai to Spanish without a pause.|speaking several languages;talking very fast;dressed in a bright red uniform;hard to hear
+?Our [multilingual] guide met us at the station.|speaking several languages;talking very fast;dressed in a bright red uniform;hard to hear
 ?It’s a [multifaceted] problem, partly about money, partly about space, and partly about pride.|having many sides;easy to solve;old and forgotten;invented
-?The company is [multinational], with offices in Peru, Kenya, and Japan.|working in several countries;owned by one family;about to close;known for its low prices and fast service
+?The company is [multinational].|working in several countries;owned by one family;about to close;known for its low prices and fast service
 !With enough practice, {multiplication} becomes automatic.|multiply,multiple,multiplied
 
 semi|prefix|semi-|half, partly|Latin
@@ -126,7 +126,7 @@ sens|root|sens, sent|feel|Latin sentire
 
 gen|root|gen|birth, kind, produce|Latin genus, Greek genos
 *generate:produce;genius:a rare gift that someone is born with;generation:people born around the same time;hydrogen:a gas that makes water when it burns
-?The old apple tree’s [progeny] fill the orchard, all of them grown from its seeds.|offspring;enemies;dead leaves;owners
+?The old apple tree’s [progeny] fill the orchard.|offspring;enemies;dead leaves;owners
 ?Some lizards can [regenerate] a lost tail in a few months.|grow again;hide;find;do without
 ?My aunt’s hobby is [genealogy], and the chart on the wall goes back to 1740.|the study of family history;collecting rocks;drawing maps of old neighborhoods;repairing old clocks
 !The dam was built for the {generation} of power.|generate,generated,generative
@@ -148,7 +148,7 @@ cur|root|cur, curs|run|Latin currere
 pel|root|pel, puls|drive, push|Latin pellere
 *propel:push forward;repel:drive back;expel:drive out;impulse:a sudden push to act
 ?A squid moves by jet [propulsion], shooting out water behind it.|pushing itself forward;holding on to other fish;floating with the waves;changing color
-?Swimming lessons are [compulsory] at the island school, and nobody may skip them.|required;costly;held at night;popular
+?Swimming lessons are [compulsory] at the island school.|required;costly;held at night;popular
 ?Curiosity [impelled] me to open the box.|drove;forbade;taught;helped
 !One big fan is enough for the {expulsion} of the smoke.|expel,expelled,expellable
 
@@ -163,7 +163,7 @@ pend|root|pend, pens|hang, weigh|Latin pendere
 plic|root|plic, ply, plex|fold|Latin plicare
 *complicated:folded together, not simple;duplicate:make twofold, copy;perplex:puzzle, tangle up;multiply:make many times more
 ?A letter in the desk [implicated] the butler in the theft.|showed to be involved;paid to help;kept out;gave a large reward to
-?The lights came on by themselves, an [inexplicable] event that still puzzles the family.|impossible to explain;well planned;happy;repeated every night
+?The night ended with an [inexplicable] event.|impossible to explain;well planned;happy;repeated every year
 !The {complexity} of the rules scares off new players.|complex,complexly,complicate
 
 quir|root|quir, quis, quest|ask, seek|Latin quaerere
@@ -175,7 +175,7 @@ quir|root|quir, quis, quest|ask, seek|Latin quaerere
 sect|root|sect, seg|cut|Latin secare
 *intersect:cut across each other;dissect:cut apart to study;segment:one of the parts something is cut into;insect:an animal with a body cut into parts
 ?The river [bisects] the town, with half the houses on each side.|cuts in two;floods every spring;runs around;gives its name to
-?We carried the [sectional] couch up the stairs one piece at a time.|made in separate parts;covered in leather;very old;borrowed from a friend
+?The den has a [sectional] couch.|made in separate parts;covered in leather;very old;borrowed from a friend
 !The {dissection} of the old clock took all afternoon.|dissect,dissected,dissectible
 
 spir|root|spir|breathe|Latin spirare
@@ -186,7 +186,7 @@ spir|root|spir|breathe|Latin spirare
 
 flu|root|flu, flux|flow|Latin fluere
 *fluid:something that flows;fluent:speaking in an easy flow;influence:a power that flows into others;influx:a flowing in
-?The city grew up at the [confluence] of two rivers.|place where they flow together;deepest part;muddy bank;high ground from which you can see both
+?The radio host has a [mellifluous] voice.|sweetly flowing;rough and low;easy to forget;louder than it needs to be
 ?The fish left when [effluent] from the paper mill reached the river.|waste that flows out;noise from machines;a new road;a team of divers
 ?Homes cost more in the [affluent] part of town, where every house has a pool.|wealthy;crowded;windy;oldest
 !My cousin’s {fluency} in French surprised the baker.|fluent,fluently,fluid
@@ -194,13 +194,13 @@ flu|root|flu, flux|flow|Latin fluere
 fin|root|fin|end, limit|Latin finis
 *final:coming at the end;infinite:without end;define:set the limits of a meaning;finish:bring to an end
 ?The dog isn’t allowed outside the [confines] of the yard.|limits;shady part;tallest trees;busiest hours
-?The library is closed for an [indefinite] time, and no one can say when it will open.|with no set end;very short;planned long ago;happy
+?The library is closed for an [indefinite] time.|with no set end;very short;planned long ago;repeated each year
 !The {definition} of “brunch” depends on how late you slept.|define,definite,definitely
 
 loc|root|loc|place|Latin locus
 *location:the place where something is;dislocate:put out of place;relocate:move to a new place;locomotive:an engine that moves from place to place
 ?The film’s [locale] is a fishing village in Norway.|setting;main character;ending;author
-?The rain was [localized]: our street flooded, and the next one stayed dry.|limited to one area;heavier than usual;warm and gentle;easy to predict
+?The rain was [localized].|limited to one area;heavier than usual;warm and gentle;easy to predict
 !The {relocation} of the whole zoo took four months.|relocate,relocated,relocatable
 
 man|root|man, manu|hand|Latin manus
@@ -218,39 +218,39 @@ val|root|val, vail|strong, worth|Latin valere
 
 equ|root|equ|equal, even|Latin aequus
 *equation:a statement that two things are equal;equator:the line that splits Earth into equal halves;equivalent:equal in worth;adequate:equal to what’s needed
-?The well is [equidistant] from the two farms, one mile from each.|at the same distance;hidden by trees;much higher than the road;within sight
-?The pilot took the bad news with [equanimity] and calmly finished lunch.|an even temper;a loud laugh;great surprise;sudden anger
+?The well is [equidistant] from the two farms.|at the same distance;hidden by trees;much higher than the road;within sight
+?The pilot took the bad news with [equanimity].|an even temper;a loud laugh;great surprise;sudden anger
 !The players want {equality}, with the same rules for everyone.|equal,equally,equalize
 
 nym|root|nym, onym|name|Greek onyma
 *synonym:a word that means the same as another;antonym:a word with the opposite meaning;anonymous:without a name;homonym:a word with the same name but another meaning
-?The author wrote mysteries under a [pseudonym], so the neighbors never knew.|false name;bright lamp;strict deadline;large tree
+?The author wrote mysteries under a [pseudonym].|false name;bright lamp;strict deadline;large tree
 ?“Scuba” began as an [acronym], and few people remember the words behind it.|word made from first letters;brand of swimsuit;joke among divers;word from the Greek for “sea”
 ?Rosie, the [eponymous] owner of Rosie’s Diner, makes the pies.|sharing the name;retired;hardworking;known for being kind
 !The money was given {anonymously}, and we never learned by whom.|anonymous,anonymity,unnamed
 
 hydr|root|hydr|water|Greek hydor
 *hydrate:give water to;hydrant:a street pipe that supplies water;hydroelectric:making power from moving water;hydrogen:a gas that makes water when it burns
-?On the flooded road, the car began to [hydroplane] and slid past the stop sign.|skim on top of the water;run out of gas;make a loud grinding noise;slow down
-?The lettuce is [hydroponic] and has never touched soil.|grown in water;frozen;wild;washed three times
+?On the wet road, the car began to [hydroplane].|skim on top of the water;run out of gas;make a loud grinding noise;slow down
+?The lettuce is [hydroponic].|grown in water;frozen;wild;washed three times
 ?The [hydraulic] lift raises a truck by pumping oil through a pipe.|worked by liquid under pressure;turned by a rope and a wheel;powered by the wind;made out of wood
 !Drink often, because {dehydration} sneaks up on hikers.|dehydrate,dehydrated,hydrate
 
 photo|root|photo, phos|light|Greek phos
 *photograph:a picture made with light;photosynthesis:how plants make food with light;photon:a tiny packet of light;photocopy:a copy made with light
-?Keep the [photosensitive] paper in its box until you’ve turned off the lamp.|changed by light;easily torn;very expensive;already used
-?The [phosphorescent] stars on the ceiling shine after the lamp goes off.|glowing;falling;paper;hidden
+?The [photosensitive] paper is kept in a box.|changed by light;easily torn;very expensive;already used
+?There are [phosphorescent] stars on the bedroom ceiling.|glowing;falling;paper;hidden
 !The magazine wants {photographic} proof that the fish was that big.|photograph,photographer,photographically
 
 morph|root|morph|form, shape|Greek morphe
 *metamorphosis:a complete change of form;morph:change shape bit by bit;anthropomorphic:given a human form;metamorphic:changed in form by heat and pressure
 ?The first plan was [amorphous], a cloud of ideas with no edges.|shapeless;brilliant;dishonest;written in ink
-?The [zoomorphic] teapot has paws, ears, and a tail for a handle.|shaped like an animal;much too hot to hold;made in a factory;cracked
+?My aunt owns a [zoomorphic] teapot.|shaped like an animal;much too hot to hold;made in a factory;cracked
 !Marble is a {metamorphic} rock.|metamorphosis,metamorphose,morph
 
 ist|suffix|-ist|a person who does, studies, or believes|Greek, through Latin
 *cyclist:a person who rides a bike;biologist:a person who studies living things;optimist:a person who expects the best;novelist:a person who writes novels
-?A [linguist] spent a year in the valley, recording its three languages.|person who studies languages;singer in a choir;traveler who never stays in one place;builder of roads
+?A [linguist] spent a year in the valley.|person who studies languages;singer in a choir;traveler who never stays in one place;builder of roads
 ?The museum’s [archivist] found the letter in a box marked “Bills, 1911”.|keeper of old records;guard who works at night;painter of portraits;owner of the building
 ?Ask a [botanist] which of these berries are safe.|person who studies plants;person who sells jam;person who lives near the forest;person who cooks
 !The {pianist} bowed and sat down to play.|piano,pianos,pianistic

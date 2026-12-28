@@ -1,6 +1,6 @@
 {
- "about": "Where the word histories and facts in the words of w11 to w19 and the parts of parts2 (src/gen/words/bank) were checked. Not part of the app. Nothing in the bank is copied from these pages.",
- "read": "2026-12-27",
+ "about": "Where the word histories and facts in the words of w11 to w19 and the parts of parts2 and parts3 (src/gen/words/bank) were checked. Not part of the app. Nothing in the bank is copied from these pages.",
+ "read": "2026-12-27, and 2026-12-28 for parts3",
  "note": "The first 393 words and 60 parts were checked by hand before this file began. Meanings, notes, near words and sentences are the app’s own. A few facts in the sentences are common knowledge and have no page here, such as the Moon’s pull on the sea, or a goose guarding its nest.",
  "etymonline": {
   "site": "Online Etymology Dictionary",
@@ -155,14 +155,38 @@
    "wry": "wry"
   },
   "parts": {
+   "ab": ["ab-", "abscond", "aberration"],
+   "alter": ["altercation"],
+   "ambi": ["ambient", "amphora"],
+   "an": ["amoral"],
+   "anim": ["animatronic"],
+   "arch": ["hierarchy"],
+   "ary": ["-ary", "-ory", "library"],
    "ate": ["-ate"],
    "contra": ["counter"],
+   "crat": ["-cracy"],
+   "dem": ["endemic"],
+   "epi": ["episode", "epithet"],
+   "esce": ["-escent", "coalesce", "adolescent", "obsolescent"],
+   "extra": ["extra"],
+   "frag": ["fractious"],
+   "fus": ["diffuse", "confuse"],
    "gen": ["genus"],
+   "her": ["hesitate", "coherent"],
+   "hypo": ["hypotenuse"],
    "ism": ["-ism"],
    "ist": ["-ist"],
+   "leg": ["privilege"],
+   "magn": ["magnet"],
    "mal": ["mal-"],
    "micro": ["micro-"],
+   "min": ["minuscule"],
    "multi": ["multi-"],
+   "mut": ["mutual", "commutative"],
+   "neo": ["neon"],
+   "oid": ["-oid", "trapezoid"],
+   "paed": ["pedagogue", "encyclopedia", "orthopedic"],
+   "para": ["para-", "paramedic", "parasite"],
    "pend": ["expend"],
    "per": ["per-"],
    "plic": ["perplex"],
@@ -170,11 +194,16 @@
    "sect": ["insect"],
    "semi": ["semi-"],
    "serv": ["serve"],
+   "solv": ["absolute"],
    "syn": ["syn-"],
+   "tact": ["tactics"],
    "ten": ["tenant"],
+   "terr": ["terrier"],
    "tude": ["-tude"],
    "uni": ["uni-"],
-   "ven": ["souvenir"]
+   "ven": ["souvenir"],
+   "viv": ["viviparous", "vitamin"],
+   "volv": ["volume", "voluble"]
   }
  },
  "roots": [
@@ -183,21 +212,21 @@
    "page": "List of Greek and Latin roots in English/A–G",
    "url": "https://en.wikipedia.org/wiki/List_of_Greek_and_Latin_roots_in_English/A%E2%80%93G",
    "words": ["brevity", "captivate", "caustic", "contradict", "cordial", "cursory", "decorum", "discredit", "faction", "finite", "incessant", "influx", "infuse", "longevity", "panacea", "predecessor", "recluse", "refuge"],
-   "parts": ["ad", "circum", "contra", "bene", "gen", "grad", "cur", "flu", "fin", "equ"]
+   "parts": ["ad", "circum", "contra", "bene", "gen", "grad", "cur", "flu", "fin", "equ", "ab", "alter", "ambi", "an", "anim", "ann", "ante", "arch", "bi", "cogn", "crat", "dem", "epi", "extra", "fid", "frag", "fus"]
   },
   {
    "site": "Wikipedia",
    "page": "List of Greek and Latin roots in English/H–O",
    "url": "https://en.wikipedia.org/wiki/List_of_Greek_and_Latin_roots_in_English/H%E2%80%93O",
    "words": ["accommodate", "admonish", "adorn", "colloquial", "commemorate", "elusive", "exhaustive", "exonerate", "illuminate", "intermittent", "itinerary", "judicious", "juncture", "justify", "luminous", "mutual", "negate", "ominous", "ornate", "premonition", "renovate"],
-   "parts": ["mal", "loc", "man", "morph", "nym", "hydr"]
+   "parts": ["mal", "loc", "man", "morph", "nym", "hydr", "her", "homo", "hyper", "hypo", "into", "intra", "jur", "leg", "loqu", "luc", "magn", "min", "mono", "mut", "nat", "neo", "omni"]
   },
   {
    "site": "Wikipedia",
    "page": "List of Greek and Latin roots in English/P–Z",
    "url": "https://en.wikipedia.org/wiki/List_of_Greek_and_Latin_roots_in_English/P%E2%80%93Z",
    "words": ["abrupt", "aspire", "assert", "compatible", "compensate", "composure", "condescending", "consecutive", "convene", "deride", "dispel", "dissuade", "diverse", "divert", "ensue", "erode", "evoke", "evolve", "impose", "inquisitive", "intervene", "metaphor", "peripheral", "perspective", "proximity", "query", "radical", "restrain", "revert", "salvage", "simulate", "solace", "subsequent", "suppress", "trepidation", "vulnerable"],
-   "parts": ["ven", "sta", "serv", "sens", "pel", "pend", "plic", "quir", "sect", "spir", "photo", "val"]
+   "parts": ["ven", "sta", "serv", "sens", "pel", "pend", "plic", "quir", "sect", "spir", "photo", "val", "paed", "para", "ped", "poly", "reg", "solv", "tact", "temp", "terr", "tort", "ver", "viv", "volv"]
   }
  ],
  "facts": [
@@ -299,12 +328,6 @@
   },
   {
    "site": "Wikipedia",
-   "url": "https://en.wikipedia.org/wiki/Clownfish",
-   "what": "Fish and anemone protect each other",
-   "entries": ["syn"]
-  },
-  {
-   "site": "Wikipedia",
    "url": "https://en.wikipedia.org/wiki/Marble",
    "what": "A metamorphic rock",
    "entries": ["morph"]
@@ -332,6 +355,144 @@
    "url": "https://en.wikipedia.org/wiki/Circumpolar_star",
    "what": "Circles the pole and never sets",
    "entries": ["circum"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Carrot",
+   "what": "Carrots are biennial",
+   "entries": ["bi"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hyperinflation_in_the_Weimar_Republic",
+   "what": "Germany’s hyperinflation, at its worst in 1923",
+   "entries": ["hyper"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Hypocenter",
+   "what": "Underground, where the quake begins; the epicenter is right above it",
+   "entries": ["hypo", "epi"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Parathyroid_gland",
+   "what": "Against the back of the thyroid, about the size of a lentil",
+   "entries": ["para"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Viviparity",
+   "what": "Sea snakes bear live young",
+   "entries": ["viv"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Homology_(biology)",
+   "what": "A whale’s flipper and a bat’s wing share one structure",
+   "entries": ["homo"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Bioluminescence",
+   "what": "Many squid make their own light",
+   "entries": ["luc"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Homeostasis",
+   "what": "Keeping conditions inside steady; sweating is part of it",
+   "entries": ["homo"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Gyrus",
+   "what": "The brain’s folds are convolutions",
+   "entries": ["volv"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Anaerobic_organism",
+   "what": "Grows without oxygen, in sediment among other places",
+   "entries": ["an"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/ambivert",
+   "what": "Both introvert and extrovert; ambi- and -vert",
+   "entries": ["ambi"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/amphiphilic",
+   "what": "One end takes to water and the other keeps from it; amphi- and -philic",
+   "entries": ["ambi"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/antediluvian",
+   "what": "Made long ago, outdated; ante- and a word for flood",
+   "entries": ["ante"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/pro%20tem",
+   "what": "Serving for a time, short for “pro tempore”",
+   "entries": ["temp"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/fiduciary",
+   "what": "Holding in trust; from the Latin for trust",
+   "entries": ["fid"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/neocortex",
+   "what": "The most recently evolved part of the cortex",
+   "entries": ["neo"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/senescent",
+   "what": "Growing old; from the Latin for grow old",
+   "entries": ["esce"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/animus",
+   "what": "Kin of animosity and unanimous; animal and animate are from anima",
+   "entries": ["anim"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/devolve",
+   "what": "To decline little by little; from the Latin for roll down",
+   "entries": ["volv"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/convivial",
+   "what": "From con- and the Latin for live",
+   "entries": ["viv"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/pedodontics",
+   "what": "Dentistry for children",
+   "entries": ["paed"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/endemic",
+   "what": "Native to one place, and found only there",
+   "entries": ["dem"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/triennial",
+   "what": "Every three years, or for three years",
+   "entries": ["ann"]
   }
  ]
 }
