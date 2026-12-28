@@ -94,14 +94,14 @@ The text message brought back the fewest books of the three. Even so, the direct
 To whoever is feeding our cat: it now has two breakfasts, and answers to a second name, which stings a little. The vet says that one breakfast is plenty.
 But a neighbor tells me that you live alone behind the blue door, and that seven o’clock is the best part of your day. So Biscuit will be over at seven, as usual. We’ll keep our bowl empty until noon.
 ? What’s the writer doing in this note?
-= Giving up the family’s breakfast so that the visits can go on
+= Giving up the cat’s breakfast at home so that the visits can go on
 - Asking the neighbor to stop feeding the cat before it gets too big ~ That’s where it seems to be going, until “But”.
 - Trying to find out who has been feeding the cat in the morning ~ By the end, the writer knows about the blue door.
 - Offering the neighbor the cat, since it likes the blue door better ~ Biscuit only visits, “as usual”.
 > One breakfast has to go. The empty bowl at home says whose.
 
 @ cedars|words|craft|2|own
-The first winter, the farm lost soil in every storm. The family planted two rows of cedars along its west side, and waited. For six years the trees were too short to arrest anything bigger than a paper bag.
+In the family’s first winter on the farm, every storm carried off soil. They planted two rows of cedars along the west side, and waited. For six years the trees were too short to arrest much more than a stray paper bag.
 In the seventh, the dust was gone from the kitchen table. Neighbors drove over to look. None of them said that the trees were handsome. They asked how far apart to plant them.
 ? What does “arrest” mean here?
 = hold back

@@ -113,12 +113,11 @@ export function untrue(q: Seen): string[] {
     const said = [...o.toLowerCase().matchAll(new RegExp(`the (${a}|${b})`, 'g'))]
     for (const row of q.rows.slice(1)) for (const side of [1, 2] as const) {
       const cell = row[side], i = o.indexOf(cell); if (row[1].includes(row[2]) || row[2].includes(row[1]) || !has(o, cell)) continue
-      const before = said.filter((m) => m.index < i).at(-1), after = said.find((m) => m.index >= i), mine = side === 1 ? a : b
-      // "the 2 of the hill trail" names it after.
-      const whose = /^\S+ of the /.test(o.slice(i)) ? after?.[1] : before?.[1]
+      const before = said.filter((m) => m.index < i).at(-1), mine = side === 1 ? a : b
+      const whose = before?.[1]
       if (whose !== mine) off.push(`${cell} isn’t the ${whose}’s: ${o}`)
     }
-    const m = /has|weighs|runs for|goes on for|serves/.test(o) && / (twice|three times|four times) the (\d+)/.exec(o)
+    const m = /has|weighs|runs for|goes on for|serves/.test(o) && / (twice|three times|four times) the [a-z ]+’s (\d+)/.exec(o)
     if (m) { const big = Number(/(\d+) /.exec(o)![1]); if (big !== Number(m[2]) * { twice: 2, 'three times': 3, 'four times': 4 }[m[1] as 'twice']) off.push(`not ${m[1]}: ${o}`) }
   }
   return off

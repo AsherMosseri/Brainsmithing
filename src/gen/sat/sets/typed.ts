@@ -27,9 +27,9 @@ function near(x: Frac, places: number): Frac[] {
 export function stands(got: Read, x: Frac): 'yes' | 'short' | 'no' {
   if (feq(got.value, x)) return 'yes'
   if (got.places === null || got.places === 0 || ends(x.q) || !near(x, got.places).some((y) => feq(y, got.value))) return 'no'
-  // The box has room for five signs, the point among them: 13.33 fills it, and 0.67 doesn't.
+  // The box has room for five signs, the point among them: 13.33 and 133.3 fill it, and 0.67 doesn't.
   const size = x.p < 0n ? -x.p : x.p
-  return got.places >= 3 || (got.places === 2 && size >= 10n * x.q) ? 'yes' : 'short'
+  return got.places >= 3 || size >= 10n ** BigInt(3 - got.places) * x.q ? 'yes' : 'short'
 }
 
 export interface Judged { right: boolean; note: string }

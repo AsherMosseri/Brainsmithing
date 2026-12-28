@@ -25,7 +25,7 @@
 - Questions can be answered in any order. "Come back to this" marks one, and "See all ten" lists them. Any answer can be changed until "See how it went".
 - After that: "7 of 10", which lessons to go over, and each question with what was answered, what that mistake was, and why the right one is right. No percent, and nothing about the test's own score.
 - **No clock.** "Show the time" counts up, and at the end the test's own pace is said once: about 12 minutes for ten in reading and writing, 16 in math. Time with the page out of sight isn't counted.
-- The math half has the scratch pad. What's drawn goes with its question, so it isn't there after going back to one.
+- The math half has the scratch pad. Each question keeps its own page until the set is done. It's in the page's memory alone, so a reload loses it.
 
 **Which ten.** The makers publish what share of the test each part has (`specs` in `data/lessons/sat.json`), and `SHARE` in `src/gen/sat/sets/kit.ts` has the same numbers.
 
@@ -34,7 +34,9 @@
 | Reading and writing | 2.8 on words, purpose and two texts; 2.6 on main points and evidence; 2.6 on the rules of writing; 2 on links and notes | In that order, like with like, easy to hard |
 | Math | 3.5 algebra, 3.5 curves and growth, 1.5 data, 1.5 shapes. Two or three are typed | Easy to hard, whatever they're about |
 
-**How hard.** Each question has a level from 1 to 3. Even the first set has one easy question, five in the middle and four hard ones. Eight right or more moves the next set up a step, and four or fewer moves it down. There are four steps for each half, and the page never mentions them.
+**How hard.** Each question has a level from 1 to 3. Even the first set has one easy question, five in the middle and four hard ones. Eight right or more moves the next set up a step, and four or fewer moves it down, unless more than two were left blank. There are four steps for each half, and the page never mentions them.
+
+**What comes up again.** A written question that's been met waits until the others at about its level have been, and then the ones met least go first. What the last set asked, or the one that was left, waits longer than that. A kind of math takes its turn the same way, with new numbers.
 
 **Where the questions come from** (`src/gen/sat/sets`)
 
@@ -51,6 +53,7 @@
 | What | Where |
 |---|---|
 | The set that's going, and the last one that's done, for each half; whether the time shows | `sat.sets` on this device |
+| How many of a finished set's answers are in the log, until all are: the rest go in when the page is next opened | `sat.sets.owed` on this device |
 | Ten answers, once the set is done | The log, as `at` events with `blk: 'set'` and no grade, so no review moves |
 | The step, when it changes | The log, as the settings `sat.step.words` and `sat.step.math` |
 

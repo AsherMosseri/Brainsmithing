@@ -27,14 +27,15 @@ export interface Scratch {
 
 /**
  * The pad for one question, `of` being that question's own name. Null where the
- * question has no use for one. `keys` says that a keypad is on the screen too.
+ * question has no use for one. `keys` says that a keypad is on the screen too, and
+ * `set` names what it's one of, where the others can be gone back to.
  */
-export function useScratch(of: string, { offered, keys }: { offered: boolean; keys: boolean }): Scratch | null {
+export function useScratch(of: string, { offered, keys, set }: { offered: boolean; keys: boolean; set?: string }): Scratch | null {
   const { open } = useSyncExternalStore(desk.subscribe, desk.read, desk.read), on = offered && open
   const [byHand, setByHand] = useState(false), [failed, setFailed] = useState(false), [, setLoaded] = useState(Pad !== null)
   const button = useRef<HTMLButtonElement>(null)
   // A question that has no pad leaves the page alone: a paused problem can still be gone back to.
-  useLayoutEffect(() => { if (offered) desk.turnTo(of) }, [of, offered])
+  useLayoutEffect(() => { if (offered) desk.turnTo(of, set) }, [of, offered, set])
   // Opening or closing moves everything under the finger, so the second half of a double tap would shut the pad again, or land on a key or on Next.
   const turned = useRef<Tap | null>(null)
   useEffect(() => {
@@ -72,7 +73,7 @@ export function useScratch(of: string, { offered, keys }: { offered: boolean; ke
       </>
     ),
     // While its file comes there's nothing to lay out yet, and its styles come with it.
-    paper: Paper ? <Paper key={of} of={of} keys={keys} byHand={byHand} onClose={close} /> : on && failed ? (
+    paper: Paper ? <Paper key={of} of={of} keys={keys} stays={set !== undefined} byHand={byHand} onClose={close} /> : on && failed ? (
       <section id="scratch" className="scratch-failed" aria-label="Scratch pad">
         <p role="alert" className="note">The scratch pad didn’t load. Check your connection, then try again.</p>
         <button type="button" className="secondary" onClick={() => setFailed(false)}>Try again</button>

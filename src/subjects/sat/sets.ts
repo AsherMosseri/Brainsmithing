@@ -4,10 +4,11 @@
 // The questions are gen/sat/sets'. docs/sat.md.
 
 import type { Derived } from '../../engine/fold.ts'
-import { rng, type Rng } from '../../engine/rng.ts'
+import { hash32, rng, type Rng } from '../../engine/rng.ts'
 import { askItem, HALVES, PACE, SHARE, TEN, type Area, type Half, type Item, type Level, type Question } from '../../gen/sat/sets/kit.ts'
 import type { Shelf } from '../../gen/sat/sets/index.ts'
 import { plainText } from '../../gen/math/alg/expr.ts'
+import { numText } from '../../gen/plain/problem.ts'
 import { judgeTyped, valueText } from '../../gen/sat/sets/typed.ts'
 import { wordsOf } from '../../diagram/say.ts'
 import type { Input, NewEv } from '../../sync/events.ts'
@@ -22,8 +23,8 @@ export const START: Step = 1
 /** In the log as a setting, so the next set is as hard on another device. */
 export const stepKey = (half: Half): string => `sat.step.${half}`
 export const stepOf = (d: Pick<Derived, 'settings'>, half: Half): Step => { const v = d.settings[stepKey(half)]?.val; return v === 0 || v === 1 || v === 2 || v === 3 ? v : START }
-/** Eight right or more and the next is harder. Four or fewer and it's easier. */
-export const stepAfter = (step: Step, right: number): Step => (right >= 8 ? Math.min(3, step + 1) : right <= 4 ? Math.max(0, step - 1) : step) as Step
+/** Eight right or more and the next is harder. Four or fewer and it's easier, unless more than two were left blank: a set that was cut short says nothing of how hard it was. */
+export const stepAfter = (step: Step, right: number, blank = 0): Step => (right >= 8 ? Math.min(3, step + 1) : right <= 4 && blank <= 2 ? Math.max(0, step - 1) : step) as Step
 
 // ---------- which ten ----------
 
@@ -49,12 +50,13 @@ function timesUp(d: Pick<Derived, 'items'>): ReadonlyMap<string, number> {
   return n
 }
 
-/** Ten to ask. What the learner has met is left for last, and so is a lesson that's in the set already. */
-export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>): Question[] {
+/** Ten to ask. What the learner has met is left for last, what's been up least goes before the rest, and so does a lesson that isn't in the set yet. `before` is what the sets on this device just asked. */
+export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>, before: readonly Pick<Asked, 'from'>[] = []): Question[] {
   const r = rng(`sat.set:${name}`), areas = areasOf(half, r), levels = r.shuffle(MIX[step].flatMap((n, i) => Array<Level>(n).fill((i + 1) as Level)))
   // A quarter of the test's math is typed.
   const typed = new Set(half === 'math' ? r.shuffle(areas.map((_, i) => i)).slice(0, r.int(2, 3)) : [])
-  const had = new Set<string>(), of = new Set<string>(), times = new Map<string, number>(), up = timesUp(d), out: Question[] = []
+  const had = new Set<string>(), of = new Set<string>(), times = new Map<string, number>(), up = timesUp(d), most = 1 + Math.max(0, ...up.values()), out: Question[] = []
+  const froms = new Set(before.map((a) => a.from)), kinds = new Set([...froms].map(kin)), texts = new Set(items.filter((x) => x.of && froms.has(x.from)).map((x) => x.of))
   const seen = (gen: string, level: Level) => d.items[`${gen}:${level}`] !== undefined
   areas.forEach((area, i) => {
     let best: Item[] = [], least = Infinity
@@ -62,7 +64,8 @@ export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step,
       if (x.area !== area || x.types !== typed.has(i) || had.has(kin(x.from)) || (x.of && of.has(x.of))) continue
       // One that's written is the same every time, so it had better be new. The rest have new numbers, and take turns.
       const met = x.same ? seen(askItem(x, 1).gen, x.level) || (x.met === true && d.cards[x.lesson] !== undefined) : false
-      const cost = Math.abs(x.level - levels[i]) * 100 + (met ? 150 : 0) + (times.get(x.lesson) ?? 0) * 30 + (x.same ? 0 : Math.min(15, up.get(kin(x.from)) ?? 0) * 6)
+      const often = (up.get(kin(x.from)) ?? 0) / most, just = kinds.has(kin(x.from)) || texts.has(x.of)
+      const cost = Math.abs(x.level - levels[i]) * 100 + (met ? 150 : 0) + (times.get(x.lesson) ?? 0) * 30 + often * (x.same ? 60 : 25) + (just ? (x.same ? 60 : 25) : 0)
       if (cost < least) { least = cost; best = [x] } else if (cost === least) best.push(x)
     }
     if (!best.length) throw new Error(`nothing to ask: ${area}`)
@@ -84,7 +87,7 @@ function inOrder(half: Half, all: readonly Question[]): Question[] {
 
 // ---------- a set while it's going ----------
 
-export interface Asked { from: string; seed: number; gen: string }
+export interface Asked { from: string; seed: number; gen: string; /** Of all its words and its answer (`sumOf`). */ sum: number }
 export interface Sat {
   half: Half
   name: string
@@ -104,7 +107,7 @@ export interface Sat {
 }
 export const begin = (half: Half, step: Step, name: string, questions: readonly Question[], clock: boolean): Sat => {
   const all = <T,>(x: T): T[] => questions.map(() => x)
-  return { half, name, step, asks: questions.map(({ from, seed, gen }) => ({ from, seed, gen })), given: all(''), back: all(false), ms: all(0), away: all(false), at: 0, clock }
+  return { half, name, step, asks: questions.map((q) => ({ from: q.from, seed: q.seed, gen: q.gen, sum: sumOf(q) })), given: all(''), back: all(false), ms: all(0), away: all(false), at: 0, clock }
 }
 const put = <T,>(list: readonly T[], i: number, x: T): T[] => list.map((y, k) => (k === i ? x : y))
 export const answer = (s: Sat, given: string): Sat => ({ ...s, given: put(s.given, s.at, given) })
@@ -119,7 +122,7 @@ export const timeOf = (s: Sat): number => s.ms.reduce((t, x) => t + x, 0)
 
 /** The same ten again, from their names and seeds. Null when this version of the app hasn't one of them, or asks it another way. */
 export function questionsOf(s: Sat, { byFrom }: Pick<Shelf, 'byFrom'>): Question[] | null {
-  const all = s.asks.map((a) => { const x = byFrom.get(a.from); if (!x) return null; try { const q = askItem(x, a.seed); return q.gen === a.gen ? q : null } catch { return null } })
+  const all = s.asks.map((a) => { const x = byFrom.get(a.from); if (!x) return null; try { const q = askItem(x, a.seed); return q.gen === a.gen && sumOf(q) === a.sum ? q : null } catch { return null } })
   return all.every((q) => q !== null) ? all : null
 }
 
@@ -143,7 +146,17 @@ export function paceLine(s: Sat): string {
   const m = Math.round(timeOf(s) / 60_000)
   return `It took ${m < 1 ? 'under a minute' : m === 1 ? 'about a minute' : `about ${m} minutes`}. The test gives about ${PACE[s.half]} for ten like these.`
 }
-export const keyOf = (q: Question): string => (q.typed ? `${valueText(q.typed.value)}${q.typed.unit}` : q.options.find((o) => o.right)!.text)
+/** "$80", "37.5%", "24 feet", "7/2, or 3.5". Money and percents are said as decimals alone. */
+export function keyOf(q: Question): string {
+  if (!q.typed) return q.options.find((o) => o.right)!.text
+  const { value, unit } = q.typed, x = Number(value.p) / Number(value.q), text = valueText(value)
+  if (value.q === 1n) return unit === '°' ? `${text}°` : numText({ value: x, unit, places: 0 })
+  if (unit === '%') return `${text.split(', or ').at(-1)}%`
+  if (unit === '$' || /\bin dollars\b/.test(q.ask)) return numText({ value: x, unit: '$', places: 2 })
+  return unit === '°' ? `${text}°` : unit ? `${text} ${unit}` : text
+}
+/** The same for as long as a question asks the same thing and wants the same answer, whatever the order of its choices. */
+const sumOf = (q: Question): number => hash32([printOf(q, Infinity), ...q.options.map((o) => o.text).sort(), keyOf(q)].join('\n'))
 /** Its algebra in plain letters, as the log has all of math. */
 const flat = (q: Question, s: string): string => (q.drawn ? plainText(s) : s).replace(/^% /, '')
 /** A question as the log has it. */
@@ -155,7 +168,7 @@ const HARD: Readonly<Record<Level, number>> = { 1: -0.3, 2: 0.4, 3: 1.1 }
 export const BLANK = 'left blank'
 /** One answer each, and where the next set starts if that has moved. None is a review (`g` is null): a lesson comes back when it's due, whatever happens here. */
 export function eventsOf(s: Sat, questions: readonly Question[], inp: Input): NewEv[] {
-  const came = questions.map((q, i) => cameOf(q, s.given[i])), to = stepAfter(s.step, came.filter((c) => c.right).length)
+  const came = questions.map((q, i) => cameOf(q, s.given[i])), to = stepAfter(s.step, came.filter((c) => c.right).length, came.filter((c) => c.blank).length)
   return [
     ...questions.map((q, i): NewEv => ({ k: 'at', skill: q.lesson, gen: q.gen, seed: q.seed, tier: q.level, prompt: printOf(q), ans: flat(q, keyOf(q)).slice(0, 400), resp: (flat(q, s.given[i].trim()) || BLANK).slice(0, 400), ok: came[i].right, ms: s.ms[i], b: HARD[q.level], ...(q.typed ? {} : { c: 0.25 }), g: null, vis: !s.away[i], blk: 'set', inp })),
     ...(to === s.step ? [] : [{ k: 'st', key: stepKey(s.half), val: to } as NewEv]),
@@ -172,8 +185,8 @@ const list = (x: unknown, is: (y: unknown) => boolean): boolean => Array.isArray
 /** What comes off the device could be anything. */
 function isSat(x: unknown, half: Half): x is Sat {
   const s = x as Partial<Sat> | null
-  return !!s && s.half === half && typeof s.name === 'string' && [0, 1, 2, 3].includes(s.step as number) && typeof s.at === 'number' && s.at >= 0 && s.at <= TEN && typeof s.clock === 'boolean'
-    && list(s.asks, (a) => { const q = a as Partial<Asked> | null; return !!q && typeof q.from === 'string' && Number.isInteger(q.seed) && typeof q.gen === 'string' })
+  return !!s && s.half === half && typeof s.name === 'string' && [0, 1, 2, 3].includes(s.step as number) && Number.isInteger(s.at) && s.at! >= 0 && s.at! <= TEN && typeof s.clock === 'boolean'
+    && list(s.asks, (a) => { const q = a as Partial<Asked> | null; return !!q && typeof q.from === 'string' && Number.isInteger(q.seed) && typeof q.gen === 'string' && Number.isInteger(q.sum) })
     && list(s.given, (g) => typeof g === 'string') && list(s.back, (b) => typeof b === 'boolean') && list(s.away, (b) => typeof b === 'boolean') && list(s.ms, (n) => Number.isFinite(n))
 }
 export function load(shop: Shop | null): Kept {
@@ -193,3 +206,25 @@ export function finish(shop: Shop | null, s: Sat): boolean { const all = load(sh
 /** One this version of the app can't ask any more. */
 export function drop(shop: Shop | null, k: 'going' | 'last', half: Half): void { const all = load(shop), some = { ...all[k] }; delete some[half]; store(shop, { ...all, [k]: some }) }
 export const showTime = (shop: Shop | null, clock: boolean): void => { store(shop, { ...load(shop), clock }) }
+/** The app open twice: whether this set was finished in the other window, or another one of its half is going there. */
+export function elsewhere(shop: Shop | null, s: Sat): 'done' | 'other' | null {
+  const { going, last } = load(shop), there = going[s.half]
+  return last[s.half]?.name === s.name ? 'done' : there && there.name !== s.name ? 'other' : null
+}
+
+// ---------- what's still to go in the log ----------
+
+const OWED = 'sat.sets.owed'
+type Owed = Partial<Record<Half, { name: string; from: number }>>
+const owing = (shop: Shop | null): Owed => { try { return (JSON.parse(shop?.getItem(OWED) ?? '{}') as Owed | null) ?? {} } catch { return {} } }
+/** Its events from this one on aren't in the log yet; null once they all are. The app can be closed in the middle of writing them. */
+export function owe(shop: Shop | null, { half, name }: Pick<Sat, 'half' | 'name'>, from: number | null): void {
+  const all = owing(shop)
+  if (from !== null) all[half] = { name, from }; else if (all[half]?.name === name) delete all[half]
+  try { shop?.setItem(OWED, JSON.stringify(all)) } catch { /* Then a page that's closed too soon loses them, as it would have. */ }
+}
+/** Sets that are done, and where in their events the log stops. */
+export function owed(shop: Shop | null): { s: Sat; from: number }[] {
+  const all = owing(shop), { last } = load(shop)
+  return HALVES.flatMap((h) => { const s = last[h], x = all[h]; return s && x && x.name === s.name && Number.isInteger(x.from) && x.from >= 0 ? [{ s, from: x.from }] : [] })
+}

@@ -73,6 +73,13 @@ describe('whose page', () => {
     const q = d.page('q2', make); expect(q.pad.strokes).toEqual([]); expect(q.pad.canUndo).toBe(false); expect(q.rooms).toBe(0)
     expect(d.page('q1', make)).not.toBe(p)
   })
+  it('in a set that can be gone back through, each question’s own, until another set or another question', () => {
+    const d = new Desk(() => null), one = d.page('s:1', make), two = d.page('s:2', make); draw(one)
+    d.turnTo('s:2', 's'); expect(d.page('s:2', make)).toBe(two); d.turnTo('s:1', 's'); expect(d.page('s:1', make)).toBe(one)
+    // A pen that was seen on another page is known here too.
+    expect(one.met({ pen: true, finger: false }).pad.draws({ pointerType: 'touch', button: 0 })).toBe(false)
+    d.turnTo('s2:1', 's2'); expect(d.empty).toBe(true); draw(d.page('s2:1', make)); d.turnTo('q9'); expect(d.empty).toBe(true)
+  })
   it('gone as soon as it’s gone on from, with nothing after it', () => { const d = new Desk(() => null); draw(d.page('q1', make)); d.clear(); expect(d.empty).toBe(true) })
 })
 

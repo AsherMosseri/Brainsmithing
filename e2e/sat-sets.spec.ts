@@ -24,6 +24,8 @@ async function start(page: Page, name: string) {
   await expect(headingOf(page)).toHaveText(name)
   await expect(count(page)).toHaveText('1 of 10')
 }
+/** How many answers of a set are in the log. They go in one after another, some time after the screen has changed. */
+const inLog = (page: Page) => expect.poll(async () => (await logOf(page)).filter((e) => e.blk === 'set').length)
 const box = (page: Page) => page.getByRole('textbox', { name: /^Your answer/ }), choices = (page: Page) => page.locator('.pn-options button')
 /** Something in every one, from where it is to the list. */
 async function answerAll(page: Page, from = 1) {
@@ -60,15 +62,19 @@ test('math, by the keyboard alone: any order, one to come back to, and how it we
   await tap(third.getByRole('button'))
   await expect(count(page)).toHaveText('3 of 10')
   await tap(button(page, 'See all ten'))
+  await expect(headingOf(page)).toHaveText('All ten')
+  // An Enter this soon is taken for the second of two.
+  await settle(page)
   await page.keyboard.press('Enter')
   await expect(headingOf(page)).toHaveText(/^\d+ of 10$/)
   await expect(page.getByText('The test gives')).toHaveCount(0)
+  await inLog(page).toBe(10)
   const mine = (await logOf(page)).filter((e) => e.blk === 'set')
-  expect(mine).toHaveLength(10); expect(new Set(mine.map((e) => e.g))).toEqual(new Set([null])); expect(mine.every((e) => e.skill?.startsWith('sat.'))).toBe(true)
+  expect(new Set(mine.map((e) => e.g))).toEqual(new Set([null])); expect(mine.every((e) => e.skill?.startsWith('sat.'))).toBe(true)
   // Folded until it's opened: what's inside has no role till then.
   const one = page.locator('.st-went').nth(2)
   await expect(one).toContainText('left blank')
-  await one.locator('summary').click()
+  await tap(one.locator('summary'))
   await expect(one.getByText('Why', { exact: true })).toBeVisible()
   await tap(one.getByRole('button', { name: 'Report a problem' }))
   await expect(one.getByRole('button', { name: 'Reported' })).toBeDisabled()
@@ -98,13 +104,15 @@ test('reading and writing goes on after a reload, and changes are kept till the 
   await answerAll(page, 2)
   await tap(button(page, /^See how it went/))
   await expect(headingOf(page)).toHaveText(/^\d+ of 10$/)
+  await inLog(page).toBe(10)
   // Only once in the log, whatever's reloaded.
   await page.reload()
+  await expect(headingOf(page)).toHaveText('Mixed sets')
   await expect(page.getByText('You left one part-way')).toHaveCount(0)
   await tap(button(page, 'See the last one'))
   await expect(headingOf(page)).toHaveText(/^\d+ of 10$/)
   await expect(page.locator('.st-went')).toHaveCount(10)
-  expect((await logOf(page)).filter((e) => e.blk === 'set')).toHaveLength(10)
+  await inLog(page).toBe(10)
 })
 
 test('a lesson to go over opens from the end', async ({ page }) => {
@@ -122,7 +130,7 @@ test('a lesson to go over opens from the end', async ({ page }) => {
   await expect(page).toHaveURL(/\/sat$/)
 })
 
-test('the time counts up only where it’s asked for, and stops while the page is away', async ({ page }) => {
+test('the time counts up only where it’s asked for, and the pace is said at the end', async ({ page }) => {
   await openSets(page)
   await expect(button(page, 'Show the time')).toHaveAttribute('aria-pressed', 'false')
   await tap(button(page, 'Show the time'))
@@ -136,11 +144,32 @@ test('the time counts up only where it’s asked for, and stops while the page i
   await expect(page.getByText(/^It took about \d+ minutes\. The test gives about 16 for ten like these\.$/)).toHaveCount(1)
 })
 
+test('what was worked out on the pad is still there when a question is gone back to', async ({ page }) => {
+  await openSets(page)
+  await start(page, 'Math')
+  await tap(button(page, 'Scratch pad'))
+  const paper = page.locator('.scratch-paper'), canvas = paper.locator('canvas')
+  await expect(canvas).toBeVisible()
+  await expect(paper).toHaveAccessibleName(/^Scratch paper, clean/)
+  await canvas.scrollIntoViewIfNeeded()
+  const r = (await canvas.boundingBox())!
+  await page.mouse.move(r.x + 30, r.y + 30); await page.mouse.down(); await page.mouse.move(r.x + 120, r.y + 40, { steps: 8 }); await page.mouse.up()
+  await expect(paper).toHaveAccessibleName(/with your work on it/)
+  await tap(button(page, /^Next/))
+  await expect(count(page)).toHaveText('2 of 10')
+  await expect(paper).toHaveAccessibleName(/^Scratch paper, clean/)
+  await tap(button(page, /^Back/))
+  await expect(count(page)).toHaveText('1 of 10')
+  await expect(paper).toHaveAccessibleName(/with your work on it/)
+})
+
 test('a double tap on Next goes on by one', async ({ page }) => {
   await openSets(page)
   await start(page, 'Reading and writing')
   await settle(page)
   await button(page, /^Next/).dblclick()
+  // Long enough for a second one to have gone on.
+  await settle(page)
   await expect(count(page)).toHaveText('2 of 10')
 })
 
@@ -174,7 +203,11 @@ for (const c of [
       }
       await look(page, `${name}, all ten`)
       await tap(button(page, /^See how it went/))
+      await expect(headingOf(page)).toHaveText(/^\d+ of 10$/)
+      await expect(page.locator('.st-went')).toHaveCount(10)
+      await settle(page)
       for (const x of await page.locator('.st-went summary').all()) await x.click()
+      await expect(page.locator('.st-went[open]')).toHaveCount(10)
       await look(page, `${name}, how it went`)
       await tap(button(page, /^Done/))
     }

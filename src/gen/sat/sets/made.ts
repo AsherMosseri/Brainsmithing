@@ -25,7 +25,7 @@ const FULL = [
   { say: (W: string, a: number, b: number) => `A phone has room for ${W} megabytes more. An app takes up ${a}. Each song takes ${b}.`, ask: 'What’s the most songs that will fit beside the app?', once: 'the app', thing: 'songs', a: [18, 35], b: [6, 9], k: [40, 90] },
 ] as const
 const NEED = [
-  { say: (W: string, a: number, b: number) => `A team needs $${W} for a trip. It has $${a} already. Each car it washes brings in $${b}.`, ask: 'What’s the fewest cars it has to wash?', once: 'what it has already', thing: 'cars', a: [9, 30], b: [7, 14], k: [20, 70] },
+  { say: (W: string, a: number, b: number) => `A team needs $${W} for a trip. It has $${a} already. Each car it washes brings in $${b}.`, ask: 'What’s the fewest cars it has to wash?', once: 'the money it has', thing: 'cars', a: [9, 30], b: [7, 14], k: [20, 70] },
   { say: (W: string, a: number, b: number) => `A writer wants a book of ${W} pages or more. The first ${a} are done. The plan is to write ${b} a week.`, ask: 'What’s the fewest weeks that will take?', once: 'the pages that are done', thing: 'weeks', a: [6, 16], b: [6, 13], k: [14, 36] },
 ] as const
 
@@ -33,13 +33,13 @@ const atMost: Make = (r) => {
   const most = r.bool(0.6), c = most ? r.pick(FULL) : r.pick(NEED), b = r.int(c.b[0], c.b[1]), a = r.int(c.a[0], c.a[1]) * 5, k = r.int(c.k[0], c.k[1]), over = r.int(1, b - 1), W = a + b * k + over, right = most ? k : k + 1
   return {
     text: [c.say(num(W), a, b)], ask: c.ask,
-    typed: typed(right, [[most ? k + 1 : k, most ? `It comes to ${k} and a bit. One more would go over.` : `It comes to ${k} and a bit. With ${k}, it’s still short.`], [most ? Math.floor(W / b) : Math.ceil(W / b), `That leaves out ${c.once}.`], [most ? Math.floor((W + a) / b) : Math.ceil((W + a) / b), `Take ${c.once} away first, not add.`], [frac(W - a, b), `It has to be a whole number of ${c.thing}.`]]),
+    typed: typed(right, [[most ? k + 1 : k, most ? `It comes to ${k} and a bit. One more would go over.` : `It comes to ${k} and a bit. With ${k}, it’s still short.`], [most ? Math.floor(W / b) : Math.ceil(W / b), `That leaves out ${c.once}.`], [most ? Math.floor((W + a) / b) : Math.ceil((W + a) / b), `Take away ${c.once} first. That adds instead.`], [frac(W - a, b), `It has to be a whole number of ${c.thing}.`]]),
     why: [`Take away ${c.once}: ${num(W)} − ${a} = ${num(W - a)}.`, `${num(W - a)} ÷ ${b} is a bit more than ${k}.`, most ? `So ${k} fit, and ${k + 1} would be too many.` : `So ${k} isn’t enough, and ${k + 1} is.`],
   }
 }
 
 const PLANS = [
-  { up: false, say: (a: number, b: number, W: number) => `A tutor charges $${a} for the first visit and $${b} for each hour. Someone can spend $${W} at most.`, x: 'hours' },
+  { up: false, say: (a: number, b: number, W: number) => `A tutor charges $${a} to start, and $${b} for each hour. Someone can spend $${W} at most.`, x: 'hours' },
   { up: false, say: (a: number, b: number, W: number) => `A bike costs $${a} to rent, and $${b} more for each hour. A rider wants to keep it to $${W} or less.`, x: 'hours' },
   { up: true, say: (a: number, b: number, W: number) => `A walker gets $${a} for a week, and $${b} more for each dog. The walker wants to make $${W} or more in a week.`, x: 'dogs' },
   { up: true, say: (a: number, b: number, W: number) => `A stand has $${a} in the box. Each jar of jam brings in $${b}. By noon it wants to have at least $${W}.`, x: 'jars' },
@@ -101,7 +101,7 @@ const sameLine: Make = (r) => {
   return {
     text: [A(`${a}x + ${b}y = ${c}`), A(`${d}x + ky = ${e}`)], ask: 'For which k does every point on one line fit the other too?', drawn: true,
     typed: typed(f(b * d, a), [[b, `The y parts don’t have to match. The second line is ${showFrac(f(d, a))} of the first, all the way through.`], [b + d - a, `From ${a}x to ${d}x is times ${showFrac(f(d, a))}, not a matter of adding.`], [f(b * a, d), 'That goes from the second line to the first. Turn the fraction over.']]),
-    why: ['It takes the same line twice, so one is the other times some number.', `${d} ÷ ${a} = ${showFrac(f(d, a))}, and ${e} ÷ ${c} is the same.`, `So k = ${b} × ${showFrac(f(d, a))} = ${showFrac(f(b * d, a))}.`],
+    why: ['The two have to be the same line, so one equation is the other times some number.', `${d} ÷ ${a} = ${showFrac(f(d, a))}, and ${e} ÷ ${c} is the same.`, `So k = ${b} × ${showFrac(f(d, a))} = ${showFrac(f(b * d, a))}.`],
   }
 }
 
@@ -117,15 +117,15 @@ const touches: Make = (r) => {
 }
 
 const EVERY = [
-  { say: (s: string, m: string, k: number) => `A forum starts with ${s} members. Every ${k} months, it has ${m} times as many.`, unit: 'months' },
-  { say: (s: string, m: string, k: number) => `A dish starts with ${s} cells. Every ${k} hours, there are ${m} times as many.`, unit: 'hours' },
-  { say: (s: string, m: string, k: number) => `A rumor starts with ${s} people. Every ${k} days, ${m} times as many have heard it.`, unit: 'days' },
+  { say: (s: string, m: string, k: number) => `A forum starts with ${s} members. Every ${k} months, it has ${m} times as many.`, ask: 'How many members does it have', unit: 'months' },
+  { say: (s: string, m: string, k: number) => `A dish starts with ${s} cells. Every ${k} hours, there are ${m} times as many.`, ask: 'How many cells are there', unit: 'hours' },
+  { say: (s: string, m: string, k: number) => `A rumor starts with ${s} people. Every ${k} days, ${m} times as many have heard it.`, ask: 'How many people have heard it', unit: 'days' },
 ] as const
 const everyFew: Make = (r) => {
   const c = r.pick(EVERY), k = r.int(2, 6), start = r.int(2, 9) * 40, m = r.pick(['1.5', '2.5', '1.2', '3', '4']), more = Number(m) - 1, add = Math.round(start * more)
   return {
-    text: [c.say(num(start), m, k)], ask: `How many are there after t ${c.unit}?`, drawn: true,
-    options: [good(A(`${start}(${m})^(t/${k})`)), opt(A(`${start}(${m})^(${k}t)`), `At t = ${k}, that has grown ${k * k} times over. It should have grown once.`), opt(A(`${start}(${m})^t`), `That grows every ${c.unit.slice(0, -1)}. It takes ${k} ${c.unit}.`), opt(A(`${start} + ${add}(t/${k})`), `That adds ${num(add)} each time. Here it multiplies.`)],
+    text: [c.say(num(start), m, k)], ask: `${c.ask} after t ${c.unit}?`, drawn: true,
+    options: [good(A(`${start}(${m})^(t/${k})`)), opt(A(`${start}(${m})^(${k}t)`), `At t = ${k}, that has multiplied ${k * k} times. It should have multiplied once.`), opt(A(`${start}(${m})^t`), `That grows every ${c.unit.slice(0, -1)}. It takes ${k} ${c.unit}.`), opt(A(`${start} + ${add}(t/${k})`), `That adds ${num(add)} each time. Here it multiplies.`)],
     why: [`In t ${c.unit} there are t ÷ ${k} steps, and each multiplies by ${m}.`, `Try t = ${k}: one step, so ${num(start)} × ${m}.`],
   }
 }
@@ -224,7 +224,7 @@ const theAngle: Make = (r) => {
     text: ['The two lines with arrows are parallel. Both labels are in degrees.'], chart: { kind: 'parallels', slant, marks: [{ line: 'top', corner: c1, text: L(m1, k1) }, { line: 'bottom', corner: c2, text: L(m2, k2) }] },
     ask: `How many degrees is the angle marked ${L(m1, k1)}?`,
     typed: typed(right, [[x, 'That’s x. The question asks for the angle.'], [180 - right, same ? 'That’s the angle beside it.' : `That’s the one marked ${L(m2, k2)}.`], ...(wrong.p > 0n ? [[wrong, same ? 'That has the two adding up to 180. Here they’re equal.' : 'That has the two equal. Here they add up to 180.'] as const] : [])], '°'),
-    why: [same ? 'Both crossings are the same, and these two corners match. So the angles are equal.' : 'Both crossings are the same, and these two corners don’t match. So the angles add up to 180°.', same ? `${L(m1, k1)} = ${L(m2, k2)}, so x = ${x}.` : `${times(m1 + m2)}${plus(k1 + k2)} = 180, so x = ${x}.`, `The angle is ${m1} × ${x}${plus(k1)} = ${right}.`],
+    why: [`Both crossings have the same four angles. ${c1 === c2 ? 'These two are at the same corner, so they’re equal.' : same ? 'At one crossing, these two would be across from each other, so they’re equal.' : 'At one crossing, these two would be side by side on a straight line, so they add up to 180°.'}`, same ? `${L(m1, k1)} = ${L(m2, k2)}, so x = ${x}.` : `${times(m1 + m2)}${plus(k1 + k2)} = 180, so x = ${x}.`, `The angle is ${m1} × ${x}${plus(k1)} = ${right}.`],
   }
 }
 const CANS = [['A can', 'A second can', 'radius', 'height'], ['A candle', 'A second candle', 'radius', 'height']] as const
@@ -232,15 +232,15 @@ const SIZES = [[1, 2, 'half'], [1, 3, 'a third'], [2, 1, 'twice'], [3, 1, '3 tim
 const stretched: Make = (r) => {
   const [one, two, R, H] = r.pick(CANS), { a, b, c, d, wide, tall } = until(r, (q) => { const [a, b, wide] = q.pick(SIZES), [c, d, tall] = q.pick(TALLS); return (a > b) !== (c > d) && a * a * c !== b * b * d ? { a, b, c, d, wide, tall } : null })
   return {
-    text: [`${one} is a cylinder. ${two} has ${wide} the ${R}, and ${tall} the ${H}.`], ask: 'How many times the first one’s volume does the second one have?',
+    text: [`${one} is a cylinder. ${two} has ${wide} the ${R}, and ${tall} the ${H}.`], ask: 'The second one’s volume is how many times the first one’s?',
     typed: typed(f(a * a * c, b * b * d), [[f(a * c, b * d), 'The radius is squared, so what happens to it counts twice.'], [f(a * c * c, b * d * d), 'It’s the radius that’s squared, not the height.'], [f(b * b * d, a * a * c), 'That’s upside down: the first one’s volume over the second’s.'], [f(a * d + c * b, b * d), 'Those two multiply. They don’t add.']]),
     why: ['The volume is π times the radius squared, times the height.', `The radius part changes by ${showFrac(f(a, b))} × ${showFrac(f(a, b))} = ${showFrac(f(a * a, b * b))}.`, `Times ${showFrac(f(c, d))} for the height, that’s ${showFrac(f(a * a * c, b * b * d))}.`],
   }
 }
 
-/** The same question with four numbers to choose from, where there are three slips that are easy to read. Another seed is tried until there are. */
-const pickOf = (make: Make, show: (x: Frac) => string = showFrac): Make => (r) => until(r, (q) => {
-  const { typed: t, ...b } = make(q), slips = t!.slips.filter(([x]) => x.q <= 12n)
+/** The same question with four numbers to choose from, where there are three slips that are easy to read: cut into no more than `parts`. Another seed is tried until there are. */
+const pickOf = (make: Make, show: (x: Frac) => string = showFrac, parts = 12n): Make => (r) => until(r, (q) => {
+  const { typed: t, ...b } = make(q), slips = t!.slips.filter(([x]) => x.q <= parts)
   const options: Option[] | null = fourOf(show(t!.value), slips.map(([x, why]) => [show(x), why]))
   return options && t!.value.q <= 12n ? { ...b, options } : null
 })
@@ -269,7 +269,7 @@ export const MADE: readonly Item[] = [
   item('chain', 'percents', 'data', 3, true, chain),
   item('chain-pick', 'percents', 'data', 3, false, pickOf(chain, percent)),
   item('the-angle', 'shapes', 'figures', 3, true, theAngle),
-  item('the-angle-pick', 'shapes', 'figures', 3, false, pickOf(theAngle, (x) => `${showFrac(x)}°`)),
+  item('the-angle-pick', 'shapes', 'figures', 3, false, pickOf(theAngle, (x) => `${showFrac(x)}°`, 1n)),
   item('stretched', 'shapes', 'figures', 3, true, stretched),
   item('stretched-pick', 'shapes', 'figures', 2, false, pickOf(stretched)),
 ]

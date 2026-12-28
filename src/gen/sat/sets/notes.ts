@@ -10,8 +10,9 @@ export interface Pair {
   a: string; b: string; heads: readonly [string, string]; both: string
   /** The row's name, what's in it, and the same as a verb with one of them, and with both. */
   shared: { row: string; cells: readonly [string, string]; one: readonly [string, string]; both: string }
-  /** `of`: what the goal calls it. */
+  /** `of`: what the goal calls it, after “a difference in”. */
   differ: { of: string; row: string; cells: readonly [string, string]; one: readonly [string, string] }
+  /** `of` goes after “compare” as well. */
   count: { of: string; row: string; n: readonly [number, number]; has: string; what: string; times: string }
 }
 export const PAIRS: readonly Pair[] = [
@@ -40,6 +41,8 @@ export const PAIRS: readonly Pair[] = [
     differ: { of: 'what they’re known for', row: 'Known for', cells: ['dark bread', 'lemon buns'], one: ['is known for dark bread', 'is known for lemon buns'] },
     count: { of: 'how many people they serve', row: 'Buyers a day', n: [300, 150], has: 'serves', what: 'people a day', times: 'twice' } },
 ] as const
+/** The period of “4 a.m.” ends the sentence too. */
+const stop = (s: string): string => (s.endsWith('.') ? s : `${s}.`)
 const up = (s: string): string => s[0].toUpperCase() + s.slice(1)
 
 export const rowsOf = (p: Pair): string[][] => [['', ...p.heads], [p.shared.row, ...p.shared.cells], [p.differ.row, ...p.differ.cells], [p.count.row, ...p.count.n.map(String)]]
@@ -50,7 +53,7 @@ const says = (p: Pair) => {
     count: `${up(p.a)} ${p.count.has} ${x} ${p.count.what}, while ${p.b} ${p.count.has} ${y}.`,
     shared: `${up(p.both)} ${p.shared.both}.`,
     vague: big ? `${up(p.a)} ${p.count.has} more ${p.count.what} than ${p.b} does.` : `${up(p.b)} ${p.count.has} more ${p.count.what} than ${p.a} does.`,
-    times: big ? `${up(p.a)} ${p.count.has} ${x} ${p.count.what}, ${p.count.times} the ${y} of ${p.b}.` : `${up(p.b)} ${p.count.has} ${y} ${p.count.what}, ${p.count.times} the ${x} of ${p.a}.`,
+    times: big ? `${up(p.a)} ${p.count.has} ${x} ${p.count.what}, ${p.count.times} ${p.b}’s ${y}.` : `${up(p.b)} ${p.count.has} ${y} ${p.count.what}, ${p.count.times} ${p.a}’s ${x}.`,
   }
 }
 const one = (p: Pair, i: 0 | 1, of: 'shared' | 'differ'): string => `${up(i ? p.b : p.a)} ${p[of].one[i]}`
@@ -61,19 +64,19 @@ type Goal = (p: Pair, r: Rng) => Body
 const body = (p: Pair, goal: string, options: Body['options'], why: string): Body => ({ text: ['Someone has these notes.'], rows: rowsOf(p), ask: `The goal: ${goal}. Which sentence does that?`, options, why: [why] })
 const difference: Goal = (p, r) => {
   const s = says(p), i = r.int(0, 1) as 0 | 1
-  return body(p, `show how the two differ in ${p.differ.of}`, [good(s.differ), opt(s.count, `That’s a difference, but it’s in ${p.count.of}.`), opt(s.shared, 'That’s something they share.'), opt(alone(p, i), 'It’s only about one of the two. A difference needs both.')], `The goal names the kind of difference: ${p.differ.of}. The sentence has to say it of each one.`)
+  return body(p, `show a difference in ${p.differ.of}`, [good(s.differ), opt(s.count, `That’s a difference, but in ${p.count.of}.`), opt(s.shared, 'That’s something they share.'), opt(alone(p, i), 'It’s only about one of the two. A difference needs both.')], `The goal names the kind of difference: ${p.differ.of}. The sentence has to tell you that about each one.`)
 }
 const likeness: Goal = (p, r) => {
   const s = says(p), i = r.int(0, 1) as 0 | 1, k = r.int(0, 1) as 0 | 1
-  return body(p, 'show something the two have in common', [good(s.shared), r.bool() ? opt(s.differ, `That’s how they differ in ${p.differ.of}.`) : opt(s.count, `That’s how they differ in ${p.count.of}.`), opt(`${one(p, k, 'differ')}.`, 'That’s about one of them. Something in common needs both.'), opt(`${one(p, i, 'shared')}.`, 'It’s true of the other one too, but the sentence never says so.')], 'Look for the row where the two cells nearly agree. The sentence has to say it of both.')
+  return body(p, 'show something the two have in common', [good(s.shared), r.bool() ? opt(s.differ, `That’s a difference in ${p.differ.of}.`) : opt(s.count, `That’s a difference in ${p.count.of}.`), opt(`${one(p, k, 'differ')}.`, 'That’s about one of them. Something in common needs both.'), opt(stop(one(p, i, 'shared')), 'What they share is in there, but the sentence never says that they share it.')], 'Look for the row where the two cells nearly agree. The sentence has to say it about both.')
 }
 const howMuch: Goal = (p, r) => {
   const s = says(p), i = r.int(0, 1) as 0 | 1
-  return body(p, `show with numbers how far apart the two are in ${p.count.of}`, [good(s.times), opt(s.vague, 'That says which has more. It gives no numbers.'), opt(alone(p, i), 'That has one of the numbers. How far apart takes two.'), opt(s.differ, `That’s about ${p.differ.of}.`)], 'It takes both numbers, and it helps to say how many times one goes into the other.')
+  return body(p, `use numbers to compare ${p.count.of}`, [good(s.times), opt(s.vague, 'That says which has more. It gives no numbers.'), opt(alone(p, i), 'That has one of the numbers. To compare, it takes two.'), opt(s.differ, `That’s about ${p.differ.of}.`)], 'It takes both numbers, and it helps to say how many times one goes into the other.')
 }
 const bothHalves: Goal = (p) => {
   const both = up(p.both), [x, y] = p.count.n
-  return body(p, `say what the two share, and then how they differ in ${p.differ.of}`, [
+  return body(p, `say what the two have in common, and then a difference in ${p.differ.of}`, [
     good(`${both} ${p.shared.both}, but ${p.a} ${p.differ.one[0]} and ${p.b} ${p.differ.one[1]}.`),
     opt(`${both} ${p.shared.both}, but ${p.a} ${p.count.has} ${x} ${p.count.what} and ${p.b} ${p.count.has} ${y}.`, `The first half is right. The second is about ${p.count.of}.`),
     opt(`${up(p.a)} ${p.differ.one[0]} and ${p.count.has} ${x} ${p.count.what}, but ${p.b} ${p.differ.one[1]} and ${p.count.has} ${y}.`, 'That’s two differences. Where’s what they share?'),

@@ -9,7 +9,7 @@ import { valueText } from '../../gen/sat/sets/typed.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { GRAPH } from '../graph.ts'
-import { answer, answered, areasOf, begin, BLANK, cameOf, drop, eventsOf, finish, goTo, hold, later, load, MIX, paceLine, pickSet, questionsOf, showTime, spent, stepAfter, stepKey, stepOf, timeOf, toGoOver, type Sat, type Step } from './sets.ts'
+import { answer, answered, areasOf, begin, BLANK, cameOf, drop, elsewhere, eventsOf, finish, goTo, hold, keyOf, later, load, MIX, owe, owed, paceLine, pickSet, questionsOf, showTime, spent, stepAfter, stepKey, stepOf, timeOf, toGoOver, type Sat, type Step } from './sets.ts'
 
 beforeAll(async () => { await loadHalf('words'); await loadHalf('math') })
 const NEW = { items: {}, cards: {} }
@@ -59,6 +59,17 @@ describe('which ten', () => {
     for (let i = 0; i < 9; i++) for (const q of set('words', 500 + i, 2, { items, cards: {} })) { const k = `${q.gen}:${q.level}`; if (had.has(k)) again++; had.add(k); items[k] = { n: 1, wrong: 0, p: 0.5 } }
     expect(again).toBeLessThanOrEqual(2)
   })
+  it('asks nothing written again soon, even once all of it has been met', () => {
+    for (const half of HALVES) {
+      const items: Record<string, { n: number; wrong: number; p: number }> = {}, last = new Map<string, number>(); let before: Question[] = [], soon = 0
+      for (let i = 0; i < 60; i++) {
+        const qs = pickSet(shelfOf(half), half, 2, `long${i}`, { items, cards: {} }, before)
+        for (const q of qs) { const same = shelfOf(half).byFrom.get(q.from)!.same; if (same) { expect(i - (last.get(q.from) ?? -9), q.from).toBeGreaterThan(1); if (i - (last.get(q.from) ?? -9) < 5) soon++ } last.set(q.from, i); const k = `${q.gen}:${q.level}`; items[k] = { n: (items[k]?.n ?? 0) + 1, wrong: 0, p: 0.5 } }
+        before = qs
+      }
+      expect(soon, half).toBeLessThanOrEqual(12)
+    }
+  })
 })
 
 describe('a set while it’s going', () => {
@@ -91,7 +102,33 @@ describe('a set while it’s going', () => {
   })
 })
 
+describe('the app closed at a bad moment, or open twice', () => {
+  it('knows which answers aren’t in the log yet, until they all are', () => {
+    const box = shop(), { s } = done('math', 7), next = { ...s, name: 'another' }
+    expect(owed(box)).toEqual([]); finish(box, s); owe(box, s, 0); expect(owed(box)).toEqual([{ s, from: 0 }]); owe(box, s, 6); expect(owed(box)).toEqual([{ s, from: 6 }])
+    owe(box, next, null); expect(owed(box)).toHaveLength(1); owe(box, s, null); expect(owed(box)).toEqual([])
+    // Another set has been finished since: the one before it can't be made again.
+    owe(box, s, 3); finish(box, next); expect(owed(box)).toEqual([])
+    for (const bad of ['', 'null', '{"math":{"name":"another","from":-1}}', '{"math":3}']) { box.setItem('sat.sets.owed', bad); expect(owed(box), bad).toEqual([]) }
+    expect(() => owe(null, s, 1)).not.toThrow()
+  })
+  it('knows a set that was finished, or another that was begun, in a second window', () => {
+    const box = shop(), { s } = fresh('math'), next = { ...s, name: 'another' }
+    expect(elsewhere(box, s)).toBeNull(); hold(box, s); expect(elsewhere(box, s)).toBeNull(); hold(box, next); expect(elsewhere(box, s)).toBe('other'); finish(box, s); expect(elsewhere(box, s)).toBe('done')
+    expect(elsewhere(null, s)).toBeNull()
+  })
+  it('drops a question that this version of the app would ask in other words or with other numbers', () => {
+    const { s } = fresh('math'); expect(questionsOf(s, shelfOf('math'))).not.toBeNull(); expect(questionsOf({ ...s, asks: [{ ...s.asks[0], sum: s.asks[0].sum + 1 }, ...s.asks.slice(1)] }, shelfOf('math'))).toBeNull()
+  })
+})
+
 describe('how it went', () => {
+  it('gives an answer its unit as it’s written', () => {
+    for (const x of shelfOf('math').items) if (x.types) for (let i = 0; i < 8; i++) { const k = keyOf(askItem(x, i * 77 + 1)); expect(k, x.from).not.toMatch(/\d\$|\d[a-z]|, or .*%/); expect(k).not.toBe('') }
+    const at = (from: string) => keyOf(askItem(shelfOf('math').byFrom.get(from)!, 11))
+    expect(at('les.sat.percents.before')).toBe('$80'); expect(at('les.sat.shapes.leg')).toBe('24 feet'); expect(at('new.chain')).toBe('37.5%'); expect(at('ma.2.20.3.types')).toBe('$94.50'); expect(at('new.crossing')).toBe('7/4, or 1.75'); expect(at('new.the-angle')).toBe('106°')
+  })
+  it('makes nothing easier for a set that was cut short', () => { expect(stepAfter(2, 1, 9)).toBe(2); expect(stepAfter(2, 4, 2)).toBe(1); expect(stepAfter(2, 8, 2)).toBe(3) })
   it('says what each mistake was, and which lessons to go over', () => {
     for (const half of HALVES) {
       const { s, qs } = done(half, 6), came = qs.map((q, i) => cameOf(q, s.given[i]))

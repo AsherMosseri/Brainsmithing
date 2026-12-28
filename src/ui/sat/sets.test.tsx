@@ -92,6 +92,7 @@ describe('a question', () => {
     expect(one(q, { back: Array.from({ length: TEN }, () => true) })).toMatch(/st-later" aria-pressed="true"/)
   })
   it('has a way back from the second on, and the tenth leads to the list', () => { const q = qs('math')[0]; expect(button(one(q, { at: 4 }), 'Back')).toBeDefined(); expect(button(one(q, { at: 9 }), 'All ten')).toBeDefined(); expect(plain(one(q, { at: 9 }))).toContain('10 of 10') })
+  it('is named with its number, so that going on to the next one sounds like it', () => { expect(one(qs('math')[0], { at: 4 })).toMatch(/<h1[^>]*aria-label="Math, question 5 of 10"/) })
   it('has algebra that can be drawn', () => {
     const off: string[] = []
     for (const x of shelfOf('math').items) for (const seed of [1, 2, 3, 4, 5]) { const q = askItem(x, seed); if (q.drawn) for (const s of [...q.text, q.ask, ...q.why, ...q.options.flatMap((o) => [o.text, o.why ?? '']), ...(q.typed?.slips ?? []).map(([, w]) => w)]) try { for (const r of drawn(s)) if (r.tex) katex.renderToString(r.tex, { throwOnError: true, strict: false, trust: true }) } catch (e) { off.push(`${x.from}: ${s}: ${(e as Error).message}`) } }

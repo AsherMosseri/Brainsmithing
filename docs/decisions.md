@@ -1820,13 +1820,13 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 - **Every question belongs to one of the page's lessons,** so there's always something to go over. Parallel lines go under shapes and inequalities under lines, though those lessons don't teach them yet.
 - **No old poem or novel,** since the app has none, and none was fetched for this.
 
-**561. A set starts in the middle and moves with how the last one went.** Someone quick is bored by easy questions, and the lessons have enough of those. Four steps, one up at eight right and one down at four. The step is a setting in the log, so another device knows it, and the page never says that there is one: a step would be read as a score.
-- **What's been met comes last.** The log knows which written questions have come up, and how often each made kind has. That was there already, and nothing had to be added to the fold.
+**561. A set starts in the middle and moves with how the last one went.** Someone quick is bored by easy questions, and the lessons have enough of those. Four steps, one up at eight right and one down at four. A set with more than two blanks moves nothing down: it was cut short, and says little of how hard it was. The step is a setting in the log, so another device knows it, and the page never says that there is one: a step would be read as a score.
+- **What's been met comes last,** and what's been met least comes first among that. The log knows which written questions have come up, and how often each made kind has. What the last set asked is known from the device. That was there already, and nothing had to be added to the fold.
 - **The levels are a judgment,** made question by question and tier by tier. No one has been timed on them. The log has the level of each answer, so they can be put right later.
 
 **562. Ten answers in the log, none of them a review, and FOLD_VERSION stays 19.** They go in together, at "See how it went", as the same event that a lesson's answers use, with no grade. A set mixes on purpose, so a miss may be a misread question and not a forgotten lesson. Moving a review for it would punish trying. The lesson is named at the end, to open or not.
 - **A blank counts as missed,** as on the test, and is in the log as "left blank".
-- **A set that's going is on this device alone.** It's kept as names and seeds, and made again from them. If a new version of the app would ask something else, it's dropped, and the page says so.
+- **A set that's going is on this device alone.** It's kept as names and seeds, and made again from them. If a new version of the app would ask something else, it's dropped, and the page says so. A sum of each question's words and its answer tells.
 
 **563. No clock unless it's asked for, and no score.** "7 of 10", what to go over, and why. The page has no percent, no rank, no level, and nothing about the test's own score, since nobody has checked these questions against it. The time counts up in gray, and the test's pace is said once at the end. Nothing runs out.
 - **The mark for coming back is a box with a tick,** not a flag in a color, and the list says it in words.

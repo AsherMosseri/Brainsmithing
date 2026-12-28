@@ -37,6 +37,8 @@ export class Page {
   /** How many strips it had when it was that tall. */
   had = 0
   constructor(who: { pen: boolean; finger: boolean }) { this.pad = new InkPad(who) }
+  /** Back on the screen: a pen may have been seen on another page since. */
+  met(who: { pen: boolean; finger: boolean }): this { this.pad.pen = who.pen; this.pad.finger = who.finger; return this }
   /** Something was drawn, or taken away, on paper this big. It only ever grows, until the page is clean again. */
   drawn(px: number, height: number, unit: number): void {
     if (!this.pad.strokes.length) { this.wide = 0; this.tall = 0; this.had = 0; return }

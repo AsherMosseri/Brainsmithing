@@ -11,9 +11,10 @@ import { bringIn, useField } from '../lessons/field.ts'
 import { Unkept } from '../lessons/Question.tsx'
 import { ENTER_CHECKS, useKeys } from '../play/keys.ts'
 import { Head } from '../play/kit.tsx'
-import { useScratch } from '../scratch/Scratch.tsx'
+import { desk, useScratch } from '../scratch/Scratch.tsx'
 import { useDropsSecond } from '../sayit/drops.ts'
 import { Hint } from '../SessHead.tsx'
+import { TWICE_MS } from '../tap.ts'
 import { watchAway } from '../timing.ts'
 import { useRoom } from '../useRoom.ts'
 import { About, Say } from './say.tsx'
@@ -46,7 +47,7 @@ export function Sitting({ s, questions, unkept, onChange, onHold, onStop, onSee 
     const off = watchAway(window, document, () => { away.current = true })
     return () => { document.removeEventListener('visibilitychange', seen); window.removeEventListener('pagehide', gone); off(); keep.current() }
   }, [])
-  const see = () => { if (over.current) return; const done = turn((x) => x); over.current = true; onSee(done) }
+  const see = () => { if (over.current) return; const done = turn((x) => x); over.current = true; if (s.half === 'math') desk.clear(); onSee(done) }
   const clock = s.clock ? <Clock before={timeOf(s)} running={() => (since.current === null || now.current.at >= questions.length ? 0 : performance.now() - since.current)} /> : null
   return s.at < questions.length
     ? <One key={s.at} s={s} q={questions[s.at]} unkept={unkept} clock={clock} onDo={change} onStop={onStop} />
@@ -74,17 +75,17 @@ const once = (f: () => void) => (e: MouseEvent) => { if (e.detail < 2) f() }
 
 export function One({ s, q, unkept, clock, onDo, onStop }: { s: Sat; q: Question; unkept: boolean; clock: ReactNode; onDo: Do; onStop: () => void }) {
   const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), room = useRoom(screen), { into, onFocus } = useField(scroll), given = s.given[s.at], last = s.at + 1 === s.asks.length
-  const scratch = useScratch(`${s.name}:${s.at}`, { offered: s.half === 'math', keys: false })
+  const scratch = useScratch(`${s.name}:${s.at}`, { offered: s.half === 'math', keys: false, set: s.name })
   useDropsSecond(String(s.at))
   // A keyboard that comes up can cover the box it came up for.
   useLayoutEffect(() => { const el = document.activeElement; if (el?.classList.contains('jv-blank')) bringIn(el) }, [room])
   const options = useRef<HTMLDivElement>(null), next = () => onDo((x) => goTo(x, x.at + 1)), before = () => onDo((x) => goTo(x, x.at - 1)), pick = (i: number) => onDo((x) => answer(x, q.options[i].text))
-  useKeys((key) => {
+  useKeys((key, { single }) => {
     if (key === 'Escape') { onStop(); return true }
     if (key === 'Enter' || key === 'ArrowRight') { next(); return true }
     if (key === 'ArrowLeft') { if (s.at) before(); return true }
     if (q.options.length) {
-      if (!/^[1-4]$/.test(key)) return false
+      if (!single || !/^[1-4]$/.test(key)) return false
       const i = Number(key) - 1; pick(i)
       // Focus left on another choice would have Enter take that one.
       if (options.current?.contains(document.activeElement)) (options.current.children[i] as HTMLElement).focus({ preventScroll: true })
@@ -119,7 +120,7 @@ export function One({ s, q, unkept, clock, onDo, onStop }: { s: Sat; q: Question
   )
   return (
     <div ref={screen} className={`screen session editing jv st${room}${scratch?.open ? ' padded' : ''}`} onFocus={onFocus} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing && isTextEntry(e.target)) { e.preventDefault(); onStop() } }}>
-      <Head title={NAMES[s.half]} heading onStop={onStop} right={`${s.at + 1} of ${s.asks.length}`} tool={scratch?.tool} />
+      <Head title={NAMES[s.half]} says={`${NAMES[s.half]}, question ${s.at + 1} of ${s.asks.length}`} heading onStop={onStop} right={`${s.at + 1} of ${s.asks.length}`} tool={scratch?.tool} />
       <Unkept on={unkept} />
       <section ref={scroll} className="jv-scroll" tabIndex={0} aria-label="The question">
         {scratch ? <div className="jv-beside"><div>{asked}</div>{scratch.paper}</div> : asked}
@@ -136,7 +137,10 @@ export function One({ s, q, unkept, clock, onDo, onStop }: { s: Sat; q: Question
 export function All({ s, questions, unkept, clock, onDo, onStop, onSee }: { s: Sat; questions: readonly Question[]; unkept: boolean; clock: ReactNode; onDo: Do; onStop: () => void; onSee: () => void }) {
   const done = answered(s), open = questions.length - done, marked = s.back.filter(Boolean).length
   useDropsSecond('all')
-  useKeys((key) => { if (key === 'Escape') { onStop(); return true } if (key === 'ArrowLeft') { onDo((x) => goTo(x, x.asks.length - 1)); return true } if (key === 'Enter') { if (done) onSee(); return true } })
+  // The Enter that ends the set, pressed twice on the tenth question, would end it unseen.
+  const since = useRef(0)
+  useLayoutEffect(() => { since.current = performance.now() }, [])
+  useKeys((key) => { if (key === 'Escape') { onStop(); return true } if (key === 'ArrowLeft') { onDo((x) => goTo(x, x.asks.length - 1)); return true } if (key === 'Enter') { if (done && performance.now() - since.current > TWICE_MS) onSee(); return true } })
   const state = (i: number) => [s.back[i] ? 'come back' : '', isAnswered(s, i) ? (questions[i].typed && !readTyped(s.given[i]) ? 'can’t be read' : 'answered') : 'no answer yet'].filter(Boolean).join(', ')
   return (
     <div className="screen session jv-lesson st">

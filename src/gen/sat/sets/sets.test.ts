@@ -120,6 +120,9 @@ describe('every question a set can ask', () => {
   it('can be asked the same again from its name and its seed', () => {
     for (const h of HALVES) { const { items, byFrom } = shelfOf(h); expect(byFrom.size).toBe(items.length); for (const x of items) expect(askItem(byFrom.get(x.from)!, 12), x.from).toEqual(askItem(x, 12)) }
   })
+  it('has whole degrees to choose from, so the one fraction isn’t plainly wrong', () => {
+    for (const q of each(items().find((x) => x.from === 'new.the-angle-pick')!)) for (const o of q.options) expect(o.text).toMatch(/^\d+°$/)
+  })
   it('comes from every part of the test, and typed only in math', () => {
     for (const h of HALVES) { for (const [area, n] of SHARE[h]) { expect(n).toBeGreaterThan(0); for (const level of [2, 3]) expect(shelfOf(h).items.filter((x) => x.area === area && x.level === level).length, `${area} ${level}`).toBeGreaterThanOrEqual(3) } expect(SHARE[h].reduce((t, [, n]) => t + n, 0)).toBe(100) }
     expect(shelfOf('words').items.some((x) => x.types)).toBe(false)
@@ -128,7 +131,7 @@ describe('every question a set can ask', () => {
     const off = new Set<string>()
     for (const x of items().filter((x) => x.from.startsWith('new.'))) for (const q of each(x, 40)) {
       for (const t of [...q.text, q.ask, ...q.why, ...q.options.flatMap((o) => [o.text, o.why ?? '']), ...(q.typed?.slips ?? []).map(([, w]) => w)]) {
-        for (const [name, re] of [['voice', VOICE], ['pronoun', HE], ['straight quote', STRAIGHT], ['broken', /NaN|undefined|Infinity|\+ −|\d\.\d{5}/]] as const) { const m = re.exec(t.replace(/`/g, '')); if (m) off.add(`${x.from}: ${name} “${m[0]}” in “${t.slice(0, 70)}”`) }
+        for (const [name, re] of [['voice', VOICE], ['pronoun', HE], ['straight quote', STRAIGHT], ['broken', /NaN|undefined|Infinity|\+ −|\d\.\d{5}|\.\./]] as const) { const m = re.exec(t.replace(/`/g, '')); if (m) off.add(`${x.from}: ${name} “${m[0]}” in “${t.slice(0, 70)}”`) }
       }
       for (const o of q.options) if ((o.why ?? '').length > 130) off.add(`${x.from}: a long reason, ${o.why}`)
       if (q.why.length > 3 || q.why.some((w) => w.length > 175)) off.add(`${x.from}: a long why`)
@@ -148,6 +151,10 @@ describe('a number that’s typed', () => {
     for (const s of ['.666', '0.667', '0.6667', '2/3']) expect(judgeTyped(T(frac(2, 3)), s).right, s).toBe(true)
     for (const s of ['0.67', '.66']) expect(judgeTyped(T(frac(2, 3)), s), s).toEqual({ right: false, note: 'That’s cut too short. Give at least three decimals, or the fraction.' })
     expect(judgeTyped(T(frac(40, 3)), '13.33').right).toBe(true); expect(judgeTyped(T(frac(2, 3)), '0.665').right).toBe(false)
+  })
+  it('fills the box with four digits, wherever the point is', () => {
+    expect(judgeTyped(T(frac(400, 3)), '133.3').right).toBe(true); expect(judgeTyped(T(frac(400, 3)), '133').right).toBe(false)
+    expect(judgeTyped(T(frac(-40, 3)), '−13.33').right).toBe(true); expect(judgeTyped(T(frac(40, 3)), '13.3').note).toContain('too short')
   })
   it('isn’t guessed at', () => {
     for (const s of ['', 'x', '1 1/2', '3/0', '1/2/3', '..5', '5-', '1e3']) expect(readTyped(s), s).toBeNull()
