@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import raw from '../../../../data/lessons/sat.json?raw'
+import { verdicts } from '../../english/check/rules.ts'
 import { verifyEnglish } from '../../english/check/verify.ts'
 import { makeEnglish } from '../../english/english.ts'
 import { frac, type Frac } from '../../frac.ts'
@@ -81,6 +82,16 @@ describe('what’s borrowed', () => {
     const off: string[] = []
     for (const x of from('gr.')) { const [, skill, tier] = x.from.split('.'); for (const q of each(x, OTHERS)) { const p = makeEnglish(`en.g.${skill}`, q.seed, Number(tier) as 1); off.push(...verifyEnglish(p)); if (p.answer.text !== key(q)) off.push(`${x.from} ${q.seed}`) } }
     expect(off.slice(0, 20)).toEqual([])
+  })
+  it('has only whole verbs to match with a subject, three of them wrong by the grammar checker’s own rules', () => {
+    const off: string[] = []
+    for (const x of from('gr.')) { const [, skill, tier] = x.from.split('.'); if (/^d0[12379]$/.test(skill)) for (const q of each(x, OTHERS)) {
+      const p = makeEnglish(`en.g.${skill}`, q.seed, Number(tier) as 1), texts = q.options.map((o) => o.text), found = verdicts(p.tech, p.prompt, texts)
+      if (texts.some((t) => /^(\S+ )?ha(s|ve) \S+ing\b/.test(t))) off.push(`${x.from}: ${texts.join(' / ')}`)
+      q.options.forEach((o, i) => { if (!!o.right !== !found[i].length) off.push(`${x.from} ${q.text[0]}: ${o.text}, ${found[i].join()}`) })
+    } }
+    expect([...new Set(off)].slice(0, 20)).toEqual([])
+    const d = each(items().find((x) => x.from === 'gr.d07.3')!, 200).find((q) => q.text[0].startsWith('Beyond the last houses'))!; expect(d.options.map((o) => o.text).sort()).toEqual(['are beginning', 'begin', 'begins', 'have begun'])
   })
   // Two halves, so no one test runs long.
   for (const half of [0, 1]) it(`keeps math’s keys, and rules every wrong choice out with math’s own checker (${half + 1} of 2)`, () => {

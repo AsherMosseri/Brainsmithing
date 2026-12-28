@@ -369,8 +369,11 @@ const dropped: Make = (r) => {
   return { text: [`In triangle ABC, the angle at C is a right angle. AC is ${p} and BC is ${A('k')}. D is on AB, and CD is at a right angle to AB.`], ask: `${by.ask} ${A('k')}?`, drawn: true, options: lettered(by.right, by.wrong), why: ['The two small triangles have the same angles as the big one. So their sides all go by the same ratio.'], steps: by.steps }
 }
 
+const slipsThat = (ok: (x: Frac) => boolean) => (make: Make): Make => (r) => { const b = make(r); return { ...b, typed: { ...b.typed!, slips: b.typed!.slips.filter(([x]) => ok(x)) } } }
 /** Only slips that are whole or a short decimal, to have choices that look alike. */
-const short = (make: Make): Make => (r) => { const b = make(r); return { ...b, typed: { ...b.typed!, slips: b.typed!.slips.filter(([x]) => 4n % x.q === 0n) } } }
+const short = slipsThat((x) => 4n % x.q === 0n)
+/** An angle that couldn't be acute rules itself out. */
+const acute = slipsThat((x) => x.p > 0n && x.p < 90n * x.q)
 const decimal = (x: Frac): string => num(Number(x.p) / Number(x.q)), degrees = (x: Frac): string => `${showFrac(x)}°`, counted = (x: Frac): string => num(Number(x.p))
 const top = (x: Item): Item => ({ ...x, deep: true, top: true })
 /** To pick from, in letters. */
@@ -399,6 +402,6 @@ export const TOP: readonly Item[] = [
   ...both('touching', 'shapes', 'figures', touching),
   pick('across', 'shapes', 'figures', across),
   ...both('round-slice', 'shapes', 'figures', roundSlice),
-  ...both('to-ninety', 'shapes', 'figures', toNinety, pickOf(toNinety, degrees, 1n)),
+  ...both('to-ninety', 'shapes', 'figures', toNinety, pickOf(acute(toNinety), degrees, 1n)),
   pick('dropped', 'shapes', 'figures', dropped),
 ]

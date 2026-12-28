@@ -319,7 +319,7 @@ If you count the words in a very large collection of English, a small number of 
 
 For a living language this is a curiosity. For a dead one it can be a wall. We learn what words mean from company, by seeing them in one sentence after another, and an ancient word that survives in a single line has kept only one companion. Translators must guess from the sentence, from similar words in related languages, and from what would make sense, and then they must choose a word that hides the guess from the reader.
 ? word:company|In paragraph 2, the “company” from which we learn a word’s meaning is
-= the words that stand around it
+= the sentences that it turns up in
 > We learn “by seeing them in one sentence after another.”
 * by seeing them in one sentence after another
 - the people we hear it from ~sense: Company can be people, but the sentence goes on to speak of seeing words in sentences.

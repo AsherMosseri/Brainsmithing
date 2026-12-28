@@ -36,9 +36,20 @@
 
 **How hard.** Each question has a level from 1 to 3. Even the first set has one easy question, five in the middle and four hard ones. Eight right or more moves the next set up a step, and four or fewer moves it down, unless more than two were left blank. There are four steps for each half, and the page never mentions them.
 
-**The hardest math.** Seventeen kinds turn on an idea, not on longer arithmetic: a system asked for a + b, a letter in two places and one solution, a root that lets in a false answer, a circle to complete, the percent that undoes two others. The first step has none of the ten, then one, three and five. They come at the end of the set, and each has an idea of its own.
+**The hardest math.** Seventeen kinds turn on an idea, not on longer arithmetic: a system asked for a + b, a letter in two places and one solution, a root that lets in a false answer, a circle to complete, the percent that undoes two others. The first step has none of the ten, then one, three and seven. They come at the end of the set, and each has an idea of its own.
 
-**What comes up again.** A text that's been read waits until every other in its part of the test has been, whatever their level. Two questions on one passage count as one text, and so do four goals for one table of notes. After that, the ones read least go first. Notes wait only for other notes, since there are ten of them. A kind of math takes its turn with new numbers, and what the last set asked waits longest.
+**Past those.** Twenty-three more kinds keep a letter in to the end, or join two ideas: x + y in terms of a, a parabola's a + h + k, the slope of a line that touches a circle, the area of a slice from its angle in radians and the way around it, a tank that's part drained and filled again. The top step has five of these among its seven, and the step below has one. They're last. Eleven are answered in letters, and twelve with a number, typed or picked. After the set, each has its idea in a line and then its steps, one thing to a line.
+
+| Where they belong | Kinds |
+|---|---|
+| Lines and systems | A letter that makes both sides match, or never; a right angle with letters in the points; a system in a; two speeds on one road; drained and filled again; a price that starts to count late |
+| Curves, powers and functions | a + h + k; the number at the end, in a; the sum and product of solutions, in k; two clues about a polynomial; a division with something left over; roots as powers; p% every so often; f(f(x)) |
+| Data | A survey and its margin of error; a percent of a percent, back to the whole; an average that one number pulls; a rate in letters |
+| Shapes | A line that touches a circle; how far a line runs inside one; the way around a slice; a sine that's a cosine; the height in a right triangle |
+
+Each goes with one of the page's lessons, the nearest where none teaches it. Radians, remainders and roots as powers are taught in math, and math has no page of its own for a skill, so there's nothing to link to.
+
+**What comes up again.** A text that's been read waits until every other in its part of the test has been, whatever their level. Two questions on one passage count as one text, and so do four goals for one table of notes. After that, the ones read least go first. Notes wait only for other notes, since there are ten of them. A kind of math takes its turn with new numbers. One that either of the last two sets had doesn't come back while another at its level is waiting, in its part of the test and with the same way to answer.
 
 **Never two of one idea in a set.** f(g(4)) and f(g(x)) are one thing to know, and so are two tangent lines. `IDEAS` in `src/subjects/sat/sets.ts` has the kinds that go together, a line each.
 
@@ -51,6 +62,7 @@
 | `borrow.ts` | The lessons' own questions, 38 places in grammar, the short reading passages, and 36 places in math. Their keys and reasons are the ones they have at home |
 | `made.ts` | Math made for the sets: inequalities in words and as a pair, fractions and decimals to type, a scatter plot and its line, percents one after another, angles between parallel lines |
 | `hard.ts` | The seventeen kinds that turn on an idea, typed and with choices |
+| `top.ts` | The twenty-three past those |
 | `notes.ts` | Notes in a table, four true sentences, and one goal |
 | `texts.ts` | 11 texts of 60 to 120 words with a question each. Three are true and name their source, and eight are plainly made up |
 | `typed.ts` | Reads 3.5, 7/2 and 14/4 as the same number. 2/3 wants three decimals, or the fraction |
@@ -59,17 +71,18 @@
 
 | What | Where |
 |---|---|
-| The set that's going, and the last one that's done, for each half; whether the time shows | `sat.sets` on this device |
+| The set that's going, and the last one that's done, for each half; whether the time shows; which questions the last two sets begun here had | `sat.sets` on this device |
 | How many of a finished set's answers are in the log, until all are: the rest go in when the page is next opened | `sat.sets.owed` on this device |
 | Ten answers, once the set is done | The log, as `at` events with `blk: 'set'` and no grade, so no review moves |
 | The step, when it changes | The log, as the settings `sat.step.words` and `sat.step.math` |
 
-**Checked by:** `sets/check.ts`, which works every made question out again from the words on the screen, 200 seeds of each. Math's borrowed questions go through math's own checker, every wrong choice too. A written question's key can't be worked out by code: `scripts/satsets-packets.ts` writes twelve sets out for a reader who hasn't seen the answers, or six at the hardest step with `top` at the end.
+**Checked by:** `sets/check.ts`, which works every made question out again from the words on the screen, 200 seeds of each. For an answer in letters, `check-top.ts` puts numbers in for the letters, works the story through with those, and only one choice may agree each time. Math's borrowed questions go through math's own checker, every wrong choice too. A written question's key can't be worked out by code: `scripts/satsets-packets.ts` writes twelve sets out for a reader who hasn't seen the answers, six at the hardest step with `top` at the end, or four of math alone with `math`.
 
 **What only a real device can show.** Nobody has used this on a phone, and its browser tests were written without being run.
 - Whether a text and four choices are comfortable on a small phone, and whether "Next" is where a thumb expects it.
 - Whether the keyboard leaves room for a scatter plot and the box under it, and whether "/" and "−" are quick enough to find.
 - What VoiceOver says on going from one question to the next, and at "Come back to this".
+- Whether 70 words and four choices fit without a long scroll, and whether a root over a square reads well in a choice.
 - Whether a question at the top step fits with its choices, and whether a root and a power in a power are big enough to read.
 - Whether a set is still there after the phone has thrown the page out in the middle of it.
 
@@ -94,4 +107,4 @@
 
 ## What it leaves out
 
-In a lesson a typed answer is always a whole number, since the kit reads no fractions. The mixed sets take fractions and decimals, and have inequalities, a scatter plot and angles between parallel lines. No lesson teaches those yet. Not covered at all: poems and old novels, and radians. Apostrophes come up in lines to choose from, never to type, since the page's judge doesn't look at them.
+In a lesson a typed answer is always a whole number, since the kit reads no fractions. The mixed sets take fractions and decimals, and have inequalities, a scatter plot and angles between parallel lines. No lesson teaches those yet. Radians come up in one kind, and no lesson here teaches them. Not covered at all: poems and old novels. Apostrophes come up in lines to choose from, never to type, since the page's judge doesn't look at them.

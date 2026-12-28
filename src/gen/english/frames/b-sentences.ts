@@ -325,7 +325,7 @@ export const B: readonly EnglishSkill[] = [
       'c|The new wheel has an |advantage|it| never goes flat.',
       'c|Everyone in the crew agreed on |this|nobody| would open the box until morning.',
       'c|The answer surprised |everyone|the| oldest tree in the park was the smallest one.',
-      'c|Our coach has a |saying|the| game starts at practice.',
+      'c|Our coach made one |change|practice| now starts with a nap.',
       'l|The cake looked |perfect|it| tasted of salt.|but',
       'l|The road was |closed|we| walked the last mile.|so',
       'l|The drawer was |stuck|the| twins pulled it open together.|but',

@@ -201,7 +201,7 @@ export const G3: readonly EnglishSkill[] = [
       'one|holds/holding/hold|The smallest of the seven caves that the climbers explored | the clearest water in the valley.',
       'one|begins/beginning/begin|The speech the inventor gave to a room of angry bankers | with a joke about a duck.',
       'many|belong/belonging/belongs|The instruments that hang above the stage in the old jazz hall | to players who never came back for them.',
-      'one|shows/showing/show|A clay tablet that a merchant pressed with wedge-shaped marks | a complaint about bad copper.',
+      'one|shows/showing/show|A clay tablet that a customer pressed with wedge-shaped marks | a complaint about bad copper.',
       'many|travel/traveling/travels|Eels that hatch in the warm, weedy waters of the Sargasso Sea | thousands of miles to rivers they have never seen.',
       'one|tells/telling/tell|The label on the jars that the captain’s family kept for a century | you nothing at all.',
     ],

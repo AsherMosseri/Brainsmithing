@@ -259,6 +259,14 @@ function overlap(s: Half, t: Half, names = 'AB'): Grid | null {
   const line = (h: Half, name: string): PlaneLine | null => lineAt(h.p, h.q, h.b, { ...(strict(h.o) ? { dash: true as const } : {}), name }), one = line(s, names[0]), two = line(t, names[1])
   return one && two && s.p * t.q !== t.p * s.q ? graphOf([one, two], { shade: [[0, above(s.o) ? 'above' : 'below'], [1, above(t.o) ? 'above' : 'below']] }) : null
 }
+/** Whether there's much to see where both are true: they cross two squares or more from the edge that part opens to, and it isn't a sliver. */
+function roomy(s: Half, t: Half, x: number, y: number): boolean {
+  const [l, h] = PLANE.x, [d, u] = PLANE.y, up = above(s.o), right = up ? s.p / s.q < t.p / t.q : s.p / s.q > t.p / t.q
+  if ((up === above(t.o) ? (up ? u - y : y - d) : right ? h - x : x - l) < 2) return false
+  let n = 0; for (let i = l + 0.25; i < h; i += 0.5) for (let j = d + 0.25; j < u; j += 0.5) if ([s, t].every((k) => above(k.o) === j > k.p * i / k.q + k.b)) n++
+  // Quarters of a square: six squares of a hundred.
+  return n >= 24
+}
 const halfOf = (p: Problem, i: 1 | 2): Half => ({ p: n(p, `p${i}`), q: n(p, `q${i}`), b: n(p, `b${i}`), o: str(p, `o${i}`) as Op })
 const keep = (s: Half, t: Half) => ({ p1: s.p, q1: s.q, b1: s.b, o1: s.o, p2: t.p, q2: t.q, b2: t.b, o2: t.o })
 const S906: Maker = {
@@ -278,7 +286,7 @@ const S906: Maker = {
       const [s, t, x, y] = until(() => { const a = signed(r, 1, 4), c = signed(r, 1, 4), x = signed(r, 1, 5), y = signed(r, 1, 9); return a !== c && y - a * x && y - c * x && Math.abs(y - a * x) <= 15 && Math.abs(y - c * x) <= 15 && x !== y ? [{ p: a, q: 1, b: y - a * x, o: op() }, { p: c, q: 1, b: y - c * x, o: op() }, x, y] as const : null })
       return algebra(id, tier, { kind: 'corner', ...keep(s, t), x, y }, `At what point do the edges of ${m(halfWords(s))} and ${m(halfWords(t))} meet? Answer as (x, y).`, pt(x, y), 'pair', 'xy')
     }
-    const draw = () => until(() => { const { p1, q1, b1, p2, q2, b2 } = twoLines(r, tier === 3 || r.bool(0.5)), s: Half = { p: p1, q: q1, b: b1, o: op() }, t: Half = { p: p2, q: q2, b: b2, o: op() }, g = overlap(s, t, tier === 3 ? PQ : 'AB'); return g && b1 !== b2 ? [s, t, g] as const : null })
+    const draw = () => until(() => { const { p1, q1, b1, p2, q2, b2, x, y } = twoLines(r, tier === 3 || r.bool(0.5)), s: Half = { p: p1, q: q1, b: b1, o: op() }, t: Half = { p: p2, q: q2, b: b2, o: op() }, g = overlap(s, t, tier === 3 ? PQ : 'AB'); return g && b1 !== b2 && roomy(s, t, x, y) ? [s, t, g] as const : null })
     if (tier === 2) { const [s, t, g] = draw(); return drawn(algebra(id, tier, { kind: 'other', ...keep(s, t) }, `One inequality this graph shows is ${m(halfWords(s))}. What’s the other? Write it with y alone on the left.`, halfWords(t), 'region', 'xy'), g) }
     const [s, t, right, wrong] = until(() => {
       const [s, t, g] = draw(), turn = (h: Half): Half => ({ ...h, o: TURN[h.o] }), kind = (h: Half): Half => ({ ...h, o: STRICT[h.o] })

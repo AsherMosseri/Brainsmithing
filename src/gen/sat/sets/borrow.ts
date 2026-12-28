@@ -79,13 +79,23 @@ const GRAMMAR: readonly (readonly [skill: string, lesson: string, tier: 1 | 2 | 
 ]
 /** One way of asking for every rule, as on the test: which rule it is, is the question. */
 export const RIGHT = 'Which choice makes the sentence right?'
+const BROKEN = /^ha(?:s|ve) \S+ing\b/
+/** A verb to match with its subject. At home two of the choices are broken as well ("has beginning"), so that the numbers come out two and two. The test has whole ones, as here: "begins", and "begin", "are beginning" and "have begun". */
+export function wholeVerbs(options: readonly Option[]): Option[] {
+  const mine = options.filter((o) => BROKEN.test(o.text)), told = mine.flatMap((o) => /“(has|have)” goes with “(\S+)”, not “(\S+)”/.exec(o.why ?? '') ?? [])
+  if (mine.length !== 2 || told.length !== 4) return [...options]
+  const [, helper, done, doing] = told, one = helper === 'has', be = done === 'been', rest = mine[0].text.split(' ').slice(2).join(' '), other = options.find((o) => !o.right && !BROKEN.test(o.text))!
+  const forms = be ? (one ? ['are', 'were', 'have been'] : ['is', 'was', 'has been']).map((v) => (rest ? `${v} ${rest}` : v)) : one ? [`are ${doing}`, `have ${done}`, `were ${doing}`] : [`is ${doing}`, `has ${done}`, `was ${doing}`]
+  const [x, y] = forms.filter((v) => !options.some((o) => o.text === v)), swap = (o: Option) => (o === mine[0] ? opt(x, other.why!) : o === mine[1] ? opt(y, other.why!) : o)
+  return options.map(swap)
+}
 export const grammarItems = (): Item[] => GRAMMAR.map(([skill, lesson, tier, level]): Item => {
   const id = `en.g.${skill}`, area = PLACE[`sat.${lesson}`]
   return {
     from: `gr.${skill}.${tier}`, lesson: `sat.${lesson}`, area, level, types: false, same: false, v: englishVersion(id),
     make: (seed) => {
       const p = makeEnglish(id, seed, tier), s = sentenceParts(p)!, right = p.answer.options.find((o) => o.text === p.answer.text)!
-      return { text: [s.text], ask: area === 'rules' && s.text.includes('____') ? RIGHT : s.ask, options: p.answer.options.map((o): Option => (o === right ? good(o.text) : opt(o.text, o.why))), why: [right.why], mark: `gr.${sentenceKey(p)!.replace(/^en\.g\./, '').replace('#', '.')}` }
+      return { text: [s.text], ask: area === 'rules' && s.text.includes('____') ? RIGHT : s.ask, options: wholeVerbs(p.answer.options.map((o): Option => (o === right ? good(o.text) : opt(o.text, o.why)))), why: [right.why], mark: `gr.${sentenceKey(p)!.replace(/^en\.g\./, '').replace('#', '.')}` }
     },
   }
 })

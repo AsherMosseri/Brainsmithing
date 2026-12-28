@@ -107,7 +107,7 @@ function deepOf(areas: readonly Area[], step: Step, r: Rng): { deep: Set<number>
 /** For each time a text has been read, and past any difference in level: it waits until every other has been read as often. */
 const READ = 1000
 /** What counts against a question, for a place in the set. In math, a kind the last sets had waits for every other at its level, whatever lesson it's from, and doesn't make a set easier or harder. */
-const COST: Readonly<Record<Half, { level: number; deep: number; lesson: number; idea: number; kind: number }>> = { words: { level: 100, deep: 200, lesson: 30, idea: 70, kind: 0 }, math: { level: 2000, deep: 4000, lesson: 30, idea: 300, kind: 400 } }
+const COST: Readonly<Record<Half, { level: number; deep: number; lesson: number; often: number; idea: number; kind: number }>> = { words: { level: 100, deep: 200, lesson: 30, often: 25, idea: 70, kind: 0 }, math: { level: 2000, deep: 4000, lesson: 30, often: 250, idea: 300, kind: 400 } }
 /** How often math is dealt again, with other places typed, to have no kind the last sets had. */
 const DEALS = 12
 /** Ten to ask. A written text the learner has met waits until all the others have been read, and a kind that's been up least goes before the rest. So does a lesson that isn't in the set yet. `before` is what the last two sets on this device asked. */
@@ -132,7 +132,7 @@ function deal({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: str
   areas.forEach((area, i) => {
     const cost = (x: Item): number => {
       const often = (met.kinds.get(kin(x.from)) ?? 0) / most, base = Math.abs(x.level - levels[i]) * by.level + (Number((x.deep === true) !== deep.has(i)) + Number((x.top === true) !== top.has(i))) * by.deep + (times.get(x.lesson) ?? 0) * by.lesson
-      if (!x.same) return base + often * 25 + (last.has(ideaOf(x.from)) ? by.idea : 0) + (lately.has(kin(x.from)) ? by.kind : 0) + (dry.get(x.from) ?? 0) * READ
+      if (!x.same) return base + often * by.often + (last.has(ideaOf(x.from)) ? by.idea : 0) + (lately.has(kin(x.from)) ? by.kind : 0) + (dry.get(x.from) ?? 0) * READ
       // One that's written is the same every time.
       const n = Math.max(reads(x.from, x), x.met === true && d.cards[x.lesson] !== undefined ? 1 : 0)
       return base + n * READ + (met.asked.has(x.from) ? 150 : 0) + (lastTexts.has(textOf(x.from)) ? 60 : 0)

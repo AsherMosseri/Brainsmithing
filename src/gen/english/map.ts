@@ -19,7 +19,7 @@ export const CLUSTERS: readonly string[] = map.clusters
 export const englishSkill: ReadonlyMap<string, EnglishMapped> = new Map(ENGLISH_SKILLS.map((s) => [s.id, s]))
 
 /** Bump a skill's version whenever its question for a fixed seed changes. Anything not listed is at 1. */
-const VERSIONS: Readonly<Record<string, number>> = { 'en.g.d02': 2, 'en.g.d03': 2, 'en.g.d04': 2, 'en.g.d05': 2, 'en.g.d07': 2, 'en.g.d08': 2, 'en.g.d13': 2, 'en.g.e03': 2, 'en.g.k14': 2 }
+const VERSIONS: Readonly<Record<string, number>> = { 'en.g.d02': 2, 'en.g.d03': 2, 'en.g.d04': 2, 'en.g.d05': 2, 'en.g.d07': 2, 'en.g.d08': 2, 'en.g.d13': 2, 'en.g.e03': 2, 'en.g.b10': 2, 'en.g.g17': 2, 'en.g.k13': 2, 'en.g.k14': 2 }
 export const englishVersion = (id: string): number => VERSIONS[id] ?? 1
 
 /** Seconds a question takes someone who knows the skill, by tier: more where every choice is a whole sentence. */

@@ -34,7 +34,7 @@ export function allPassages(): readonly Passage[] {
 export const findPassage = (id: string): Passage | undefined => byId.get(id)
 
 /** Bump a passage's version when its text or a question changes. Anything not listed is at 1. */
-const VERSIONS: Readonly<Record<string, number>> = { 'rg.x1.ferry': 2, 'rg.s2.noon-shadow': 2, 'rg.s2.water-bear': 2, 'rg.s3.first-digits': 2, 'rg.s3.two-seasons': 2, 'rg.s3.a440': 2, 'rg.s3.dark-room': 2, 'rg.s3.silent-letters': 2 }
+const VERSIONS: Readonly<Record<string, number>> = { 'rg.x1.ferry': 2, 'rg.s2.noon-shadow': 2, 'rg.s2.water-bear': 2, 'rg.s3.first-digits': 2, 'rg.s3.two-seasons': 2, 'rg.s3.a440': 2, 'rg.s3.dark-room': 2, 'rg.s3.once-only': 2, 'rg.s3.silent-letters': 2 }
 export const passageVersion = (id: string): number => VERSIONS[id] ?? 1
 
 export interface ReadingProblem extends Omit<Problem, 'answer'> { answer: ChoiceAnswer }

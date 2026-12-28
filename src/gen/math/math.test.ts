@@ -158,6 +158,17 @@ describe('order of operations', () => {
   })
 })
 
+describe('a system of two inequalities', () => {
+  it('has its shaded part in plain sight, and not off in a corner of the grid', () => {
+    const g = mathById.get('ma.s9.06')!
+    for (const tier of [2, 3] as const) for (let seed = 0; seed < 300; seed++) {
+      const { params: v } = makeMath(g, seed, tier); if (v.kind !== 'other' && v.kind !== 'pick') continue
+      const line = (i: 1 | 2) => (x: number) => Number(v[`p${i}`]) * x / Number(v[`q${i}`]) + Number(v[`b${i}`]), is = (i: 1 | 2, x: number, y: number) => (/[>≥]/.test(String(v[`o${i}`])) ? y > line(i)(x) : y < line(i)(x))
+      let inside = 0; for (let x = -4.95; x < 5; x += 0.1) for (let y = -4.95; y < 5; y += 0.1) if (is(1, x, y) && is(2, x, y)) inside++
+      expect(inside / 100, `tier ${tier}, seed ${seed}, in squares`).toBeGreaterThan(5)
+    }
+  })
+})
 describe('the check itself', () => {
   it('finds a missing number on either side, on the top or the bottom', () => {
     for (const [eq, x] of [['? × 8 = 56', 7], ['3/4 = ?/20', 15], ['3/4 = 15/?', 20], ['6 × (40 − 3) = 240 − ?', 18], ['−4 × (8 − 3) = −32 + ?', 12]] as const) expect(plainFrac(missing(eq)), eq).toBe(String(x))
