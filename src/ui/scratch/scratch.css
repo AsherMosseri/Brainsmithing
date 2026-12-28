@@ -3,7 +3,7 @@
 
 .scratch { min-width: 0; padding: 4px 0 12px; }
 .scratch-tools { display: flex; flex-wrap: wrap; gap: 8px; user-select: none; -webkit-user-select: none; }
-.scratch-tools .secondary { padding: 0 12px; }
+.scratch-tools .secondary { padding: 0 12px; touch-action: manipulation; }
 .scratch-tools [aria-disabled='true'] { opacity: .55; }
 .scratch-tools [aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .scratch-note { margin-top: 8px; color: var(--mute); font-size: .92rem; text-wrap: pretty; }
@@ -18,6 +18,8 @@
 /* A strip beside the paper to scroll by with a thumb, however long the paper is. With the page's own edge it's 44 px. */
 @media (pointer: coarse) { .scratch-paper { margin-right: 28px; } }
 
+/* The verdict, when it comes while the page is down at the paper: under the answer, and clear of the bar. */
+.padded .verdict { scroll-margin-block: 96px 100px; }
 /* What "More room" brings into view stops short of the bar at the bottom. Over docked keys the page sees to that itself (base.css). */
 .padded:not(.docked, .jv) :is(.scratch-tools, .scratch-paper) { scroll-margin-block: 12px 100px; }
 
@@ -35,9 +37,11 @@
 }
 /* With room enough for both, that column stays put under the head: the keys are always in reach, and longer paper scrolls above them. A long question scrolls the page. */
 @media (min-width: 900px) and (min-height: 560px) {
-  .padded .beside { --head: calc(62px + env(safe-area-inset-top)); grid-column: 2; grid-row: 2 / span 2; position: sticky; top: var(--head); display: flex; flex-direction: column; align-self: start; height: calc(100dvh - var(--head)); }
-  .windowed .padded .beside { --head: calc(94px + env(safe-area-inset-top)); }
+  /* The head: a line of 30 px, the button's 20 and its own 16. */
+  .padded .beside { --head: calc(66px + env(safe-area-inset-top)); grid-column: 2; grid-row: 2 / span 2; position: sticky; top: var(--head); display: flex; flex-direction: column; align-self: start; height: calc(100dvh - var(--head)); }
+  .windowed .padded .beside { --head: calc(98px + env(safe-area-inset-top)); }
   .padded .beside .scratch { flex: 1; min-height: 0; margin: 0 -4px; padding: 4px 4px 8px; overflow-y: auto; }
-  .padded .beside .pad { flex: none; }
+  /* Stretched, since beside a question with no paper the keys stand at the end of their column (base.css), and here that would make them as narrow as their digits. */
+  .padded .beside .pad { flex: none; align-self: stretch; }
   .padded:not(.docked, .jv) .beside :is(.scratch-tools, .scratch-paper) { scroll-margin-block: 8px; }
 }

@@ -23,8 +23,8 @@ export const startFor = (tall: number, { wide, keys }: { wide: boolean; keys: bo
 
 /** px to a unit on paper that's `px` wide now and was `was` units wide when it was drawn on: smaller if it has to be, so that nothing's cut off, and never bigger. */
 export const unitFor = (px: number, was: number): number => Math.min(UNIT, was ? px / was : Infinity)
-/** And its height, in px: never less than what was drawn on. */
-export const heightFor = (start: number, rooms: number, unit: number, was: number): number => Math.ceil(Math.max(start + rooms * ROOM, was * unit))
+/** And its height, in px: never less than what was drawn on, and what's been added since (`had` strips were there already) comes after that. A hair less, or dividing by the unit and back would add a px at a stroke. */
+export const heightFor = (start: number, rooms: number, unit: number, was: number, had = rooms): number => Math.ceil(Math.max(start + rooms * ROOM, was * unit + (rooms - had) * ROOM) - 1e-6)
 /** Where a press is, up being up as in Handwriting, and 0 the paper's top. */
 export const placeOn = (x: number, y: number, unit: number) => ({ x: x / unit, y: -y / unit })
 
@@ -34,10 +34,15 @@ export class Page {
   rooms = 0
   wide = 0
   tall = 0
+  /** How many strips it had when it was that tall. */
+  had = 0
   constructor(who: { pen: boolean; finger: boolean }) { this.pad = new InkPad(who) }
   /** Something was drawn, or taken away, on paper this big. It only ever grows, until the page is clean again. */
   drawn(px: number, height: number, unit: number): void {
-    if (!this.pad.strokes.length) { this.wide = 0; this.tall = 0 } else if (unit) { this.wide = Math.max(this.wide, px / unit); this.tall = Math.max(this.tall, height / unit) }
+    if (!this.pad.strokes.length) { this.wide = 0; this.tall = 0; this.had = 0; return }
+    if (!unit) return
+    this.wide = Math.max(this.wide, px / unit)
+    if (height / unit >= this.tall) { this.tall = height / unit; this.had = this.rooms }
   }
   /** Another strip of paper. False once there's plenty. */
   longer(): boolean { if (this.rooms >= MOST) return false; this.rooms++; return true }
