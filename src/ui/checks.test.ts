@@ -76,7 +76,7 @@ describe('questions to check', () => {
     // From before its wrong choices changed.
     expect(markedRow({ ...e, cv: 1 } as Stored)).toBeNull()
     expect(markedRow({ ...e, item: 'vo.zyzzyva#t2', card: 'vo.zyzzyva' } as Stored)).toBeNull()
-    expect(flaggedRow('vo.p.re#q0@1', { n: 4, wrong: 3, p: 3.6 })).toMatchObject({ title: expect.stringContaining('recede'), detail: 'Missed 3 of 4 though expected right. From vo.p.re#q0, version 1.' })
+    expect(flaggedRow('vo.p.re#q0@2', { n: 4, wrong: 3, p: 3.6 })).toMatchObject({ title: expect.stringContaining('recede'), detail: 'Missed 3 of 4 though expected right. From vo.p.re#q0, version 2.' })
     expect(flaggedRow('vo.mitigate#t2@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()
   })
   it('asks a spelling word’s and a fact’s question again from its bank', () => {
