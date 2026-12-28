@@ -38,16 +38,25 @@
 
 **The hardest math.** Seventeen kinds turn on an idea, not on longer arithmetic: a system asked for a + b, a letter in two places and one solution, a root that lets in a false answer, a circle to complete, the percent that undoes two others. The first step has none of the ten, then one, three and seven. They come at the end of the set, and each has an idea of its own.
 
-**Past those.** Twenty-three more kinds keep a letter in to the end, or join two ideas: x + y in terms of a, a parabola's a + h + k, the slope of a line that touches a circle, the area of a slice from its angle in radians and the way around it, a tank that's part drained and filled again. The top step has five of these among its seven, and the step below has one. They're last. Eleven are answered in letters, and twelve with a number, typed or picked. After the set, each has its idea in a line and then its steps, one thing to a line.
+**Past those.** Twenty-nine more kinds keep a letter in to the end, or join two ideas or three: x + y in terms of a, a parabola's a + h + k, the slope of a line that touches a circle, the area of a slice from its angle in radians and the way around it, a tank that's part drained and filled again. The top step has five of these among its seven, and the step below has one. They're last. Eleven are answered in letters, and eighteen with a number, typed or picked. After the set, each has its idea in a line and then its steps, one thing to a line.
 
 | Where they belong | Kinds |
 |---|---|
-| Lines and systems | A letter that makes both sides match, or never; a right angle with letters in the points; a system in a; two speeds on one road; drained and filled again; a price that starts to count late |
-| Curves, powers and functions | a + h + k; the number at the end, in a; the sum and product of solutions, in k; two clues about a polynomial; a division with something left over; roots as powers; p% every so often; f(f(x)) |
+| Lines and systems | A letter that makes both sides match, or never; a right angle with letters in the points; a system in a; two speeds on one road; drained and filled again; a price that starts to count late; one line through three places, two of them with a k |
+| Curves, powers and functions | a + h + k; the number at the end, in a; the sum and product of solutions, in k; two clues about a polynomial; a division with something left over; roots as powers; p% every so often; f(f(x)); a line that meets a parabola once, asked for x + y; two solutions that are so far apart, asked for the constant; two sides that are the same for every x, asked for a product; growth from two times that aren't the start |
 | Data | A survey and its margin of error; a percent of a percent, back to the whole; an average that one number pulls; a rate in letters |
-| Shapes | A line that touches a circle; how far a line runs inside one; the way around a slice; a sine that's a cosine; the height in a right triangle |
+| Shapes | A line that touches a circle; how far a line runs inside one; a circle that touches an axis; the way around a slice; a sine that's a cosine; the height in a right triangle |
 
 Each goes with one of the page's lessons, the nearest where none teaches it. Radians, remainders and roots as powers are taught in math, and math has no page of its own for a skill, so there's nothing to link to.
+
+**Choices that don't give themselves away.** A test holds each of these for every seed.
+- An answer in terms of k has a k in all four choices.
+- No sine or cosine to choose from is over 1.
+- Two angles that add up to 90 come with another two that do. The right one is at an end about half of the time.
+- No height is over a parabola's top, and two or more are between that and a straight line up to it.
+- One line of fit is what counting squares gives, on a plot where a square isn't 1 each way.
+- A survey's margin goes with how many were asked, about 1 over the root of it.
+- In a table that asks "what if the share were the same?", the two rows have different totals, and so do the two columns.
 
 **What comes up again.** A text that's been read waits until every other in its part of the test has been, whatever their level. Two questions on one passage count as one text, and so do four goals for one table of notes. After that, the ones read least go first. Notes wait only for other notes, since there are ten of them. A kind of math takes its turn with new numbers. One that either of the last two sets had doesn't come back while another at its level is waiting, in its part of the test and with the same way to answer.
 
@@ -62,7 +71,7 @@ Each goes with one of the page's lessons, the nearest where none teaches it. Rad
 | `borrow.ts` | The lessons' own questions, 38 places in grammar, the short reading passages, and 36 places in math. Their keys and reasons are the ones they have at home |
 | `made.ts` | Math made for the sets: inequalities in words and as a pair, fractions and decimals to type, a scatter plot and its line, percents one after another, angles between parallel lines |
 | `hard.ts` | The seventeen kinds that turn on an idea, typed and with choices |
-| `top.ts` | The twenty-three past those |
+| `top.ts` | The twenty-nine past those |
 | `notes.ts` | Notes in a table, four true sentences, and one goal |
 | `texts.ts` | 11 texts of 60 to 120 words with a question each. Three are true and name their source, and eight are plainly made up |
 | `typed.ts` | Reads 3.5, 7/2 and 14/4 as the same number. 2/3 wants three decimals, or the fraction |
@@ -76,7 +85,7 @@ Each goes with one of the page's lessons, the nearest where none teaches it. Rad
 | Ten answers, once the set is done | The log, as `at` events with `blk: 'set'` and no grade, so no review moves |
 | The step, when it changes | The log, as the settings `sat.step.words` and `sat.step.math` |
 
-**Checked by:** `sets/check.ts`, which works every made question out again from the words on the screen, 200 seeds of each. For an answer in letters, `check-top.ts` puts numbers in for the letters, works the story through with those, and only one choice may agree each time. Math's borrowed questions go through math's own checker, every wrong choice too. A written question's key can't be worked out by code: `scripts/satsets-packets.ts` writes twelve sets out for a reader who hasn't seen the answers, six at the hardest step with `top` at the end, or four of math alone with `math`.
+**Checked by:** `sets/check.ts`, which works every made question out again from the words on the screen, 200 seeds of each. For an answer in letters, `check-top.ts` puts numbers in for the letters, works the story through with those, and only one choice may agree each time. Math's borrowed questions go through math's own checker, every wrong choice too. A written question's key can't be worked out by code: `scripts/satsets-packets.ts` writes twelve sets out for a reader who hasn't seen the answers, six at the hardest step with `top` at the end, four of math alone with `math`, or two that have the kinds named after `with`.
 
 **What only a real device can show.** Nobody has used this on a phone, and its browser tests were written without being run.
 - Whether a text and four choices are comfortable on a small phone, and whether "Next" is where a thumb expects it.
