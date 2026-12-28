@@ -10,16 +10,13 @@ import { inEnglish, normal } from '../../gen/spanish/words.ts'
 import { isWaiting } from '../../subjects/lessons/sitting.ts'
 import { spanishSittings, type Sitting } from '../../subjects/spanish/course.ts'
 import { Blank, LineBox } from '../lessons/box.tsx'
-import type { Key } from '../lessons/Keys.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
-import { accents } from './accents.ts'
+import { accents, KEYS } from './accents.ts'
 import { mixed } from './mixed.tsx'
 import { toldOf } from './order.ts'
 import { Compared, Hear } from './Text.tsx'
 
 const HINTS = ['The idea', 'Where to look']
-/** The letters and signs an English keyboard keeps out of reach. */
-const KEYS: readonly Key[] = [['ñ', 'eñe'], ['á', 'a with an accent'], ['é', 'e with an accent'], ['í', 'i with an accent'], ['ó', 'o with an accent'], ['ú', 'u with an accent'], ['ü', 'u with two dots'], ['¿', 'opening question mark'], ['¡', 'opening exclamation mark']]
 /** English doesn't say which "you" it is. */
 const YOU = /\byou(r|rs)?\b/i
 

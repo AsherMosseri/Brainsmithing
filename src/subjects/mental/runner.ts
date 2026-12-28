@@ -42,6 +42,7 @@ import { isPlay, subjectOf } from '../../engine/subjects.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { englishSkill, englishSoftTime, englishVersion } from '../../gen/english/map.ts'
 import { isJava } from '../../gen/java/java.ts'
+import { isCarta } from '../../gen/cartas/cartas.ts'
 import { isEar } from '../../gen/listening/listening.ts'
 import { isPlain } from '../../gen/plain/subjects.ts'
 import { isSpanish } from '../../gen/spanish/spanish.ts'
@@ -189,7 +190,7 @@ export function sessionKey(d: Derived): string {
 }
 
 /** What the games list, the lesson pages and Coach's talks can add to while a session waits. */
-const aside = (id: string) => isJava(id) || isSpanish(id) || isPlain(id) || isEar(id) || ['tr', 'rd', 'sp', 'say', 'sayit', 'hand', 'prog', 'part', 'talk', READING, WRITING].includes(subjectOf(id))
+const aside = (id: string) => isJava(id) || isSpanish(id) || isPlain(id) || isEar(id) || isCarta(id) || ['tr', 'rd', 'sp', 'say', 'sayit', 'hand', 'prog', 'part', 'talk', READING, WRITING].includes(subjectOf(id))
 
 export type View =
   /** `subject` is set on math's and English's blocks; `canSkip` offers "I haven't learned this". */

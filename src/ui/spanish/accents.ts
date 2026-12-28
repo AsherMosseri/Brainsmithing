@@ -3,6 +3,10 @@
 
 import type { KeyboardEvent } from 'react'
 import { typeInto, type Field } from '../lessons/field.ts'
+import type { Key } from '../lessons/Keys.tsx'
+
+/** The letters and signs an English keyboard keeps out of reach, for the row above a phone's. */
+export const KEYS: readonly Key[] = [['ñ', 'eñe'], ['á', 'a with an accent'], ['é', 'e with an accent'], ['í', 'i with an accent'], ['ó', 'o with an accent'], ['ú', 'u with an accent'], ['ü', 'u with two dots'], ['¿', 'opening question mark'], ['¡', 'opening exclamation mark']]
 
 const WITH: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "'": { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' },

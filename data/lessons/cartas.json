@@ -1,0 +1,23 @@
+{
+  "about": "What the longer reads, the letters to answer and the checks on them rest on (src/gen/cartas), in our own words, with the page it was read on. Each fact names what it's for: a text or a letter by its key, or one of the flags. Not part of the app, and nothing is copied from these pages. Everything else in them is made up.",
+  "read": "2026-12-28",
+  "facts": {
+    "cat-weight": { "says": "Most grown cats weigh about 10 pounds, which is some 4.5 kilos, and breeds differ a lot.", "pages": ["https://www.petmd.com/cat/general-health/average-weight-cats"], "for": ["gato"] },
+    "fideo": { "says": "Mexican noodle soup for four: 200 grams of noodles browned in oil and stirred all the time, blended tomato, onion and garlic fried on them for about 4 minutes, a liter and a half of chicken broth, and 10 minutes on low heat.", "pages": ["https://www.excelsior.com.mx/recetas/como-hacer-sopa-fideo-mexicana-estilo-mama"], "for": ["sopa"] },
+    "raccoon": { "says": "Raccoons are mostly out at night, and eat nearly anything.", "pages": ["https://www.maine.gov/IFW/fish-wildlife/wildlife/species-information/mammals/raccoon.html"], "for": ["piano"] },
+    "ball-diver": { "says": "Diving for lost golf balls is a job. One diver brings up about 3,000 on an average day, the water is often too dark to see a hand in, they work by feel, and a golfer’s whole bag has turned up.", "pages": ["https://www.scubadiving.com/training/basic-skills/water-hazards-murky-world-golf-ball-divers", "https://www.bls.gov/careeroutlook/2014/youre-a-what/golf-ball-diver.htm"], "for": ["buzo"] },
+    "buzo": { "says": "The noun for a diver is buzo for a man or a woman. Buza is another word, for someone sharp, in Mexico and El Salvador.", "pages": ["https://dle.rae.es/buzo"], "for": ["buzo"] },
+    "brown-water": { "says": "When water runs brown after work on a pipe: run the cold tap for a minute or two, wait an hour and try again if it isn’t clear, keep off the hot water, and don’t drink it or wash white clothes until it’s clear.", "pages": ["https://www.portland.gov/water/drinking-water-quality/troubleshooting-drinking-water-quality-home/discolored-water-event"], "for": ["agua"] },
+    "llave": { "says": "A llave is also what opens and closes a water pipe, with grifo and canilla given as other words for it.", "pages": ["https://dle.rae.es/llave"], "for": ["agua", "llave"] },
+    "greeting": { "says": "After the greeting of a letter Spanish writes a colon. The comma there is an English habit.", "pages": ["https://www.rae.es/dpd/dos%20puntos"], "for": ["tarea", "familia"] },
+    "usted": { "says": "Usted takes the verb’s third person. In all of the Americas ustedes is the only form for several people, friends or not.", "pages": ["https://www.rae.es/dpd/usted"], "for": ["club", "tienda", "you"] },
+    "teachers": { "says": "Tú between teachers and students has spread in some places, and is commoner in Spain than in the Americas.", "pages": ["https://www.rae.es/buen-uso-español/las-formas-de-tratamiento"], "for": ["tarea"] },
+    "invitar": { "says": "Invitar a alguien a algo is the general way to say it. In Mexico, Bolivia and Peru, food and drink can go without the a.", "pages": ["https://www.rae.es/dpd/invitar"], "for": ["perdon", "luz"] },
+    "ir-por": { "says": "In the Americas you go por something, to fetch it. A por belongs to Spain.", "pages": ["https://www.udep.edu.pe/castellanoactual/duda-resuelta-voy-a-por/"], "for": ["plantas"] },
+    "traer": { "says": "Traer is to bring something to where the speaker is, or to the place being talked about.", "pages": ["https://dle.rae.es/traer"], "for": ["sorpresa"] },
+    "ayudar": { "says": "Ayudar takes a direct object in most places, and an indirect one in others that otherwise keep the two apart.", "pages": ["https://www.rae.es/dpd/ayudar"], "for": ["plantas"] },
+    "opening": { "says": "The opening marks ¿ and ¡ belong to Spanish and aren’t to be dropped in imitation of other languages. A question that’s also a shout can open with one and close with the other.", "pages": ["https://www.rae.es/dpd/interrogaci%C3%B3n"], "for": ["opens"] },
+    "accents": { "says": "Words stressed on the last syllable take an accent when they end in a vowel, n or s, a stressed í or ú beside another vowel always does, and an adverb in -mente keeps its adjective’s. Capitals take theirs too.", "pages": ["https://www.rae.es/dpd/tilde"], "for": ["accents"] },
+    "two-spellings": { "says": "Fútbol and futbol are both right, the second in Mexico and Central America. So the check on accents leaves such words alone.", "pages": ["https://www.rae.es/dpd/futbol"], "for": ["accents"] }
+  }
+}

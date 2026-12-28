@@ -6,6 +6,8 @@
 import type { Screen } from '../app/router.ts'
 import { GAMES, PUZZLES } from '../games/catalog.ts'
 import { SAY_TASKS } from '../gen/aloud/bank.ts'
+import { LETTERS as CARTAS } from '../gen/cartas/letters.ts'
+import { READS } from '../gen/cartas/reads/index.ts'
 import { ENGLISH_SKILLS } from '../gen/english/map.ts'
 import { LETTERS } from '../gen/hand/bank.ts'
 import { MATH_SKILLS } from '../gen/math/map.ts'
@@ -39,6 +41,8 @@ export const subjectLines = (): SubjectLine[] => [
   { name: 'Out loud', count: SAY_TASKS.length, unit: 'tasks', line: 'Something to say, and to hear back if you like.', screen: 'aloud' },
   { name: 'Say it in Spanish', count: DILO.items.length, unit: 'things', line: 'Lines, questions and errands to say out loud.', screen: 'say-spanish' },
   { name: 'Say it in Italian', count: DICO.items.length, unit: 'things', line: 'Lines, questions and errands to say out loud.', screen: 'say-italian' },
+  { name: 'Longer reads in Spanish', count: READS.length, unit: 'texts', line: 'Signs, messages and stories, with four questions each.', screen: 'spanish-reads' },
+  { name: 'Write back in Spanish', count: CARTAS.length, unit: 'letters', line: 'Emails and messages to answer in your own words.', screen: 'write-back' },
   { name: 'Handwriting', count: LETTERS.length, unit: 'letters', line: 'Print and cursive, to watch, trace and write.', screen: 'hand' },
   { name: 'Small programs', count: PROGRAMS.length, unit: 'programs', line: 'Whole Java programs to write, run and make yours.', screen: 'programs' },
   { name: 'Spelling', count: allFamilies().reduce((n, f) => n + f.words.length, 0), unit: 'words', line: 'Patterns that trip people up, spelled by ear.', screen: 'home' },

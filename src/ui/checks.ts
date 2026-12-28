@@ -21,6 +21,7 @@ import { findSpelling, makeSpelling, spellingsLoaded, spellingVersion } from '..
 import { factsLoaded, factVersion, findFact } from '../gen/trivia/trivia.ts'
 import { riddleVersion } from '../gen/riddles/riddles.ts'
 import { isJava, javaVersion } from '../gen/java/java.ts'
+import { cartaVersion, isCarta } from '../gen/cartas/cartas.ts'
 import { earVersion, isEar } from '../gen/listening/listening.ts'
 import { isPlain, plainVersion } from '../gen/plain/subjects.ts'
 import { isSpanish, spanishVersion } from '../gen/spanish/spanish.ts'
@@ -44,6 +45,7 @@ const current = (id: string): number | undefined => {
   if (isSpanish(id)) return spanishVersion(id)
   if (isPlain(id)) return plainVersion(id)
   if (isEar(id)) return earVersion(id)
+  if (isCarta(id)) return cartaVersion(id)
   const card = cardById.get(id)
   return card ? card.v ?? 1 : byId.get(id)?.v ?? mathById.get(id)?.v ?? (englishSkill.has(id) ? englishVersion(id) : undefined) ?? genById.get(id)?.v
 }

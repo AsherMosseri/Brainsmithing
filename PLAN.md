@@ -833,6 +833,7 @@ Speed is an item parameter on a ladder of 4.5, 5.5, 6.5 and 7.5 syllables per se
   - AP-style answers about a mock project.
 
 **Reading and writing:**
+- **In the app now** (D570 to D574; `docs/cartas.md`): 16 texts of 150 to 250 words, each with four questions or just to read, and 12 emails and messages to answer, with a model, a list of things to look for and no grade. Both open from the Spanish page. They aren't in the daily session, and what follows is still the plan for that.
 - Reading: 150–250-word texts in AP print types, each with 3 questions and 1 cloze. A 500–700-word text only in the long dive of a 30-minute session.
 - Writing days: 2–3 retrieval items, checked exactly with accepted alternatives. Either translate a sentence, or fix planted errors in conjugation, ser/estar, preterite/imperfect or subjunctive.
 - A real-life email (to a teacher, a company or a host family) every few writing dives, graded by Haiku from phase 5.
@@ -1756,3 +1757,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D564: Every made question is worked out a second way by code, 200 seeds of each. Two fresh solvers, with six sets each, matched the key on all 120, and what they tripped on is reworded. The 23 hardest kinds of math have been worked out only by code, so four sets are written out for a reader, and nobody has used it on a real device. Its browser tests were written without being run.
 - D565: 150 word parts, as planned. The last fifty come after the hundred, with look-alikes told apart, and a day is as long as it was. At twenty minutes they're done in about 19 months. At ten, 87 are met in two years.
 - D566: The first hundred read again: 47 questions no longer say what their word means, or ask about one that another part asked about. 37 parts went up a version. Nobody but their writer has answered the new or changed ones yet.
+- D570: Longer reads and Write back, two pages under Practice on the Spanish page: 16 texts of 150 to 250 words, from the present to the subjunctive, with four questions each or just reading, and 12 emails and messages to answer.
+- D571: A harder word in a text tells its meaning in its line when it's pressed, right after itself. Sixteen a text at most.
+- D572: No letter is graded, and the page says so once. Code flags three things it can truly see (no opening ¿, `tú` beside `usted`, an accent a word can't do without), never as wrong. 76 right sentences must come through clean.
+- D573: Answers to letters stay on the device, one to a letter, until they're cleared: no sync, no backup. The log hears marks, and the reading questions as attempts with no grade. FOLD_VERSION stays 19.
+- D574: Read twice by their writer, with doubtful usage looked up at the Real Academia. Nobody who grew up with Spanish has read them, and nobody has used them on a real device. Their browser tests were written without being run.
