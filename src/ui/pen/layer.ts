@@ -3,12 +3,12 @@
 // copy of it with the line that's being drawn on top. A line laid twice has
 // darker edges than one laid once, so without that a letter would look a little
 // thinner after an Undo, or after the window had changed, than when it was drawn.
+// Handwriting's paper and the scratch pad's are both drawn with this.
 
 import { ribbon, type InkPad, type InkStroke } from '../../app/ink.ts'
-import { ABOVE } from './paper.ts'
 
-/** How the paper stands: its size in px, how sharp the screen is, px to a unit, and a number that changes when the colors do. */
-export interface Stand { px: number; height: number; ratio: number; unit: number; theme: number }
+/** How the paper stands: its size in px, how sharp the screen is, px to a unit, a number that changes when the colors do, and how far its first line is from the top, in units. */
+export interface Stand { px: number; height: number; ratio: number; unit: number; theme: number; above?: number }
 
 /** A pen line's width, in units, at the everyday size; thinner on big paper and thicker on small, as a real pen would be. */
 const nib = (unit: number) => Math.min(13, Math.max(5.5, 2.5 / unit))
@@ -23,10 +23,10 @@ export function lay(ctx: CanvasRenderingContext2D, s: InkStroke, unit: number, f
   ctx.fill('nonzero')
 }
 /** Ready to draw in units, up being up, in the color of the paper's own ink. */
-export function begin(c: HTMLCanvasElement, unit: number, ratio: number, color = getComputedStyle(c).color): CanvasRenderingContext2D | null {
+export function begin(c: HTMLCanvasElement, unit: number, ratio: number, above = 0, color = getComputedStyle(c).color): CanvasRenderingContext2D | null {
   const ctx = c.getContext('2d')
   if (!ctx) return null
-  ctx.setTransform(unit * ratio, 0, 0, unit * ratio, 0, ABOVE * unit * ratio)
+  ctx.setTransform(unit * ratio, 0, 0, unit * ratio, 0, above * unit * ratio)
   ctx.fillStyle = color
   return ctx
 }
@@ -46,13 +46,13 @@ export class InkLayer {
 
   /** Everything that's on the paper, as it stands now. */
   show(c: HTMLCanvasElement, pad: Pick<InkPad, 'strokes' | 'live'>, s: Stand): void {
-    const { px, height, ratio, unit, theme } = s, was = this.has, now = pad.strokes, at = `${px} ${height} ${ratio} ${unit} ${theme}`, color = getComputedStyle(c).color
+    const { px, height, ratio, unit, theme, above = 0 } = s, was = this.has, now = pad.strokes, at = `${px} ${height} ${ratio} ${unit} ${theme}`, color = getComputedStyle(c).color
     const done = (this.done ??= this.make())
     // One line more, and nothing else has changed: only that one goes on, however full the page is.
     const more = at === was.at && now.length === was.of.length + 1 && now.at(-2) === was.of.at(-1)
     if (at !== was.at || now !== was.of) {
       if (!more) clean(done, s)
-      const ctx = begin(done, unit, ratio, color)
+      const ctx = begin(done, unit, ratio, above, color)
       if (ctx) for (const line of more ? now.slice(-1) : now) lay(ctx, line, unit)
       this.has = { of: now, at }
     }
@@ -60,7 +60,7 @@ export class InkLayer {
     const ctx = c.getContext('2d')
     if (!ctx) return
     if (now.length && done.width && done.height) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(done, 0, 0) }
-    if (pad.live) { const live = begin(c, unit, ratio, color); if (live) lay(live, pad.live.dabs, unit) }
+    if (pad.live) { const live = begin(c, unit, ratio, above, color); if (live) lay(live, pad.live.dabs, unit) }
   }
   /** Lets go of its memory at once: Safari counts every canvas until it's swept up. */
   free(): void { if (this.done) { this.done.width = 0; this.done.height = 0 } this.done = null; this.has = { of: [], at: '' } }

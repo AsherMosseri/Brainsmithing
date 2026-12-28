@@ -44,7 +44,7 @@ it('another tab hears of it', async () => {
   await vi.waitFor(() => { expect([...b.ids]).toEqual(['hand.p.b']) })
 })
 it('has no way out: nothing here, or on the page, can send what was written', () => {
-  const files = import.meta.glob<string>(['./ink.ts', '../app/ink.ts', '../ui/hand/*.{ts,tsx}', '../subjects/hand/*.ts', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true })
+  const files = import.meta.glob<string>(['./ink.ts', '../app/ink.ts', '../ui/hand/*.{ts,tsx}', '../ui/pen/*.ts', '../subjects/hand/*.ts', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true })
   expect(Object.keys(files).length).toBeGreaterThan(10)
   for (const [f, text] of Object.entries(files)) expect(text, f).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|firebase|firestore|toDataURL|toBlob|navigator\.share|clipboard/i)
   // And nothing that syncs or saves a backup knows of it.

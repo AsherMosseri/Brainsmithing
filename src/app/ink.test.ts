@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { InkPad, ribbon, type Dab, type PenEvent, type Place } from './ink.ts'
+import { InkPad, near, ribbon, type Dab, type PenEvent, type Place } from './ink.ts'
 
 const place: Place = (x, y) => ({ x, y: 200 - y })
 const ev = (type: string, id: number, x: number, y: number, t: number, more: Partial<PenEvent> = {}): PenEvent => ({ pointerId: id, pointerType: type, clientX: x, clientY: y, pressure: type === 'pen' ? 0.4 : 0.5, button: 0, timeStamp: t, ...more })
@@ -122,4 +122,68 @@ describe('the ink', () => {
     // All but the tail, which waits for the pen to lift.
     for (const w of whole.slice(0, -1)) expect(Math.min(...bit.map((b) => Math.hypot(b.x - w.x, b.y - w.y))), `${w.x} ${w.y}`).toBeLessThan(1e-6)
   })
+})
+
+describe('the eraser', () => {
+  /** Three lines across, 40 apart. */
+  const three = () => { const p = new InkPad(); for (const y of [40, 80, 120]) { p.down(ev('mouse', 1, 0, y, y), place); p.move(ev('mouse', 1, 50, y, y + 1), place); p.up(ev('mouse', 1, 100, y, y + 2), place) } p.setEraser(8); return p }
+  it('takes the line it’s tapped on, whole, and leaves the rest; Undo brings it back', () => {
+    const p = three(), was = p.strokes
+    expect(p.down(ev('mouse', 1, 30, 84, 500), place)).toBe(true); expect(p.live).toBeNull()
+    p.up(ev('mouse', 1, 30, 84, 510), place)
+    expect(p.strokes).toEqual([was[0], was[2]])
+    p.undo(); expect(p.strokes).toBe(was)
+  })
+  it('a quick rub takes all it crosses, though no point of it is on a line, and is one thing to undo', () => {
+    const p = three(), was = p.strokes
+    p.down(ev('mouse', 1, 60, 20, 500), place); p.move(ev('mouse', 1, 60, 100, 508), place); expect(p.strokes).toEqual([was[2]]); p.up(ev('mouse', 1, 60, 140, 516), place)
+    expect(p.strokes).toEqual([]); p.undo(); expect(p.strokes).toBe(was)
+  })
+  it('a tap on nothing changes nothing, and leaves nothing to undo', () => {
+    const p = three(); let undone = 0
+    p.down(ev('mouse', 1, 60, 180, 500), place); p.up(ev('mouse', 1, 60, 180, 510), place)
+    expect(p.strokes).toHaveLength(3)
+    while (p.canUndo) { p.undo(); undone++ }
+    expect(undone).toBe(3)
+  })
+  it('a palm’s rub is put back, a pen’s that’s cut off stays, and with a pen in use a finger rubs nothing', () => {
+    const p = three(), was = p.strokes
+    p.down(ev('touch', 1, 30, 80, 500), place); expect(p.strokes).toHaveLength(2); p.cancel({ pointerId: 1, timeStamp: 510 }); expect(p.strokes).toBe(was)
+    // The pen comes down while the palm is still rubbing.
+    p.down(ev('touch', 1, 30, 80, 600), place); p.down(ev('pen', 2, 30, 40, 640), place); expect(p.strokes).toEqual([was[1], was[2]])
+    expect(p.up(ev('touch', 1, 30, 80, 650), place)).toBe(false)
+    p.cancel({ pointerId: 2, timeStamp: 660 }); expect(p.strokes).toHaveLength(2)
+    expect(p.down(ev('touch', 3, 30, 80, 9000), place)).toBe(false); expect(p.strokes).toHaveLength(2)
+  })
+  it('put away, it’s a pen again', () => { const p = three(); p.setEraser(0); stroke(p, 'mouse', 1, 900); expect(p.strokes).toHaveLength(4) })
+  it('knows a line by its middle and by where the two cross, and a dot by its place', () => {
+    const line: Dab[] = [[0, 0, 0.5], [100, 0, 0.5]]
+    expect(near(line, [50, 5], [50, 5], 6)).toBe(true); expect(near(line, [50, 7], [50, 7], 6)).toBe(false)
+    expect(near(line, [50, 90], [50, -90], 1)).toBe(true); expect(near(line, [120, 90], [120, -90], 1)).toBe(false); expect(near(line, [-3, 0], [-30, 0], 4)).toBe(true)
+    expect(near([[5, 5, 0.5]], [0, 5], [9, 5], 1)).toBe(true); expect(near([[5, 5, 0.5]], [0, 9], [9, 9], 1)).toBe(false)
+  })
+})
+
+describe('what a finger on the paper is for', () => {
+  const tip = [{ stylus: false, radius: 20 }]
+  it('scrolling, once only the pen draws; never before there’s a pen, or with a finger let in', () => {
+    const p = new InkPad(); expect(p.scrolls(tip, 0)).toBe(false)
+    const q = new InkPad({ pen: true }); expect(q.scrolls(tip, 0)).toBe(true); q.setFinger(true); expect(q.scrolls(tip, 0)).toBe(false)
+  })
+  it('not the pen’s own touch, a palm, or no touch at all', () => {
+    const p = new InkPad({ pen: true })
+    expect(p.scrolls([{ stylus: true, radius: 0 }], 0)).toBe(false); expect(p.scrolls([{ stylus: false, radius: 60 }], 0)).toBe(false); expect(p.scrolls([...tip, { stylus: false, radius: 60 }], 0)).toBe(false); expect(p.scrolls([], 0)).toBe(false)
+  })
+  it('and not while the pen draws or rubs, or has only just lifted', () => {
+    const p = new InkPad({ pen: true })
+    p.down(ev('pen', 1, 0, 0, 1000), place); expect(p.scrolls(tip, 1010)).toBe(false)
+    p.up(ev('pen', 1, 30, 0, 1100), place); expect(p.scrolls(tip, 1300)).toBe(false); expect(p.scrolls(tip, 2000)).toBe(true)
+    p.setEraser(5); p.down(ev('pen', 1, 0, 0, 3000), place); expect(p.scrolls(tip, 3010)).toBe(false); p.up(ev('pen', 1, 0, 0, 3100), place); expect(p.scrolls(tip, 3300)).toBe(false); expect(p.scrolls(tip, 4000)).toBe(true)
+  })
+})
+it('a page that goes away in the middle of a line ends it, and the next one can begin', () => {
+  const p = new InkPad()
+  p.down(ev('mouse', 4, 0, 0, 0), place); p.move(ev('mouse', 4, 40, 0, 8), place); p.letGo(20)
+  expect(p.live).toBeNull(); expect(p.strokes).toHaveLength(1); p.letGo(30); expect(p.strokes).toHaveLength(1)
+  expect(stroke(p, 'mouse', 5, 100)).toBe(true)
 })

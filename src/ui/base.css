@@ -113,6 +113,16 @@ a { color: var(--accent); }
 .sess-head .block { color: var(--mute); }
 .sess-head .count { justify-self: end; color: var(--mute); }
 .sess-head .quiet { justify-self: start; }
+/* The scratch pad's button (ui/scratch). On two lines where the screen is narrow, and no taller for it. With very large text on a small phone it stops growing before it would push the head off the side. */
+.scratch-on { justify-self: end; font-size: min(1em, 7vw); min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--mute); line-height: 1.15; text-align: right; text-wrap: balance; }
+.scratch-on[aria-expanded='true'] { color: var(--ink); text-decoration: underline 2px; text-underline-offset: 4px; }
+/* Its place beside the keys, once it's open on a wide screen. Until then it's no box at all. */
+.beside { display: contents; }
+.scratch-failed { display: grid; gap: 8px; justify-items: start; padding: 4px 0 12px; }
+@media (min-width: 900px) { .beside:has(> .scratch-failed) { display: block; align-self: end; } }
+@media (max-width: 599px) { .scratch-on { width: min-content; } }
+.sess-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; justify-self: end; gap: 0 12px; }
+.sess-right .count { white-space: nowrap; }
 .item { flex: 1; padding: 28px 0 12px; }
 .skill { color: var(--mute); font-size: .88rem; }
 .prompt { margin-top: 14px; line-height: 1.15; font-size: 2.6rem; font-family: var(--font-read); text-wrap: balance; }

@@ -15,6 +15,7 @@ import { useKeys } from '../play/keys.ts'
 import { Head } from '../play/kit.tsx'
 import { Hint } from '../Session.tsx'
 import { watchAway } from '../timing.ts'
+import type { Scratch } from '../scratch/Scratch.tsx'
 import { useRoom } from '../useRoom.ts'
 import { bringIn, useField } from './field.ts'
 import { KeyRow, type Key } from './Keys.tsx'
@@ -66,9 +67,11 @@ interface Parts<K extends string, S extends Skilled, P, A extends object> extend
   onKey?: (key: string, f: Fill<A>) => boolean
   /** Nothing to answer yet, as when nothing has been heard: no hints, no answer shown, no keys. */
   shut?: boolean
+  /** Paper to work it out on, where the question has a use for some. */
+  scratch?: Scratch | null
 }
 
-export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, among, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, checks = 'Enter', onKey, shut = false }: Parts<K, S, P, A>) {
+export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, among, onChange, onStop, onNext: goOn, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, checks = 'Enter', onKey, shut = false, scratch }: Parts<K, S, P, A>) {
   const p = sit.problemNow(s), { now } = s, over = now.done !== null, waiting = isWaiting(s), aside = now.done === 'aside', [place, of] = among?.place ?? placeOf(s), last = among ? among.last : sit.lastOne(s)
   const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), head = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null), said = useRef<HTMLDivElement>(null), hinted = useRef<HTMLDivElement>(null), same = useRef<HTMLParagraphElement>(null)
   const room = useRoom(screen)
@@ -86,6 +89,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
     window.addEventListener('resize', both)
     return () => { vv?.removeEventListener('resize', both); window.removeEventListener('resize', both) }
   }, [room])
+  const onNext = () => { scratch?.done(); goOn() }
   const took = (): Took => ({ ms: performance.now() - since.current, vis: !away.current, inp: likelyInput() })
   const can = !over && !waiting && !shut && sit.ready(p, now.answer)
 
@@ -116,50 +120,55 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
 
   const hints = hasHints(s) ? sit.hintsNow(s) : []
   const back = among ? among.back : sit.comesBack(s)
-  return (
-    <div ref={screen} className={`screen session editing jv${room}`} onFocus={onFocus}
-      // Everywhere else on the screen Esc is useKeys's. In a box it does what Stop says too, but not while it's closing the phone's or the Mac's own list of words.
-      onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing && isTextEntry(e.target)) { e.preventDefault(); onStop() } }}>
-      <Head title={title} onStop={onStop} right={`${place} of ${of}`} />
-      <Unkept on={unkept} />
-      <section ref={scroll} className="jv-scroll" tabIndex={0} aria-label="The question">
-        {among && <p id="jv-from" className="skill">{among.from}</p>}
-        <h1 ref={head} tabIndex={-1} className="prompt long story jv-ask" aria-describedby={among && 'jv-from'}>{ask}</h1>
-        {body(fill) /* oxlint-disable-line react/refs -- nothing in it is called while drawing, only by a key or a press */}
-        <div ref={said} className={now.said || over ? 'feedback shown' : undefined}>
-          <div aria-live="polite">
-            {aside && <Aside last={last} />}
-            {now.said && now.own !== 'yes' && <Said said={now.said} over={over} strange={strange} text={text} once={over && now.misses === 1} before={before} after={after} />}
-            {waiting && <p ref={same} id="jv-same" tabIndex={-1} className="jv-same">Did you say the same thing?</p>}
-            {over && !aside && end}
+  const asked = (
+    <>
+      {among && <p id="jv-from" className="skill">{among.from}</p>}
+      <h1 ref={head} tabIndex={-1} className="prompt long story jv-ask" aria-describedby={among && 'jv-from'}>{ask}</h1>
+      {body(fill) /* oxlint-disable-line react/refs -- nothing in it is called while drawing, only by a key or a press */}
+      <div ref={said} className={now.said || over ? 'feedback shown' : undefined}>
+        <div aria-live="polite">
+          {aside && <Aside last={last} />}
+          {now.said && now.own !== 'yes' && <Said said={now.said} over={over} strange={strange} text={text} once={over && now.misses === 1} before={before} after={after} />}
+          {waiting && <p ref={same} id="jv-same" tabIndex={-1} className="jv-same">Did you say the same thing?</p>}
+          {over && !aside && end}
+        </div>
+        {over && !aside && (
+          <div className="fb-actions">
+            {among && (now.misses > 0 || now.done === 'shown') && <button type="button" className="quiet" onClick={among.onLesson}>See the lesson</button>}
+            {((now.misses > 0 && now.own === undefined) || now.fix === 'right') && <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('right')}>{now.fix === 'right' ? 'Counted as right' : 'I was right'}</button>}
+            <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('report')}>{now.fix === 'report' ? 'Reported' : 'Report a problem'}</button>
           </div>
-          {over && !aside && (
-            <div className="fb-actions">
-              {among && (now.misses > 0 || now.done === 'shown') && <button type="button" className="quiet" onClick={among.onLesson}>See the lesson</button>}
-              {((now.misses > 0 && now.own === undefined) || now.fix === 'right') && <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('right')}>{now.fix === 'right' ? 'Counted as right' : 'I was right'}</button>}
-              <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('report')}>{now.fix === 'report' ? 'Reported' : 'Report a problem'}</button>
+        )}
+        {back && <p className="gate-note">Another one like it comes at the end.</p>}
+      </div>
+      {!over && (
+        <>
+          <div ref={hinted}>
+            {hints.slice(0, now.hints).map((h, i) => (
+              <div key={i} tabIndex={-1} className="jv-hint">
+                <p className="skill">{hintName(i, hints.length)}</p>
+                {h.map((x, n) => <p key={n}>{text(x)}</p>)}
+              </div>
+            ))}
+          </div>
+          {!waiting && !shut && (
+            <div className="hint-row">
+              {now.hints < hints.length && <button type="button" className="linkish" onClick={more}>{now.hints ? 'Another hint' : 'Show a hint'}</button>}
+              <button type="button" className="linkish" onClick={show}>Show me</button>
             </div>
           )}
-          {back && <p className="gate-note">Another one like it comes at the end.</p>}
-        </div>
-        {!over && (
-          <>
-            <div ref={hinted}>
-              {hints.slice(0, now.hints).map((h, i) => (
-                <div key={i} tabIndex={-1} className="jv-hint">
-                  <p className="skill">{hintName(i, hints.length)}</p>
-                  {h.map((x, n) => <p key={n}>{text(x)}</p>)}
-                </div>
-              ))}
-            </div>
-            {!waiting && !shut && (
-              <div className="hint-row">
-                {now.hints < hints.length && <button type="button" className="linkish" onClick={more}>{now.hints ? 'Another hint' : 'Show a hint'}</button>}
-                <button type="button" className="linkish" onClick={show}>Show me</button>
-              </div>
-            )}
-          </>
-        )}
+        </>
+      )}
+    </>
+  )
+  return (
+    <div ref={screen} className={`screen session editing jv${room}${scratch?.open ? ' padded' : ''}`} onFocus={onFocus}
+      // Everywhere else on the screen Esc is useKeys's. In a box it does what Stop says too, but not while it's closing the phone's or the Mac's own list of words.
+      onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing && isTextEntry(e.target)) { e.preventDefault(); onStop() } }}>
+      <Head title={title} onStop={onStop} right={`${place} of ${of}`} tool={scratch?.tool} />
+      <Unkept on={unkept} />
+      <section ref={scroll} className="jv-scroll" tabIndex={0} aria-label="The question">
+        {scratch ? <div className="jv-beside"><div>{asked}</div>{scratch.paper}</div> : asked}
       </section>
       {!over && !waiting && !shut && keys && <KeyRow keys={keys.keys} label={keys.label} into={into} />}
       {waiting ? (

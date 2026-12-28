@@ -1791,3 +1791,23 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 - **Every line stands under the latest lesson it takes,** and a test looks for the grammar of later ones. It knows the forms it looks for and no others, so a reader is still needed.
 
 **549. What hasn't been seen or heard.** Two fresh readers went over every line and note, and the code was reviewed; what they found is fixed. Nobody who grew up with either language has read the lines (`scripts/sayit-packets.ts` writes them out), nobody has used this on a real phone, and its browser tests were written without being run. What to try on an iPhone is at the end of `docs/say-it.md`: above all, whether the voice is as loud after a recording as before one, and whether the notes are true of what that voice does.
+
+## The scratch pad
+
+**550. Math has a scratch pad: paper to work a problem out on, never graded and never read.** It's on math questions, mental math's, and SAT's math half. It opens under the question on a phone and beside it from 900 px, and stays open for the next question, with a clean page. It's closed until someone opens it. How it works is in `docs/scratch.md`.
+- **Not against a clock:** not while the countdown shows, nor in the first check, whose silent times set what later ones are held to. Not in Sprint or in games.
+- **The button is in the head,** at the right, where untimed questions have nothing. A row of its own under the question would have pushed the last keys off a small phone.
+- **The keys stay at the bottom of a phone's screen while it's open,** the way they do under a picture. On a wide screen the paper and the keys are one column that stays put.
+- **The paper grows by a press.** Growing as someone draws near the end would move it under the pen.
+- **The questions in lettered parts don't have it.** They're another component, and an answer there is written in words.
+
+**551. What's drawn is gone when the question is.** It's in the page's memory, one question's at a time, and nowhere else: no store, no sync, no log. It's scrap paper, and a pile of it would be one more thing to look back over. After a miss it stays beside the steps until Next, and a question that's paused, or left to look at its lesson, still has it. Whether the pad is open, the grid, and who draws are kept on the device alone.
+
+**552. Opening it is thinking time like any other.** The answer's time runs on as it would with paper on the desk, and nothing records that the pad was open. Leaving those answers out of the times would need a mark in the log, and would say that working on paper counts for less.
+- **What that does in mental math:** working one out by hand is slower, so a trick the warm-up is trying out may get its lesson and not be taken as known. That's fair: the lesson is about doing it in your head.
+- **FOLD_VERSION stays 19.** The pad's file is fetched when it's first opened, so a question without it is as quick as before.
+
+**553. Handwriting's ink is shared, and not copied.** The canvas and its wiring moved to `src/ui/pen`, and the rules for who draws were in `src/app/ink.ts` already. Handwriting works as it did, except that its ink now also changes color when the app turns dark at bedtime by itself.
+- **The eraser takes whole lines.** Cutting one in two needs a finer hand than a fingertip, and a redrawn digit is quicker than a mended one.
+- **Once a pen draws, a finger on this paper scrolls,** since the paper can be longer than the screen. On Handwriting's it still does nothing. Which touch is a palm goes by its width and by when the pen last lifted, and both numbers are guesses.
+- **What hasn't been seen.** Nobody has used it on a real phone or iPad, or with a real screen reader, and its browser tests were written without being run. What to try is at the end of `docs/scratch.md`.

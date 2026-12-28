@@ -15,12 +15,12 @@ import { Question } from './Question.tsx'
 import { Tongues, type Tongue } from './tongue.ts'
 import './plain.css'
 
-export const questionFor = (page: PlainPage) => function PlainQuestion(props: QuestionProps<Kind, Answer>) { return <Question {...props} page={page} /> }
-/** What a page may have besides: more under Practice, a line in small print, and which of its words are in another language. */
-interface More { Extra?: ComponentType; note?: string; tongue?: Tongue }
-export function plainScreen(screen: Plain['screen'], lead: string, page: PlainPage, { Extra, note, tongue }: More = {}): LessonScreen {
+export const questionFor = (page: PlainPage, scratch?: (skill: string) => boolean) => function PlainQuestion(props: QuestionProps<Kind, Answer>) { return <Question {...props} page={page} scratch={scratch} /> }
+/** What a page may have besides: more under Practice, a line in small print, which of its words are in another language, and which of its skills have a scratch pad. */
+interface More { Extra?: ComponentType; note?: string; tongue?: Tongue; scratch?: (skill: string) => boolean }
+export function plainScreen(screen: Plain['screen'], lead: string, page: PlainPage, { Extra, note, tongue, scratch }: More = {}): LessonScreen {
   const { name } = PLAIN.find((s) => s.screen === screen)!
-  const Asks = questionFor(page), told = tongue ?? null
+  const Asks = questionFor(page, scratch), told = tongue ?? null
   const on = {
     screen, name, lead, units: page.bank.units, sitting: page.course.sitting, skillOf: page.bank.skillOf, cat: page.cat, sit: page.sit,
     // The words' languages go with each, since a question can be asked away from its page (lessons/Over.tsx).
