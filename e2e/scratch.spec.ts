@@ -272,6 +272,7 @@ test('SAT: the math half has it and the reading half doesn’t', async ({ page }
   await expect(canvas(page)).toBeVisible()
   expect(await inked(page)).toBe(0)
   await page.goto('/sat')
+  await expect(headingOf(page)).toHaveText('SAT')
   await unfold(page)
   await page.getByRole('button', { name: /^The word that fits/ }).click()
   await page.getByRole('button', { name: /^Start the problems/ }).click()
