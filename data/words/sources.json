@@ -1,6 +1,6 @@
 {
  "about": "Where the word histories and facts in the words of w11 to w19 and the parts of parts2 and parts3 (src/gen/words/bank) were checked. Not part of the app. Nothing in the bank is copied from these pages.",
- "read": "2026-12-27, and 2026-12-28 for parts3",
+ "read": "2026-12-27",
  "note": "The first 393 words and 60 parts were checked by hand before this file began. Meanings, notes, near words and sentences are the app’s own. A few facts in the sentences are common knowledge and have no page here, such as the Moon’s pull on the sea, or a goose guarding its nest.",
  "etymonline": {
   "site": "Online Etymology Dictionary",
@@ -169,13 +169,17 @@
    "epi": ["episode", "epithet"],
    "esce": ["-escent", "coalesce", "adolescent", "obsolescent"],
    "extra": ["extra"],
+   "flu": ["mellifluous"],
    "frag": ["fractious"],
    "fus": ["diffuse", "confuse"],
    "gen": ["genus"],
    "her": ["hesitate", "coherent"],
+   "hyper": ["hyperbole"],
    "hypo": ["hypotenuse"],
+   "into": ["infiltrate"],
    "ism": ["-ism"],
    "ist": ["-ist"],
+   "jur": ["prejudice"],
    "leg": ["privilege"],
    "magn": ["magnet"],
    "mal": ["mal-"],
@@ -185,20 +189,25 @@
    "mut": ["mutual", "commutative"],
    "neo": ["neon"],
    "oid": ["-oid", "trapezoid"],
+   "omni": ["omnibus"],
    "paed": ["pedagogue", "encyclopedia", "orthopedic"],
-   "para": ["para-", "paramedic", "parasite"],
+   "para": ["para-", "paramedic", "parasite", "paragraph"],
+   "ped": ["pedestal"],
    "pend": ["expend"],
    "per": ["per-"],
    "plic": ["perplex"],
    "post": ["post-"],
+   "reg": ["regal"],
    "sect": ["insect"],
    "semi": ["semi-"],
    "serv": ["serve"],
-   "solv": ["absolute"],
-   "syn": ["syn-"],
+   "solv": ["absolute", "soluble"],
+   "syn": ["syn-", "symposium"],
    "tact": ["tactics"],
+   "temp": ["tempo"],
    "ten": ["tenant"],
-   "terr": ["terrier"],
+   "terr": ["terrier", "terrace"],
+   "tract": ["protract"],
    "tude": ["-tude"],
    "uni": ["uni-"],
    "ven": ["souvenir"],
@@ -493,6 +502,30 @@
    "url": "https://www.merriam-webster.com/dictionary/triennial",
    "what": "Every three years, or for three years",
    "entries": ["ann"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Wikipedia",
+   "what": "“Wiki” and “encyclopedia” put together",
+   "entries": ["paed"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/First_transcontinental_railroad",
+   "what": "Finished in 1869",
+   "entries": ["trans"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Bicameralism",
+   "what": "49 of the 50 states have two houses",
+   "entries": ["bi"]
+  },
+  {
+   "site": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Refraction",
+   "what": "Light’s path bends as it passes into something else",
+   "entries": ["frag"]
   }
  ]
 }

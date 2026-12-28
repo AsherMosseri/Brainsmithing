@@ -7,7 +7,7 @@ The word of the day, word reviews and word parts come from one bank. This page i
 | File | What it holds |
 |---|---|
 | `src/gen/words/bank/w01.ts` to `w19.ts` | The 693 words, in the order they're met |
-| `src/gen/words/bank/parts.ts`, `parts2.ts` | The hundred word parts, in the order they're taught |
+| `src/gen/words/bank/parts.ts`, `parts2.ts`, `parts3.ts` | The 150 word parts, in the order they're taught |
 | `src/gen/words/bank/extra.ts` | Words that are only ever wrong choices, by part of speech |
 | `src/gen/words/bank/typos.ts` | Real words one slip away from an answer, so typing one is a miss and not a typo |
 | `src/gen/words/kit.ts` | The format, and a word's forms |
@@ -41,7 +41,14 @@ re|prefix|re-|back, again|Latin
 !The {revision} took a week.|revise,revised,revisable
 ```
 
-`*` lists its family, `?` asks what an unfamiliar word most likely means (the right answer first), and `!` asks for the form a sentence needs.
+`*` lists its family, `~` is a note, `?` asks what an unfamiliar word most likely means (the right answer first), and `!` asks for the form a sentence needs.
+
+A `?` works differently from a word's sentence. There the sentence picks the word. Here the part does:
+
+- **The sentence doesn't say what the word means.** “The well is equidistant from the two farms”, and not “one mile from each”.
+- **All four choices fit the sentence,** and one fits the part. A good wrong choice is what the look-alike would mean: “children's doctor” for “podiatrist”, “between states” for “intrastate”.
+- **The word is new to most readers,** isn't asked about under another part, and isn't one the bank teaches.
+- **A look-alike gets a note** (“ped” is foot or child), a place some turns away, and a line in `TWINS` in `words.ts`. Then its meaning is always a wrong choice when the part's own is asked. Two parts that mean nearly the same go in `NEAR_PARTS`, so neither is ever a wrong choice for the other.
 
 ## Rules the tests hold you to
 
@@ -61,6 +68,6 @@ re|prefix|re-|back, again|Latin
 - **The widget has an order of its own** (`docs/widget.md`), and new words change it. Keep the days a phone has been given, as `wordOrder` in `src/widget/make.ts` does.
 - **A verb that doubles its last letter** (omitted, dispelled) goes in `DOUBLES` in `kit.ts` and in `wellMade` in `check/verify.ts`. An odd past or plural goes in `PAST` or `PLURAL`, and in `isForm`.
 - **Look-alikes** in `typos.ts` that aren't relatives in meaning (moral for morale, diver for divert) also go in `STRANGERS` in `words.ts`.
-- **Adding parts** leaves the first sixty's questions alone: their choices come from those sixty (`FIRST_PARTS` in `words.ts`).
+- **Adding parts** leaves the older ones' questions alone: a part's choices come from the parts there were when it was added. Put the new total at the end of `PART_SETS` in `words.ts`.
 - **Bump the version** in `words.ts` when an entry's questions change after it has shipped. A test pins them. A word added now starts at 2. Which sentences someone has already met carries over from older versions, so change a sentence only when it's wrong.
-- **Then have it read blind:** `node scripts/words-blind.ts folder`, and `--score` what comes back.
+- **Then have it read blind:** `node scripts/words-blind.ts folder`, and `--score` what comes back. `--parts 101 folder` writes the word parts from the 101st on, and nothing else.

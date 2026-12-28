@@ -69,6 +69,15 @@ describe('the word bank', () => {
     expect(snap).toMatchSnapshot()
   })
 
+  it('asks what a part means beside the meaning of its look-alike, and never beside one that’s as good', () => {
+    const shown = (part: string, seed: number) => { const a = makePart(`vo.p.${part}`, 'm0', seed).answer; return a.kind === 'choice' ? a.options.map((o) => o.text) : [] }
+    const means = (part: string) => allParts().find((p) => p.id === `vo.p.${part}`)!.means
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const [a, b] of [['into', 'in'], ['hyper', 'hypo'], ['hypo', 'hyper'], ['ante', 'anti'], ['intra', 'inter'], ['ped', 'paed'], ['paed', 'ped'], ['bi', 'bio']]) expect(shown(a, seed), a).toContain(means(b))
+      for (const [a, b] of [['extra', 'ex'], ['extra', 'in'], ['ab', 'ex'], ['intra', 'into'], ['tort', 'volv'], ['anim', 'spir'], ['fus', 'flu']]) expect(shown(a, seed), a).not.toContain(means(b))
+    }
+  })
+
   it('puts the right choice in every place about as often, and it isn’t the longest much more than chance', () => {
     const at = [0, 0, 0, 0]
     let longest = 0, n = 0

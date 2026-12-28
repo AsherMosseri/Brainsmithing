@@ -167,7 +167,7 @@ alter|root|alter, altern, ali|other|Latin alter and alius
 
 hypo|prefix|hypo-|under, too little|Greek
 *hypothermia:having too little body heat;hypodermic:going under the skin;hypotenuse:the side stretched under the right angle;hypothesis:an idea laid under an argument, still to be tested
-~“Hyper-” and “over” both end in “er”, and they mean the same. “Hypo-” is the other one.
+~“Hyper-” and “over” both end in “er”, and they mean the same. “Hypo-” is the opposite: under.
 ?The map marks the earthquake’s [hypocenter].|point underground where it began;point on the surface where it was felt most;outer edge;exact time
 ?The dog shampoo is [hypoallergenic].|unlikely to irritate the skin;likely to irritate the skin;made with real fruit;for puppies only
 ?The air at the summit is [hypoxic].|low in oxygen;rich in oxygen;free of dust;thick with fog

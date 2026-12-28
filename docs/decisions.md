@@ -1811,3 +1811,26 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 - **The eraser takes whole lines.** Cutting one in two needs a finer hand than a fingertip, and a redrawn digit is quicker than a mended one.
 - **Once a pen draws, a finger on this paper scrolls,** since the paper can be longer than the screen. On Handwriting's it still does nothing. Which touch is a palm goes by its width and by when the pen last lifted, and both numbers are guesses.
 - **What hasn't been seen.** Nobody has used it on a real phone or iPad, or with a real screen reader, and its browser tests were written without being run. What to try is at the end of `docs/scratch.md`.
+
+## Word parts, all 150
+
+**565. The word bank has the plan's 150 word parts.** The last fifty are seventeen prefixes, thirty roots and three suffixes, picked for the words they open in biology, history, math and the SAT: hyper- and hypo-, “jur” and “leg”, “volv” and “solv”. They come after the first hundred, whose order hasn't moved. These are the new numbers for decisions 186 and 432.
+- **Look-alikes are told apart.** In- is “not” or “into”, “ped” is foot or child, and ante- isn't anti-. So are hyper- and hypo-, inter- and intra-, bi- and “bio”. Each has a note, the two of a pair are taught in different turns, and when the later one's meaning is asked, the other's is always one of the wrong choices (`TWINS`).
+- **The part gives the answer, and the sentence doesn't.** “The law covers only intrastate trade” fits all four choices, and only “intra-” picks one. The right choice is the longest in one question in ten and the shortest in one in twelve.
+- **Doubtful histories are out.** “Territory” may come from a word for frighten, so “terr” has terrain and terrier. “Pedant” and “torch” are out too, and so is a note that said “temper” has nothing to do with time. About 60 words and endings were looked up in an etymological dictionary, and 27 facts and definitions have a page of their own (`data/words/sources.json`). The other words went by three lists of roots or common knowledge, not one by one.
+- **The days are as long as they were.** Turns at word parts come as often as before, three parts at a time, or four at ten minutes. The first simulated year is the same day for day. Then the turns that only reviewed teach something new:
+
+| Session, over two years | Median and 95th percentile, 100 parts | The same with 150 | Parts met | Math lessons, before and now |
+|---|---|---|---|---|
+| 10 minutes | 9.1 and 12.2 | 9.1 and 12.2 | 87 | 182, 182 |
+| 20 minutes, two learners | 18.2 and 22.8, 18.1 and 22.8 | 18.0 and 22.8, 17.8 and 22.8 | 150, in about 580 days | 270 and 284, 274 and 287 |
+| 30 minutes | 21.8 and 31.7 | 21.1 and 31.4 | 150, in 544 days | 282, 268 |
+
+- **What it weighs.** The bank is 720 KB (289 compressed), from 686 (275), and is fetched by the same screens as before. The main file grew by less than a kilobyte. FOLD_VERSION stays 19.
+
+**566. The first hundred parts, read with fresh eyes: 47 questions changed.** Every meaning and history held. What was wrong was the help.
+- **41 sentences said what their word means.** “Our multilingual guide switched from Greek to Thai to Spanish” can be answered without “multi”. The sentences are shorter now, and most of their choices are the same. About as many older ones still lean on their sentence a little, and stay.
+- **Five words were asked about or explained twice,** mostly under two parts, so the second time taught nothing. Teleport, protracted, circumlunar, mellifluous and symposium took the places of exports, retract, circumspect, confluence and symbiotic. “Retrospect” kept its place and got choices that somebody could pick.
+- **Some choices didn't test the part.** For “ornithology” all four were “the study of” something, which is all that “-logy” says.
+- **37 parts went up a version** (`SAID` in `words.ts`), with the same ids. Which questions someone has answered carries over, as in decision 502. The other 63 are the same to the letter, and so are all 693 words.
+- **Nobody has answered these or the new ones but whoever wrote them.** They need fresh readers. How the longest headings (“tact, tang, tag, tig”) sit on a small phone hasn't been seen on a real one.

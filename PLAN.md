@@ -1483,7 +1483,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D183: The word of the day is a session's last minute, with "I know this one" twice a day at most and "Not today" at no cost.
 - D184: Word reviews come first, up to a third of the review.
 - D185: Simulated for a year, a word a day fits in 20 and 30 minutes; at 10 a new word waits while too many are due, about five a week after three months.
-- D186: Word parts take about one of English's turns in five, as practice without cards; 60 parts, not yet the plan's 150.
+- D186: Word parts take about one of English's turns in five, as practice without cards; 60 parts, not yet the plan's 150 (which are in since D565).
 - D187: Words are a subject and a switch of their own; FOLD_VERSION stays 11, and a session with words is saved as version 5.
 - D188: A separate check reads every word question from its printed words, and a packet of them all goes to a blind reader.
 - D189: The word bank is a file of its own that works offline, with a searchable list of words met.
@@ -1748,3 +1748,5 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D551: What's drawn is in the page's memory, one question at a time, and goes when the question is gone on from. After a miss it's still there beside the steps. Only the choices (open, grid, pen, finger) stay on the device.
 - D552: Opening it is thinking time like any other. The answer's clock goes on, nothing records that it was open, and FOLD_VERSION stays 19.
 - D553: Handwriting and the pad share one ink, now in `src/ui/pen`. It gained an eraser that takes whole lines, and a finger that scrolls once a pen draws. Nobody has used the pad on a real device. Its browser tests were written without being run.
+- D565: 150 word parts, as planned. The last fifty come after the hundred, with look-alikes told apart, and a day is as long as it was. At twenty minutes they're done in about 19 months. At ten, 87 are met in two years.
+- D566: The first hundred read again: 47 questions no longer say what their word means, or ask about one that another part asked about. 37 parts went up a version. Nobody but their writer has answered the new or changed ones yet.
