@@ -2,7 +2,7 @@
 // questions for anyone who wants them. This file and everything only it needs is
 // fetched when the page first opens. docs/cartas.md.
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { gamesOffered } from '../../games/catalog.ts'
 import { LEVELS as ORDER, type Level, type Read } from '../../gen/cartas/kit.ts'
 import { READS } from '../../gen/cartas/reads/index.ts'
@@ -15,31 +15,34 @@ import { Ask } from '../play/kit.tsx'
 import { useDropsSecond } from '../sayit/drops.ts'
 import { keepingPaused } from '../session.ts'
 import { Hint } from '../SessHead.tsx'
-import { One } from './One.tsx'
+import { One, type Place } from './One.tsx'
 import { KINDS, LATE, LEVELS, READS_NAME } from './words.ts'
 import '../lessons/lessons.css'
 import '../spanish/spanish.css'
 import './cartas.css'
 
-type Open = { k: 'page' } | { k: 'one'; read: Read; seed: number } | { k: 'end'; read: Read; right: number | null }
+/** A text that was left part-way: its questions in the same order, and where each answer is in the log, for a correction. */
+interface Left { read: Read; seed: number; at?: Place; ids: string[] }
+/** The ones left since the app was opened, the last of them last. A text is a few minutes' reading, so nothing about it is kept for longer. */
+const left = new Map<string, Left>()
+type Open = { k: 'page' } | ({ k: 'one' } & Left) | { k: 'end'; read: Read; right: number | null }
 
 export default function Reads() {
   const { router, booted: { store } } = useApp(), [open, setOpen] = useState<Open>({ k: 'page' }), [inLog, setInLog] = useState(true), [log] = useState(() => steps(setInLog))
-  /** Where each answer is in the log, for a correction. */
-  const ids = useRef<string[]>([])
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [open.k])
-  const page = () => setOpen({ k: 'page' }), begin = (read: Read) => { ids.current = []; setOpen({ k: 'one', read, seed: Date.now() }) }
+  const page = () => setOpen({ k: 'page' }), begin = (read: Read) => setOpen({ k: 'one', ...left.get(read.id) ?? { read, seed: Date.now(), ids: [] } })
   if (open.k === 'one') {
-    const { read, seed } = open
+    const { read, seed, ids, at } = open
     return (
-      <One key={seed} read={read} seed={seed} unkept={!inLog} onOut={page}
-        onAnswer={(q, resp, ms, vis) => log.add(async () => { const { id } = await store.record(answerEvent(read, q, resp, { seed, ms, vis, inp: likelyInput() })); ids.current[q] = id })}
-        onFix={(q, fix) => log.add(async () => { const ref = ids.current[q]; if (ref) await keepingPaused(store, () => store.record({ k: 'fx', ref, fix })) })}
-        onRead={(right) => { log.add(() => store.record(readEvent(store.derived, read.id))); setOpen({ k: 'end', read, right }) }} />
+      <One key={seed} read={read} seed={seed} from={at} unkept={!inLog} onOut={page}
+        onPlace={(to) => { left.delete(read.id); left.set(read.id, { read, seed, ids, at: to }) }}
+        onAnswer={(q, resp, ms, vis) => log.add(async () => { const { id } = await store.record(answerEvent(read, q, resp, { seed, ms, vis, inp: likelyInput() })); ids[q] = id })}
+        onFix={(q, fix) => log.add(async () => { const ref = ids[q]; if (ref) await keepingPaused(store, () => store.record({ k: 'fx', ref, fix })) })}
+        onRead={(right) => { left.delete(read.id); log.add(() => store.record(readEvent(store.derived, read.id))); setOpen({ k: 'end', read, right }) }} />
     )
   }
   if (open.k === 'end') return <End read={open.read} right={open.right} unkept={!inLog} onMore={begin} onPage={page} onHome={() => router.go('home')} />
-  return <Page unkept={!inLog} onOpen={begin} onOut={() => router.go('spanish')} />
+  return <Page unkept={!inLog} begun={[...left.values()].at(-1)?.read} onOpen={begin} onOut={() => router.go('spanish')} />
 }
 
 /** Left open into the evening, it says so, as Lessons does. */
@@ -47,8 +50,8 @@ const useLate = (): boolean => { const d = useDerived(), s = useSettings(), now 
 /** The levels opened by hand, until the app is closed. */
 const folds = new Map<Level, boolean>()
 
-export function Page({ unkept, onOpen, onOut }: { unkept: boolean; onOpen: (r: Read) => void; onOut: () => void }) {
-  const d = useDerived(), late = useLate(), { read: up, again } = nextRead(d, READS), off = late || undefined
+export function Page({ unkept, begun, onOpen, onOut }: { unkept: boolean; /** Left part-way, the last one. */ begun?: Read; onOpen: (r: Read) => void; onOut: () => void }) {
+  const d = useDerived(), late = useLate(), next = nextRead(d, READS), up = begun ?? next.read, off = late || undefined
   useDropsSecond('page')
   useKeys((k) => { if (k === 'Escape') { onOut(); return true } })
   return (
@@ -58,7 +61,7 @@ export function Page({ unkept, onOpen, onOut }: { unkept: boolean; onOpen: (r: R
       <p className="lead" role="status">{late ? LATE : 'Things people really read: a sign, a recipe, a story. Press an underlined word to see what it means.'}</p>
       <Unkept on={unkept} />
       <section className="section" aria-labelledby="ct-next">
-        <h2 id="ct-next">{again ? 'Once more' : 'Next'}</h2>
+        <h2 id="ct-next">{begun ? 'Go on with' : next.again ? 'Once more' : 'Next'}</h2>
         <p lang="es" className="jv-up">{up.title}</p>
         <p className="lead">{KINDS[up.kind]}. {up.about}.</p>
         <div className="jv-go"><button type="button" className="primary" aria-disabled={off} onClick={() => { if (!late) onOpen(up) }}>Read it</button></div>

@@ -21,7 +21,7 @@ import { Ctx } from '../ctx.tsx'
 import SpanishPage from '../spanish/Spanish.tsx'
 import { LetterView, LookView, ModelView, WriteView } from './Answer.tsx'
 import { End as LettersEnd, Page as LettersPage, Shop } from './Letters.tsx'
-import { One } from './One.tsx'
+import { One, type Place } from './One.tsx'
 import { End as ReadsEnd, Page as ReadsPage } from './Reads.tsx'
 import { TextView } from './Text.tsx'
 import { JUDGE, KEPT, LATE, NOT_KEPT } from './words.ts'
@@ -51,7 +51,7 @@ function sound(html: string, where: string) {
 const CALM = /\bpoints\b|streak|\blevel\b|great job|well done|awesome|\bAI\b|\bshould\b|percent|mistake|incorrect|\berrors?\b/i
 
 describe('a longer read', () => {
-  const one = (i: number) => draw(<One read={READS[i]} seed={1} unkept={false} onAnswer={nothing} onFix={nothing} onOut={nothing} onRead={nothing} />)
+  const one = (i: number, from?: Place) => draw(<One read={READS[i]} seed={1} from={from} unkept={false} onAnswer={nothing} onFix={nothing} onPlace={nothing} onOut={nothing} onRead={nothing} />)
   it('opens on the text, marked as Spanish, with two ways on: its questions, or just reading', () => {
     READS.forEach((r, i) => {
       const html = one(i)
@@ -61,6 +61,16 @@ describe('a longer read', () => {
       expect(html, r.id).not.toContain('<mark'); expect(html).not.toContain('Right.'); expect(html).not.toMatch(/class="right"/)
       expect(plain(html).replace(/Longer reads.*?Question 1/, ''), r.id).not.toMatch(CALM)
     })
+  })
+  it('opens again where it was left: on the next question, or on what was said about the last answer', () => {
+    READS.forEach((r, i) => {
+      const { choices } = r.questions[1], ok = choices.find((c) => c.ok)!.text, no = choices.find((c) => !c.ok)!.text
+      const asks = one(i, { q: 2, sent: null, fixed: null, oks: [true, false] }), said = one(i, { q: 1, sent: no, fixed: 'report', oks: [true, false] })
+      sound(asks, r.id); expect(plain(asks)).toContain('Question 3 of 4'); expect(plain(asks)).toContain('Back to the question'); expect(plain(asks)).not.toContain('Just reading'); expect(asks).not.toContain('class="right"')
+      sound(said, r.id); expect(plain(said)).toContain('Question 2 of 4'); expect(plain(said)).toContain('Not quite.'); expect(plain(said)).toContain('Reported'); expect(said).toContain('<mark'); expect(plain(said)).toContain(ok)
+    })
+    const page = draw(<ReadsPage unkept={false} begun={READS[4]} onOpen={nothing} onOut={nothing} />)
+    sound(page, 'the page'); expect(plain(page)).toContain(`Go on with ${READS[4].title}`)
   })
   it('has each harder word as a button that’s closed, with a place for its meaning beside it', () => {
     for (const r of READS) {

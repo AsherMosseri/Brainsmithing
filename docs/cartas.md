@@ -19,7 +19,7 @@ Two pages for Spanish that isn't a drill: sixteen texts to read, at `/spanish-re
 | `data/lessons/cartas.json` | What the facts and the claims about usage rest on |
 | `scripts/cartas-packets.ts` | All of it on paper for someone fluent, with the key apart |
 
-The reads are a file of 59 KB (23 compressed), the letters one of 40 KB (15), and the two share 6 KB (3). Each is fetched whole when its page first opens, as Say it's lines are, and kept for offline use. The main file grew by 1 KB (0.4).
+The reads are a file of 60 KB (23 compressed), the letters one of 40 KB (15), and the two share 6 KB (3). Each is fetched whole when its page first opens, as Say it's lines are, and kept for offline use. The main file grew by 1 KB (0.4).
 
 ## A longer read
 
@@ -33,13 +33,15 @@ The reads are a file of 59 KB (23 compressed), the letters one of 40 KB (15), an
 - **A harder word tells its meaning when it's pressed,** right after itself, in its line. Nothing in the app did this inside a text. A test holds it to the first and to one meaning a text.
 - **Four questions, three choices each.** What somebody wants, what a line implies, what came first, what a word means here. Each rests on one line, and each reason quotes the text. Two wrong choices that tempt beat a third that nobody would pick.
 - **Reasons are always English,** as on the Spanish reading page.
+- **The right choices are never three in one place** out of a text's four, whatever order they come in.
+- **Left part-way, it opens again where it was,** answers and all, and its page says "Go on with". That lasts until the app is closed. Nothing about it is stored.
 - **Just reading is a whole way through.** The button for it stands beside the one for the questions, and the text counts as read either way.
 - **On a phone** the text and a question are a tap apart. On a wide screen they're side by side. The styles are "A longer read"'s.
 
 ## A letter
 
 1. **The letter,** what's so on your side, and two or three things the answer has to do. "Pick the ‘you’ that fits" is all it says about `tú` and `usted`.
-2. **A page to write on,** with the row of accents, the letter a press away, and on a computer a line that says a then ' makes á. A u and a colon make ü only after a g here, so "Hola, Manu:" keeps its colon. The row is there on a computer too, since most keyboards have no ¿. The device's own corrections are off, since a phone set to English would change Spanish words.
+2. **A page to write on,** with the row of accents, the letter a press away, and on a computer a line that says a then ' makes á. A u and a colon make ü only after a g here, so "Hola, Manu:" keeps its colon. O'Neal comes out as it should once its e is typed. A single quotation mark that closes right after a vowel still makes an accent, since nothing tells 'mamá from 'mama'. Double ones have no such trouble. The row is there on a computer too, since most keyboards have no ¿. The device's own corrections are off, since a phone set to English would change Spanish words.
 3. **Look it over.** A few things to look for in one's own words, the right "you" with why, and what code can see, if there's anything.
 4. **One way to answer,** beside one's own, with three phrases worth keeping. Then Got it, Close or Missed, as in Say it. A missed one is offered again on another day, and opens on the page to write on. Any other that's done opens beside the model.
 
@@ -73,6 +75,7 @@ Nothing in quotation marks counts for any of the three. The first says that plen
 - Give a text the latest lesson it needs. A test finds past tenses, futures and subjunctives that come before theirs. It doesn't find everything.
 - Something has to turn, surprise or be of use. No textbook family.
 - Latin American, neutral, with `ustedes`. A word that only some countries use gets its meaning (`alberca`, `cubeta`, `librero`). No `vosotros` and no `vos`.
+- A full stop goes after the closing quotation mark, and also after “¿…?”. A greeting's colon ends its line. A test looks for both.
 - A word that's new to the app fails a test until it's been read and put on the list there.
 - In a letter, every thing to do has something to look for, and the answer does all of them.
 - Add a word to the accents only if it's nothing else without its mark. A test asks the conjugator, but it doesn't know every verb: `ultimar` makes `ultimo`, and `musicar` makes `musica`.
@@ -83,9 +86,9 @@ Nothing in quotation marks counts for any of the three. The first says that plen
 
 ## What isn't known yet
 
-- **Nobody who grew up with Spanish has read any of it.** Every line was read twice by whoever wrote it. The packets are for the next reader.
-- **Nobody new has answered the questions.** The levels are a judgment.
-- **It hasn't been seen in a browser.** The browser tests (`e2e/cartas.spec.ts`) were written without being run. On a real phone, look at these first:
+- **One fluent reader who hadn't seen it has read all of it,** and answered all 64 questions as the key has them. What they found is put right. Nobody is known to have read it who grew up with Spanish.
+- **The levels are a judgment.** No learner has tried them.
+- **It hasn't been seen on a real device.** Most of the browser tests (`e2e/cartas.spec.ts`) failed in their last run, on presses that came too soon after a page opened. Those are fixed, and they haven't been run since. On a real phone, look at these first:
   - whether the keyboard comes up as "Write back" is pressed, and the row of letters sits right above it
   - whether an underlined word is easy to hit, and its line doesn't jump when the meaning comes up
   - whether a screen reader says the meaning after the word, in English, and goes on in Spanish
