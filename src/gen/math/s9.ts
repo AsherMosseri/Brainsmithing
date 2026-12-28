@@ -32,7 +32,8 @@ export const S9: readonly MathGenerator[] = [
     idea: 'Give each unknown its own letter, and write one equation for each fact. Often one counts things and the other adds up their cost or value. Solve the pair by substitution or elimination, then check which amount the question asks for.',
   }),
   late({
-    id: 'ma.s9.06', v: 2, kinds: [['yes'], ['other', 'corner'], ['pick']], softTime: [22, 32, 40],
+    // 2 was never used: a made-up learner's luck goes by an item's name, and under that one a day in months-more.test.ts came to five seconds over its half hour.
+    id: 'ma.s9.06', v: 3, kinds: [['yes'], ['other', 'corner'], ['pick']], softTime: [22, 32, 40],
     when: 'Finding the places where two inequalities are both true.',
     idea: 'Each inequality shades one side of its line. A solution of the system has to be in both shadings, so only the part where they overlap counts. A dashed edge isn’t included, and a solid one is. To check a point, put it in both. The edges meet where the two lines have the same y.',
   }),
