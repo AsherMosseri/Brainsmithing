@@ -28,6 +28,20 @@ describe('the word bank', () => {
     expect([...new Set(errs)]).toEqual([])
   })
 
+  it('catches a right choice that gives itself away by its look, and a second form that fits', () => {
+    const ask = (word: string, text: string, right: string, wrong: string[], q = `What does “${word}” most likely mean?`): string[] => verifyWord({ ...makePart('vo.p.trans', 'q0', 1), prompt: `${text} ${q}`, params: { sentence: 0, ask: q }, answer: { kind: 'choice', text: right, options: [{ text: right, why: '' }, ...wrong.map((t) => ({ text: t, why: '', fault: 'word' }))] } }, lex)
+    const rail = 'The transcontinental railroad is old.', rest = ['running underground', 'built by hand']
+    expect(ask('transcontinental', rail, 'crossing a continent', ['for goods only', ...rest]).join()).toMatch(/only the right choice.*: continent$/)
+    expect(ask('transcontinental', rail, 'crossing a continent', ['joining two continents', ...rest])).toEqual([])
+    expect(ask('circumpolar', 'We watched the circumpolar stars.', 'going around the pole', ['falling to Earth', 'too faint to see', 'newly found']).join()).toMatch(/: pole$/)
+    expect(ask('postgame', 'The postgame talk was long.', 'after the game', ['on the radio', 'private', 'very short']).join()).toMatch(/: game$/)
+    const form = (text: string, wrong: string) => ask('', text, 'postponement', ['postpone', 'postponed', wrong], 'Which form fits?')
+    expect(form('Rain led to the ____ of the match.', 'postponing').join()).toMatch(/fits too/)
+    expect(form('Rain led to the ____ of the match.', 'postpones')).toEqual([])
+    const part = allParts().find((x) => x.id === 'vo.p.morph')!
+    expect(verifyPart({ ...part, family: [...part.family, { word: 'morph', means: 'change shape bit by bit' }] })).toEqual(['morph: morph is an example of itself'])
+  })
+
   it('names the page where each word’s history was checked, from the 394th word and the 61st part on', () => {
     const words = new Set([...Object.keys(sources.etymonline.words), ...sources.roots.flatMap((r) => r.words)]), parts = new Set([...Object.keys(sources.etymonline.parts), ...sources.roots.flatMap((r) => r.parts)])
     expect(allWords().slice(393).filter((w) => (w.parts.length > 0 || w.origin) && !words.has(w.word)).map((w) => w.word)).toEqual([])

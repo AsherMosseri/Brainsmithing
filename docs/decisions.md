@@ -1832,5 +1832,16 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 - **41 sentences said what their word means.** “Our multilingual guide switched from Greek to Thai to Spanish” can be answered without “multi”. The sentences are shorter now, and most of their choices are the same. About as many older ones still lean on their sentence a little, and stay.
 - **Five words were asked about or explained twice,** mostly under two parts, so the second time taught nothing. Teleport, protracted, circumlunar, mellifluous and symposium took the places of exports, retract, circumspect, confluence and symbiotic. “Retrospect” kept its place and got choices that somebody could pick.
 - **Some choices didn't test the part.** For “ornithology” all four were “the study of” something, which is all that “-logy” says.
-- **37 parts went up a version** (`SAID` in `words.ts`), with the same ids. Which questions someone has answered carries over, as in decision 502. The other 63 are the same to the letter, and so are all 693 words.
+- **37 parts went up a version** (`SAID` in `words.ts`), with the same ids. Which questions someone has answered carries over, as in decision 502. The other 63 were the same to the letter until decision 567, and all 693 words still are.
 - **Nobody has answered these or the new ones but whoever wrote them.** They need fresh readers. How the longest headings (“tact, tang, tag, tig”) sit on a small phone hasn't been seen on a real one.
+
+**567. Word parts after a blind reader: the part has to give the answer.** The reader matched the key on all 426 questions. Many could be answered with the asked word covered up, though, so the first hundred were all read again for that.
+- **256 questions changed, 240 of them in the first hundred parts,** most by cutting the sentence short. “The river bisects the town, with half the houses on each side” is now “The river bisects the town”. Some got new choices, so that each fits the sentence.
+- **The first question about a part gets no clue either.** It comes right after the card that explains the part, so the card is the help.
+- **Suffixes keep a hint where they need it.** “-ate” can't say what “desiccate” means, so the potter's clay still cracks in the sun. About fifteen stay for that reason. “Favoritism” and “archivist” lost theirs.
+- **Three forms had two right answers:** “postponing”, “misinterpreting” and “biographer”. “Pedestals” and “composing” could be argued for, and are gone as well.
+- **Histories.** Perplex and complex come from a word for braid, and not from the one for fold, so “plic” has duplex, and asks for the form “duplication”. “Morph” is no longer an example of itself. “Omnibus” now says that it's Latin for “for all”.
+- **Two new checks, by code:** a right choice that repeats a piece of the asked word when no wrong one does (it found emissary with “mission”, and inexplicable with “explain”), and an “-ing” form before “of”.
+- **98 of the first hundred parts are one version up from what's live** (`SAID` in `words.ts`), once for this and decision 566 together. The last fifty haven't gone live, so theirs stays at 1.
+- **Left alone:** antidote, which the word list also teaches, and a few sentences that lean a little but leave two choices standing (vision, chronic, the diplomat).
+- **Nobody new has answered these yet.**

@@ -47,11 +47,15 @@ A `?` works differently from a word's sentence. There the sentence picks the wor
 
 - **The sentence doesn't say what the word means.** “The well is equidistant from the two farms”, and not “one mile from each”.
 - **All four choices fit the sentence,** and one fits the part. A good wrong choice is what the look-alike would mean: “children's doctor” for “podiatrist”, “between states” for “intrastate”.
+- **Shorter is usually the fix.** “The river bisects the town” asks about “bi” and “sect”. Add “with half the houses on each side” and nobody needs them. Cover the word: if the sentence still leaves one choice, cut it. That goes for the first question about a part too, since it follows a card that has just explained the part.
+- **A suffix is the exception.** It says what kind of word this is and not which one, so when the rest of the word is a hard one (“desiccate”), its sentence may lean toward the answer. When the rest is plain (“favoritism”), it doesn't.
+- **A piece of the word in the right choice goes in a wrong one too:** “crossing a continent” beside “joining two continents”. The check catches one that's only in the right choice.
 - **The word is new to most readers,** isn't asked about under another part, and isn't one the bank teaches.
 - **A look-alike gets a note** (“ped” is foot or child), a place some turns away, and a line in `TWINS` in `words.ts`. Then its meaning is always a wrong choice when the part's own is asked. Two parts that mean nearly the same go in `NEAR_PARTS`, so neither is ever a wrong choice for the other.
 
 ## Rules the tests hold you to
 
+- **Before “of”, no “-ing” form is a wrong choice.** “The postponing of the match” is right too. The check catches it after “the” or an owner.
 - **Only one choice can be defended.** The sentence itself has to rule the others out, not just make them unlikely. The check catches a listed near synonym, a wrong form, and a choice given away by "a" or "an" or by whether it can be counted; the rest takes a reader.
 - **Near synonyms are listed.** They're never a wrong choice, and typing one isn't scored.
 - **True parts only.** If a word's pieces don't explain it, tell its story or leave both out. Check either on a page and name the page in `data/words/sources.json`. A test looks for it.

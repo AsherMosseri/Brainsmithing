@@ -39,7 +39,7 @@ hyper|prefix|hyper-|over, too much|Greek
 ~Its look-alike “hypo-” means the opposite: under.
 ?The chef stopped reading the paper’s [hypercritical] reviews.|too quick to find fault;too kind to be useful;full of wrong facts;paid for by rivals
 ?In 1923, [hyperinflation] hit Germany.|prices rising out of control;prices falling year after year;a shortage of farm workers;a sudden rush to build
-?In the second inning, the pitcher [hyperextended] an elbow.|bent too far back;could not fully open;scraped on the ground;rested on some ice
+?In the second inning, the pitcher [hyperextended] an elbow.|straightened too far;could not straighten;scraped on the ground;rested on some ice
 !Some people have a {hypersensitivity} to loud noise.|hypersensitive,hypersensitively,sensitively
 
 fid|root|fid|faith, trust|Latin fides
@@ -53,7 +53,7 @@ epi|prefix|epi-|on, upon, over|Greek
 *epicenter:the spot on the ground right above an earthquake’s start;epidermis:the outer layer of skin;epitaph:words written on a grave;epilogue:words added onto the end of a story
 ~It can also mean “added on”. An epilogue is added on after the story ends.
 ?The branches were crowded with [epiphytes].|plants that grow on other plants;birds that sleep in large groups;insects that eat bark;flowers that open at night
-?Every hero in the old poem has an [epithet].|describing phrase put on a name;enemy who has exactly the same face;horse that outruns the wind;secret
+?Every hero in the old poem has an [epithet].|phrase added to a name to describe it;enemy who looks exactly the same;horse that outruns the wind;secret
 !The novel is {episodic}, made of small adventures.|episode,episodes,episodically
 
 frag|root|frag, fract|break|Latin frangere
@@ -66,7 +66,7 @@ frag|root|frag, fract|break|Latin frangere
 viv|root|viv, vit|live, life|Latin vivere and vita
 *survive:live through;revive:bring back to life;vital:needed for life;vitamin:something a body needs in order to live
 ?Our host was [vivacious].|full of life;hard to please;short of money;dressed all in white
-?Sea snakes are [viviparous].|bearing live young;poisonous to fish;striped from head to tail;laying eggs in the sand
+?Most sea snakes are [viviparous].|bearing live young;poisonous to fish;striped from head to tail;laying eggs in the sand
 ?It was a [convivial] dinner.|lively and friendly;long and very dull;cooked outdoors;paid for by the guests
 !New shops helped to {revitalize} the old downtown.|revitalization,vitality,vital
 
@@ -76,7 +76,7 @@ ped|root|ped, pod|foot|Latin pes, Greek pous
 ?The sign on the gate says “No [quadrupeds]”.|animals with four feet;groups of four or more people;children under four;cars with four doors
 ?My neighbor is a [podiatrist].|foot doctor;children’s doctor;furniture maker;radio host
 ?Under the microscope, you can see the amoeba’s [pseudopods].|parts that act like feet;hairs that beat like oars;spots that sense light;young that look like adults
-!The new bridge is only for {pedestrians}.|pedestrian,pedestals,pedestrianize
+!The new bridge is only for {pedestrians}.|pedestrian,pedestrianize,pedestrianized
 
 an|prefix|a-, an-|not, without|Greek
 *atypical:not typical;anonymous:without a name;anarchy:a state without a ruler or order;asymmetrical:not the same on both sides
@@ -99,7 +99,7 @@ para|prefix|para-|beside, near|Greek
 ~In “parachute” and “parasol” it’s another “para-”, which means “guard against”. A parasol guards against the sun.
 ?The office hired a [paralegal].|helper who works beside lawyers;guard who sits by the front door;person who breaks the law;judge for small cases
 ?The [parathyroid] glands are about as big as lentils.|close beside the thyroid;deep inside the thyroid;far below the thyroid;larger than the thyroid
-?The vine in the photo is [parasitic].|living off a plant next to it;growing without any roots;blooming twice a year;dangerous to touch
+?The vine in the photo is [parasitic].|living off another plant;blooming twice a year;pleasant to smell;dangerous to touch
 !The guide’s {paraphrase} of the sign was shorter than the sign.|paraphrased,paraphrasable,paraphrastically
 
 leg|root|leg|law|Latin lex
@@ -178,7 +178,7 @@ terr|root|terr|earth, land|Latin terra
 ~“Terror” and “terrible” come from another word, for being afraid.
 ?This kind of crab is [terrestrial].|living on land;scary to look at;caught at night;found only in deep water
 ?The class set up a [terrarium].|glass box with soil and plants;tank for tropical fish;haunted house for a school fair;model of the solar system
-?The students [interred] the time capsule.|buried;opened;filled;decorated
+?The old king was [interred] beside the lake.|buried;crowned;born;captured
 !Goats are at home on rough {terrain}.|terrestrial,terraced,terrariums
 
 fus|root|fus, fund|pour, melt|Latin fundere
@@ -224,7 +224,7 @@ extra|prefix|extra-|outside, beyond|Latin
 ~The “extra” in “extra cheese” is probably “extraordinary” cut short.
 ?The two neighbors reached an [extrajudicial] agreement.|made outside of court;ordered by a judge;fair to both of them;written in very hard words
 ?The college runs [extramural] classes.|held outside its walls;much harder than most;about painting on walls;free for everyone
-?The magician claims to have [extrasensory] powers.|beyond the five senses;learned from old books;easy to copy;very good for business
+?The magician claims to have [extrasensory] powers.|beyond the five senses;fooling the five senses;easy to copy;very good for business
 !The sunset was {extraordinarily} bright.|extraordinary,extraordinariness,ordinary
 
 temp|root|temp, tempor|time|Latin tempus
@@ -236,7 +236,7 @@ temp|root|temp, tempor|time|Latin tempus
 
 ab|prefix|ab-, abs-|away, off|Latin
 *abnormal:away from what’s usual;abduct:take a person away by force;absent:away, not here;abstract:drawn away from anything you can touch
-?After eleven years, the king [abdicated].|gave the throne away;married for a second time;fought off an invasion;raised every tax
+?After eleven years, the king [abdicated].|gave up the throne;married for a second time;fought off an invasion;raised every tax
 ?The scientists called the high reading an [aberration].|step away from the normal;sign of worse to come;proof that they were right all along;great success
 ?One of the clerks had [absconded] with the cash box.|slipped away;posed for a photo;stood guard;been helpful
 !Nobody noticed the cat’s {absence} until dinner.|absent,absently,absentees
@@ -259,6 +259,7 @@ nat|root|nat, nasc|born, birth|Latin nasci
 
 omni|prefix|omni-|all, everywhere|Latin
 *omnivore:an animal that eats both plants and meat;omnibus:one book that holds all of several books;omnidirectional:working in all directions;omnium-gatherum:a mixed collection of all sorts of things
+~“Omnibus” is Latin for “for all”. The “bus” that everyone can ride is short for it.
 ?The novel has an [omniscient] narrator.|who knows everything;who eats everything;who can’t be trusted;who is only a child
 ?In the game, the wizard is [omnipotent].|able to do anything;hungry all the time;hidden from view;unable to sleep
 ?Goats are [omnipresent] on the island.|found everywhere;rarely seen;kept for their milk;protected
@@ -269,13 +270,13 @@ magn|root|magn, maj, max|great, large|Latin magnus
 ~A magnet isn’t one of these. It’s named for Magnesia, a place in Greece.
 ?The mansion was built by a railroad [magnate].|rich and powerful owner;worker who laid the tracks;collector of iron;ticket seller
 ?This painting is the artist’s [magnum opus].|greatest work;earliest sketch;copy of a photo;picture of the artist
-?The evening ended with a [magniloquent] toast.|in big, showy words;too quiet for anyone to hear;short and funny;by a stranger
+?The evening ended with a [magniloquent] speech.|full of big, showy words;too quiet for anyone to hear;short and funny;by a stranger
 !The {magnificence} of the canyon left us speechless.|magnificent,magnificently,magnify
 
 crat|root|crat, cracy|rule, power|Greek kratos
 *aristocrat:a member of a ruling noble family;autocracy:rule by one person alone;democracy:rule by the people;bureaucracy:rule by offices and their paperwork
 ?The author calls the country a [plutocracy].|place ruled by the rich;place with no laws at all;cold and distant land;nation of farmers
-?The school says that it’s a [meritocracy].|place where ability earns power;place where everyone wins a prize;home for good manners;charity
+?The company calls itself a [meritocracy].|place run by the most able;place run by one family;place where everyone earns the same;charity
 ?The new minister is a [technocrat].|expert who’s been given power;person who’s afraid of machines;collector of old radios;inventor
 !The old cat has an {aristocratic} air.|aristocrat,aristocracy,aristocratically
 
@@ -292,7 +293,7 @@ neo|prefix|neo-|new|Greek
 ?The dictionary has added forty [neologisms].|newly made words;words that nobody uses now;long, difficult words;names of places
 ?The climbing club gives every [neophyte] a guide.|new member;young child;visitor from another club;lost hiker
 ?They dug up a [Neolithic] village.|from the New Stone Age;from the age of castles;built on a lake;burned to the ground
-!The bank has a {neoclassical} front, with white columns.|neoclassicism,neoclassicist,neoclassically
+!The bank has a {neoclassical} front, with white columns.|neoclassicism,neoclassicists,neoclassically
 
 ann|root|ann, enn|year|Latin annus
 *annual:happening every year;anniversary:a day that comes back each year;centennial:a hundred-year celebration;millennium:a thousand years
@@ -307,7 +308,7 @@ mut|root|mut|change|Latin mutare
 ~“Mute”, silent, isn’t one of these.
 ?The laws of physics seem to be [immutable].|never changing;impossible to put into words;unfair to beginners;silent
 ?In the tale, a ring can [transmute] straw.|change into something else;set on fire;weave into cloth;find in the dark
-?The code is a [permutation] of my birthday.|changed order of the same digits;number that’s added on to the end;exact copy;guess
+?The code is a [permutation] of my birthday.|the same digits in a new order;the same digits added up;an exact copy;the last four digits
 !Every so often, a gene {mutates}.|mutation,mutable,mutant
 
 ante|prefix|ante-|before, in front of|Latin
@@ -360,8 +361,8 @@ ambi|prefix|ambi-, amphi-|both, on both sides|Latin and Greek
 volv|root|volv, volu|roll, turn|Latin volvere
 *revolve:turn around a center;evolve:unroll, change little by little;involve:roll in, include;volume:a book, at first a rolled-up scroll
 ~The “vol” in “volunteer” is another one. It means will.
-?The debate [devolved] into a shouting match.|sank little by little;burst suddenly, with no warning;nearly turned;was led by mistake
-?My barber is [voluble].|talking in a steady roll;speaking in a loud voice;ready to help;good with numbers
+?The debate [devolved] into a shouting match.|slid, little by little;burst, all at once;was turned on purpose;almost turned
+?My barber is [voluble].|talking on and on with ease;speaking in a loud voice;ready to help;good with numbers
 ?The surface of the brain is covered with [convolutions].|folds that twist and turn;hairs too small for anyone to see;dark spots;layers of fat
 !Earth makes one {revolution} around the sun each year.|revolve,revolving,revolutionize
 
@@ -378,14 +379,14 @@ oid|suffix|-oid|like, shaped like|Greek
 ~In “avoid” and “void”, the letters are only part of the word.
 ?The seeds of the plant are [ovoid].|shaped like eggs;empty inside;good to eat;covered in short hairs
 ?Strictly speaking, Earth is a [spheroid].|shape that’s nearly a ball;body with no light of its own;half of a ball;large magnet
-?The probe flew past a dozen [planetoids].|small bodies like planets;broken pieces of old spacecraft;clouds of hot gas;stars
+?The probe flew past a dozen [planetoids].|small bodies like planets;moons of a giant planet;broken pieces of old spacecraft;stars
 !The probe landed on an {asteroid}.|asteroids,asteroidal,astral
 
 esce|suffix|-esce, -escent|to become, becoming|Latin
 *adolescent:becoming an adult;convalesce:become strong again, little by little;effervesce:become bubbly;obsolescent:going out of use
 ~Something obsolescent is on its way out. Something obsolete is already out.
 ?The small puddles [coalesced].|became one;dried up;froze solid;overflowed their banks
-?The oak in the yard is [senescent].|growing old;full of nests;losing its leaves for the winter;tall
+?The oak in the yard is [senescent].|growing old;growing fast;full of nests;tall
 ?The echo in the cave is [evanescent].|quickly fading away;louder than the first sound;heard twice;hard to explain
 !The old phones have reached {obsolescence}.|obsolescent,obsolesce,obsolescently
 `

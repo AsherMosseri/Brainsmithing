@@ -172,13 +172,24 @@ export function verifyWord(p: WordProblem, lex: Lexicon): string[] {
     if (w) for (const t of wrong) if (w.near.includes(t)) say(`${t} is right too`)
   } else {
     const asked = /“([^”]+)”/.exec(ask)?.[1]
-    if (/^Which form fits\?$/.test(ask)) { if (holes !== 1) say(`${holes} gaps`) }
+    if (/^Which form fits\?$/.test(ask)) {
+      if (holes !== 1) say(`${holes} gaps`)
+      // "The postponing of the match" is as good as "the postponement of the match".
+      if (/(\b(the|its|their|our|your|my)|’s) $/i.test(before(text)) && /^ of\b/.test(text.split(BLANK)[1])) for (const t of wrong) if (/ing$/.test(t)) say(`“the ${t} of” fits too`)
+    }
     else if (!asked) say('asks about nothing')
     else if (/mean here\?|most likely mean\?/.test(ask) && !text.toLowerCase().includes(asked.toLowerCase())) say(`“${asked}” isn’t in the sentence`)
     else if (/most likely/.test(ask) && texts.some((t) => tokens(t).some((x) => x.length > 4 && x === asked.toLowerCase()))) say('a choice holds the word')
+    // "Crossing a continent" for "transcontinental" is found by its look, unless a wrong choice has the same piece.
+    else if (/most likely/.test(ask) && p.tech.startsWith('vo.p.')) for (const { word, head } of echoes(key, asked)) if (!wrong.some((t) => echoes(t, asked).some((x) => x.head === head))) say(`only the right choice, “${key}”, repeats a piece of “${asked}”: ${word}`)
   }
   return errs
 }
+/** Little words, whose letters turn up in others by chance. */
+const LITTLE = new Set('able about away from have into made make more most much once only other over some such than that them then they this under very what when with without your'.split(' '))
+/** The words of a choice that share their beginning with a piece of the asked word: "continent" in "transcontinental", "pole" in "circumpolar". Four letters, or the three that "pole" and "game" keep in every form. */
+const echoes = (choice: string, asked: string): { word: string; head: string }[] => tokens(choice).filter((t) => t.length > 3 && !LITTLE.has(t))
+  .map((word) => ({ word, head: word.replace(/(ing|ed|es|s|e|y)$/, '').slice(0, 4) })).filter(({ head }) => head.length > 2 && asked.toLowerCase().includes(head))
 const wrongOf = (texts: readonly string[], key: string) => texts.filter((t) => t !== key)
 const before = (text: string) => text.split(BLANK)[0]
 /** Whether the text lets the word, or a close relative, show. */
@@ -231,6 +242,8 @@ export function verifyPart(p: Part): string[] {
   const has = (w: string) => spelled.some((s) => (p.kind === 'prefix' ? w.toLowerCase().startsWith(s) : w.toLowerCase().includes(s)))
   for (const f of p.family) { if (!has(f.word)) say(`${f.word} doesn’t have it`); errs.push(...plain(f.means, `${p.shown}: ${f.word}`, 60)) }
   for (const q of p.infer) if (p.family.some((f) => kin(f.word, q.word))) say(`${q.word} is asked about and given`)
+  // "What does “morph” mean in “morph”?" answers itself.
+  for (const f of p.family) if (spelled.includes(f.word.toLowerCase())) say(`${f.word} is an example of itself`)
   if (p.infer.length < 2 || !p.forms.length) say('too few questions')
   return errs
 }

@@ -195,7 +195,7 @@
    "ped": ["pedestal"],
    "pend": ["expend"],
    "per": ["per-"],
-   "plic": ["perplex"],
+   "plic": ["perplex", "complex", "duplex"],
    "post": ["post-"],
    "reg": ["regal"],
    "sect": ["insect"],
@@ -526,6 +526,90 @@
    "url": "https://en.wikipedia.org/wiki/Refraction",
    "what": "Light’s path bends as it passes into something else",
    "entries": ["frag"]
+  },
+  {
+   "site": "Oceana",
+   "url": "https://usa.oceana.org/blog/info-about-sea-snake-species/",
+   "what": "Most sea snakes bear live young, and sea kraits lay eggs",
+   "entries": ["viv"]
+  },
+  {
+   "site": "Parasitic Plant Connection",
+   "url": "https://parasiticplants.siu.edu/Terms.html",
+   "what": "A parasitic plant takes some of its food from another plant",
+   "entries": ["para"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/hyperextend",
+   "what": "To extend past the normal range",
+   "entries": ["hyper"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/epithet",
+   "what": "A phrase that goes with a name; from the Greek for “added”",
+   "entries": ["epi"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/voluble",
+   "what": "Ready, rapid speech; from the Latin for roll",
+   "entries": ["volv"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/meritocracy",
+   "what": "People rise by proven ability",
+   "entries": ["crat"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/magniloquent",
+   "what": "In a high-flown style",
+   "entries": ["magn"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/permutation",
+   "what": "An ordered arrangement, or changing the order",
+   "entries": ["mut"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/abdicate",
+   "what": "To give up a throne",
+   "entries": ["ab"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/interred",
+   "what": "Said of the dead",
+   "entries": ["terr"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/eponymous",
+   "what": "Being the one that something is named for",
+   "entries": ["nym"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/superstructure",
+   "what": "The part of a ship above the main deck",
+   "entries": ["super"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/syndicate",
+   "what": "A group that joins to carry out a deal",
+   "entries": ["syn"]
+  },
+  {
+   "site": "Merriam-Webster",
+   "url": "https://www.merriam-webster.com/dictionary/reattribute",
+   "what": "To credit to somebody other than before",
+   "entries": ["re"]
   }
  ]
 }
