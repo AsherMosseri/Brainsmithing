@@ -130,7 +130,7 @@ export const JETT: Talk = {
     ],
     auto: [
       l('We tip once in auto and then park. What does yours do?', 'Same thing. Tip once, then park. We go straight in from the middle.', 'clash'),
-      l('You go first in auto. We’ll wait, then add our four.', 'Works for me. We’re done in about ten seconds.', 'end', { auto: ['In auto, Jett’s tips first. Yours waits ten seconds, then adds its four.', 'In auto, you tip first, and after ten seconds we add our four.'] }),
+      l('You go first in auto. We’ll wait, then add our four pollen.', 'Works for me. We’re done in about ten seconds.', 'end', { auto: ['In auto, Jett’s tips first. Yours waits ten seconds, then adds its four pollen.', 'In auto, you tip first, and after ten seconds we add our four pollen.'] }),
       l('You’re not going to get in our way in auto, are you?', 'You’d be in our way. We go straight to the hive.', 'clash'),
     ],
     clash: [
@@ -142,7 +142,7 @@ export const JETT: Talk = {
       l('One more launch at the whistle, and then you park?', 'One more, then park. Fine. Somebody has to yell it at me, though.', 'close', { end: ['At the whistle, Jett’s launches once more and then parks. Somebody has to yell it.', 'At the whistle, I yell, you launch one more, and then you park.'] }),
       l('At the end, we’ll go park, and you can keep launching.', 'Launch till the buzzer. You got it.', 'close', { end: ['At the end, yours parks and Jett’s keeps launching till time runs out.', 'At the end, we park and you keep launching.'] }),
       l(`The whistle means ${LAST} seconds. Could you head in then?`, 'Okay, okay. At the whistle, we go in.', 'close', { end: ['At the whistle, Jett’s heads in to park.', 'At the whistle, you head in and park.'] }),
-      l('Do you really think you’ll have time for one more?', 'Always. We live for the last second.', 'close'),
+      l('At the end, do you really have time for one more launch?', 'Always. We live for the last second.', 'close'),
     ],
     close: [
       r('Can I say the plan back real quick?', 'Yep, that’s the plan. And eight tips. Kidding. Mostly.'),
@@ -153,7 +153,7 @@ export const JETT: Talk = {
   },
   gaps: {
     auto: ['Yeah. Hold on, though. Who’s first to the hive in auto?',
-      g('You are. We’ll wait, and then add our four.', 'Now that’s a plan.', { auto: 'In auto, Jett’s goes to the hive first. Yours waits, then adds its four.' }),
+      g('You are. We’ll wait, and then add our four pollen.', 'Now that’s a plan.', { auto: 'In auto, Jett’s goes to the hive first. Yours waits, then adds its four pollen.' }),
       g('You take the hive, and we’ll just park.', 'Sweet. Hive’s ours.', { auto: 'In auto, Jett’s takes the hive and yours just parks.' }),
       g('Can’t we just see who gets there first?', 'It’ll be us.')],
     end: ['Yep. And at the end we just go for it, right?',
@@ -173,7 +173,7 @@ export const JETT: Talk = {
     end: ['Whether Jett’s robot parks or keeps launching at the end.', 'What’s the last thing your robot does before time runs out?'],
     back: ['Nobody said the plan back.', 'Tell me if this is what we said.'],
   },
-  more: 'If you had to bet on one number for this match, what would it be?',
+  more: 'What was different the day you got eight?',
 }
 
 export const BLAIR: Talk = {
@@ -215,7 +215,7 @@ export const BLAIR: Talk = {
       l('Do you want ours to sit still while you run your auto?', 'Yeah. That’d be great. Just don’t move.', 'end', { auto: ['In auto, yours sits still while Blair’s runs.', 'In auto, we sit still and you run yours.'] }),
     ],
     fit: [
-      l('What if we wait till you’ve tipped, and then add our four?', 'How would you even know? Okay, wait ten seconds. We’re done by then.', 'end', { auto: ['In auto, Blair’s tips first. Yours waits ten seconds, then adds its four.', 'In auto, you tip first, and after ten seconds we add our four.'] }),
+      l('What if we wait till you’ve tipped, then add our pollen?', 'How would you even know? Okay, wait ten seconds. We’re done by then.', 'end', { auto: ['In auto, Blair’s tips first. Yours waits ten seconds, then adds its four pollen.', 'In auto, you tip first, and after ten seconds we add our four pollen.'] }),
       l('Then we’ll just drive out on the far side and park.', 'Fine by me. Nobody gets hit.', 'end', { auto: ['In auto, Blair’s takes the hive, and yours drives out on the far side and parks.', 'In auto, you take the hive and we drive out on the far side and park.'] }),
       l('Ours goes there, too. We’ll see who gets there first.', 'No. We’re first. That’s the whole point.', 'end'),
     ],
@@ -240,7 +240,7 @@ export const BLAIR: Talk = {
   gaps: {
     auto: ['Mostly. You left out auto. We go straight in from the audience side.',
       g('Then we’ll stay on the far side till you’re done.', 'Good. That’s all I wanted.', { auto: 'In auto, Blair’s goes in from the audience side and yours stays on the far side.' }),
-      g('We’ll wait ten seconds, and then add our four.', 'Ten’s enough. We’ll be gone.', { auto: 'In auto, Blair’s goes first. Yours waits ten seconds, then adds its four.' }),
+      g('We’ll wait ten seconds, and then add our pollen.', 'Ten’s enough. We’ll be gone.', { auto: 'In auto, Blair’s goes first. Yours waits ten seconds, then adds its four pollen.' }),
       g('I didn’t forget. I just figured you had it handled.', 'We have ours handled. I don’t know about yours.')],
     end: ['Mostly. What about the end? I don’t want a traffic jam.',
       g('You park right, and we’ll park left.', 'Thank you. Yes. That.', { end: 'At the end, Blair’s parks right and yours parks left.' }),
@@ -276,7 +276,7 @@ export const SOL: Talk = {
       l('Hi. You don’t talk much, do you? That’s okay.', 'I guess not.', 'small'),
     ],
     small: [
-      l('Let me ask something smaller. What are you working on?', 'The arm chain. It came off in our last match.', 'chain', { own: 'Sol’s arm chain came off last match.' }),
+      l('Here’s an easy one. What are you working on?', 'The arm chain. It came off in our last match.', 'chain', { own: 'Sol’s arm chain came off last match.' }),
       l('I’ll just sit here a minute. You finish what you’re doing.', 'Thanks. It’s the arm chain. It keeps coming off.', 'chain', { own: 'Sol’s arm chain keeps coming off.' }),
       l('Can you give me something? Anything about your robot?', 'Sorry. It’s got an arm. I’m fixing the chain on it.', 'chain'),
     ],
@@ -287,7 +287,7 @@ export const SOL: Talk = {
       l('Well, I hope you get it fixed. We kind of need you.', 'Me too.', 'auto'),
     ],
     auto: [
-      l('Could you show me on the field where your auto goes?', 'Here. Out, then over, then it parks. It stays on this side.', 'path'),
+      l('Here’s a sketch of the field. Where does your auto go?', 'Here. Out, then over, then it parks. It stays on this side.', 'path'),
       l('We take the hive in auto. Is that okay with yours?', 'Yeah. We just drive out and park.', 'day', { auto: ['In auto, yours takes the hive, and Sol’s drives out and parks.', 'In auto, we take the hive and you drive out and park.'] }),
       l('What’s your whole auto, start to finish? Every step?', 'It’s kind of a lot. It parks.', 'day'),
     ],
@@ -297,7 +297,7 @@ export const SOL: Talk = {
       l('Okay. And then what? What does it do after that?', 'Nothing. It’s parked.', 'day'),
     ],
     day: [
-      l('Is it more like one tip a match, or more like five?', 'One. Two with our old driver. Today’s is new.', 'end', { can: 'Sol’s robot gets one tip a match, with a driver who’s new today.' }),
+      l('Do you get more like one tip a match, or more like five?', 'One. Two with our old driver. Today’s is new.', 'end', { can: 'Sol’s robot gets one tip a match, with a driver who’s new today.' }),
       l('Tell me one thing I’d want to know about today.', 'New driver. They’re good, just slow so far. So don’t wait on us.', 'end', { can: 'Sol’s team has a new driver today, who’s good but slow so far. Don’t wait on them.' }),
       l('We get about three tips. You probably get the same.', 'No. Less.', 'end'),
     ],
@@ -329,7 +329,7 @@ export const SOL: Talk = {
   },
   open: {
     broke: ['What to do if Sol’s robot stops. The arm chain comes off sometimes.', 'If that part quits on you out there, what’s the plan?'],
-    own: ['Sol’s arm chain keeps coming off. You could see it was being fixed.', 'Which part do you keep having to fix?'],
+    own: ['How often Sol’s arm chain comes off. Last match wasn’t the first time.', 'How often does that chain come off?'],
     can: ['How Sol’s robot is doing today. The driver is new, and it gets about one tip.', 'If I watched your last match, what would I have seen?'],
     end: ['Who parks first. Sol’s robot is slow and needs to go early.', 'Do you want extra time to park, yes or no?'],
     auto: ['Where the robots go in auto.', 'Can you point to where your robot ends up after auto?'],

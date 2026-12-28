@@ -79,9 +79,9 @@ export function SayView({ lang, item, now, look, of, voice, state, able, ms, lin
     if (single && first && !mute && !on && !busy && k.toLowerCase() === 'h') { hear(); return true }
     if (single && first && !mute && !on && !busy && look.heard && k.toLowerCase() === 's') { hear(SLOWER); return true }
   })
-  const drops = useDropsSecond(placeOf(look))
+  useDropsSecond(placeOf(look))
   return (
-    <div className="screen session jv-lesson al sy" {...drops}>
+    <div className="screen session jv-lesson al sy">
       <SessHead label={NAMES[item.kind]} out="Back" onPause={onOut} right={`${look.at + 1} of ${of}`} />
       <div className="item">
         <Where item={item} />
@@ -114,7 +114,9 @@ const RATES: readonly (readonly [Rate, string])[] = [['got', 'Got it'], ['close'
 export function LookView({ lang, item, now, look, of, voice, last, capitals, onOut, onHush, onAgain, onNext, onRate }: Shared & {
   last: boolean; /** The first word written out by its beats in this sitting, which is where the capitals are explained. */ capitals: boolean; onHush: () => void; onAgain: () => void; onNext: () => void; onRate: (r: Rate) => void
 }) {
-  const { take } = look, mute = !voice.there, text = mixed(lang), back = item.kind === 'back', drops = useDropsSecond(placeOf(look))
+  const { take } = look, mute = !voice.there, text = mixed(lang), back = item.kind === 'back'
+  // The second half of a double tap on Stop can land here, and isn't meant for anything on this page.
+  useDropsSecond(placeOf(look))
   useKeys((k, { single }) => {
     if (k === 'Escape') { onOut(); return true }
     if (k === 'Enter' && !last) { onNext(); return true }
@@ -138,8 +140,7 @@ export function LookView({ lang, item, now, look, of, voice, last, capitals, onO
     </li>
   )
   return (
-    // The second half of a double tap on Stop can land here, and isn't meant for anything on this page.
-    <div className="screen session jv-lesson al sy" {...drops}>
+    <div className="screen session jv-lesson al sy">
       <SessHead label={NAMES[item.kind]} out="Back" onPause={onOut} right={`${look.at + 1} of ${of}`} />
       <div className="item">
         <Ask on={`${look.at} ${look.turn} ${look.tries}`}>{take ? (back ? 'Now hear them both.' : 'Hear yourself, then compare.') : 'Now compare.'}</Ask>

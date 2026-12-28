@@ -4,7 +4,7 @@
 
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
-import type { MouseEvent, ReactElement, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Booted } from '../../app/boot.ts'
@@ -199,25 +199,28 @@ describe('a double tap', () => {
   const saying = (look: Look) => SayView({ ...props, look, state: IDLE, able: true, ms: 0, homeScreen: false, onHeard: nothing, onShow: nothing, onTalk: nothing, onPress: nothing, onSaid: nothing })
   const looking = (look: Look) => LookView({ ...props, look, last: true, capitals: false, onHush: nothing, onAgain: nothing, onNext: nothing, onRate: nothing })
   const page = () => Page({ lang: 'es', there: true, onOpen: nothing, onTalk: nothing, onOut: nothing }), end = () => End({ lang: 'es', missed: 0, taped: false, onMore: nothing, onPage: nothing, onHome: nothing })
-  /** Draws a screen, and hands back what's at its top and what it watches for changes. */
+  /** Draws a screen, and hands back what it does once it has come up, and what it watches for changes. */
   function top(screen: () => ReactNode) {
-    let el = null as unknown as ReactElement<Record<'onMouseDownCapture' | 'onClickCapture', (e: MouseEvent) => void>>
     effects.length = 0
     draw(<Probe />)
-    function Probe() { el = screen() as typeof el; return null }
-    const arrived = effects.filter((x) => x.layout && x.deps?.length === 1 && typeof x.deps[0] === 'string').at(-1)!
-    return { el, arrived }
+    function Probe() { screen(); return null }
+    return effects.filter((x) => x.layout && x.deps?.length === 1 && typeof x.deps[0] === 'string').at(-1)!
   }
   afterEach(() => { vi.restoreAllMocks() })
   it.each([['saying', () => saying(LOOK)], ['looking', () => looking({ ...LOOK, stage: 'look' })], ['the page, where Back lands on Back', page], ['the end', end]] as const)('%s: its second half does nothing, the press as well as the click, and the next tap works', (_, screen) => {
-    const { el, arrived } = top(screen), now = vi.spyOn(performance, 'now'), at = (t: number, on: 'onMouseDownCapture' | 'onClickCapture', detail: number) => { now.mockReturnValue(t); let did = 0; el.props[on]({ detail, preventDefault: () => { did++ }, stopPropagation: () => { did++ } } as MouseEvent); return did }
-    now.mockReturnValue(1000); arrived.fn()
-    for (const on of ['onMouseDownCapture', 'onClickCapture'] as const) { expect(at(1120, on, 1)).toBe(2); expect(at(1500, on, 2)).toBe(2); expect(at(1500, on, 1)).toBe(0) }
+    // On the whole window, before anything in it: the half can land beside the column, where the press alone would take the focus.
+    const heard = new Map<string, (e: MouseEvent) => void>()
+    const listen = (t: string, fn: (e: MouseEvent) => void, early: boolean) => { if (early) heard.set(t, fn) }, leave = (t: string, fn: (e: MouseEvent) => void, early: boolean) => { if (early && heard.get(t) === fn) heard.delete(t) }
+    const arrived = top(screen), now = vi.spyOn(performance, 'now'), at = (t: number, on: 'mousedown' | 'click', detail: number) => { now.mockReturnValue(t); let did = 0; heard.get(on)!({ detail, preventDefault: () => { did++ }, stopPropagation: () => { did++ } } as MouseEvent); return did }
+    Object.assign(window, { addEventListener: listen, removeEventListener: leave })
+    now.mockReturnValue(1000); const left = arrived.fn() as () => void
+    for (const on of ['mousedown', 'click'] as const) { expect(at(1120, on, 1)).toBe(2); expect(at(1500, on, 2)).toBe(2); expect(at(1500, on, 1)).toBe(0) }
     // Enter on a button that has the focus.
-    expect(at(1010, 'onClickCapture', 0)).toBe(0)
+    expect(at(1010, 'click', 0)).toBe(0)
+    left(); expect(heard.size).toBe(0)
   })
   it('counts from whatever a tap changes: the item, the turn, the time through, and what’s been asked for', () => {
-    const of = (x: Partial<Look>) => top(() => saying({ ...LOOK, ...x })).arrived.deps![0], all = [{}, { at: 1 }, { turn: 1 }, { tries: 1 }, { heard: true }, { words: true }, { hint: true }, { stage: 'look' as const }].map(of)
+    const of = (x: Partial<Look>) => top(() => saying({ ...LOOK, ...x })).deps![0], all = [{}, { at: 1 }, { turn: 1 }, { tries: 1 }, { heard: true }, { words: true }, { hint: true }, { stage: 'look' as const }].map(of)
     expect(new Set(all).size).toBe(all.length); expect(of({ taped: true })).toBe(all[0])
   })
 })

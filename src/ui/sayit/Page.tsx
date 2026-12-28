@@ -46,10 +46,11 @@ export function SayIt({ bank, around }: { bank: Bank; around: Around }) {
 const useLate = (): boolean => { const d = useDerived(), s = useSettings(), now = useNow(); return d.lastEnd !== null && !gamesOffered(d, now, s) }
 
 export function Page({ lang, there, onOpen, onTalk, onOut }: { lang: Bank['lang']; there: boolean; onOpen: (k: Kind) => void; onTalk: () => void; onOut: () => void }) {
-  const late = useLate(), what = lang === 'es' ? WHAT : WHAT_IT, drops = useDropsSecond('page')
+  const late = useLate(), what = lang === 'es' ? WHAT : WHAT_IT
+  useDropsSecond('page')
   useKeys((k) => { if (k === 'Escape') { onOut(); return true } })
   return (
-    <div className="screen jv-page al sy" {...drops}>
+    <div className="screen jv-page al sy">
       <div className="sess-head"><button type="button" className="quiet" onClick={onOut}>{LANGUAGE[lang]}<Hint k="Esc" /></button></div>
       <Ask on="say it">Say it in {LANGUAGE[lang]}</Ask>
       <p className="lead" role="status">{late ? 'It’s late enough that this is done for today. It keeps until tomorrow.' : 'Hear a line, say it, then hear yourself beside it.'}</p>
@@ -74,10 +75,11 @@ export function Page({ lang, there, onOpen, onTalk, onOut }: { lang: Bank['lang'
 }
 
 export function End({ lang, missed, taped, onMore, onPage, onHome }: { lang: Bank['lang']; missed: number; taped: boolean; onMore: () => void; onPage: () => void; onHome: () => void }) {
-  const late = useLate(), drops = useDropsSecond('end')
+  const late = useLate()
+  useDropsSecond('end')
   useKeys((k) => { if (k === 'Escape') { onPage(); return true } if (k === 'Enter') { onHome(); return true } })
   return (
-    <div className="screen session jv-lesson al sy" {...drops}>
+    <div className="screen session jv-lesson al sy">
       <div className="item">
         <Ask on="end">That’s the sitting done.</Ask>
         {missed > 0 && <p className="lead">{missed === 1 ? 'The one you missed comes' : 'The ones you missed come'} back another day.</p>}
