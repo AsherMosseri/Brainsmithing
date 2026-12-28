@@ -100,7 +100,7 @@ describe('a question', () => {
   it('is named with its number, so that going on to the next one sounds like it', () => { expect(one(qs('math')[0], { at: 4 })).toMatch(/<h1[^>]*aria-label="Math, question 5 of 10"/) })
   it('has algebra that can be drawn', () => {
     const off: string[] = []
-    for (const x of shelfOf('math').items) for (const seed of [1, 2, 3, 4, 5]) { const q = askItem(x, seed); if (q.drawn) for (const s of [...q.text, q.ask, ...q.why, ...q.options.flatMap((o) => [o.text, o.why ?? '']), ...(q.typed?.slips ?? []).map(([, w]) => w)]) try { for (const r of drawn(s)) if (r.tex) katex.renderToString(r.tex, { throwOnError: true, strict: false, trust: true }) } catch (e) { off.push(`${x.from}: ${s}: ${(e as Error).message}`) } }
+    for (const x of shelfOf('math').items) for (const seed of [1, 2, 3, 4, 5]) { const q = askItem(x, seed); if (q.drawn) for (const s of [...q.text, q.ask, ...q.why, ...(q.steps ?? []), ...q.options.flatMap((o) => [o.text, o.why ?? '']), ...(q.typed?.slips ?? []).map(([, w]) => w)]) try { for (const r of drawn(s)) if (r.tex) katex.renderToString(r.tex, { throwOnError: true, strict: false, trust: true }) } catch (e) { off.push(`${x.from}: ${s}: ${(e as Error).message}`) } }
     expect(off).toEqual([])
   })
 })
@@ -124,6 +124,10 @@ describe('the end', () => {
       for (const q of all) { if (!q.drawn) for (const w of q.why) expect(text).toContain(w); expect(text).toContain(SAT.skillOf(q.lesson)!.title) }
       expect(button(html, 'Report a problem')).toBeDefined(); expect(button(html, 'Another set')).toBeDefined()
     }
+  })
+  it('goes a step at a time, numbered, where the way there is long', () => {
+    const q = askItem(shelfOf('math').byFrom.get('new.after-that')!, 5), all = Array.from({ length: TEN }, () => q), html = draw(<End s={make('math', all, { given: all.map(() => '') })} questions={all} late={false} unkept={false} onLesson={nothing} onReport={null} onMore={nothing} onPage={nothing} />)
+    expect(q.steps!.length).toBeGreaterThan(3); expect(html.match(/<ol class="st-steps">/g)).toHaveLength(TEN); expect(html.match(/<ol class="st-steps">(?:<li>.*?<\/li>)+<\/ol>/)![0].match(/<li>/g)).toHaveLength(q.steps!.length)
   })
   it('says the test’s own pace only where the time was shown, once', () => { const html = end('math', right, { clock: true, ms: Array.from({ length: TEN }, () => 60_000) }); expect(html.match(/The test gives/g)).toHaveLength(1); expect(plain(html)).toContain('It took about 10 minutes. The test gives about 16 for ten like these.'); expect(plain(html)).toContain('Nothing from this one.') })
   it('names the lessons and links to none in the evening, and an old one can’t be reported', () => {

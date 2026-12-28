@@ -41,7 +41,7 @@ for (const [i, [half, step]] of PLAN.entries()) {
   last[half] = questions
   for (const q of questions) { const k = `${q.gen}:${q.level}`; items[k] = { n: (items[k]?.n ?? 0) + 1, wrong: 0, p: 0.5 } }
   writeFileSync(`${folder}/${name}.md`, `# ${name}: ${NAMES[half]}\n\nTen questions. For each, give one answer, say in a line why, and say if a second answer could be right, if anything reads oddly, or if a choice gives itself away.\n\n${questions.map((q, n) => printed(q, n + 1)).join('\n\n')}\n`)
-  key[name] = questions.map((q, n) => ({ n: n + 1, letter: q.typed ? null : LETTERS[q.options.findIndex((o) => o.right)], answer: flat(q, keyOf(q)), lesson: q.lesson, level: q.level, from: q.from, seed: q.seed, why: q.why.map((w) => flat(q, w)), wrong: q.typed ? q.typed.slips.map(([x, w]) => [`${Number(x.p) / Number(x.q)}`, w]) : q.options.filter((o) => !o.right).map((o) => [flat(q, o.text), o.why]) }))
+  key[name] = questions.map((q, n) => ({ n: n + 1, letter: q.typed ? null : LETTERS[q.options.findIndex((o) => o.right)], answer: flat(q, keyOf(q)), lesson: q.lesson, level: q.level, from: q.from, seed: q.seed, why: [...q.why, ...q.steps ?? []].map((w) => flat(q, w)), wrong: q.typed ? q.typed.slips.map(([x, w]) => [`${Number(x.p) / Number(x.q)}`, w]) : q.options.filter((o) => !o.right).map((o) => [flat(q, o.text), o.why]) }))
 }
 writeFileSync(keyFile, `${JSON.stringify(key, null, 1)}\n`)
 await vite.close()

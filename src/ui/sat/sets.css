@@ -33,6 +33,9 @@
 .st-choices .is-mine { border-color: var(--wrong); }
 .st-choices .pn-o { flex: 1 1 12em; }
 .st-tag { flex: none; font-size: .92rem; }
+.st-steps { max-width: 34em; margin: 8px 0 0; padding-left: 1.6em; }
+.st-steps li { margin-top: 6px; text-wrap: pretty; }
+.st-steps li::marker { color: var(--mute); font-variant-numeric: tabular-nums; }
 
 /* With large text on a small phone, a unit goes under its box, and a question keeps room for its words beside how it went. */
 .st .pn-type { flex-wrap: wrap; }

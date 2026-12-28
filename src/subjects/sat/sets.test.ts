@@ -9,7 +9,7 @@ import { valueText } from '../../gen/sat/sets/typed.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { GRAPH } from '../graph.ts'
-import { DEEP, IDEAS, ideaOf, textOf, answer, answered, areasOf, begin, BLANK, cameOf, drop, elsewhere, eventsOf, finish, goTo, hold, keyOf, later, load, MIX, owe, owed, paceLine, pickSet, questionsOf, showTime, spent, stepAfter, stepKey, stepOf, timeOf, toGoOver, type Sat, type Step } from './sets.ts'
+import { DEEP, IDEAS, TOP, lately, ideaOf, textOf, answer, answered, areasOf, begin, BLANK, cameOf, drop, elsewhere, eventsOf, finish, goTo, hold, keyOf, later, load, MIX, owe, owed, paceLine, pickSet, questionsOf, showTime, spent, stepAfter, stepKey, stepOf, timeOf, toGoOver, type Sat, type Step } from './sets.ts'
 
 beforeAll(async () => { await loadHalf('words'); await loadHalf('math') })
 const NEW = { items: {}, cards: {} }
@@ -89,13 +89,35 @@ describe('which ten', () => {
     expect(ideaOf('les.sat.functions.inside-first.pick')).toBe(ideaOf('ma.12.06.3.types')); expect(ideaOf('new.touches-pick')).toBe(ideaOf('les.sat.quadratics.just-one'))
     for (const half of HALVES) for (let i = 0; i < 200; i++) { const ideas = set(half, 900 + i, (i % 4) as Step).map((q) => ideaOf(q.from)); expect(new Set(ideas).size, ideas.join()).toBe(TEN) }
   })
-  it('gives math at the top step five that turn on an idea, and the others fewer', () => {
+  it('gives math at the top step seven that turn on an idea, and the others fewer', () => {
     for (const step of [0, 1, 2, 3] as const) for (let i = 0; i < 100; i++) {
       const qs = set('math', 1200 + i, step), deep = qs.filter((q) => q.deep); expect(deep, `step ${step}`).toHaveLength(DEEP[step]); expect(deep.every((q) => q.level === 3)).toBe(true)
       expect(qs.slice(TEN - deep.length).every((q) => q.deep)).toBe(true); expect(new Set(deep.map((q) => q.area)).size).toBeGreaterThanOrEqual(Math.min(deep.length, step === 3 ? 3 : 1))
     }
     expect(DEEP[3]).toBeGreaterThanOrEqual(4)
   })
+  it('ends math at the top step with five of the very hardest, and the step below with one', () => {
+    expect(TOP).toEqual({ 0: 0, 1: 0, 2: 1, 3: 5 })
+    for (const step of [0, 1, 2, 3] as const) for (let i = 0; i < 100; i++) {
+      const qs = set('math', 1500 + i, step), top = qs.filter((q) => q.top); expect(top, `step ${step}`).toHaveLength(TOP[step]); expect(top.every((q) => q.deep && q.level === 3)).toBe(true); expect(qs.slice(TEN - top.length).every((q) => q.top)).toBe(true)
+      if (step === 3) expect(new Set(top.map((q) => q.area)).size).toBeGreaterThanOrEqual(3)
+    }
+  })
+  it('asks no kind of math that one of the last two sets had, while another at its level is waiting', () => {
+    const kinOf = (from: string) => from.replace(/(?:\.types|\.picks|\.pick|-pick)$/, '').replace(/^(ma\.\d+\.\d+)\.\d$/, '$1'), { items: shelf } = shelfOf('math')
+    for (const step of [0, 1, 2, 3] as const) {
+      const items: Record<string, { n: number; wrong: number; p: number }> = {}, off: string[] = []; let two: Question[][] = [], twice = 0
+      for (let i = 0; i < 40; i++) {
+        const qs = pickSet(shelfOf('math'), 'math', step, `again${step}.${i}`, { items, cards: {} }, two.flat()), late = new Set(two.flat().map((q) => kinOf(q.from))), ideas = new Set(qs.map((q) => ideaOf(q.from)))
+        for (const q of qs) if (late.has(kinOf(q.from))) {
+          twice++; const other = shelf.find((x) => x.area === q.area && x.level === q.level && x.deep === q.deep && x.top === q.top && x.types === !!q.typed && !late.has(kinOf(x.from)) && !ideas.has(ideaOf(x.from))); if (other) off.push(`${step}, ${i}: ${q.from} though there’s ${other.from}`)
+        }
+        for (const q of qs) { const k = `${q.gen}:${q.level}`; items[k] = { n: (items[k]?.n ?? 0) + 1, wrong: 0, p: 0.5 } }
+        two = [qs, ...two].slice(0, 2)
+      }
+      expect(off).toEqual([]); if (step >= 2) expect(twice, `step ${step}`).toBe(0); else expect(twice, `step ${step}`).toBeLessThan(40)
+    }
+  }, 60_000)
   it('asks nothing written again soon, even once all of it has been met', () => {
     for (const half of HALVES) {
       const items: Record<string, { n: number; wrong: number; p: number }> = {}, last = new Map<string, number>(); let before: Question[] = [], soon = 0
@@ -129,6 +151,14 @@ describe('a set while it’s going', () => {
     const { s } = done('math', 7); finish(box, s); expect(load(box).going.math).toBeUndefined(); expect(load(box).last.math).toEqual(s); expect(load(box).going.words).toBeDefined()
     showTime(box, true); expect(load(box).clock).toBe(true); expect(load(box).last.math).toEqual(s); hold(box, s); expect(load(box).clock).toBe(true)
     drop(box, 'last', 'math'); expect(load(box).last.math).toBeUndefined(); expect(load(box).going.math).toEqual(s)
+  })
+  it('remembers what the last two sets of a half asked, even one that was dropped for another', () => {
+    const box = shop(), [a, b, c] = [1, 2, 3].map((n) => fresh('math', n).s), froms = (...all: Sat[]) => new Set(all.flatMap((s) => s.asks.map((x) => x.from))), had = () => new Set(lately(load(box), 'math').map((x) => x.from))
+    hold(box, a); hold(box, answer(a, 'x')); expect(had()).toEqual(froms(a)); finish(box, a); expect(had()).toEqual(froms(a))
+    hold(box, b); expect(had()).toEqual(froms(a, b)); hold(box, c); finish(box, c); expect(had()).toEqual(froms(b, c)); expect(lately(load(box), 'words')).toEqual([])
+    // What an older version of the app kept: only the sets themselves.
+    const old = shop(); old.setItem('sat.sets', JSON.stringify({ going: { math: b }, last: { math: a }, clock: false })); expect(new Set(lately(load(old), 'math').map((x) => x.from))).toEqual(froms(a, b))
+    for (const bad of [3, [3], [{ name: 'x' }], [{ name: 'x', asks: [1] }]]) { box.setItem('sat.sets', JSON.stringify({ had: { math: bad } })); expect(load(box)).toEqual({ going: {}, last: {}, clock: false }) }
   })
   it('is dropped, not guessed at, when it can’t be the same', () => {
     const { s } = fresh('math'), shelf = shelfOf('math')

@@ -44,28 +44,28 @@ export function areasOf(half: Half, r: Rng): Area[] {
 const kin = (from: string): string => from.replace(/(?:\.types|\.picks|\.pick|-pick)$/, '').replace(/^((?:ma\.\d+|gr)\.[a-z\d]+|new\.notes-[a-z-]+|les\.sat\.transitions\.link)\.\d+$/, '$1')
 /** Kinds that turn on one idea, a line each. A set never has two from a line: f(g(4)) and f(g(x)) are one thing to know. */
 export const IDEAS: readonly string[] = `
-  sat.functions.inside-first ma.12.06
-  new.same-line ma.9.04 ma.7.03 sat.linear.never
-  new.square ma.8.09
+  sat.functions.inside-first ma.12.06 new.twice-over
+  new.same-line ma.9.04 ma.7.03 sat.linear.never new.every-x
+  new.square ma.8.09 new.leaning
   new.crossing ma.8.08 ma.8.04 ma.8.11 sat.functions.go-on sat.functions.rule new.stride
-  new.at-most new.in-words sat.linear.how-many-times
-  sat.systems.straight-to-sum new.swapped
-  sat.systems.tickets ma.9.05
+  new.at-most new.in-words sat.linear.how-many-times new.after-that
+  sat.systems.straight-to-sum new.swapped new.turn-about
+  sat.systems.tickets ma.9.05 new.refill
   ma.9.06 new.peak new.in-both ma.8.12
   new.touches new.twice-k new.misses ma.11.05 sat.quadratics.just-one
-  new.highest new.arch sat.quadratics.halfway
-  ma.11.06 ma.19.08 new.reach sat.quadratics.top sat.shapes.circle-equation
-  ma.11.08 sat.quadratics.same-as sat.quadratics.larger-root new.a-factor
-  new.every-few new.one-step sat.growth.doubling
+  new.highest new.arch sat.quadratics.halfway new.three-of new.end-in-a
+  ma.11.06 ma.19.08 new.reach sat.quadratics.top sat.shapes.circle-equation new.touching new.across
+  ma.11.08 sat.quadratics.same-as sat.quadratics.larger-root new.a-factor new.two-clues
+  new.every-few new.one-step sat.growth.doubling new.every-so
   new.two-rows ma.13.01 sat.growth.read-off sat.growth.which-rule
-  new.chain new.undo sat.percents.one-after-another sat.percents.of-of
+  new.chain new.undo sat.percents.one-after-another sat.percents.of-of new.back-to-all
   sat.percents.change ma.2.20
-  sat.data.fifth-score ma.22.17 new.balance sat.ratios.there-and-back
+  sat.data.fifth-score ma.22.17 new.balance sat.ratios.there-and-back new.pulled new.same-road
   sat.data.chance sat.data.of-those ma.22.08 ma.23.08 new.turned
   new.per-one new.best-line ma.22.10
-  sat.shapes.bigger-copy new.stretched sat.ratios.square-units ma.18.10 new.part-of
-  sat.shapes.ratio sat.shapes.sin-cos ma.20.02 new.tan-area
-  sat.shapes.slice new.wedge
+  sat.shapes.bigger-copy new.stretched sat.ratios.square-units ma.18.10 new.part-of new.dropped
+  sat.shapes.ratio sat.shapes.sin-cos ma.20.02 new.tan-area new.to-ninety
+  sat.shapes.slice new.wedge new.round-slice
   new.the-angle ma.17.04
   gr.k13 sat.transitions.link
   gr.h07 gr.h08 sat.pronouns.owl sat.pronouns.blocks
@@ -93,19 +93,32 @@ function metOf(d: Pick<Derived, 'items'>, before: readonly Pick<Asked, 'from' | 
   return { asked, kinds, texts }
 }
 /** How many of the ten in math are of the kind that turns on an idea, by step. */
-export const DEEP: Readonly<Record<Step, number>> = { 0: 0, 1: 1, 2: 3, 3: 5 }
-/** Which places those get: no part of the test gets more than two, and the small ones one. */
-function deepOf(areas: readonly Area[], step: Step, r: Rng): Set<number> {
-  const out = new Set<number>(), n = new Map<Area, number>()
-  for (const i of r.shuffle(areas.map((_, i) => i))) { const a = areas[i], had = n.get(a) ?? 0; if (out.size < DEEP[step] && had < (a === 'algebra' || a === 'advanced' ? 2 : 1)) { out.add(i); n.set(a, had + 1) } }
-  return out
+export const DEEP: Readonly<Record<Step, number>> = { 0: 0, 1: 1, 2: 3, 3: 7 }
+/** How many of those are at the very top: a letter left in to the end, or two ideas to join. */
+export const TOP: Readonly<Record<Step, number>> = { 0: 0, 1: 0, 2: 1, 3: 5 }
+/** Which places those get, the very top ones first. No part of the test gets more than two of the top ones, or three in all, and the small parts one. */
+function deepOf(areas: readonly Area[], step: Step, r: Rng): { deep: Set<number>; top: Set<number> } {
+  const deep = new Set<number>(), n = new Map<Area, number>(), order = r.shuffle(areas.map((_, i) => i)), big = (a: Area) => a === 'algebra' || a === 'advanced'
+  const take = (upTo: number, most: number) => { for (const i of order) { const a = areas[i], had = n.get(a) ?? 0; if (deep.size < upTo && !deep.has(i) && had < (big(a) ? most : 1)) { deep.add(i); n.set(a, had + 1) } } }
+  take(TOP[step], 2); const top = new Set(deep); take(DEEP[step], DEEP[step] > 5 ? 3 : 2)
+  return { deep, top }
 }
 
 /** For each time a text has been read, and past any difference in level: it waits until every other has been read as often. */
 const READ = 1000
-/** Ten to ask. A written text the learner has met waits until all the others have been read, and a kind that's been up least goes before the rest. So does a lesson that isn't in the set yet. `before` is what the sets on this device just asked. */
-export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>, before: readonly Pick<Asked, 'from' | 'gen'>[] = []): Question[] {
-  const r = rng(`sat.set:${name}`), areas = areasOf(half, r), deep = half === 'math' ? deepOf(areas, step, r) : new Set<number>()
+/** What counts against a question, for a place in the set. In math, a kind the last sets had waits for every other at its level, whatever lesson it's from, and doesn't make a set easier or harder. */
+const COST: Readonly<Record<Half, { level: number; deep: number; lesson: number; idea: number; kind: number }>> = { words: { level: 100, deep: 200, lesson: 30, idea: 70, kind: 0 }, math: { level: 2000, deep: 4000, lesson: 30, idea: 300, kind: 400 } }
+/** How often math is dealt again, with other places typed, to have no kind the last sets had. */
+const DEALS = 12
+/** Ten to ask. A written text the learner has met waits until all the others have been read, and a kind that's been up least goes before the rest. So does a lesson that isn't in the set yet. `before` is what the last two sets on this device asked. */
+export function pickSet(shelf: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>, before: readonly Pick<Asked, 'from' | 'gen'>[] = []): Question[] {
+  const lately = new Set(before.map((a) => kin(a.from))), again = (qs: readonly Question[]) => qs.filter((q) => lately.has(kin(q.from))).length
+  let best = deal(shelf, half, step, name, d, before)
+  for (let k = 1; k < DEALS && half === 'math' && again(best); k++) { const other = deal(shelf, half, step, `${name}~${k}`, d, before); if (again(other) < again(best)) best = other }
+  return best
+}
+function deal({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>, before: readonly Pick<Asked, 'from' | 'gen'>[]): Question[] {
+  const r = rng(`sat.set:${name}`), areas = areasOf(half, r), { deep, top } = half === 'math' ? deepOf(areas, step, r) : { deep: new Set<number>(), top: new Set<number>() }, by = COST[half], lately = new Set(before.map((a) => kin(a.from)))
   // The deep ones are all at the top level, so they come out of its share.
   const rest = r.shuffle(MIX[step].flatMap((n, i) => Array<Level>(i === 2 ? n - deep.size : n).fill((i + 1) as Level))), levels = areas.map((_, i): Level => (deep.has(i) ? 3 : rest.pop()!))
   // A quarter of the test's math is typed.
@@ -118,8 +131,8 @@ export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step,
   const dry = new Map<string, number>()
   areas.forEach((area, i) => {
     const cost = (x: Item): number => {
-      const often = (met.kinds.get(kin(x.from)) ?? 0) / most, just = last.has(ideaOf(x.from)), base = Math.abs(x.level - levels[i]) * 100 + ((x.deep === true) === deep.has(i) ? 0 : 200) + (times.get(x.lesson) ?? 0) * 30
-      if (!x.same) return base + often * 25 + (just ? 70 : 0) + (dry.get(x.from) ?? 0) * READ
+      const often = (met.kinds.get(kin(x.from)) ?? 0) / most, base = Math.abs(x.level - levels[i]) * by.level + (Number((x.deep === true) !== deep.has(i)) + Number((x.top === true) !== top.has(i))) * by.deep + (times.get(x.lesson) ?? 0) * by.lesson
+      if (!x.same) return base + often * 25 + (last.has(ideaOf(x.from)) ? by.idea : 0) + (lately.has(kin(x.from)) ? by.kind : 0) + (dry.get(x.from) ?? 0) * READ
       // One that's written is the same every time.
       const n = Math.max(reads(x.from, x), x.met === true && d.cards[x.lesson] !== undefined ? 1 : 0)
       return base + n * READ + (met.asked.has(x.from) ? 150 : 0) + (lastTexts.has(textOf(x.from)) ? 60 : 0)
@@ -145,7 +158,7 @@ export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step,
 /** As the test has them. Math goes from easy to hard, whatever it's about. Reading and writing goes part by part, like with like and easy to hard, and the rules of grammar only easy to hard. */
 function inOrder(half: Half, all: readonly Question[]): Question[] {
   const areas = SHARE[half].map(([a]) => a), least = (q: Question) => Math.min(...all.filter((x) => x.lesson === q.lesson).map((x) => x.level))
-  const by = (a: Question, b: Question): number => (half === 'math' ? a.level - b.level || Number(a.deep ?? 0) - Number(b.deep ?? 0)
+  const by = (a: Question, b: Question): number => (half === 'math' ? a.level - b.level || Number(a.deep ?? 0) - Number(b.deep ?? 0) || Number(a.top ?? 0) - Number(b.top ?? 0)
     : areas.indexOf(a.area) - areas.indexOf(b.area) || (a.area === 'rules' ? a.level - b.level : least(a) - least(b) || a.lesson.localeCompare(b.lesson) || a.level - b.level))
   return [...all].sort(by)
 }
@@ -229,13 +242,13 @@ export function printOf(q: Question, most = 400): string {
   const ask = flat(q, q.ask), about = [...q.text.map((t) => flat(q, t)), ...(q.rows ?? []).map((r) => r.filter(Boolean).join(': ')), ...(q.code ?? []), ...(q.chart ? [wordsOf({ diagram: q.chart })] : [])].join(' / '), room = most - ask.length - 3
   return (about ? `${about.length > room ? `${about.slice(0, room - 1).trimEnd()}…` : about} / ${ask}` : ask).slice(0, most)
 }
-const HARD: Readonly<Record<Level, number>> = { 1: -0.3, 2: 0.4, 3: 1.1 }, DEEPEST = 1.8
+const HARD: Readonly<Record<Level, number>> = { 1: -0.3, 2: 0.4, 3: 1.1 }, DEEPEST = 1.8, TOPMOST = 2.4
 export const BLANK = 'left blank'
 /** One answer each, and where the next set starts if that has moved. None is a review (`g` is null): a lesson comes back when it's due, whatever happens here. */
 export function eventsOf(s: Sat, questions: readonly Question[], inp: Input): NewEv[] {
   const came = questions.map((q, i) => cameOf(q, s.given[i])), to = stepAfter(s.step, came.filter((c) => c.right).length, came.filter((c) => c.blank).length)
   return [
-    ...questions.map((q, i): NewEv => ({ k: 'at', skill: q.lesson, gen: q.gen, seed: q.seed, tier: q.level, prompt: printOf(q), ans: flat(q, keyOf(q)).slice(0, 400), resp: (flat(q, s.given[i].trim()) || BLANK).slice(0, 400), ok: came[i].right, ms: s.ms[i], b: q.deep ? DEEPEST : HARD[q.level], ...(q.typed ? {} : { c: 0.25 }), g: null, vis: !s.away[i], blk: 'set', inp })),
+    ...questions.map((q, i): NewEv => ({ k: 'at', skill: q.lesson, gen: q.gen, seed: q.seed, tier: q.level, prompt: printOf(q), ans: flat(q, keyOf(q)).slice(0, 400), resp: (flat(q, s.given[i].trim()) || BLANK).slice(0, 400), ok: came[i].right, ms: s.ms[i], b: q.top ? TOPMOST : q.deep ? DEEPEST : HARD[q.level], ...(q.typed ? {} : { c: 0.25 }), g: null, vis: !s.away[i], blk: 'set', inp })),
     ...(to === s.step ? [] : [{ k: 'st', key: stepKey(s.half), val: to } as NewEv]),
   ]
 }
@@ -245,7 +258,9 @@ export function eventsOf(s: Sat, questions: readonly Question[], inp: Input): Ne
 const KEY = 'sat.sets'
 type Shop = Pick<Storage, 'getItem' | 'setItem'>
 /** The set that's going and the last one that's done, for each half. */
-interface Kept { going: Partial<Record<Half, Sat>>; last: Partial<Record<Half, Sat>>; /** "Show the time", as it was left. */ clock: boolean }
+interface Kept { going: Partial<Record<Half, Sat>>; last: Partial<Record<Half, Sat>>; /** "Show the time", as it was left. */ clock: boolean; /** What the last two sets begun here asked, the newest first: a kind doesn't come up again while there's another. */ had?: Partial<Record<Half, readonly Had[]>> }
+interface Had { name: string; asks: readonly Pick<Asked, 'from' | 'gen'>[] }
+const HAD = 2
 const list = (x: unknown, is: (y: unknown) => boolean): boolean => Array.isArray(x) && x.length === TEN && x.every(is)
 /** What comes off the device could be anything. */
 function isSat(x: unknown, half: Half): x is Sat {
@@ -254,18 +269,24 @@ function isSat(x: unknown, half: Half): x is Sat {
     && list(s.asks, (a) => { const q = a as Partial<Asked> | null; return !!q && typeof q.from === 'string' && Number.isInteger(q.seed) && typeof q.gen === 'string' && Number.isInteger(q.sum) })
     && list(s.given, (g) => typeof g === 'string') && list(s.back, (b) => typeof b === 'boolean') && list(s.away, (b) => typeof b === 'boolean') && list(s.ms, (n) => Number.isFinite(n))
 }
+const isHad = (x: unknown): x is Had => { const h = x as Partial<Had> | null; return !!h && typeof h.name === 'string' && list(h.asks, (a) => { const q = a as Partial<Asked> | null; return !!q && typeof q.from === 'string' && typeof q.gen === 'string' }) }
 export function load(shop: Shop | null): Kept {
   const out: Kept = { going: {}, last: {}, clock: false }
   try {
     const all = JSON.parse(shop?.getItem(KEY) ?? '{}') as Partial<Kept> | null
     for (const k of ['going', 'last'] as const) for (const h of HALVES) { const s = all?.[k]?.[h]; if (isSat(s, h)) out[k][h] = s }
     out.clock = all?.clock === true
+    for (const h of HALVES) { const x: unknown = all?.had?.[h]; if (Array.isArray(x) && x.length && x.every(isHad)) out.had = { ...out.had, [h]: x.slice(0, HAD) } }
   } catch { /* It starts empty. */ }
   return out
 }
 const store = (shop: Shop | null, all: Kept): boolean => { try { if (!shop) return false; shop.setItem(KEY, JSON.stringify(all)); return true } catch { return false } }
 /** Whether it was kept. */
-export const hold = (shop: Shop | null, s: Sat): boolean => { const all = load(shop); return store(shop, { ...all, going: { ...all.going, [s.half]: s } }) }
+export const hold = (shop: Shop | null, s: Sat): boolean => { const all = load(shop); return store(shop, { ...all, going: { ...all.going, [s.half]: s }, had: { ...all.had, [s.half]: noted(all.had?.[s.half] ?? [], s) } }) }
+/** With this one at the front, if it's new. */
+const noted = (had: readonly Had[], { name, asks }: Sat): readonly Had[] => (had.some((x) => x.name === name) ? had : [{ name, asks: asks.map(({ from, gen }) => ({ from, gen })) }, ...had].slice(0, HAD))
+/** What the last two sets of a half asked here, for the next one. */
+export const lately = ({ going, last, had }: Kept, half: Half): Pick<Asked, 'from' | 'gen'>[] => [...(had?.[half] ?? []).flatMap((x) => x.asks), ...going[half]?.asks ?? [], ...last[half]?.asks ?? []]
 /** It's done: not going any more, and the last one of its half. */
 export function finish(shop: Shop | null, s: Sat): boolean { const all = load(shop), going = { ...all.going }; delete going[s.half]; return store(shop, { ...all, going, last: { ...all.last, [s.half]: s } }) }
 /** One this version of the app can't ask any more. */

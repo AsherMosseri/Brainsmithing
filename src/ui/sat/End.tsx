@@ -73,6 +73,7 @@ function Went({ n, q, given, came, lesson, onLesson, onReport }: { n: number; q:
         {came.note && <p className="slip"><Say q={q}>{came.note}</Say></p>}
         <p className="jv-label">Why</p>
         {q.why.map((w, i) => <p key={i} className="slip"><Say q={q}>{w}</Say></p>)}
+        {q.steps && <ol className="st-steps">{q.steps.map((w, i) => <li key={i}><Say q={q}>{w}</Say></li>)}</ol>}
         <div className="fb-actions">
           {onLesson ? <button type="button" className="linkish" onClick={onLesson}>{lesson}</button> : <p className="jv-under">From “{lesson}”</p>}
           {onReport && <button type="button" className="quiet" disabled={told} onClick={() => { setTold(true); onReport() }}>{told ? 'Reported' : 'Report a problem'}</button>}

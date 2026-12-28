@@ -39,6 +39,8 @@ export interface Body {
   typed?: Typed
   /** A line each. */
   why: readonly string[]
+  /** The way there, one thing to a line, where that takes more than a few. */
+  steps?: readonly string[]
   /** What it's called where the same question can come up again: a written one, or one sentence of many. */
   mark?: string
   /** Its algebra is between backticks, and drawn. */
@@ -63,6 +65,8 @@ export interface Item {
   met?: true
   /** The hardest of level 3: it turns on an idea. A set has more of these a step up. */
   deep?: true
+  /** The hardest of those: letters all the way through, or two ideas to join. They come last. */
+  top?: true
   make: (seed: number) => Body
 }
 export interface Question extends Body {
@@ -72,6 +76,7 @@ export interface Question extends Body {
   area: Area
   level: Level
   deep?: true
+  top?: true
   /** Its name in the log: "sat.set.new.van@1". */
   gen: string
   text: readonly string[]
@@ -79,7 +84,7 @@ export interface Question extends Body {
 }
 export const askItem = (x: Item, seed: number): Question => {
   const b = x.make(seed)
-  return { ...b, text: b.text ?? [], options: b.options ?? [], from: x.from, seed, lesson: x.lesson, area: x.area, level: x.level, ...(x.deep ? { deep: true as const } : {}), gen: `sat.set.${b.mark ?? x.from}@${x.v}` }
+  return { ...b, text: b.text ?? [], options: b.options ?? [], from: x.from, seed, lesson: x.lesson, area: x.area, level: x.level, ...(x.deep ? { deep: true as const } : {}), ...(x.top ? { top: true as const } : {}), gen: `sat.set.${b.mark ?? x.from}@${x.v}` }
 }
 
 // ---------- small helps for the makers ----------

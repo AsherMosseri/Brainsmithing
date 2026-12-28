@@ -12,6 +12,7 @@ import { SHARE } from './kit.ts'
 import { MADE } from './made.ts'
 import { NOTES } from './notes.ts'
 import { TEXT_ITEMS } from './texts.ts'
+import { TOP } from './top.ts'
 
 export interface Shelf { items: readonly Item[]; byFrom: ReadonlyMap<string, Item> }
 const shelves: Partial<Record<Half, Shelf>> = {}
@@ -26,7 +27,7 @@ export function loadHalf(half: Half): Promise<Shelf> {
 export function shelfOf(half: Half): Shelf {
   const areas = new Set(SHARE[half].map(([a]) => a))
   return (shelves[half] ??= (() => {
-    const items = [...lessonItems(), ...(half === 'math' ? [...MADE, ...DEEP, ...mathItems()] : [...TEXT_ITEMS, ...NOTES, ...readingItems(), ...grammarItems()])].filter((x) => areas.has(x.area))
+    const items = [...lessonItems(), ...(half === 'math' ? [...MADE, ...DEEP, ...TOP, ...mathItems()] : [...TEXT_ITEMS, ...NOTES, ...readingItems(), ...grammarItems()])].filter((x) => areas.has(x.area))
     return { items, byFrom: new Map(items.map((x) => [x.from, x])) }
   })())
 }

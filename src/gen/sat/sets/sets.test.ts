@@ -3,6 +3,7 @@ import raw from '../../../../data/lessons/sat.json?raw'
 import { verifyEnglish } from '../../english/check/verify.ts'
 import { makeEnglish } from '../../english/english.ts'
 import { frac, type Frac } from '../../frac.ts'
+import { plainText } from '../../math/alg/expr.ts'
 import { CHECKERS } from '../../math/check/index.ts'
 import { mathById } from '../../math/index.ts'
 import { verify } from '../../math/verify.ts'
@@ -135,6 +136,25 @@ describe('every question a set can ask', () => {
     const deep = shelfOf('math').items.filter((x) => x.deep); expect(deep.length).toBeGreaterThanOrEqual(12)
     for (const [area] of SHARE.math) for (const types of [true, false]) expect(deep.filter((x) => x.area === area && x.types === types).length, area).toBeGreaterThanOrEqual(3)
     for (const x of deep) expect(x.level).toBe(3)
+  })
+  it('has ten kinds and more past those, some with an answer in letters, in every part of math', () => {
+    const top = shelfOf('math').items.filter((x) => x.top), kinds = new Set(top.map((x) => x.from.replace(/-pick$/, ''))); expect(kinds.size).toBeGreaterThanOrEqual(20)
+    for (const [area] of SHARE.math) for (const types of [true, false]) expect(new Set(top.filter((x) => x.area === area && x.types === types)).size, area).toBeGreaterThanOrEqual(types ? 2 : 4)
+    for (const x of top) expect(x.deep && x.level === 3, x.from).toBe(true)
+    // A letter in every choice, or in the question, or a story that has to be set up.
+    const letters = top.filter((x) => each(x, 20).every((q) => q.options.length > 0 && q.options.filter((o) => /[a-z]/.test(o.text)).length >= 3)); expect(letters.length).toBeGreaterThanOrEqual(10)
+    for (const name of ['same-road', 'refill', 'after-that', 'give-or-take', 'back-to-all', 'round-slice']) for (const q of each(items().find((x) => x.from === `new.${name}`)!)) { const n = [...q.text, q.ask].join(' ').split(/\s+/).length; expect(n, name).toBeGreaterThanOrEqual(40); expect(n, name).toBeLessThanOrEqual(72) }
+  })
+  it('goes to the hardest answers a step at a time, one short line each', () => {
+    const off = new Set<string>()
+    for (const x of items().filter((x) => x.top)) for (const q of each(x, 60)) {
+      if (q.why.length !== 1 || !q.steps || q.steps.length < 3 || q.steps.length > 6) off.add(`${x.from}: ${q.steps?.length} steps`)
+      for (const t of q.steps ?? []) {
+        const plain = plainText(t); if (plain.length > 130) off.add(`${x.from}: ${plain.length} letters, ${plain}`)
+        for (const re of [VOICE, HE, STRAIGHT, /NaN|undefined|Infinity|\+ −|\d\.\d{5}|\.\.|\b1[a-z]\b(?! )/]) { const m = re.exec(plain); if (m) off.add(`${x.from}: “${m[0]}” in “${plain}”`) }
+      }
+    }
+    expect([...off]).toEqual([])
   })
   it('comes from every part of the test, and typed only in math', () => {
     for (const h of HALVES) { for (const [area, n] of SHARE[h]) { expect(n).toBeGreaterThan(0); for (const level of [2, 3]) expect(shelfOf(h).items.filter((x) => x.area === area && x.level === level).length, `${area} ${level}`).toBeGreaterThanOrEqual(3) } expect(SHARE[h].reduce((t, [, n]) => t + n, 0)).toBe(100) }

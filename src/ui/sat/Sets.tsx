@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom'
 import { gamesOffered } from '../../games/catalog.ts'
 import { HALVES, TEN, type Half, type Question } from '../../gen/sat/sets/kit.ts'
 import { loadHalf } from '../../gen/sat/sets/index.ts'
-import { begin, drop, elsewhere, eventsOf, finish, hold, load, owe, owed, pickSet, questionsOf, showTime, stepOf, type Sat } from '../../subjects/sat/sets.ts'
+import { begin, drop, elsewhere, eventsOf, finish, hold, lately, load, owe, owed, pickSet, questionsOf, showTime, stepOf, type Sat } from '../../subjects/sat/sets.ts'
 import { likelyInput, useApp, useDerived, useNow, useSettings } from '../ctx.tsx'
 import { wayTo } from '../lessons/next.ts'
 import { Unkept } from '../lessons/Question.tsx'
@@ -59,7 +59,7 @@ export default function Sets() {
   /** `quiet`: nothing was changed, so a set that was begun since in another window stays. */
   const keep = (s: Sat, quiet: boolean) => { const there = elsewhere(storage(), s); if (there !== 'done' && !(quiet && there === 'other')) setHere(hold(storage(), s)) }
   const start = (half: Half) => withHalf(half, (shelf) => {
-    const kept = load(storage()), before = [...kept.going[half]?.asks ?? [], ...kept.last[half]?.asks ?? []]
+    const kept = load(storage()), before = lately(kept, half)
     const name = `${store.writer}:${Date.now()}`, step = stepOf(store.derived, half), questions = pickSet(shelf, half, step, name, store.derived, before), s = begin(half, step, name, questions, kept.clock)
     setHere(hold(storage(), s)); setOpen({ k: 'sit', s, questions })
   })

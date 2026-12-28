@@ -4,6 +4,7 @@
 
 import { wordsOf } from '../../../diagram/say.ts'
 import { value } from '../check.ts'
+import { TOP_CHECKS } from './check-top.ts'
 import type { Body } from './kit.ts'
 
 /** What a checker gets: the words on the screen, the table, what's said of the picture, and the choices. */
@@ -12,7 +13,7 @@ export const seen = (q: Pick<Body, 'text' | 'rows' | 'code' | 'chart' | 'ask' | 
   all: [...(q.text ?? []), ...(q.code ?? []), q.ask].join('\n').replace(/`/g, ''), rows: q.rows ?? [], picture: q.chart ? wordsOf({ diagram: q.chart }) : '', options: (q.options ?? []).map((o) => o.text),
 })
 /** The number, or the text of the one choice that will do. */
-type Check = (q: Seen) => number | string
+export type Check = (q: Seen) => number | string
 
 const N = (s: string): number => Number(s.replace(/[$,%]/g, '').replace('−', '-'))
 const says = (s: string, re: RegExp): string[] => { const m = re.exec(s); if (!m) throw new Error(`no ${re} in ${s}`); return m.slice(1) }
@@ -147,7 +148,7 @@ const tanArea: Check = ({ all }) => { const [area] = says(all, /area of ([\d,]+)
 const wedge: Check = ({ all }) => { const [r] = says(all, /radius of (\d+)/).map(N), [edge] = says(all, /edge is (\d*)π/).map((s) => (s ? N(s) : 1)); let k = 0; for (let i = 0; i < 1000; i++) k += edge / 1000 * r / 2; return k }
 
 /** The choice that's this number, where there are choices. */
-const picked = (f: Check): Check => (q) => { const v = f(q) as number; return one(q, (o) => near(at(o.replace(/°$/, ''), {}), v)) }
+const picked = (f: Check): Check => (q) => { const v = f(q) as number; return one(q, (o) => near(at(o.replace(/°$/, '').replace(/,/g, ''), {}), v)) }
 
 // ---------- notes ----------
 
@@ -185,5 +186,6 @@ export const CHECK_SETS: Readonly<Record<string, Check>> = {
   'per-one': perOne, 'best-line': bestLine, chain, 'chain-pick': chain, 'the-angle': theAngle, 'the-angle-pick': picked(theAngle), stretched, 'stretched-pick': picked(stretched), 
   swapped, stride, 'closed-in': closedIn, peak, 'twice-k': twiceK, misses, 'false-root': falseRoot, 'false-root-pick': falseRootPick, 'a-factor': aFactor, 'one-step': oneStep, arch, undo, 'undo-pick': undo, balance, turned, 'turned-pick': turned, reach, 'part-of': partOf, 'tan-area': tanArea, wedge,
   ...Object.fromEntries(Object.entries({ swapped, stride, 'closed-in': closedIn, peak, 'twice-k': twiceK, misses, 'a-factor': aFactor, 'one-step': oneStep, arch, balance, reach, 'part-of': partOf, 'tan-area': tanArea, wedge }).map(([k, f]) => [`${k}-pick`, picked(f)])),
+  ...Object.fromEntries(Object.entries(TOP_CHECKS.typed).flatMap(([k, f]) => [[k, f], [`${k}-pick`, picked(f)]])), ...TOP_CHECKS.letters,
   ...NOTES,
 }
