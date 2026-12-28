@@ -289,7 +289,7 @@ const S2217: MathGenerator = {
     if (ask === 'counts') return [slip(frac(x + y, 2), `That goes halfway, as if there were as many of each. There are ${a} of one and ${b} of the other.`), slip(a * x + b * y, 'That’s all the points together. Divide by how many quizzes there are.')]
     if (ask === 'grade') return [slip(frac(x + y, 2), 'That goes halfway, as if both counted the same.'), slip(frac(b * x + a * y, 100), 'The shares are swapped.'), slip(frac(a * x, 100), 'That’s only the tests’ share. Add the homework’s.')]
     const v = Number(g.p) / Number(g.q)
-    return [slip(2 * v - x, 'That treats the two as counting the same. The final counts for less or more than half, so work with its share.'), slip(v, 'That’s the grade itself.'), slip(frac(b * y, 100), `That’s the points the final has to bring. Divide by its share, ${b}%.`)]
+    return [slip(2 * v - x, `That treats the two as counting the same. The final counts for ${b}%, so work with that.`), slip(v, 'That’s the grade itself.'), slip(frac(b * y, 100), `That’s the points the final has to bring. Divide by its share, ${b}%.`)]
   },
 }
 
