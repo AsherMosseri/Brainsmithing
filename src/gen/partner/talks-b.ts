@@ -21,7 +21,7 @@ export const MARCUS: Talk = {
       l('Tell me all about your robot. How did you design it?', 'Right now? It launches. It tips once in auto, then parks. What else?', 'auto'),
     ],
     auto: [
-      l('You go first in auto. We’ll wait, then add our four.', 'Give us ten seconds. That’s plenty.', 'many', { auto: ['In auto, Marcus’s goes first. Yours waits ten seconds, then adds its four.', 'In auto, you go first, and after ten seconds we add our four.'] }),
+      l('You go first in auto. We’ll wait, then add our four pollen.', 'Give us ten seconds. That’s plenty.', 'many', { auto: ['In auto, Marcus’s goes first. Yours waits ten seconds, then adds its four pollen.', 'In auto, you go first, and after ten seconds we add our four pollen.'] }),
       l('You take the hive in auto. We’ll just drive out and park.', 'Okay. Easy.', 'many', { auto: ['In auto, Marcus’s takes the hive, and yours just drives out and parks.', 'In auto, you take the hive and we just drive out and park.'] }),
       l('We tip in auto, too. Whoever gets there first gets it.', 'That’s how robots get bent. But okay.', 'many'),
     ],
@@ -50,7 +50,7 @@ export const MARCUS: Talk = {
   },
   gaps: {
     auto: ['Yep. Wait, auto. Who’s going to the hive first?',
-      g('You first. We’ll count to ten, then add our four.', 'Done. We’ll be out of there.', { auto: 'In auto, Marcus’s goes first. Yours waits ten seconds, then adds its four.' }),
+      g('You first. We’ll count to ten, then add our four pollen.', 'Done. We’ll be out of there.', { auto: 'In auto, Marcus’s goes first. Yours waits ten seconds, then adds its four pollen.' }),
       g('It’s yours. We’ll just drive out and park.', 'Okay. We’ll take it.', { auto: 'In auto, Marcus’s takes the hive, and yours just drives out and parks.' }),
       g('No time. Let’s just run them and hope.', 'Okay! Hoping!')],
     end: ['Yep. And at the end we just park, right? Both of us?',
@@ -131,7 +131,7 @@ export const INES: Talk = {
   },
   gaps: {
     auto: ['Yes. Oh, and auto. We need the hive for the first part.',
-      g('Then it’s yours. After you’re out, we’ll add our four.', 'Great. I’ll try to be quick.', { auto: 'In auto, Ines’s has the hive first. Yours goes in after and adds its four.' }),
+      g('It’s yours. Once you’re out, we’ll add our four pollen.', 'Great. I’ll try to be quick.', { auto: 'In auto, Ines’s has the hive first. Yours goes in after and adds its four pollen.' }),
       g('Take all of it. We’ll drive out and park.', 'Okay, if you’re sure. Thank you.', { auto: 'In auto, Ines’s has the hive, and yours drives out and parks.' }),
       g('No problem. You won’t even notice us.', 'I’ll notice if we crash.')],
     end: ['Yes. What are you doing at the end?',
@@ -261,7 +261,7 @@ export const CAM: Talk = {
       l('Your auto works, right? Then I won’t worry about it.', 'It should! We’ll find out together.', 'end'),
     ],
     clash: [
-      l('We can’t both be there. Do you want to go second?', 'I don’t mind. We’ll wait ten seconds, then add our four.', 'end', { auto: ['In auto, yours goes first. Cam’s waits ten seconds, then adds its four.', 'In auto, we go first, and after ten seconds you add your four.'] }),
+      l('We can’t both be there. Do you want to go second?', 'I don’t mind. We’ll wait ten seconds, then add our four pollen.', 'end', { auto: ['In auto, yours goes first. Cam’s waits ten seconds, then adds its four pollen.', 'In auto, we go first, and after ten seconds you add your four.'] }),
       l('Could you start on the audience side this time?', 'We could. It’s never run from there, though. We’d have to test it first.', 'end', { auto: ['In auto, Cam’s starts on the audience side, once they’ve tested it. Yours has the middle.', 'In auto, you’re on the audience side, once you’ve tested it, and we’re in the middle.'] }),
       l('We’ll both go for it, then. If it gets close, we’ll swerve.', 'In auto? Nobody’s driving. But I like the spirit.', 'end'),
     ],
