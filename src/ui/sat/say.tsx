@@ -1,6 +1,7 @@
 // How a mixed set's question is set: its text, its table, its picture, and its algebra drawn.
 
 import type { Question } from '../../gen/sat/sets/kit.ts'
+import { plainText } from '../../gen/math/alg/expr.ts'
 import { MathText } from '../MathText.tsx'
 import { coded } from '../plain/coded.tsx'
 import { SceneView } from '../plain/Scene.tsx'
@@ -9,6 +10,11 @@ import { SceneView } from '../plain/Scene.tsx'
 export function Say({ q, children: s }: { q: Pick<Question, 'drawn'>; children: string }) {
   if (q.drawn) return <MathText>{s}</MathText>
   return <>{s.split(/\*([^*]+)\*/).map((x, i) => (i % 2 ? <em key={i}>{x}</em> : <span key={i}>{coded(x)}</span>))}</>
+}
+/** One to pick, inside its button. Drawn algebra is in words as well: a button can't be named by math alone. */
+export function Choice({ q, children: s }: { q: Pick<Question, 'drawn'>; children: string }) {
+  if (!q.drawn) return <span className="pn-o"><Say q={q}>{s}</Say></span>
+  return <span className="pn-o"><span aria-hidden="true"><Say q={q}>{s}</Say></span><span className="visually-hidden">{plainText(s)}</span></span>
 }
 /** What the question is about: everything on the screen but what's asked. */
 export function About({ q }: { q: Question }) {

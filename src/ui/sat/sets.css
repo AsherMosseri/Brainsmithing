@@ -1,6 +1,9 @@
 /* Mixed sets (src/ui/sat): what they add to the lesson pages' styles and the plain subjects'. */
 
+.st-about { container-type: inline-size; }
 .st-about > :first-child { margin-top: 4px; }
+/* Four columns with the text twice the size, on a small phone: words are split, rather than cut off at the side. */
+@container (max-width: 12em) { .st-about .pn-rows :is(th, td) { padding: 6px 4px; font-size: .75em; overflow-wrap: anywhere; } }
 .st-title { font-weight: 600; }
 .st .prompt.jv-ask { margin-top: 18px; }
 .st .st-went .pn-text { font-size: 1.05rem; }

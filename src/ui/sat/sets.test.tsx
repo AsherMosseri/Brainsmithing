@@ -11,6 +11,7 @@ import type { Booted } from '../../app/boot.ts'
 import { createSchedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import { SAT } from '../../gen/sat/index.ts'
+import { plainText } from '../../gen/math/alg/expr.ts'
 import { loadHalf, shelfOf } from '../../gen/sat/sets/index.ts'
 import { askItem, HALVES, TEN, type Half, type Question } from '../../gen/sat/sets/kit.ts'
 import { valueText } from '../../gen/sat/sets/typed.ts'
@@ -98,6 +99,11 @@ describe('a question', () => {
   })
   it('has a way back from the second on, and the tenth leads to the list', () => { const q = qs('math')[0]; expect(button(one(q, { at: 4 }), 'Back')).toBeDefined(); expect(button(one(q, { at: 9 }), 'All ten')).toBeDefined(); expect(plain(one(q, { at: 9 }))).toContain('10 of 10') })
   it('is named with its number, so that going on to the next one sounds like it', () => { expect(one(qs('math')[0], { at: 4 })).toMatch(/<h1[^>]*aria-label="Math, question 5 of 10"/) })
+  it('has a name in words for every choice that’s drawn, which algebra alone doesn’t give a button', () => {
+    const seen = shelfOf('math').items.map((x) => askItem(x, 7)).filter((q) => q.drawn && q.options.length)
+    expect(seen.length).toBeGreaterThan(3)
+    for (const q of seen) { const html = one(q); for (const o of q.options) expect(html, q.from).toContain(`<span class="visually-hidden">${renderToStaticMarkup(<>{plainText(o.text)}</>)}</span></span></button>`) }
+  })
   it('has algebra that can be drawn', () => {
     const off: string[] = []
     for (const x of shelfOf('math').items) for (const seed of [1, 2, 3, 4, 5]) { const q = askItem(x, seed); if (q.drawn) for (const s of [...q.text, q.ask, ...q.why, ...(q.steps ?? []), ...q.options.flatMap((o) => [o.text, o.why ?? '']), ...(q.typed?.slips ?? []).map(([, w]) => w)]) try { for (const r of drawn(s)) if (r.tex) katex.renderToString(r.tex, { throwOnError: true, strict: false, trust: true }) } catch (e) { off.push(`${x.from}: ${s}: ${(e as Error).message}`) } }

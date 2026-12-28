@@ -17,7 +17,7 @@ import { Hint } from '../SessHead.tsx'
 import { TWICE_MS } from '../tap.ts'
 import { watchAway } from '../timing.ts'
 import { useRoom } from '../useRoom.ts'
-import { About, Say } from './say.tsx'
+import { About, Choice, Say } from './say.tsx'
 import { NAMES } from './words.ts'
 
 interface Props { s: Sat; questions: readonly Question[]; unkept: boolean; onChange: (s: Sat) => void; /** Kept as it stands, with nothing on the screen to change. */ onHold: (s: Sat) => void; onStop: () => void; onSee: (s: Sat) => void }
@@ -108,7 +108,7 @@ export function One({ s, q, unkept, clock, onDo, onStop }: { s: Sat; q: Question
           </>
         ) : (
           <div ref={options} className="pn-options" role="group" aria-labelledby="st-ask">
-            {q.options.map((o, i) => <button key={i} type="button" className="secondary" aria-pressed={given === o.text} {...(given === o.text ? { [ENTER_CHECKS]: '' } : {})} onClick={() => pick(i)}><span className="pn-o"><Say q={q}>{o.text}</Say></span></button>)}
+            {q.options.map((o, i) => <button key={i} type="button" className="secondary" aria-pressed={given === o.text} {...(given === o.text ? { [ENTER_CHECKS]: '' } : {})} onClick={() => pick(i)}><Choice q={q}>{o.text}</Choice></button>)}
           </div>
         )}
       </div>
