@@ -84,7 +84,10 @@ const fOf = (p: Problem, k = 'f'): Trig => str(p, k) as Trig
 const LOW = ', as a fraction in lowest terms'
 const ratioSlips = (f: Trig, a: number, b: number, c: number): Wrong[] => [
   ...FS.filter((g) => g !== f).map((g): Wrong => [of(g, a, b, c), `That’s the ${TELL[g][0].toLowerCase()}. ${TELL[f][0]} is ${TELL[f][1]}.`]),
-  [of(f, b, a, c), 'That’s for the other acute angle. Start from the one it names.'], [frac(1n * of(f, a, b, c).q, of(f, a, b, c).p), 'That’s upside down.'],
+  [of(f, b, a, c), 'That’s for the other acute angle. Start from the one it names.'],
+  // Two that could be a sine: one upside down never is.
+  ...(f === 'tan' ? [] : [[frac(f === 'sin' ? a : b, a + b), 'The hypotenuse isn’t the two legs added. Square them, add, and take the root.'], [frac(c - (f === 'sin' ? b : a), c), 'It’s the squares of the sine and the cosine that add up to 1, not the two themselves.']] as Wrong[]),
+  [frac(1n * of(f, a, b, c).q, of(f, a, b, c).p), 'That’s upside down.'],
 ]
 const sides3 = (v: Vals): (number | string)[] => ['sides', ...[v.a, v.b, v.c].sort((x, y) => x - y)]
 const S2002 = skill('ma.s20.02',

@@ -99,7 +99,7 @@ const square1: Make = (r) => {
 const sameLine: Make = (r) => {
   const { a, b, d, c, e } = until(r, (q) => { const a = q.pick([4, 6, 8, 10]), d = q.pick([3, 5, 6, 7, 9, 10, 14, 15]), b = q.int(3, 11), t = q.int(1, 4), c = a * t / 2, e = d * t / 2; return a !== d && b !== a && c !== a && Number.isInteger(c) && Number.isInteger(e) && b * d % a !== 0 && f(d, a).q > 1n ? { a, b, d, c, e } : null })
   return {
-    text: [A(`${a}x + ${b}y = ${c}`), A(`${d}x + ky = ${e}`)], ask: 'For which value of k does the system have infinitely many solutions?', drawn: true,
+    text: [A(`${a}x + ${b}y = ${c}`), A(`${d}x + ky = ${e}`), `${A('k')} is a constant.`], ask: 'For which value of k does the system have infinitely many solutions?', drawn: true,
     typed: typed(f(b * d, a), [[b, `The y parts don’t have to match. The second line is ${showFrac(f(d, a))} of the first, all the way through.`], [b + d - a, `From ${a}x to ${d}x is times ${showFrac(f(d, a))}, not a matter of adding.`], [f(b * a, d), 'That goes from the second line to the first. Turn the fraction over.']]),
     why: ['Infinitely many solutions means that the two are the same line: every point on one is on the other. So one equation is the other times some number.', `${d} ÷ ${a} = ${showFrac(f(d, a))}, and ${e} ÷ ${c} is the same.`, `So k = ${b} × ${showFrac(f(d, a))} = ${showFrac(f(b * d, a))}.`],
   }
@@ -110,7 +110,7 @@ const sameLine: Make = (r) => {
 const touches: Make = (r) => {
   const { b, c, m, h } = until(r, (q) => { const b = q.int(-7, 7), c = q.int(-9, 12), m = q.int(-6, 6), h = b - m; return b !== 0 && m !== 0 && c !== 0 && h !== 0 && Math.abs(h) < 10 ? { b, c, m, h } : null }), k = f(4 * c - h * h, 4)
   return {
-    text: [A(`y = ${square(b, c).replace('²', '^2')}`), A(`y = ${times(m)} + k`)], ask: 'For which k do the curve and the line meet at just one point?', drawn: true,
+    text: [A(`y = ${square(b, c).replace('²', '^2')}`), A(`y = ${times(m)} + k`), `${A('k')} is a constant.`], ask: 'For which k do the curve and the line meet at just one point?', drawn: true,
     typed: typed(k, [[f(4 * c + h * h, 4), 'Watch the sign: k is taken away from the number at the end.'], [c - h * h, `One solution means that ${n(h)} squared is 4 times the number at the end. Divide by 4.`], [f(4 * c - b * b, 4), 'That leaves out the x in the line. Move it over first.'], [c, 'With that k they meet where x is 0, and at a second point too.']]),
     why: [`Where they meet, the two are equal: ${square(h, c)} − k = 0.`, `One solution means a perfect square, so ${n(c)} − k is half of ${n(h)}, squared: ${showFrac(f(h * h, 4))}.`, `So k = ${n(c)} − ${showFrac(f(h * h, 4))} = ${showFrac(k)}.`],
   }
@@ -153,7 +153,7 @@ const twoRows: Make = (r) => {
   const { a, u, v, at } = until(r, (q) => { const [u, v] = q.pick([[2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [3, 2], [2, 3], [5, 2]] as const), a = v * v * q.int(1, 6) * (v > 1 ? 2 : 3), at = q.pick([3, 4]); return a * u ** at / v ** at < 1000 ? { a, u, v, at } : null })
   const y2 = a * u ** 2 / v ** 2, right = f(a * u ** at, v ** at), step = f(u, v)
   return {
-    text: [`${A('f(x) = a·b^x')}, and b is positive.`], rows: [['x', 'f(x)'], ['0', String(a)], ['2', String(y2)]], ask: `What’s f(${at})?`, drawn: true,
+    text: [`${A('f(x) = a·b^x')}, where ${A('a')} and ${A('b')} are constants and ${A('b')} is positive.`], rows: [['x', 'f(x)'], ['0', String(a)], ['2', String(y2)]], ask: `What’s f(${at})?`, drawn: true,
     typed: typed(right, [[f(2 * a + at * (y2 - a), 2), 'That goes up or down by the same amount each time. This multiplies.'], [f(y2 * u ** 2 * (at === 4 ? u : 1), v ** 2 * (at === 4 ? v : 1)), `From x = 0 to 2 there are two steps, so ${showFrac(f(y2, a))} is b squared.`], [f(a * at * u, v), `Multiply by b ${at} times over, not by ${at} times b.`]]),
     why: [`From 0 to 2 it multiplies by ${showFrac(f(y2, a))}. That’s two steps, so b = ${showFrac(step)}.`, at === 3 ? `One more step from ${y2}: ${y2} × ${showFrac(step)} = ${showFrac(right)}.` : `Two more steps from ${y2}: ${y2} × ${showFrac(f(y2, a))} = ${showFrac(right)}.`],
   }
@@ -186,12 +186,14 @@ const bestLine: Make = (r) => {
   const { b, q, p, down, dots } = until(r, (z) => {
     const p = z.pick([2, 3, 4]), q = z.pick([1, 2, 3]), down = z.bool(0.35), b = down ? z.int(8, 10) : z.int(2, 4), dots = cloud(z, b, down ? -q : q, p)
     const end = b + (down ? -1 : 1) * 9 * q / p
-    return q < p && end >= 0 && end <= 10 && Number.isInteger(1000 * q * wy / (p * wx)) && dots.length >= 6 ? { b, q, p, down, dots } : null
+    // The line that comes from counting squares has to be plainly worse.
+    const off = (slope: number) => dots.reduce((t, [x, y]) => t + (y - b - (down ? -1 : 1) * slope * x) ** 2, 0); if (off(q * wx / (p * wy)) < 4 * off(q / p)) return null
+    return q < p && end >= 0 && end <= 10 && Number.isInteger(1000 * q * wy / (p * wx)) && Number.isInteger(1000 * q / p) && dots.length >= 6 ? { b, q, p, down, dots } : null
   })
   const s = q * wy / (p * wx), k = b * wy, eq = (m: number, i: number) => A(`y = ${m < 0 ? '−' : ''}${times(Number(Math.abs(m).toFixed(4)))} + ${i}`), m = down ? -s : s
   return {
     chart: { kind: 'scatter', across: c.across, up: c.up, size: [10, 10], worth: [wx, wy], dots }, ask: 'Which line fits these dots best?', drawn: true,
-    options: [good(eq(m, k)), opt(eq(-m, k), down ? 'That one goes up. The dots go down.' : 'That one goes down. The dots go up.'), opt(eq(m, (down ? 3 : b + 4) * wy), `Go back to x = 0. The dots point to about ${k} there.`), opt(eq(m * 3, k), 'It starts in the right place, and it’s three times too steep.')],
+    options: [good(eq(m, k)), opt(eq(-m, k), down ? 'That one goes up. The dots go down.' : 'That one goes down. The dots go up.'), opt(eq(m, (down ? 3 : b + 4) * wy), `Go back to x = 0. The dots point to about ${k} there.`), opt(eq((down ? -q : q) / p, k), 'That counts squares. Read what a square is worth along each side.')],
     why: [`Go back to where x is 0. The dots point to about ${k}.`, `Then see how y moves: about ${num(q * wy)} ${down ? 'down' : 'up'} for every ${p * wx} across.`],
   }
 }
@@ -244,6 +246,17 @@ export const pickOf = (make: Make, show: (x: Frac) => string = showFrac, parts =
   const options: Option[] | null = fourOf(show(t!.value), slips.map(([x, why]) => [show(x), why]))
   return options && t!.value.q <= 12n ? { ...b, options } : null
 })
+/** To pick from, with the right one as often the smallest or the biggest as anywhere between, as far as its slips go both ways. The first slip is always there. */
+export const spread = (make: Make, show: (x: Frac) => string = showFrac, parts = 12n): Make => (r) => {
+  const place = r.int(0, 3), at = (x: Frac) => Number(x.p) / Number(x.q)
+  let body: Body | undefined
+  for (let i = 0; i < 2000 && (i < 40 || !body); i++) {
+    const { typed: t, ...b } = make(r), [first, ...rest] = t!.slips.filter(([x]) => x.q <= parts); if (!first || rest.length < 2 || t!.value.q > parts) continue
+    const wrong = [first, ...r.shuffle(rest).slice(0, 2)], options = fourOf(show(t!.value), wrong.map(([x, why]) => [show(x), why])); if (!options) continue
+    body = { ...b, options }; if (wrong.filter(([x]) => at(x) < at(t!.value)).length === place) break
+  }
+  if (!body) throw new Error('never three slips'); return body
+}
 const percent = (x: Frac): string => `${Number(x.p) / Number(x.q)}%`.replace('-', '−')
 
 export const MADE: readonly Item[] = [

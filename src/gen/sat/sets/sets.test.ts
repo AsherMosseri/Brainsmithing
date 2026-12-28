@@ -4,7 +4,7 @@ import { verdicts } from '../../english/check/rules.ts'
 import { verifyEnglish } from '../../english/check/verify.ts'
 import { makeEnglish } from '../../english/english.ts'
 import { frac, type Frac } from '../../frac.ts'
-import { plainText } from '../../math/alg/expr.ts'
+import { parse, plainText, tex } from '../../math/alg/expr.ts'
 import { CHECKERS } from '../../math/check/index.ts'
 import { mathById } from '../../math/index.ts'
 import { verify } from '../../math/verify.ts'
@@ -14,6 +14,7 @@ import { SAT } from '../index.ts'
 import { couldBe, mathId, mathProblem } from './borrow.ts'
 import { CHECK_SETS, seen, untrue } from './check.ts'
 import { loadHalf, shelfOf } from './index.ts'
+import { value } from '../check.ts'
 import { askItem, HALVES, SHARE, type Item, type Question } from './kit.ts'
 import { TEXTS } from './texts.ts'
 import { judgeTyped, readTyped, valueText } from './typed.ts'
@@ -149,7 +150,7 @@ describe('every question a set can ask', () => {
     for (const x of deep) expect(x.level).toBe(3)
   })
   it('has ten kinds and more past those, some with an answer in letters, in every part of math', () => {
-    const top = shelfOf('math').items.filter((x) => x.top), kinds = new Set(top.map((x) => x.from.replace(/-pick$/, ''))); expect(kinds.size).toBeGreaterThanOrEqual(20)
+    const top = shelfOf('math').items.filter((x) => x.top), kinds = new Set(top.map((x) => x.from.replace(/-pick$/, ''))); expect(kinds.size).toBeGreaterThanOrEqual(29)
     for (const [area] of SHARE.math) for (const types of [true, false]) expect(new Set(top.filter((x) => x.area === area && x.types === types)).size, area).toBeGreaterThanOrEqual(types ? 2 : 4)
     for (const x of top) expect(x.deep && x.level === 3, x.from).toBe(true)
     // A letter in every choice, or in the question, or a story that has to be set up.
@@ -181,6 +182,73 @@ describe('every question a set can ask', () => {
       if (q.why.length > 3 || q.why.some((w) => w.length > 175)) off.add(`${x.from}: a long why`)
     }
     expect([...off]).toEqual([])
+  })
+})
+
+describe('choices that don’t rule themselves out, for every seed', () => {
+  const the = (name: string): Item => items().find((x) => x.from === name)!, plain = (s: string) => s.replace(/`/g, ''), worth = (s: string) => numberOf(plain(s).replace(/°$/, ''))
+  it('have the letter in all four, where it’s asked for in terms of one', () => {
+    let n = 0
+    for (const x of items().filter((x) => x.area && !x.types && SHARE.math.some(([a]) => a === x.area))) for (const q of each(x, 100)) {
+      const m = /in terms of ([a-z])(?: and ([a-z]))?\?/.exec(plain(q.ask)); if (!m) continue
+      n++; for (const letter of m.slice(1).filter(Boolean)) for (const o of q.options) expect(plain(o.text).replace(/[a-z\d]+ root of/g, ''), `${x.from} ${q.seed}`).toContain(letter)
+    }
+    expect(n).toBeGreaterThan(700)
+  })
+  it('never put a sine or a cosine over 1', () => {
+    let n = 0
+    for (const x of items().filter((x) => !x.types && x.area === 'figures')) for (const q of each(x)) if (/(?:What is (?:sin|cos) [A-Z]\b|What’s the (?:sine|cosine) of)/.test(q.ask)) { n++; for (const o of q.options) { expect(worth(o.text), `${x.from} ${q.seed}: ${o.text}`).toBeLessThan(1); expect(worth(o.text)).toBeGreaterThan(0) } }
+    expect(n).toBeGreaterThan(200)
+  })
+  it('come in two pairs that add up to 90, for a sine that’s a cosine, with the right one at an end about half of the time', () => {
+    let end = 0
+    for (const q of each(the('new.to-ninety-pick'))) { const v = q.options.map((o) => worth(o.text)); expect(v[0] + v[3], String(q.seed)).toBe(90); expect(v[1] + v[2], String(q.seed)).toBe(90); if (q.options[0].right || q.options[3].right) end++ }
+    expect(end).toBeGreaterThan(SEEDS * 0.35); expect(end).toBeLessThan(SEEDS * 0.65)
+  })
+  it('stay under the top of a parabola, two or more of them over a straight line to it', () => {
+    for (const q of each(the('new.arch-pick'))) {
+      const [w, h, t] = [...`${q.text[0]} ${q.ask}`.matchAll(/\d+/g)].map((m) => Number(m[0])), v = q.options.map((o) => worth(o.text))
+      expect(Math.max(...v), `${q.seed}`).toBeLessThan(h); expect(Math.min(...v)).toBeGreaterThan(0); expect(v.filter((y) => y > h * t / (w / 2)).length, `${q.seed}`).toBeGreaterThanOrEqual(2)
+    }
+  })
+  it('have one line of fit that comes from counting squares', () => {
+    let n = 0
+    for (const name of ['new.best-line', 'ma.22.10.3.picks']) for (const q of each(the(name))) {
+      if (!/Which line fits/.test(q.ask)) continue
+      n++; const [wx, wy] = numbers(/Each square is .+? up/.exec(seen(q).picture)![0]), slope = (s: string) => value(plain(s).replace('y = ', ''), { x: 1 }) - value(plain(s).replace('y = ', ''), { x: 0 }), right = slope(key(q))
+      expect(wx === wy, `${name} ${q.seed}`).toBe(false); expect(q.options.filter((o) => near(slope(o.text), right * wx / wy)).length, `${name} ${q.seed}`).toBe(1)
+    }
+    expect(n).toBeGreaterThan(220)
+  })
+  it('come on the right side of the end that a survey gives', () => {
+    for (const q of each(the('new.give-or-take-pick'))) { const m = /between (what number and )?([\d,]+)/.exec(q.ask)!, given = worth(m[2]); for (const o of q.options) expect(worth(o.text) < given, `${q.seed}`).toBe(!!m[1]) }
+  })
+})
+
+describe('what a question has to say', () => {
+  const the = (name: string): Item => items().find((x) => x.from === name)!, all = (q: Question) => [...q.text, q.ask].join('\n').replace(/`/g, '')
+  it('names every letter that stands for one number as a constant', () => {
+    const LETTERS: Readonly<Record<string, string>> = { 'same-line': 'k', touches: 'k', 'two-rows': 'a b', swapped: 'a b', 'closed-in': 'm', 'twice-k': 'k', misses: 'k', 'a-factor': 'k', 'every-x': 'a b', leaning: 'c', 'turn-about': 'a', 'three-of': 'a h k', 'end-in-a': 'a c', 'two-roots': 'k', 'two-clues': 'a b', 'left-over': 'a b k', 'root-powers': 'a b', 'twice-over': 'a b', threaded: 'k', 'one-touch': 'k', matched: 'a b c', 'axis-touch': 'c' }
+    for (const [name, letters] of Object.entries(LETTERS)) for (const q of each(the(`new.${name}`), 40)) { const said = all(q).split(/(?<=\.)\s/).filter((s) => /constant/.test(s)).join(' '); for (const x of letters.split(' ')) expect(said, `new.${name}: ${x}`).toMatch(new RegExp(`(?<![a-z])${x}(?![a-z])`)) }
+    for (const q of each(the('new.far-apart'))) expect(all(q)).toMatch(/\n[bc] is a (?:positive )?constant\./)
+  })
+  it('says that both mixtures are well mixed, before anything is taken out', () => {
+    for (const q of each(the('new.refill'))) { expect(q.text[0].match(/well-mixed/g), q.text[0]).toHaveLength(2); expect(q.text[0].split('. ')[0]).toContain('well-mixed') }
+  })
+  it('puts a plus or a minus first only where it’s needed: (15 − k), and not (−k + 15)', () => { for (const q of [...each(the('new.twice-k')), ...each(the('new.twice-k-pick'))]) expect(all(q)).not.toMatch(/\(−/) })
+  it('draws a cube root as one', () => {
+    let n = 0
+    for (const q of each(the('new.root-powers'))) for (const m of q.text[0].matchAll(/`([^`]+)`/g)) { const drawn = tex(parse(m[1])), cube = /cube root/.test(m[1]); expect(drawn.includes('\\sqrt[3]'), m[1]).toBe(cube); if (cube) n++; expect(drawn).not.toMatch(/root/) }
+    expect(n).toBeGreaterThan(50)
+  })
+  it('asks what the counts would be at one share in both rows, of a table whose totals all differ', () => {
+    let n = 0
+    for (const q of each(the('ma.22.08.3.types'), 400)) {
+      const s = all(q); if (!/Suppose/.test(s)) continue
+      n++; expect(s).toMatch(/^The table shows [^.]+\. Suppose the share of .+ (?:were|had been) the same .+, and every total in the table stayed the same\.\nHow many of the .+ would .+\?$/)
+      const rows = [...seen(q).picture.matchAll(/: (\d+), (\d+), (\d+)\./g)].map((m) => m.slice(1).map(Number)); expect(rows).toHaveLength(3); expect(rows[0][2], s).not.toBe(rows[1][2]); expect(rows[2][0], s).not.toBe(rows[2][1])
+    }
+    expect(n).toBeGreaterThan(80)
   })
 })
 

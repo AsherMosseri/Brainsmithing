@@ -124,14 +124,14 @@ const S2207 = skill('ma.s22.07',
 
 // ---------- 22.08 Two-way tables ----------
 
-/** Two ways of sorting the same things: names for the table, and each group in words. `link` is what the first sorting is about. */
+/** Two ways of sorting the same things: names for the table, and each group in words. `shows` says what the table is, `both` names the two rows, and `would` is what a group would do if they were alike. */
 const SORTED = [
-  { rows: ['Ninth grade', 'Tenth grade'], cols: ['Bus', 'Walk'], all: 'students', of: ['ninth graders', 'tenth graders'], who: 'who', does: ['take the bus', 'walk'], link: 'grade' },
-  { rows: ['Has a cat', 'No cat'], cols: ['Dog', 'No dog'], all: 'people', of: ['cat owners', 'people without a cat'], who: 'who', does: ['have a dog', 'don’t have a dog'], link: 'having a cat' },
-  { rows: ['Indoors', 'Outdoors'], cols: ['Tall', 'Short'], all: 'plants', of: ['indoor plants', 'outdoor plants'], who: 'that', does: ['are tall', 'are short'], link: 'where a plant grows' },
-  { rows: ['Morning', 'Evening'], cols: ['Tea', 'Coffee'], all: 'orders', of: ['morning orders', 'evening orders'], who: 'that', does: ['were for tea', 'were for coffee'], link: 'the time of day' },
-  { rows: ['In band', 'Not in band'], cols: ['Sport', 'No sport'], all: 'students', of: ['band members', 'students not in band'], who: 'who', does: ['play a sport', 'don’t play a sport'], link: 'being in band' },
-  { rows: ['Paperback', 'Hardcover'], cols: ['New', 'Used'], all: 'books', of: ['paperbacks', 'hardcovers'], who: 'that', does: ['are new', 'are used'], link: 'the kind of cover' },
+  { rows: ['Ninth grade', 'Tenth grade'], cols: ['Bus', 'Walk'], all: 'students', of: ['ninth graders', 'tenth graders'], who: 'who', does: ['take the bus', 'walk'], shows: 'how students get to school', both: 'in both grades', would: ['take the bus', 'walk'] },
+  { rows: ['Has a cat', 'No cat'], cols: ['Dog', 'No dog'], all: 'people', of: ['cat owners', 'people without a cat'], who: 'who', does: ['have a dog', 'don’t have a dog'], shows: 'who has a cat and who has a dog', both: 'for cat owners and for people without a cat', would: ['have a dog', 'have no dog'] },
+  { rows: ['Indoors', 'Outdoors'], cols: ['Tall', 'Short'], all: 'plants', of: ['indoor plants', 'outdoor plants'], who: 'that', does: ['are tall', 'are short'], shows: 'the plants at a nursery', both: 'indoors and outdoors', would: ['be tall', 'be short'] },
+  { rows: ['Morning', 'Evening'], cols: ['Tea', 'Coffee'], all: 'orders', of: ['morning orders', 'evening orders'], who: 'that', does: ['were for tea', 'were for coffee'], shows: 'orders at a cafe', both: 'in the morning and the evening', would: ['have been for tea', 'have been for coffee'], past: true },
+  { rows: ['In band', 'Not in band'], cols: ['Sport', 'No sport'], all: 'students', of: ['band members', 'students not in band'], who: 'who', does: ['play a sport', 'don’t play a sport'], shows: 'the students at a school', both: 'for band members and for students not in band', would: ['play a sport', 'not play a sport'] },
+  { rows: ['Paperback', 'Hardcover'], cols: ['New', 'Used'], all: 'books', of: ['paperbacks', 'hardcovers'], who: 'that', does: ['are new', 'are used'], shows: 'the books at a store', both: 'for paperbacks and for hardcovers', would: ['be new', 'be used'] },
 ] as const
 type Cells = { i: number; a: number; b: number; c: number; d: number }
 /** The table for four counts: rows a b and c d, with their totals, and maybe one number left out. */
@@ -195,9 +195,9 @@ const S2208 = skill('ma.s22.08',
     },
     {
       kind: 'if there were no link', at: [0, 0, 4], told: true,
-      make: (r) => until(() => { const v = { ...cells(r, 5, 90), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], e = (k.row(v.x) * k.col(v.y)) / k.all; return !Number.isInteger(e) || k.all % 10 || (100 * k.col(v.y)) % k.all || Math.abs(e - k.cell(v.x, v.y)) < 3 || k.row(0) === k.row(1) ? null : { q: `Suppose ${t.link} made no difference, and the totals stayed the same. How many ${t.of[v.x]} ${t.who} ${t.does[v.y]} would you expect?`, v, fig: twoWay(v), num: e } }),
-      steps: (v) => { const k = at(v), t = SORTED[v.i], p = PCT(k.col(v.y), k.all); return ['With no link, every row would have the same percent in that column.', `Of everything, ${k.col(v.y)} out of ${k.all} are under ${t.cols[v.y]}: ${k.col(v.y)} ÷ ${k.all} × 100 = ${p}.`, `So take ${p}% of the ${k.row(v.x)} ${t.of[v.x]}: ${p}/100 × ${k.row(v.x)} = ${(p * k.row(v.x)) / 100}`] },
-      slips: (v) => { const k = at(v); return [[k.cell(v.x, v.y), 'That’s the real count. Work out what it would be with no link.'], [frac(k.row(v.x), 2), 'No link means the same percent in each row, and that needn’t be half.'], [frac(k.col(v.y), 2), 'The rows have different totals, so the column isn’t split in half.'], [frac(k.all, 4), 'The four counts would be equal only if the totals were.']] },
+      make: (r) => until(() => { const v = { ...cells(r, 5, 90), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], e = (k.row(v.x) * k.col(v.y)) / k.all; return !Number.isInteger(e) || k.all % 10 || (100 * k.col(v.y)) % k.all || Math.abs(e - k.cell(v.x, v.y)) < 3 || k.row(0) === k.row(1) || k.col(0) === k.col(1) ? null : { q: `The table shows ${t.shows}. Suppose the share of ${t.all} ${t.who} ${t.does[v.y]} ${'past' in t ? 'had been' : 'were'} the same ${t.both}, and every total in the table stayed the same. How many of the ${t.of[v.x]} would ${t.would[v.y]}?`, v, fig: twoWay(v), num: e } }),
+      steps: (v) => { const k = at(v), t = SORTED[v.i], p = PCT(k.col(v.y), k.all); return ['With the same share in both rows, each has the percent that the two have together.', `Of everything, ${k.col(v.y)} out of ${k.all} are under ${t.cols[v.y]}: ${k.col(v.y)} ÷ ${k.all} × 100 = ${p}.`, `So take ${p}% of the ${k.row(v.x)} ${t.of[v.x]}: ${p}/100 × ${k.row(v.x)} = ${(p * k.row(v.x)) / 100}`] },
+      slips: (v) => { const k = at(v); return [[k.cell(v.x, v.y), 'That’s the real count. Work out what it would be with the same share in both rows.'], [frac(k.row(v.x), 2), 'The share is the same in both rows, and that needn’t be half.'], [frac(k.col(v.y), 2), 'The rows have different totals, so the column isn’t split in half.'], [frac(k.all, 4), 'The four counts would be equal only if the totals were.']] },
     },
   ])
 
@@ -390,10 +390,11 @@ const S2210 = skill('ma.s22.10',
       kind: 'which line', at: [0, 0, 4], same: (_, p) => ['which line', JSON.stringify(p.diagram)],
       make: (r) => until(() => {
         const f = fitted(r), [wx, wy] = PLOTS[f.i].w, [p, q] = f.line, a = ((q[1] - p[1]) * wy) / ((q[0] - p[0]) * wx), b = onLine(f.line, 0) * wy
-        if (!Number.isInteger(a) || !Number.isInteger(b)) return null
-        const off = (s: number, c: number) => total(f.dots.map(([x, y]) => (y * wy - s * x * wx - c) ** 2)), text = (s: number, c: number) => `y = ${sum([[s, 'x'], [c, '']])}`, mid = f.dots[4], best = off(a, b)
-        const flat = Math.round((mid[1] * wy + a * mid[0]) / wy) * wy, high = a > 0 ? b + 5 * wy : b - 5 * wy
-        const wrong: [number, number, string][] = [[-a, flat, `The number with x is ${a > 0 ? 'negative, so that line falls' : 'positive, so that line climbs'}. These dots ${a > 0 ? 'climb' : 'fall'}.`], [a, high, `Right steepness, but it starts at ${high}, which puts every dot on one side of it.`], [3 * a, b, 'That’s three times as steep. It leaves the dots behind quickly.']]
+        // Where a square is 1 each way, counting squares would be right.
+        if (!Number.isInteger(a) || !Number.isInteger(b) || wx === wy) return null
+        const off = (s: number, c: number) => total(f.dots.map(([x, y]) => (y * wy - s * x * wx - c) ** 2)), text = (s: number, c: number) => (Number.isInteger(s) ? `y = ${sum([[s, 'x'], [c, '']])}` : `y = ${s < 0 ? '−' : ''}${Math.abs(s)}x${c ? ` + ${c}` : ''}`), mid = f.dots[4], best = off(a, b)
+        const flat = Math.round((mid[1] * wy + a * mid[0]) / wy) * wy, inSquares = a * wx / wy, high = a > 0 ? b + 5 * wy : b - 5 * wy
+        const wrong: [number, number, string][] = [[-a, flat, `The number with x is ${a > 0 ? 'negative, so that line falls' : 'positive, so that line climbs'}. These dots ${a > 0 ? 'climb' : 'fall'}.`], [a, high, `Right steepness, but it starts at ${high}, which puts every dot on one side of it.`], [inSquares, b, `That counts squares: ${Math.abs(inSquares)} ${a > 0 ? 'up' : 'down'} for each 1 across. But a square up is worth ${wy}.`]]
         if (wrong.some(([s, c]) => off(s, c) < 6 * best) || new Set([text(a, b), ...wrong.map(([s, c]) => text(s, c))]).size < 4 || high < 0) return null
         return { q: 'Which line fits these dots best?', v: { a, b, i: f.i, x: mid[0] }, fig: plotOf(f.i, f.dots), right: { text: text(a, b), why: 'It runs through the middle of the dots, with some above it and some below.' }, wrong: wrong.map(([s, c, why]) => ({ text: text(s, c), why })) }
       }),

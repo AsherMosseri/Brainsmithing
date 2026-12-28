@@ -7,8 +7,8 @@ import type { Rng } from '../../../engine/rng.ts'
 import { frac, showFrac, type Frac } from '../../frac.ts'
 import { good, num, opt } from '../../plain/kit.ts'
 import { line, n, plus, times, until } from '../help.ts'
-import { typed, type Area, type Item } from './kit.ts'
-import { item, pickOf, type Make } from './made.ts'
+import { typed, type Area, type Body, type Item } from './kit.ts'
+import { item, pickOf, spread, type Make } from './made.ts'
 
 /** Algebra, to be drawn. */
 const A = (s: string): string => `\`${s}\``
@@ -29,7 +29,7 @@ const both = (name: string, lesson: string, area: Area, make: Make, pick: Make =
 const swapped: Make = (r) => {
   const { a, b, x, y } = until(r, (q) => { const a = not0(q, -6, 9), b = not0(q, -6, 9), x = not0(q, -4, 7), y = not0(q, -4, 7); return a !== b && a + b !== 0 && x !== y && Math.abs(x + y) > 1 ? { a, b, x, y } : null }), u = a * x + b * y, v = b * x + a * y, s = x + y
   return {
-    text: [A(`ax + by = ${n(u)}`), A(`bx + ay = ${n(v)}`), `The solution of this system is (${n(x)}, ${n(y)}).`], ask: 'What’s a + b?', drawn: true,
+    text: [A(`ax + by = ${n(u)}`), A(`bx + ay = ${n(v)}`), `${A('a')} and ${A('b')} are constants. The solution of this system is (${n(x)}, ${n(y)}).`], ask: 'What’s a + b?', drawn: true,
     typed: typed(a + b, [[u + v, `That’s ${n(s)} times a + b. Divide by ${n(s)}.`], [a - b, 'That’s a − b. Adding the two equations gives the sum.'], [a, 'That’s a alone. The question asks for a + b.'], [b, 'That’s b alone. The question asks for a + b.'], [s, 'That’s x + y.']]),
     why: [`Put the solution in: ${times(x, 'a')}${more(y, 'b')} = ${n(u)}, and ${times(y, 'a')}${more(x, 'b')} = ${n(v)}.`, `Add the two, and each letter comes ${n(s)} times: ${times(s, '(a + b)')} = ${n(u + v)}.`, `So a + b = ${n(a + b)}. There’s no need for a or b alone.`],
   }
@@ -50,7 +50,7 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 const closedIn: Make = (r) => {
   const { b, c } = until(r, (q) => { const b = q.int(2, 14), c = q.int(2, 16); return b * c % 2 === 0 && b !== c && b * c > 11 && 2 * b !== c ? { b, c } : null }), area = b * c / 2
   return {
-    text: [`The line ${A(`y = mx + ${b}`)} and the two axes close in a triangle with an area of ${area}. The line meets the x-axis to the right of 0.`], ask: 'What’s m?', drawn: true,
+    text: [`The line ${A(`y = mx + ${b}`)} meets the x-axis to the right of 0, and ${A('m')} is a constant. The line and the two axes form a triangle with an area of ${area}.`], ask: 'What’s m?', drawn: true,
     typed: typed(f(-b, c), [[f(-2 * b, c), `A triangle is half of its base times its height. That leaves out the half.`], [f(-c, b), 'That’s upside down. The slope is up over across.'], [f(b, c), `It goes from ${b} down to 0 as x goes up, so the slope is negative.`], [c, 'That’s where it meets the x-axis. The slope is still to find.']]),
     why: [`The line meets the y-axis at ${b}, so the triangle is ${b} tall: ${area} = ${b} × base ÷ 2.`, `The base is ${c}, so the line comes down ${b} while it goes ${c} across.`, `So m = ${S(-b, c)}.`],
   }
@@ -60,7 +60,7 @@ const closedIn: Make = (r) => {
 const peak: Make = (r) => {
   const { a, b, c, d } = until(r, (q) => { const a = q.int(1, 4), c = -q.int(1, 4), b = not0(q, -6, 8), d = q.int(5, 20); return d > b + 2 && a - c < 8 ? { a, b, c, d } : null }), w = a - c, x = f(d - b, w), top = f(a * (d - b) + b * w, w)
   return {
-    text: [A(`y ≤ ${line(a, b)}`), A(`y ≤ ${line(c, d)}`), 'The point (x, y) fits both.'], ask: 'What’s the greatest that y can be?', drawn: true,
+    text: [A(`y ≤ ${line(a, b)}`), A(`y ≤ ${line(c, d)}`), 'The point (x, y) is a solution to the system.'], ask: 'What is the greatest possible value of y?', drawn: true,
     typed: typed(top, [[x, 'That’s the x of the corner. Put it into either line for y.'], [d, `That’s the second line where x is 0. There, the first keeps y down to ${n(b)}.`], [f(a * (d - b), w), `That leaves off the ${plus(b).trim()} at the end of the first line.`], [b, 'That’s the most y can be where x is 0. The lines meet higher up.']]),
     why: ['The first line goes up and the second comes down, so y can be greatest where they meet.', `${line(a, b)} = ${line(c, d)} gives ${times(w)} = ${n(d - b)}, so x = ${showFrac(x)}.`, `There, y = ${showFrac(top)}.`],
   }
@@ -72,9 +72,9 @@ const peak: Make = (r) => {
 const twiceK: Make = (r) => {
   const { p, c, m } = until(r, (q) => { const p = not0(q, -5, 5), m = Math.abs(p) + q.int(1, 8); return { p, m, c: m * m - p * p } }), k = 2 * p + 2 * m, end = 4 * (p * k + c)
   return {
-    text: [A(`x^2 + kx + (${p === 1 ? '' : p === -1 ? '−' : n(p)}k + ${c}) = 0`), 'It has exactly one solution, and k is positive.'], ask: 'What’s k?', drawn: true,
+    text: [A(`x^2 + kx + (${p < 0 ? `${c} − ${times(-p, 'k')}` : `${times(p, 'k')} + ${c}`}) = 0`), `${A('k')} is a positive constant. The equation has exactly one solution.`], ask: 'What’s k?', drawn: true,
     typed: typed(k, [[k / 2, 'That’s half of k. It’s the half that you square.'], [2 * m, `Try it: ${2 * m} squared is ${4 * m * m}. It has to be 4 times the number at the end, and that has k in it too.`], [2 * m - 2 * p, `Try −${2 * m - 2 * p} and it works. So that’s the other k, with its sign lost.`], [m, `Half of k is ${m}${plus(p)}, and k is twice that.`]]),
-    why: [`One solution means that k squared is 4 times what’s at the end: k² = ${n(4 * p)}k + ${4 * c}.`, `So k²${more(-4 * p, 'k')} − ${4 * c} = 0, which is (k − ${k})(k + ${2 * m - 2 * p}) = 0.`, `k is positive, so it’s ${k}. Check: ${k}² = ${k * k}, and 4 × ${end / 4} is the same.`],
+    why: [`One solution means that k squared is 4 times what’s at the end: k² = ${p < 0 ? `${4 * c} − ${-4 * p}k` : `${4 * p}k + ${4 * c}`}.`, `So k²${more(-4 * p, 'k')} − ${4 * c} = 0, which is (k − ${k})(k + ${2 * m - 2 * p}) = 0.`, `k is positive, so it’s ${k}. Check: ${k}² = ${k * k}, and 4 × ${end / 4} is the same.`],
   }
 }
 
@@ -82,7 +82,7 @@ const twiceK: Make = (r) => {
 const misses: Make = (r) => {
   const { b, c, m, h } = until(r, (q) => { const b = not0(q, -8, 8), m = not0(q, -7, 7), h = b - m, c = q.int(-9, 15); return h % 2 === 0 && h !== 0 && Math.abs(h) < 13 && c !== 0 ? { b, c, m, h } : null }), touch = c - h * h / 4
   return {
-    text: [A(`y = x^2${more(b, 'x')}${plus(c)}`), A(`y = ${times(m)} + k`), 'The line never meets the curve, and k is an integer.'], ask: 'What’s the greatest that k can be?', drawn: true,
+    text: [A(`y = x^2${more(b, 'x')}${plus(c)}`), A(`y = ${times(m)} + k`), 'The line never meets the curve, and k is an integer constant.'], ask: 'What’s the greatest that k can be?', drawn: true,
     typed: typed(touch - 1, [[touch, 'With that k, the line touches the curve at one point. It has to stay just below that.'], [touch + 1, 'With that k, the line cuts the curve twice. Go the other way from where they touch.'], [c + h * h / 4 - 1, 'Watch the sign: the square is taken away from the number at the end.'], [c - 1, 'That looks only at where x is 0. The curve and the line come closer elsewhere.']]),
     why: [`Where they meet, x²${more(h, 'x')}${plus(c)} = k.`, `The left side is least at x = ${n(-h / 2)}, where it’s ${n(touch)}. With k = ${n(touch)} they touch.`, `Any less and they miss, so the greatest integer is ${n(touch - 1)}.`],
   }
@@ -106,7 +106,7 @@ const falseRootPick: Make = (r) => {
 const aFactor: Make = (r) => {
   const { a, k, c, d, t } = until(r, (q) => { const a = q.int(1, 3), k = not0(q, -9, 9), c = not0(q, -9, 9), t = q.pick([-4, -3, -2, 2, 3, 4]), d = -(a * t ** 3 + k * t * t + c * t); return d !== 0 && Math.abs(d) < 80 ? { a, k, c, d, t } : null }), rest = a * t ** 3 + c * t + d
   return {
-    text: [`${A(`x${plus(-t)}`)} is a factor of ${A(`${times(a, 'x^3')} + kx^2${more(c, 'x')}${plus(d)}`)}.`], ask: 'What’s k?', drawn: true,
+    text: [`${A(`x${plus(-t)}`)} is a factor of ${A(`${times(a, 'x^3')} + kx^2${more(c, 'x')}${plus(d)}`)}, and ${A('k')} is a constant.`], ask: 'What’s k?', drawn: true,
     typed: typed(k, [[f(a * t ** 3 + c * t - d, t * t), `x${plus(-t)} is 0 at ${n(t)}, not at ${n(-t)}.`], [-k, `Watch the sign: ${t * t}k and the rest have to add up to 0.`], [-rest, `That’s ${t * t} times k. Divide by ${t * t}.`], [f(-rest, t), `k goes with x squared, and ${n(t)} squared is ${t * t}.`]]),
     why: [`x${plus(-t)} is 0 at x = ${n(t)}, so all of it is 0 there.`, `Put ${n(t)} in: ${n(a * t ** 3)} + ${t * t}k${plus(c * t)}${plus(d)} = 0.`, `So ${t * t}k = ${n(-rest)}, and k = ${n(k)}.`],
   }
@@ -122,7 +122,7 @@ const CLOCKS = [
 const oneStep: Make = (r) => {
   const c = r.pick(CLOCKS), { u, d, p, start } = until(r, (q) => { const u = q.int(1, 8), d = q.int(1, 7), p = q.int(2, 15); return gcd(u, d) === 1 && u !== d && 12 % parts(c.by * d, u) === 0 ? { u, d, p, start: q.int(3, 40) * 20 } : null }), e = d === 1 ? times(u, 't') : `${times(u, 't')}/${d}`
   return {
-    text: [c.say(A(`${start}(${(1 + p / 100).toFixed(2)})^(${e})`))], ask: `How many ${c.small} does ${c.what} take to grow by ${p}%?`, drawn: true,
+    text: [c.say(A(`${start}(${(1 + p / 100).toFixed(2)})^(${e})`))], ask: `How many ${c.small} does it take for ${c.what} to grow by ${p}%?`, drawn: true,
     typed: typed(f(c.by * d, u), [[f(d, u), `That’s in ${c.big}s. The question asks for ${c.small}.`], [f(c.by * u, d), `That’s upside down. The power ${e} has to come to 1.`], [c.by, `In one ${c.big}, the power is ${S(u, d)}, not 1.`], [f(u, d), `That’s how many times it grows by ${p}% in one ${c.big}.`]]),
     why: [`It grows by ${p}% each time the power goes up by 1.`, `${e} = 1 when t = ${S(d, u)}, in ${c.big}s.`, `A ${c.big} has ${c.by} ${c.small}, and ${c.by} × ${S(d, u)} = ${S(c.by * d, u)}.`],
   }
@@ -134,13 +134,21 @@ const ARCHES = [
   { say: (w: number, h: number) => `The opening of a tunnel is a parabola. It’s ${w} feet across at the road, and ${h} feet high in the middle.`, ask: (t: number) => `How many feet high is it ${t} ${t === 1 ? 'foot' : 'feet'} from one side?` },
 ] as const
 /** A parabola from its zeros and its top. */
-const arch: Make = (r) => {
-  const c = r.pick(ARCHES), { w, h, t } = until(r, (q) => { const w = 2 * q.int(3, 15), h = q.int(4, 40), t = q.int(1, w / 2 - 1); return 4 % parts(4 * h * t * (w - t), w * w) === 0 ? { w, h, t } : null }), up = f(4 * h * t * (w - t), w * w), half = w / 2
-  return {
+const arch: Make = (r) => arched(r).typing
+/** To pick from: none as high as the top, and two or more between that and a straight line up to it, where a guess by eye lands. */
+const archPick: Make = spread((r) => {
+  const { typing, top, line, near } = arched(r), at = (x: Frac) => Number(x.p) / Number(x.q), slips = r.shuffle(typing.typed!.slips.filter(([x]) => x.p > 0n && at(x) < top)), first = slips.find(([x]) => near.some((y) => same(x, y)) && at(x) > at(line) && x.q <= 4n)
+  return { ...typing, typed: { ...typing.typed!, slips: first ? [first, ...slips.filter((s) => s !== first)] : [] } }
+}, showFrac, 4n)
+const same = (a: Frac, b: Frac): boolean => a.p === b.p && a.q === b.q
+function arched(r: Rng) {
+  const c = r.pick(ARCHES), { w, h, t } = until(r, (q) => { const w = 2 * q.int(3, 15), h = q.int(4, 40), t = q.int(1, w / 2 - 1); return 4 % parts(4 * h * t * (w - t), w * w) === 0 ? { w, h, t } : null }), up = f(4 * h * t * (w - t), w * w), half = w / 2, line = f(h * t, half), fromMiddle = f(h * (half * half - t * t), half * half), wide = f(h * (w * w - (half - t) ** 2), w * w), halfway = f(h * (half + t), w)
+  const typing: Body = {
     text: [c.say(w, h)], ask: c.ask(t),
-    typed: typed(up, [[f(h * t, half), 'That goes straight from the ground to the top. A parabola climbs faster at first.'], [f(h * (half - t) ** 2, half * half), 'That’s how far it is below the top. Take it from the height.'], [t * (w - t), `That’s ${t} × ${w - t}. In the middle, the same thing gives ${half * half}, and it has to be ${h}.`]]),
+    typed: typed(up, [[line, 'That goes straight from the ground to the top. A parabola climbs faster at first.'], [f(h * (half - t) ** 2, half * half), 'That’s how far it is below the top. Take it from the height.'], [fromMiddle, `That’s ${t} ${t === 1 ? 'foot' : 'feet'} from the middle, and not from the end.`], [wide, `From the middle down to 0 is ${half} feet across, and not all ${w}.`], [halfway, 'That’s halfway between a straight line up and the top. It’s a fair guess, but the parabola has a height of its own there.'], [t * (w - t), `That’s ${t} × ${w - t}. In the middle, the same thing gives ${half * half}, and it has to be ${h}.`]]),
     why: [`It’s 0 at both ends, so the height is a × x × (${w} − x).`, `In the middle, a × ${half} × ${half} = ${h}, so a = ${S(h, half * half)}.`, `At ${t}, that’s ${S(h, half * half)} × ${t} × ${w - t} = ${showFrac(up)}.`],
   }
+  return { typing, top: h, line, near: [fromMiddle, wide, halfway] }
 }
 
 // ---------- percents and averages ----------
@@ -242,7 +250,7 @@ export const DEEP: readonly Item[] = [
   ...both('false-root', 'quadratics', 'advanced', falseRoot, falseRootPick),
   ...both('a-factor', 'quadratics', 'advanced', aFactor),
   ...both('one-step', 'growth', 'advanced', oneStep),
-  ...both('arch', 'quadratics', 'advanced', arch),
+  ...both('arch', 'quadratics', 'advanced', arch, archPick),
   ...both('undo', 'percents', 'data', undo, pickOf(undo, (x) => `${Number(x.p) / Number(x.q)}%`, 8n)),
   ...both('balance', 'data', 'data', balance, whole(balance)),
   ...both('turned', 'percents', 'data', turned, pickOf(turned, (x) => `${showFrac(x)}%`, 1n)),

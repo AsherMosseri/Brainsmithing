@@ -1610,13 +1610,13 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "Travel times, in minutes. Route A has a median of 20 and an interquartile range of 5. Route B has a median of 30 and an interquartile range of 12. Which is true? = Route A is usually quicker, and varies less.",
     "By the usual rule, which center and spread suit this data? A histogram: Days until a reply. The lines across it are 4 apart, starting from 0. The bars reach up: 0 to 2, half a space; 2 to 4, half a space; 4 to 6, 1 space; 6 to 8, 1 and a half spaces; 8 to 10, 1 and a half spaces; 10 to 12, 3 spaces; 12 to 14, 2 and a half spaces. = Median and interquartile range",
   ],
-  "ma.s22.08@1": [
-    "How many ninth graders walk? A table. Its columns are Bus, Walk and Total. Ninth grade: 10, 6, 16. Tenth grade: 60, 12, 72. Total: 70, 18, 88. = 6",
-    "What number is missing from the table? A table. Its columns are New, Used and Total. Paperback: marked ?, 40, 77. Hardcover: 50, 22, 72. Total: 87, 62, 149. = 37",
-    "Of the cat owners, what percent have a dog? A table. Its columns are Dog, No dog and Total. Has a cat: 6, 34, 40. No cat: 27, 42, 69. Total: 33, 76, 109. = 15",
-    "Of the indoor plants, what percent are short? A table. Its columns are Tall, Short and Total. Indoors: 9, 66, 75. Outdoors: 56, 90, 146. Total: 65, 156, 221. = 88",
-    "Compare hardcovers with paperbacks. How many percentage points higher is the percent of hardcovers that are used? A table. Its columns are New, Used and Total. Paperback: 18, 22, 40. Hardcover: 42, 78, 120. Total: 60, 100, 160. = 10",
-    "Of the students who don’t play a sport, what percent are band members? A table. Its columns are Sport, No sport and Total. In band: 77, 45, 122. Not in band: 36, 15, 51. Total: 113, 60, 173. = 75",
+  "ma.s22.08@2": [
+    "How many evening orders were for coffee? A table. Its columns are Tea, Coffee and Total. Morning: 56, 34, 90. Evening: 51, 51, 102. Total: 107, 85, 192. = 51",
+    "How many cat owners don’t have a dog? A table. Its columns are Dog, No dog and Total. Has a cat: 26, 8, 34. No cat: 42, 36, 78. Total: 68, 44, 112. = 8",
+    "What percent of all the books are paperbacks that are used? A table. Its columns are New, Used and Total. Paperback: 75, 60, 135. Hardcover: 75, 40, 115. Total: 150, 100, 250. = 24",
+    "Of the indoor plants, what percent are short? A table. Its columns are Tall, Short and Total. Indoors: 36, 39, 75. Outdoors: 36, 68, 104. Total: 72, 107, 179. = 52",
+    "Of the books that are new, what percent are hardcovers? A table. Its columns are New, Used and Total. Paperback: 4, 46, 50. Hardcover: 46, 79, 125. Total: 50, 125, 175. = 92",
+    "Compare indoor plants with outdoor plants. How many percentage points higher is the percent of indoor plants that are tall? A table. Its columns are Tall, Short and Total. Indoors: 68, 12, 80. Outdoors: 7, 13, 20. Total: 75, 25, 100. = 50",
   ],
   "ma.s22.09@1": [
     "What does the dot at 9 years of use show for hours of battery life? A scatter plot: Years of use across, and Hours of battery life up. Each square is 1 across and 2 up, starting from 0. The dots, counted in squares: 1 across and 8 up; 3 across and 8 up; 4 across and 6 up; 5 across and 6 up; 6 across and 4 up; 7 across and 4 up; 8 across and 3 up; 9 across and 3 up; 10 across and 1 up. = 6",
@@ -1626,13 +1626,13 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "What does this scatter plot show? A scatter plot: Hours of burning across, and Inches left up. Each square is 1 across and 1 up, starting from 0. The dots, counted in squares: 1 across and 10 up; 2 across and 8 up; 3 across and 6 up; 5 across and 4 up; 6 across and 5 up; 7 across and 3 up; 8 across and 3 up; 9 across and 2 up; 10 across and 2 up. = Candles that have burned for more hours tend to be shorter.",
     "What does this scatter plot show? A scatter plot: Hours of rain across, and Visitors up. Each square is 1 across and 20 up, starting from 0. The dots, counted in squares: 1 across and 9 up; 2 across and 7 up; 3 across and 6 up; 4 across and 6 up; 5 across and 5 up; 6 across and 3 up; 7 across and 4 up; 8 across and 3 up; 9 across and 2 up. = Parks with more hours of rain tend to get fewer visitors.",
   ],
-  "ma.s22.10@1": [
-    "A line of fit for taxi rides is y = 5x + 9, for x miles and y dollars. How many dollars does it predict for 12 miles? = 69",
-    "What does the line predict for 8 hours of rain? Answer in visitors. A scatter plot: Hours of rain across, and Visitors up. Each square is 1 across and 20 up, starting from 0. The dots, counted in squares: 1 across and 9 up; 2 across and 8 up; 4 across and 6 up; 5 across and 4 up; 6 across and 4 up; 7 across and 3 up; 8 across and 3 up; 9 across and 1 up; 10 across and 2 up. A straight line goes through 0 across and 10 up, and 9 across and 1 up. = 40",
-    "A line of fit is y = 7x + 15. What is the residual (actual minus predicted) for the point (3, 38)? = 2",
-    "A line of fit is y = 5x + 3. What is the residual (actual minus predicted) for the point (9, 49)? = 1",
-    "A line of fit is y = 11x + 31, for x months and y songs on the playlist. What does the 11 in it mean? = It predicts 11 more songs on the playlist for each month.",
-    "A line of fit goes through (2, 19) and (6, 51). What does it predict for x = 11? = 91",
+  "ma.s22.10@2": [
+    "A line of fit for taxi rides is y = 2x + 6, for x miles and y dollars. How many dollars does it predict for 11 miles? = 28",
+    "A line of fit for car washes is y = 10x + 8, for x hours and y cars. How many cars does it predict for 7 hours? = 78",
+    "A line of fit is y = 8x + 9. What is the residual (actual minus predicted) for the point (8, 75)? = 2",
+    "A line of fit is y = 2x + 6. What is the residual (actual minus predicted) for the point (6, 20)? = 2",
+    "For the line y = 9x + 16, a point at x = 8 has a residual (actual minus predicted) of −1. What is the point’s actual y? = 87",
+    "A line of fit goes through (3, 36) and (5, 52). What does it predict for x = 13? = 116",
   ],
   "ma.s22.11@1": [
     "In a basketball league, players who wear out more sneakers usually score more points. Which of these would best explain why the two go together? = Some players are on the court much more",

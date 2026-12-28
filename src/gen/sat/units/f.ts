@@ -257,9 +257,10 @@ For 30 houses in one town, the line of best fit is: price = 50,000 + 200 × size
       ],
       choose: [
         ['ratio', (r) => {
-          const [a, b, c] = r.pick(TRIPLES.slice(0, 5)), [x, y] = r.bool() ? [a, b] : [b, a], f = r.int(0, 2), name = ['sine', 'cosine', 'tangent'][f], S = `${x}/${c}`, C = `${y}/${c}`, T = `${x}/${y}`, U = `${y}/${x}`, right = [S, C, T][f]
-          const notes: Record<string, string> = { [S]: 'That’s the sine: the side across, over the hypotenuse.', [C]: 'That’s the cosine: the side next to it, over the hypotenuse.', [T]: 'That’s the tangent: the side across, over the side next to it.', [U]: 'That’s the tangent of the triangle’s other acute angle.' }
-          return { scene: { text: ['A right triangle has an acute angle A, one under 90°.'], rows: [['Across from A', String(x)], ['Next to A', String(y)], ['Hypotenuse', String(c)]] }, ask: `What’s the ${name} of A?`, options: [S, C, T, U].map((t): Option => (t === right ? good(t) : opt(t, notes[t]))), why: ['Sine is the side across over the hypotenuse.', 'Cosine is the side next to it over the hypotenuse.', 'Tangent is the side across over the side next to it.'][f] + ` Here that’s ${right}.` }
+          // A sine or a cosine is never over 1, so nor is anything to choose from there.
+          const [a, b, c] = r.pick(TRIPLES.slice(0, 5)), [x, y] = r.bool() ? [a, b] : [b, a], f = r.int(0, 2), name = ['sine', 'cosine', 'tangent'][f], S = `${x}/${c}`, C = `${y}/${c}`, T = `${x}/${y}`, U = `${y}/${x}`, W = `${f ? y : x}/${x + y}`, right = [S, C, T][f]
+          const notes: Record<string, string> = { [S]: 'That’s the sine: the side across, over the hypotenuse.', [C]: 'That’s the cosine: the side next to it, over the hypotenuse.', [T]: 'That’s the tangent: the side across, over the side next to it.', [U]: 'That’s the tangent of the triangle’s other acute angle.', [W]: 'The hypotenuse isn’t the two short sides added.' }
+          return { scene: { text: ['A right triangle has an acute angle A, one under 90°.'], rows: [['Across from A', String(x)], ['Next to A', String(y)], ['Hypotenuse', String(c)]] }, ask: `What’s the ${name} of A?`, options: [S, C, ...(f === 2 ? [T, U] : [x < y ? T : U, W])].map((t): Option => (t === right ? good(t) : opt(t, notes[t]))), why: ['Sine is the side across over the hypotenuse.', 'Cosine is the side next to it over the hypotenuse.', 'Tangent is the side across over the side next to it.'][f] + ` Here that’s ${right}.` }
         }],
       ],
     },

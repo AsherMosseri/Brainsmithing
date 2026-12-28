@@ -110,7 +110,7 @@ const swapped: Check = ({ all }) => {
 /** The line through two places that are given: f(x0), and one step on. */
 const stride: Check = ({ all }) => { const [k, d] = says(all, /f\(x \+ (\d+)\) − f\(x\) = (\S+) for/).map(N), [x0, y0] = says(all, /\nf\((\d+)\) = (\S+)/).map(N), [to] = says(all, /What’s f\((\d+)\)/).map(N); let [a, fa] = [x0, y0]; while (a + k <= to) { a += k; fa += d } return fa * (1 - (to - a) / k) + (fa + d) * ((to - a) / k) }
 const closedIn: Check = ({ all }) => {
-  const [rule, area] = says(all, /line y = (.+?) and the two axes .+ area of (\d+)/), size = (m: number) => { const down = zeroOf((x) => at(rule, { m, x })), up = at(rule, { m, x: 0 }); return down * up / 2 }
+  const [rule, area] = says(all, /line y = (.+?) meets the x-axis to the right of 0, .+ two axes form a triangle with an area of (\d+)/), size = (m: number) => { const down = zeroOf((x) => at(rule, { m, x })), up = at(rule, { m, x: 0 }); return down * up / 2 }
   return -1 / bisect((flat) => size(-1 / flat) - N(area), 1e-4, 1e4)
 }
 const peak: Check = ({ all }) => { const [f, g] = all.split('\n').map((l) => l.replace('y ≤ ', '')); return -least((x) => -Math.min(at(f, { x }), at(g, { x }))) }
@@ -121,9 +121,9 @@ const misses: Check = ({ all }) => { const [c, l] = all.split('\n').map((x) => x
 const solves = (all: string): number[] => { const [under, r] = says(all, /√\((.+)\) = (.+)\n/), found: number[] = []; for (let x = -200; x <= 200; x++) { const v = at(under, { x }); if (v >= 0 && near(Math.sqrt(v), at(r, { x }))) found.push(x) } return found }
 const falseRoot: Check = ({ all }) => { const x = solves(all); if (x.length !== 1) throw new Error(`${x.length} solutions`); return x[0] }
 const falseRootPick: Check = (q) => { const x = solves(q.all); return one(q, (o) => { const named = [...o.matchAll(/−?\d+/g)].map((m) => N(m[0])); return /^Neither/.test(o) ? !x.length : named.length === x.length && named.every((v) => x.includes(v)) }) }
-const aFactor: Check = ({ all }) => { const [factor, p] = says(all, /^(.+) is a factor of (.+)\.\n/), x = zeroOf((x) => at(factor, { x })); return zeroOf((k) => at(p, { x, k })) }
+const aFactor: Check = ({ all }) => { const [factor, p] = says(all, /^(.+) is a factor of (.+), and k is a constant\.\n/), x = zeroOf((x) => at(factor, { x })); return zeroOf((k) => at(p, { x, k })) }
 const SMALL: Readonly<Record<string, number>> = { months: 12, days: 7, hours: 24, minutes: 60 }
-const oneStep: Check = ({ all }) => { const rule = says(all, /(\d+\([\d.]+\)\^\(.+?\)) /)[0], [small, p] = says(all, /How many (\w+) .+ grow by (\d+)%/); return SMALL[small] * bisect((t) => grown(rule, t) / grown(rule, 0) - 1 - N(p) / 100, 0, 100) }
+const oneStep: Check = ({ all }) => { const rule = says(all, /(\d+\([\d.]+\)\^\(.+?\)) /)[0], [small, p] = says(all, /How many (\w+) does it take for .+ to grow by (\d+)%/); return SMALL[small] * bisect((t) => grown(rule, t) / grown(rule, 0) - 1 - N(p) / 100, 0, 100) }
 /** The curve through its two ends and its middle. */
 const arch: Check = ({ all }) => { const [w, h, t] = [...all.matchAll(/\d+/g)].map((m) => N(m[0])), P = [[0, 0], [w / 2, h], [w, 0]]; return P.reduce((s, [x, y], i) => s + P.reduce((v, [z], j) => (i === j ? v : v * (t - z) / (x - z)), y), 0) }
 const undo: Check = (q) => {

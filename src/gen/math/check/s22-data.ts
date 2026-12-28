@@ -84,7 +84,8 @@ const twoWay: Checker = (prompt, pic) => {
     if (fits.length !== 1) throw new Error('no one number fits')
     return exact(fits[0])
   }
-  const row = which(/^Compare/.test(s) ? s.replace(/^.*?\. /, '') : s, NAMED), col = which(s, DOES), cell = at(row, col)
+  const same = / Suppose the share of (.+?) (?:were|had been) the same .+\. How many of the (.+?) would /.exec(s)
+  const row = which(same ? same[2] : /^Compare/.test(s) ? s.replace(/^.*?\. /, '') : s, NAMED), col = which(same ? same[1] : s, DOES), cell = at(row, col)
   if (s.startsWith('How many')) return exact(cell)
   if (s.startsWith('What percent of all')) return exact((100 * cell) / sum(names.flatMap((r) => rows.get(r)!.slice(0, 2))))
   // "Of the students who walk, what percent are…" starts from the column.
@@ -92,7 +93,7 @@ const twoWay: Checker = (prompt, pic) => {
   if (s.startsWith('Of the')) return exact((100 * cell) / sum(rows.get(row)!.slice(0, 2)))
   const share = (r: string) => (100 * at(r, col)) / sum(rows.get(r)!.slice(0, 2)), other = names.find((r) => r !== row)!
   if (s.startsWith('Compare')) return exact(share(row) - share(other))
-  if (s.startsWith('Suppose')) {
+  if (same) {
     // Try every count until both rows have the same share in the column.
     const [a, b] = [sum(rows.get(row)!.slice(0, 2)), sum(rows.get(other)!.slice(0, 2))], c = sum(names.map((r) => at(r, col)))
     for (let x = 0; x <= c; x++) if (x * b === (c - x) * a) return exact(x)
@@ -155,7 +156,7 @@ const scatter: Checker = (prompt, pic) => {
 // ---------- lines of fit ----------
 
 /** "3x + 10" with a number in for x. */
-const put = (line: string, x: number): number => { const m = /^(−?\d*)x(?: ([+−]) (\d+))?$/.exec(line); if (!m) throw new Error(`no line in ${line}`); return (m[1] === '' ? 1 : m[1] === '−' ? -1 : num(m[1])) * x + (m[2] ? (m[2] === '+' ? 1 : -1) * Number(m[3]) : 0) }
+const put = (line: string, x: number): number => { const m = /^(−?\d*(?:\.\d+)?)x(?: ([+−]) (\d+))?$/.exec(line); if (!m) throw new Error(`no line in ${line}`); return (m[1] === '' ? 1 : m[1] === '−' ? -1 : num(m[1])) * x + (m[2] ? (m[2] === '+' ? 1 : -1) * Number(m[3]) : 0) }
 const fit: Checker = (prompt, pic, choices) => {
   const s = tidy(prompt)
   const guess = /is y = (.+?), for x .+ predict for (\d+) /.exec(s)

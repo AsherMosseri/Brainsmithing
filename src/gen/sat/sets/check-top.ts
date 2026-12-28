@@ -79,6 +79,11 @@ const afterThat: Check = (q) => {
   return inLetters([{ p: 2, [x]: k + 3 }, { p: 7, [x]: k + 1 }, { p: 3, [x]: k + 11 }].map((at) => { let c = F; for (let i = k; i < at[x]!; i++) c += at.p!; return { ...at, c } as At }), (_, at) => at[want])(q)
 }
 
+/** Every k from a hundredth up, by quarters: at which do both steps climb alike? */
+const threaded: Check = (q) => {
+  const at = says(q, /through \(0, (\S+)\), \((\d+), k\) and \(k, (\S+)\), and k is a positive constant/).map(N), [b, p, top] = at, k = the(upTo(0.25, 250, 0.25).filter((k) => k !== p && near((k - b) / p, (top - k) / (k - p)))); return /slope/.test(q.all) ? (top - b) / k : k
+}
+
 // ---------- curves, powers and functions ----------
 
 const threeOf: Check = (q) => {
@@ -88,7 +93,7 @@ const threeOf: Check = (q) => {
   const h = the(fits.map((x) => x.h)); return fits[0].a + h + N(k)
 }
 const endInA: Check = (q) => {
-  const [rule] = says(q, /^y = (.+)\n/), [sign, , y] = says(q, /a is (positive|negative), and the (least|greatest) that y can be is (\S+)\./), s = sign === 'positive' ? 1 : -1
+  const [rule] = says(q, /^y = (.+)\n/), [sign, , y] = says(q, /a and c are constants, and a is (positive|negative)\. The (least|greatest) possible value of y is (\S+)\./), s = sign === 'positive' ? 1 : -1
   return inLetters([1.5, 2, 4.3].map((a) => ({ a: a * s })), (_, { a }) => { const [A, B, C] = curve((x) => read(rule, { a, x, c: 0 })); return N(y) - (C - B * B / 4 / A) })(q)
 }
 const twoRoots = inLetters([{ k: 0.7 }, { k: -3.1 }, { k: -11 }], (q, { k }) => {
@@ -97,15 +102,20 @@ const twoRoots = inLetters([{ k: 0.7 }, { k: -3.1 }, { k: -11 }], (q, { k }) => 
   return read(says(q, /What’s (.+) in terms/)[0], { r, s })
 })
 const twoClues: Check = (q) => {
-  const [rule, factor, s, v, want] = says(q, /^p\(x\) = (.+)\n(.+) is a factor of p\(x\), and p\((\S+)\) = (\S+)\.\nWhat’s ([ab])\?/), t = flat((x) => read(factor, { x })), fits: number[] = []
+  const [rule, factor, s, v, want] = says(q, /^p\(x\) = (.+), where a and b are constants\.\n(.+) is a factor of p\(x\), and p\((\S+)\) = (\S+)\.\nWhat’s ([ab])\?/), t = flat((x) => read(factor, { x })), fits: number[] = []
   for (const a of upTo(-15, 15)) { const b = flat((b) => read(rule, { x: t, a, b })); if (near(read(rule, { x: N(s), a, b }), N(v))) fits.push(want === 'a' ? a : b) }
   return the(fits)
+}
+/** Three letters from three things that have to be 0, each straight in all of them. */
+const threeOut = (gaps: readonly ((a: number, b: number, c: number) => number)[]): [number, number, number] => {
+  const rows = gaps.map((g) => { const o = g(0, 0, 0); return [g(1, 0, 0) - o, g(0, 1, 0) - o, g(0, 0, 1) - o, -o] })
+  const det = (c: number[]) => { const [p, q, r] = rows.map((w) => c.map((i) => w[i])); return p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]) }, D = det([0, 1, 2]); if (near(D, 0)) throw new Error('no one answer')
+  return [det([3, 1, 2]) / D, det([0, 3, 2]) / D, det([0, 1, 3]) / D]
 }
 const leftOver: Check = (q) => {
   const [L, R] = eq(q.all.split('\n')[0]), [not] = nums(q, /every x except (\S+),/), [ask] = says(q, /What’s (.+)\?/), gap = (x: number, a: number, b: number, k: number) => read(L, { x, a, b }) - read(R, { x, k })
   // Straight in a, b and k: three places give three equations, and a fourth makes sure.
-  const rows = [1, 2, -1].map((d) => { const x = not + d, o = gap(x, 0, 0, 0); return [gap(x, 1, 0, 0) - o, gap(x, 0, 1, 0) - o, gap(x, 0, 0, 1) - o, -o] })
-  const det = (c: number[]) => { const [p, q, r] = rows.map((w) => c.map((i) => w[i])); return p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]) }, D = det([0, 1, 2]), a = det([3, 1, 2]) / D, b = det([0, 3, 2]) / D, k = det([0, 1, 3]) / D
+  const [a, b, k] = threeOut([1, 2, -1].map((d) => (...at: [number, number, number]) => gap(not + d, ...at)))
   if (!near(gap(not + 5, a, b, k), 0)) throw new Error('not for every x'); return Math.round(read(ask, { a, b, k }) * 1e6) / 1e6
 }
 const rootPowers = inLetters(some('a'), (q, { a }) => { const [L, R] = eq(q.all.split('\n')[0]), x = 1.1; return between((b) => Math.log(read(L, { x, a, b })) - Math.log(read(R, { x })), -200, 200) })
@@ -122,12 +132,36 @@ const twiceOver: Check = (q) => {
   return the(fits)
 }
 
+/** The one k that leaves the gap between them a square, and then the place where that gap is 0. */
+const oneTouch: Check = (q) => {
+  const [f, g] = q.all.split('\n').map((l) => l.replace('y = ', '')), gap = (k: number) => curve((x) => read(f, { x, k }) - read(g, { x, k })), k = flat((k) => { const [a, b, c] = gap(k); return b * b - 4 * a * c }), [a, b] = gap(k), x = -b / 2 / a
+  if (!/exactly one solution, \(x, y\)\./.test(q.all) || !near(read(f, { x, k }), read(g, { x, k })) || near(gap(k + 1)[1] ** 2, 4 * a * gap(k + 1)[2])) throw new Error('they don’t just touch')
+  return Math.round(read(says(q, /What’s (.+)\?/)[0], { x, y: read(g, { x, k }) }) * 1e6) / 1e6
+}
+/** Every whole number and half that could be the letter, both solutions worked out for each. */
+const farApart: Check = (q) => {
+  const [rule, letter, d] = says(q, /^(.+) = 0\n([bc]) is a .*constant\. The equation has two solutions, and one of them is (\d+) more than the other\./), above = /positive/.test(q.all)
+  return the(upTo(-500, 500, 0.5).filter((v) => { if (above && v <= 0) return false; const [a, b, c] = curve((x) => read(rule, { x, [letter]: v })), under = b * b - 4 * a * c; return under > 0 && near((-b + Math.sqrt(under)) / 2 / a - (-b - Math.sqrt(under)) / 2 / a, N(d)) }))
+}
+const matched: Check = (q) => {
+  const [L, R] = eq(q.all.split('\n')[0]), gap = (x: number, a: number, b: number, c: number) => read(L, { x, a, c }) - read(R, { x, b }), [a, b, c] = threeOut([1, 2, -1].map((x) => (...at: [number, number, number]) => gap(x, ...at)))
+  if (!/true for every x/.test(q.all) || !near(gap(7, a, b, c), 0)) throw new Error('not for every x'); return Math.round(read(says(q, /What’s (.+)\?/)[0], { a, b, c }) * 1e6) / 1e6
+}
+/** The step that takes the first count to the second, found by trying, and then undone one at a time. */
+const twoTimes: Check = (q) => {
+  if (!/multiplied by the same number every (hour|week|year)/.test(q.all)) throw new Error('grows how?')
+  const when = [...q.all.matchAll(/(\d+) (?:hours?|weeks?|years?) (?:after|old)/g)].map((m) => N(m[1])), much = [...q.all.matchAll(/(?:\$([\d,]+)|([\d,]+) (?:cells|people))/g)].map((m) => N(m[1] ?? m[2])); if (when.length !== 2 || much.length !== 2) throw new Error('two times, and two counts')
+  const go = (b: number, from: number, steps: number) => { let x = from; for (let i = 0; i < steps; i++) x *= b; return x }, b = between((b) => go(b, much[0], when[1] - when[0]) - much[1], 0, 100); let x = much[0]; for (let i = 0; i < when[0]; i++) x /= b; return Math.round(x * 1e4) / 1e4
+}
+
 // ---------- surveys, percents and averages ----------
 
-/** Every whole percent the survey allows, and how many of those it asked among that is. */
+/** Every whole percent the survey allows, and how many of those it asked among that is. One end is printed, and has to be right too. */
 const giveOrTake: Check = (q) => {
-  const [, G] = nums(q, /has ([\d,]+) \w+, and ([\d,]+) of them/), [p] = nums(q, /(\d+)%/), [e] = nums(q, /margin of error is (\d+) percentage points/), [which] = says(q, /What’s the (smaller|larger) one/), all = upTo(p - e, p + e).map((x) => G / 100 * x)
-  return which === 'smaller' ? Math.min(...all) : Math.max(...all)
+  const [, G] = nums(q, /has ([\d,]+) \w+, and ([\d,]+) of them/), [p] = nums(q, /(\d+)%/), [e] = nums(q, /margin of error is (\d+) percentage points/), [asked] = nums(q, /(?:picks|goes to) (\d+) /), all = upTo(p - e, p + e).map((x) => G / 100 * x), ends = [Math.min(...all), Math.max(...all)]
+  if (Math.abs(e - 100 / Math.sqrt(asked)) > 0.51) throw new Error(`${asked} asked, and a margin of ${e}`)
+  const [below, given] = says(q, /plausibly between (what number and )?([\d,]+)(?: and what number)?\?/), at = below ? 1 : 0
+  if (!near(ends[at], N(given))) throw new Error(`${given} isn’t an end`); return ends[1 - at]
 }
 const backToAll: Check = (q) => { const [a, b] = [...q.all.matchAll(/(\d+)%/g)].map((m) => N(m[1])), [left] = nums(q, /(?:leaves|other) ([\d,]+) /); return the(upTo(10, 4000).filter((X) => { const some = X * a / 100, out = some * b / 100; return near(some - out, left) })) }
 const pulled = inLetters([{ m: 50 }, { m: 12.5 }, { m: -7 }], (q, { m }) => {
@@ -150,6 +184,12 @@ const touching: Check = (q) => {
   // How fast it grows across and up says which way it goes.
   const slope = -(F(X + e, Y) - F(X - e, Y)) / (F(X, Y + e) - F(X, Y - e)), v = /cross the y-axis/.test(q.all) ? Y - slope * X : slope; return Math.round(v * 5040) / 5040
 }
+/** Along the axis the circle’s equation has one solution, for the one c. */
+const axisTouch: Check = (q) => {
+  const [rule, axis] = says(q, /equation (.+), and c is a constant\. The circle touches the ([xy])-axis at exactly one point/), [L, R] = eq(rule), on = (c: number) => curve((u) => read(L, { x: axis === 'x' ? u : 0, y: axis === 'x' ? 0 : u, c }) - read(R, { c })), c = flat((c) => { const [p, q, r] = on(c); return q * q - 4 * p * r })
+  // And it’s a circle: at its center, the left side is under the right.
+  const mid = (x: boolean) => { const [p, q] = curve((u) => read(L, { x: x ? u : 0, y: x ? 0 : u, c })); return -q / 2 / p }; if (read(L, { x: mid(true), y: mid(false), c }) >= read(R, { c })) throw new Error('no circle'); return c
+}
 const across: Check = (q) => {
   const [rule, letter] = says(q, /equation (.+)\. The line ([xy]) = k /), [L, R] = eq(rule), other = letter === 'x' ? 'y' : 'x'
   // Halfway between where it would be as wide on either side: that's the center.
@@ -157,13 +197,13 @@ const across: Check = (q) => {
   return inLetters([0.7, -1.3, 1.1].map((d) => ({ k: at0 + d })), (_, { k }) => { const [a, b, c] = curve((u) => read(L, { [letter]: k, [other]: u }) - N(R)); return Math.sqrt(b * b - 4 * a * c) / a })(q)
 }
 const roundSlice: Check = (q) => {
-  const [angle] = says(q, /center is (\S+) radian/).map((s) => read(s, {})), [P] = nums(q, /curved one, is (\d+) inches/), r = between((r) => r + r + r * angle - P, 0, 1000)
+  const [angle] = says(q, /center is (\S+) radian/).map((s) => read(s, {})), [P] = nums(q, /perimeter of the slice \(its two straight edges and its curved edge\) is (\d+) inches/), r = between((r) => r + r + r * angle - P, 0, 1000)
   // Thin slivers, each a triangle as tall as the radius.
   let area = 0; for (let i = 0; i < 1000; i++) area += r * (r * angle / 1000) / 2; return Math.round(area * 1e6) / 1e6
 }
 const toNinety: Check = (q) => {
-  const [one, two, which] = says(q, /^sin\(\((.+)\)°\) = cos\(\((.+)\)°\)\n[^]+the (bigger|smaller) of/), fits = upTo(-40, 60, 0.25).map((x) => [read(one, { x }), read(two, { x })]).filter(([a, b]) => a > 0 && a < 90 && b > 0 && b < 90 && near(Math.sin(a * RAD), Math.cos(b * RAD)))
-  the(fits.map(([a]) => a)); return which === 'bigger' ? Math.max(...fits[0]) : Math.min(...fits[0])
+  const [one, two, which] = says(q, /^sin\(\((.+)\)°\) = cos\(\((.+)\)°\)\n[^]+measure of the (larger|smaller) angle/), fits = upTo(-40, 60, 0.25).map((x) => [read(one, { x }), read(two, { x })]).filter(([a, b]) => a > 0 && a < 90 && b > 0 && b < 90 && near(Math.sin(a * RAD), Math.cos(b * RAD)))
+  the(fits.map(([a]) => a)); return which === 'larger' ? Math.max(...fits[0]) : Math.min(...fits[0])
 }
 /** Set down with C at the corner, and the foot of the height found along AB. */
 const dropped = inLetters(some('k'), (q, { k }) => {
@@ -174,6 +214,6 @@ const dropped = inLetters(some('k'), (q, { k }) => {
 
 /** By the name after "new.". The typed ones are asked with choices too. */
 export const TOP_CHECKS: { typed: Readonly<Record<string, Check>>; letters: Readonly<Record<string, Check>> } = {
-  typed: { 'every-x': everyX, 'same-road': sameRoad, refill, 'three-of': threeOf, 'two-clues': twoClues, 'left-over': leftOver, 'twice-over': twiceOver, 'give-or-take': giveOrTake, 'back-to-all': backToAll, touching, 'round-slice': roundSlice, 'to-ninety': toNinety },
+  typed: { 'every-x': everyX, 'same-road': sameRoad, refill, 'three-of': threeOf, 'two-clues': twoClues, 'left-over': leftOver, 'twice-over': twiceOver, 'give-or-take': giveOrTake, 'back-to-all': backToAll, touching, 'round-slice': roundSlice, 'to-ninety': toNinety, threaded, 'one-touch': oneTouch, 'far-apart': farApart, matched, 'two-times': twoTimes, 'axis-touch': axisTouch },
   letters: { leaning, 'turn-about': turnAbout, 'after-that': afterThat, 'end-in-a': endInA, 'two-roots': twoRoots, 'root-powers': rootPowers, 'every-so': everySo, pulled, 'in-letters': rateInLetters, across, dropped },
 }

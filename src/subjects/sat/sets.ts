@@ -47,17 +47,19 @@ export const IDEAS: readonly string[] = `
   sat.functions.inside-first ma.12.06 new.twice-over
   new.same-line ma.9.04 ma.7.03 sat.linear.never new.every-x
   new.square ma.8.09 new.leaning
-  new.crossing ma.8.08 ma.8.04 ma.8.11 sat.functions.go-on sat.functions.rule new.stride
+  new.crossing ma.8.08 ma.8.04 ma.8.11 sat.functions.go-on sat.functions.rule new.stride new.threaded
   new.at-most new.in-words sat.linear.how-many-times new.after-that
   sat.systems.straight-to-sum new.swapped new.turn-about
   sat.systems.tickets ma.9.05 new.refill
   ma.9.06 new.peak new.in-both ma.8.12
-  new.touches new.twice-k new.misses ma.11.05 sat.quadratics.just-one
+  new.touches new.twice-k new.misses new.one-touch ma.11.05 sat.quadratics.just-one
   new.highest new.arch sat.quadratics.halfway new.three-of new.end-in-a
-  ma.11.06 ma.19.08 new.reach sat.quadratics.top sat.shapes.circle-equation new.touching new.across
+  ma.11.06 ma.19.08 new.reach sat.quadratics.top sat.shapes.circle-equation new.touching new.across new.axis-touch
   ma.11.08 sat.quadratics.same-as sat.quadratics.larger-root new.a-factor new.two-clues
   new.every-few new.one-step sat.growth.doubling new.every-so
-  new.two-rows ma.13.01 sat.growth.read-off sat.growth.which-rule
+  new.two-roots new.far-apart ma.11.11
+  new.left-over new.matched
+  new.two-rows new.two-times ma.13.01 sat.growth.read-off sat.growth.which-rule
   new.chain new.undo sat.percents.one-after-another sat.percents.of-of new.back-to-all
   sat.percents.change ma.2.20
   sat.data.fifth-score ma.22.17 new.balance sat.ratios.there-and-back new.pulled new.same-road

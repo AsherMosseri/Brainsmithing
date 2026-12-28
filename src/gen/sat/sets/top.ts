@@ -8,7 +8,7 @@ import { frac, showFrac, type Frac } from '../../frac.ts'
 import { num, type Option } from '../../plain/kit.ts'
 import { n, plus, times, until } from '../help.ts'
 import { fourOf, typed, type Area, type Item } from './kit.ts'
-import { item, pickOf, type Make } from './made.ts'
+import { item, pickOf, spread, type Make } from './made.ts'
 
 /** Algebra, to be drawn. */
 const A = (s: string): string => `\`${s}\``
@@ -68,13 +68,13 @@ const turnAbout: Make = (r) => {
 
 const hours = (min: number): string => { const h = Math.floor(min / 60), m = min % 60, H = `${h} hour${h === 1 ? '' : 's'}`; return !h ? `${m} minutes` : m ? `${H} and ${m} minutes` : H }
 const TRIPS = [
-  { say: (a: number, b: number, s: number, t: string) => `A rider goes from a town to a lake at ${a} miles an hour, and comes back by the same road at ${b} miles an hour. In between, there’s a stop of ${s} minutes at the lake. From leaving the town to being back in it takes ${t}.`, ask: 'How many miles is it from the town to the lake?', from: [8, 24], stop: 'the stop' },
-  { say: (a: number, b: number, s: number, t: string) => `A hiker climbs a trail to a lookout at ${a} miles an hour, and comes down the same trail at ${b} miles an hour. At the top, the hiker rests for ${s} minutes. From the first step to the last, the hike takes ${t}.`, ask: 'How many miles long is the trail, one way?', from: [2, 6], stop: 'the rest' },
-  { say: (a: number, b: number, s: number, t: string) => `A truck carries sand from a pit to a building site at ${a} miles an hour, and drives back empty the same way at ${b} miles an hour. Unloading takes ${s} minutes. The whole round trip, with the unloading, takes ${t}.`, ask: 'How many miles is it from the pit to the site?', from: [20, 60], stop: 'the unloading' },
+  { say: (a: number, b: number, s: number, t: string) => `A rider goes from a town to a lake at a steady ${a} miles an hour, and comes back by the same road at a steady ${b} miles an hour. In between, there’s a stop of ${s} minutes at the lake. The whole trip, including the stop, takes ${t}.`, ask: 'How many miles is it from the town to the lake?', from: [8, 24], stop: 'the stop' },
+  { say: (a: number, b: number, s: number, t: string) => `A hiker climbs a trail to a lookout at a steady ${a} miles an hour, and comes down the same trail at a steady ${b} miles an hour. At the top, the hiker rests for ${s} minutes. The whole hike, including the rest, takes ${t}.`, ask: 'How many miles long is the trail, one way?', from: [2, 6], stop: 'the rest' },
+  { say: (a: number, b: number, s: number, t: string) => `A truck carries sand from a pit to a building site at a steady ${a} miles an hour, and drives back empty the same way at a steady ${b} miles an hour. Unloading takes ${s} minutes. The whole round trip, including the unloading, takes ${t}.`, ask: 'How many miles is it from the pit to the site?', from: [20, 60], stop: 'the unloading' },
 ] as const
 const LATER = [
-  { say: (a: number, b: number, s: number, t: string) => `A boat goes up a river to a bridge at ${a} miles an hour, against the current. It ties up there for ${s} minutes. Then it goes back to where it started at ${b} miles an hour. The way up took ${t} longer than the way back.`, ask: 'How many miles is it from the start to the bridge?', from: [6, 24] },
-  { say: (a: number, b: number, s: number, t: string) => `A bus goes from one city to another in heavy traffic, at ${a} miles an hour on average. It waits there for ${s} minutes. Then it comes back the same way at ${b} miles an hour. The trip out took ${t} longer than the trip back.`, ask: 'How many miles apart are the two cities on that road?', from: [20, 60] },
+  { say: (a: number, b: number, s: number, t: string) => `A boat goes up a river to a bridge at a steady ${a} miles an hour, against the current. It ties up there for ${s} minutes. Then it goes back to where it started at a steady ${b} miles an hour. The way up took ${t} longer than the way back.`, ask: 'How many miles is it from the start to the bridge?', from: [6, 24] },
+  { say: (a: number, b: number, s: number, t: string) => `A bus goes from one city to another at a steady ${a} miles an hour. It waits there for ${s} minutes. Then it comes back the same way at a steady ${b} miles an hour. The trip out took ${t} longer than the trip back.`, ask: 'How many miles apart are the two cities on that road?', from: [20, 60] },
 ] as const
 /** Two rates over the same distance, and time that isn't spent moving. */
 const sameRoad: Make = (r) => {
@@ -100,9 +100,9 @@ const sameRoad: Make = (r) => {
 }
 
 const SWAPS = [
-  { say: (V: number, a: number, b: number, c: number) => `A tank holds ${V} liters of a drink that’s ${a}% juice. Some of it is drained off. Then the tank is filled up again with a drink that’s ${b}% juice. Once it’s all stirred, what’s in the tank is ${c}% juice.`, ask: 'How many liters were drained off?', what: 'juice', one: 'liter', out: 'drained off', V: [6, 40] },
-  { say: (V: number, a: number, b: number, c: number) => `A bin holds ${V} pounds of a trail mix that’s ${a}% raisins by weight. Some of it is scooped out and sold. The bin is filled up again, to the same weight, with a mix that’s ${b}% raisins. Now the bin is ${c}% raisins.`, ask: 'How many pounds were sold?', what: 'raisins', one: 'pound', out: 'scooped out', V: [4, 30] },
-  { say: (V: number, a: number, b: number, c: number) => `A gardener has ${V} pounds of soil that’s ${a}% sand. The gardener takes some of it away, and puts back the same weight of another soil, one that’s ${b}% sand. When they’re mixed, it’s ${c}% sand.`, ask: 'How many pounds were taken away?', what: 'sand', one: 'pound', out: 'taken away', V: [6, 60] },
+  { say: (V: number, a: number, b: number, c: number) => `A tank holds ${V} liters of a well-mixed drink that’s ${a}% juice. Some of it is drained off. Then the tank is filled up again with another well-mixed drink, one that’s ${b}% juice. Once it’s all stirred, what’s in the tank is ${c}% juice.`, ask: 'How many liters were drained off?', what: 'juice', one: 'liter', out: 'drained off', V: [6, 40] },
+  { say: (V: number, a: number, b: number, c: number) => `A bin holds ${V} pounds of a well-mixed trail mix that’s ${a}% raisins by weight. Some of it is scooped out and sold. The bin is filled up again, to the same weight, with another well-mixed one that’s ${b}% raisins. Now the bin is ${c}% raisins.`, ask: 'How many pounds were sold?', what: 'raisins', one: 'pound', out: 'scooped out', V: [4, 30] },
+  { say: (V: number, a: number, b: number, c: number) => `A gardener has ${V} pounds of well-mixed soil that’s ${a}% sand by weight. The gardener takes some of it away, and puts back the same weight of another well-mixed soil, one that’s ${b}% sand. When they’re stirred together, it’s ${c}% sand.`, ask: 'How many pounds were taken away?', what: 'sand', one: 'pound', out: 'taken away', V: [6, 60] },
 ] as const
 /** What's taken out had some of it too. */
 const refill: Make = (r) => {
@@ -134,6 +134,19 @@ const afterThat: Make = (r) => {
   }
 }
 
+/** One line through three places, with k across in one and up in another. */
+const threaded: Make = (r) => {
+  const { m, b, p, k, q } = until(r, (z) => { const m = f(z.pick([2, 3, 4, 5, 3, 5]), z.pick([1, 1, 2])), b = not0(z, -9, 9), p = z.int(1, 8), M = Number(m.p) / Number(m.q), k = b + M * p, q = b + M * k; return Number.isInteger(k) && Number.isInteger(q) && k > 0 && k !== p && k !== b && q !== 0 && q < 200 && M > 1 ? { m, b, p, k, q } : null }), slope = r.bool(0.4), P = p * (q - b)
+  return {
+    text: [`A line goes through ${A(`(0, ${n(b)})`)}, ${A(`(${p}, k)`)} and ${A(`(k, ${q})`)}, and ${A('k')} is a positive constant.`], ask: slope ? 'What’s the slope of the line?' : 'What’s k?', drawn: true,
+    typed: typed(slope ? m : k, [...(slope
+      ? [[k, 'That’s k. The slope is still to find.'], [f(q, k), `The line starts from ${n(b)}, and not from 0. Take that off before you divide.`], [f(Number(m.q), Number(m.p)), 'That’s upside down: up over across.'], [f(k, p), `The line starts from ${n(b)}, and not from 0. Take that off before you divide.`]]
+      : [[f(b + q, 2), `That puts k halfway up from ${n(b)} to ${q}. It would be there only if ${p} were halfway across.`], ...(k > b ? [[k - b, `Try −${k - b} and it works. So that’s the other k, with its sign lost.`] as const] : []), [m, 'That’s the slope of the line.'], [P, `That’s k(k${plus(-b)}). It still has to be solved for k.`], [q, 'That’s as high as the line is at k.']]) as [Frac | number, string][]]),
+    why: ['A line has one slope, whichever two of its places it’s worked out from.'],
+    steps: [`From the first place to the second, the slope is ${A(`(k${plus(-b)})/${p}`)}. From the first to the third, it’s ${A(`${q - b}/k`)}.`, `Those are the same, so ${A(`k(k${plus(-b)}) = ${P}`)}.`, `That’s ${A(`k^2${more(-b, 'k')} − ${P} = 0`)}, or ${A(`(k − ${k})(k${plus(k - b)}) = 0`)}.`, `k is positive, so k = ${k}.`, ...(slope ? [`The slope is ${q - b} ÷ ${k} = ${showFrac(m)}.`] : [])],
+  }
+}
+
 // ---------- curves, powers and functions ----------
 
 /** a, h and k of a parabola, from two places of one height and its turn. */
@@ -152,7 +165,7 @@ const threeOf: Make = (r) => {
 const endInA: Make = (r) => {
   const { h, m, up } = until(r, (q) => { const h = not0(q, -8, 8), m = not0(q, -15, 15); return Math.abs(h) > 2 && Math.abs(m) !== h * h ? { h, m, up: q.bool(0.6) } : null }), H = h * h
   return {
-    text: [A(`y = ax^2${more(-2 * h, 'ax')} + c`), `${A('a')} is ${up ? 'positive' : 'negative'}, and the ${up ? 'least' : 'greatest'} that y can be is ${n(m)}.`], ask: `What’s ${A('c')} in terms of ${A('a')}?`, drawn: true,
+    text: [A(`y = ax^2${more(-2 * h, 'ax')} + c`), `${A('a')} and ${A('c')} are constants, and ${A('a')} is ${up ? 'positive' : 'negative'}. The ${up ? 'least' : 'greatest'} possible value of y is ${n(m)}.`], ask: `What’s ${A('c')} in terms of ${A('a')}?`, drawn: true,
     options: lettered(`${times(H, 'a')}${plus(m)}`, [[`${times(-H, 'a')}${plus(m)}`, `At the turn, y is c − ${H}a. To get c alone, add the ${H}a.`], [`${times(2 * Math.abs(h), 'a')}${plus(m)}`, `Put x = ${n(h)} into both x parts. They come to −${H}a.`], [`${times(4 * H, 'a')}${plus(m)}`, `The curve turns at x = ${n(h)}, and not at ${n(2 * h)}.`]]),
     why: [`The ${up ? 'least' : 'greatest'} y is at the turn, and that’s halfway between two places of the same height.`],
     steps: [`Without the c, it’s ${A(`ax(x${plus(-2 * h)})`)}. That’s 0 at x = 0 and at x = ${n(2 * h)}.`, `The curve turns halfway between those, at x = ${n(h)}.`, `Put ${n(h)} in: ${A(`y = ${times(H, 'a')} − ${times(2 * H, 'a')} + c`)}, which is ${A(`c − ${times(H, 'a')}`)}.`, `That has to be ${n(m)}, so ${A(`c = ${times(H, 'a')}${plus(m)}`)}.`],
@@ -164,7 +177,7 @@ const twoRoots: Make = (r) => {
   const { m, B, t } = until(r, (q) => ({ m: q.int(2, 6), B: q.int(2, 9) * (q.bool() ? 1 : -1), t: q.int(2, 5) })), what = r.pick(['squares', 'over', 'moved'] as const), k = (p: number) => of(p, m, 'k'), s = `r + s = ${n(B)}`, p = `rs = ${k(1)}`
   const by = {
     squares: { ask: 'r^2 + s^2', right: `${B * B} − ${k(2)}`, wrong: [[`${B * B} + ${k(2)}`, '(r + s)² has 2rs too much in it, so take that away.'], [`${B * B} − ${k(1)}`, '(r + s)² has rs in it twice.'], [`${B * B} − ${of(1, m * m, 'k^2')}`, '(r + s)² is r² + 2rs + s². The rs isn’t squared there.']], steps: [`${A('(r + s)^2 = r^2 + 2rs + s^2')}, so take away 2rs.`, `${n(B)} squared is ${B * B}, and 2rs is ${A(k(2))}. That leaves ${A(`${B * B} − ${k(2)}`)}.`] },
-    over: { ask: '1/r + 1/s', right: `${n(B * m)}/k`, wrong: [[of(1, B * m, 'k'), 'That’s upside down.'], [`${n(B)}/k`, `rs is ${k(1)}, and not k.`], [S(1, B), 'That’s 1 over r + s. Two fractions don’t add that way.']], steps: [`Put them over one bottom: ${A('1/r + 1/s = (r + s)/(rs)')}.`, `That’s ${n(B)} divided by ${A(k(1))}, or ${A(`${n(B * m)}/k`)}.`] },
+    over: { ask: '1/r + 1/s', right: `${n(B * m)}/k`, wrong: [[of(1, B * m, 'k'), 'That’s upside down.'], [`${n(B)}/k`, `rs is ${k(1)}, and not k.`], [`${n(-B * m)}/k`, 'Watch the sign: r + s is the middle number with its sign changed.']], steps: [`Put them over one bottom: ${A('1/r + 1/s = (r + s)/(rs)')}.`, `That’s ${n(B)} divided by ${A(k(1))}, or ${A(`${n(B * m)}/k`)}.`] },
     moved: { ask: `(r + ${t})(s + ${t})`, right: `${k(1)}${plus(t * B + t * t)}`, wrong: [[`${k(1)} + ${t * t}`, `Multiplied out, there’s also ${t}r + ${t}s.`], [`${k(1)}${plus(t * t - t * B)}`, 'Watch the sign: r + s is the middle number with its sign changed.'], [`k${plus(t * B + t * t)}`, `rs is k divided by the ${m} in front.`]], steps: [`Multiply out: ${A(`rs + ${t}(r + s) + ${t * t}`)}.`, `That’s ${A(`${k(1)}${plus(t * B)} + ${t * t}`)}, or ${A(`${k(1)}${plus(t * B + t * t)}`)}.`] },
   }[what]
   if (what === 'moved' && (t * B + t * t === 0 || t * t - t * B === 0)) return twoRoots(r)
@@ -185,7 +198,7 @@ const twoClues: Make = (r) => {
   /** What a clue says once the plain numbers are together and x is divided out. */
   const over = (x: number, to: number) => [x === 1 ? `That’s ${A(`a + b = ${n(to)}`)}.` : `Put the numbers together and divide by ${n(x)}: ${A(`${times(x, 'a')} + b = ${n(to)}`)}.`]
   return {
-    text: [A(`p(x) = x^3 + ax^2 + bx${plus(c)}`), `${A(`x${plus(-t)}`)} is a factor of ${A('p(x)')}, and ${A(`p(${n(s)}) = ${n(v)}`)}.`], ask: `What’s ${A(forA ? 'a' : 'b')}?`, drawn: true,
+    text: [`${A(`p(x) = x^3 + ax^2 + bx${plus(c)}`)}, where ${A('a')} and ${A('b')} are constants.`, `${A(`x${plus(-t)}`)} is a factor of ${A('p(x)')}, and ${A(`p(${n(s)}) = ${n(v)}`)}.`], ask: `What’s ${A(forA ? 'a' : 'b')}?`, drawn: true,
     typed: typed(forA ? a : b, slips),
     why: ['Each clue is an equation in a and b. Two clues are enough for two letters.'],
     steps: [`x${plus(-t)} is a factor, so p(${n(t)}) = 0: ${A(put(t))} = 0.`, ...over(t, E), `The other clue is p(${n(s)}) = ${n(v)}: ${A(put(s))} = ${n(v)}.`, ...over(s, F), `Take one from the other, and b is gone: ${A(`${times(t - s, 'a')} = ${n(E - F)}`)}, so a = ${n(a)}.`, ...(forA ? [] : [`Then b = ${n(E)} − ${br(t * a)} = ${n(b)}.`])],
@@ -246,6 +259,64 @@ const twiceOver: Make = (r) => {
   }
 }
 
+/** A line that meets a parabola once: the constant first, by way of where they touch, and then the point. */
+const oneTouch: Make = (r) => {
+  const { a, b, m, x, c, y, inLine } = until(r, (q) => { const a = q.pick([1, 1, 2, 3, -1, -2]), x = not0(q, -5, 6), m = not0(q, -9, 9), b = m - 2 * a * x, c = not0(q, -15, 15), inLine = q.bool(), y = inLine ? a * x * x + b * x + c : m * x + c; return b !== 0 && Math.abs(b) < 20 && y !== 0 && Math.abs(y) < 60 && x + y !== 0 ? { a, b, m, x, c, y, inLine } : null }), sum = x + y, k = inLine ? y - m * x : c + a * x * x, h = b - m, up = a > 0
+  const bottom = f(-b, 2 * a), low = (end: number) => f(4 * a * end - b * b - 2 * b, 4 * a)
+  return {
+    text: [A(`y = ${times(a, 'x^2')}${more(b, 'x')}${inLine ? plus(c) : ' + k'}`), A(`y = ${times(m)}${inLine ? ' + k' : plus(c)}`), `${A('k')} is a constant. The system has exactly one solution, ${A('(x, y)')}.`], ask: `What’s ${A('x + y')}?`, drawn: true,
+    typed: typed(sum, [[k, 'That’s k. The question asks for x + y.'], [x, 'That’s x alone.'], [y, 'That’s y alone.'], [y - x, `Check the sign of x: it’s ${n(x)}.`], ...(bottom.q === 1n ? [[low(inLine ? c : k), `That adds up the ${up ? 'lowest' : 'highest'} point of the parabola. The line is slanted, so it touches somewhere else.`] as const] : [])]),
+    why: ['One solution means that the line only touches the parabola. That settles x, and x settles y.'],
+    steps: [`Where they meet, the two are equal: ${A(`${times(a, 'x^2')}${more(b, 'x')}${inLine ? plus(c) : ' + k'} = ${times(m)}${inLine ? ' + k' : plus(c)}`)}.`, `Move all of it to the left. The x parts are ${A(`${times(a, 'x^2')}${more(h, 'x')}`)}, and the rest are numbers.`, `With just one solution, x is ${A('−b/(2a)')} of that: ${n(-h)} ÷ ${br(2 * a)} = ${n(x)}.`, `Put ${n(x)} into the one with no k: y = ${n(y)}.`, `So x + y = ${n(x)}${plus(y)} = ${n(sum)}.`],
+  }
+}
+
+/** How far apart the two solutions are, and what they add up to or multiply to. */
+const farApart: Make = (r) => {
+  const { m, u, d, forC } = until(r, (q) => { const m = q.pick([1, 1, 2, 3]), forC = q.bool(0.6), d = q.int(2, 15), u = forC ? not0(q, -9, 9) : -q.int(d + 1, d + 12), v = u + d; return v !== 0 && u + v !== 0 && u * v !== 1 && Math.abs(m * u * v) < 200 && Math.abs(m * (u + v)) < 60 ? { m, u, d, forC } : null }), v = u + d, S = u + v, P = u * v, c = m * P, b = -m * S, over = (x: number, what: string) => (m === 1 ? what : `${n(x)} ÷ ${m}`)
+  const text = [A(forC ? `${times(m, 'x^2')}${more(b, 'x')} + c = 0` : `${times(m, 'x^2')} + bx${plus(c)} = 0`), `${A(forC ? 'c' : 'b')} is a ${forC ? '' : 'positive '}constant. The equation has two solutions, and one of them is ${d} more than the other.`]
+  return {
+    text, ask: `What’s ${forC ? 'c' : 'b'}?`, drawn: true,
+    typed: typed(forC ? c : b, forC
+      ? [...(m > 1 ? [[P, `That’s what the two solutions multiply to. c is ${m} times that.`] as const] : []), [f(m * (S * S + d * d), 4), 'Watch the sign: the square of the gap is taken away from the square of the sum.'], [f(m * S * S, 4), `That c gives one solution, and no gap at all. The two have to be ${d} apart.`], [m * d * (S - d), `${d} is the gap between the two, and not one of them.`], [-c, 'Check the sign: multiply the two solutions.'], [f(m * (S * S - d), 4), `Square the ${d} as well.`], [u, 'That’s one of the solutions.'], [v, 'That’s one of the solutions.']]
+      : [...(m > 1 ? [[-S, `That’s for ${A('x^2')} alone. b goes with ${times(m, 'x²')}, so it’s ${m} times that.`] as const] : []), [-u, 'That’s one of the solutions, with its sign lost. b comes from both.'], [-v, 'That’s one of the solutions, with its sign lost. b comes from both.'], [m * d, `${d} is the gap between the two. b comes from what they add up to.`], [m * (P + 1), `That’s for solutions of −1 and −${P}, and those are ${P - 1} apart.`]]),
+    why: ['The two solutions add up to −b/a and multiply to c/a. The gap between them is the clue that’s missing.'],
+    steps: forC
+      ? ['Call the smaller one r. Then the other is ' + A(`r + ${d}`) + '.', `The two add up to ${over(-b, `the middle number with its sign changed, ${n(S)}`)}${m === 1 ? '' : ` = ${n(S)}`}.`, `So ${A(`2r + ${d} = ${n(S)}`)}, and r = ${n(u)}. The other is ${n(v)}.`, `They multiply to ${n(P)}, and that’s ${m === 1 ? 'c' : `c ÷ ${m}, so c = ${n(c)}`}.`]
+      : ['Call the smaller one r. Then the other is ' + A(`r + ${d}`) + '.', `They multiply to ${over(c, 'the number at the end')}${m === 1 ? '' : ` = ${P}`}, so ${A(`r^2 + ${d}r − ${P} = 0`)}.`, `That’s ${A(`(r + ${-u})(r − ${-v}) = 0`)}, so r is ${n(u)} or ${-v}.`, `b is positive, so the two add up to less than 0. They’re ${n(u)} and ${n(v)}.`, `They add up to ${n(S)}, and b is ${m === 1 ? '' : `${m} times `}that with its sign changed: ${b}.`],
+  }
+}
+
+/** Two sides that are the same for every x, and three letters to match. */
+const matched: Make = (r) => {
+  const { a, c, p, q, what } = until(r, (z) => { const a = z.int(2, 7), p = z.pick([1, 1, 2, 3]), q = not0(z, -9, 9), c = not0(z, -9, 9), what = z.pick(['ab', 'bc'] as const); return Math.abs(a * q + c * p) > 1 && Math.abs(q) > 1 && Math.abs(c) > 1 && gcd(p, q) === 1 && Math.abs(a * q + c * p) < 60 ? { a, c, p, q, what } : null }), b = a * q + c * p, e = c * q, one = what === 'ab' ? a : c, right = b * one, other = what === 'ab' ? c : a
+  return {
+    text: [A(`(ax + c)(${times(p)}${plus(q)}) = ${times(a * p, 'x^2')} + bx${plus(e)}`), `That’s true for every x, and ${A('a')}, ${A('b')} and ${A('c')} are constants.`], ask: `What’s ${A(what)}?`, drawn: true,
+    typed: typed(right, [[one * a * q, `The x part has two pieces: ${n(q)} times ax, and ${p === 1 ? 'x' : times(p)} times c. That leaves out the second.`], [one * (a * q - c * p), `Check the sign of c: ${n(q)} times c is ${n(e)}.`], [b, `That’s b alone. The question asks for ${what}.`], [b * other, `That’s ${what === 'ab' ? 'bc' : 'ab'}.`], [a * c, 'That’s ac.'], [one * c * p, `The x part has two pieces, and that has only c times ${p === 1 ? 'x' : times(p)}.`]]),
+    why: ['Two sides that are equal for every x match part by part: x², x, and the plain numbers.'],
+    steps: [`The x² parts: ${p === 1 ? '' : `${p}a = ${a * p}, so `}a = ${a}.`, `The plain numbers: ${A(`${times(q, 'c')} = ${n(e)}`)}, so c = ${n(c)}.`, `The x parts: ${A(`b = ${times(q, 'a')}${more(p, 'c')}`)}, which is ${n(a * q)}${plus(c * p)} = ${n(b)}.`, `So ${what} = ${what === 'ab' ? `${a} × ${br(b)}` : `${n(b)} × ${br(c)}`} = ${n(right)}.`],
+  }
+}
+
+const SPANS = [
+  { say: (t: number, u: number, y: string, z: string) => `The number of cells in a dish is multiplied by the same number every hour. There were ${y} cells ${t} ${t === 1 ? 'hour' : 'hours'} after the start, and ${z} cells ${u} hours after the start.`, ask: 'How many cells were there at the start?', one: 'hour', up: true },
+  { say: (t: number, u: number, y: string, z: string) => `The number of people who have a new game is multiplied by the same number every week. ${t} ${t === 1 ? 'week' : 'weeks'} after it came out, ${y} people had it. ${u} weeks after it came out, ${z} people had it.`, ask: 'How many people had it on the day it came out?', one: 'week', up: true },
+  { say: (t: number, u: number, y: string, z: string) => `What a machine is worth is multiplied by the same number every year. It was worth $${y} when it was ${t} ${t === 1 ? 'year' : 'years'} old, and $${z} when it was ${u} years old.`, ask: 'How many dollars was it worth when it was new?', one: 'year', up: false },
+] as const
+/** Growth from two times that aren't the start: the step first, by way of a root, and then back. */
+const twoTimes: Make = (r) => {
+  const { c, u, v, t, g, start } = until(r, (q) => {
+    const c = q.pick(SPANS), [u, v] = c.up ? q.pick([[2, 1], [3, 1], [3, 2], [4, 1], [5, 1], [5, 2]] as const) : q.pick([[1, 2], [2, 3], [3, 4], [4, 5], [3, 5], [2, 5]] as const), t = q.int(1, 3), g = q.pick([2, 2, 3]), start = v ** (t + g) * q.int(1, 12) * (c.up ? (v === 1 ? 5 : 1) : q.pick([1, 5, 10, 20]))
+    const last = start * u ** (t + g) / v ** (t + g); return t !== g && last >= 20 && last < 60000 && start < 60000 && (c.up || start > 500) ? { c, u, v, t, g, start } : null
+  }), at = (k: number) => start * u ** k / v ** k, [y, z] = [at(t), at(t + g)], R = f(z, y), B = f(u, v), times2 = g === 2 ? 'squared' : 'cubed', by = (x: Frac) => (x.q === 1n ? showFrac(x) : `(${showFrac(x)})`)
+  return {
+    text: [c.say(t, t + g, num(y), num(z))], ask: c.ask,
+    typed: typed(start, [[f(y * g - t * (z - y), g), `That goes ${c.up ? 'up' : 'down'} by the same amount each ${c.one}. This is multiplied by the same number.`], [f(y * v ** g, u ** g), `${showFrac(R)} is for ${g} ${c.one}s together, and it’s only ${t} back to the start.`], ...(t > 1 ? [[f(y * v, u), `That’s one ${c.one} back. The start is ${t} ${c.one}s back.`] as const] : []), [f(y * (g * v ** g) ** t, u ** (g * t)), `In ${g} ${c.one}s it’s multiplied by ${showFrac(R)}. For one ${c.one}, take the root of that, and not ${g === 2 ? 'half' : 'a third'} of it.`], [f(y * u ** t, v ** t), 'That goes on in time. To go back, divide.'], [y, `That’s after ${t} ${c.one}${t === 1 ? '' : 's'}, and not at the start.`]]),
+    why: [`The two times give what it’s multiplied by in one ${c.one}. Then go back from the first of them.`],
+    steps: [`From ${num(y)} to ${num(z)} it’s multiplied by ${num(z)} ÷ ${num(y)} = ${showFrac(R)}.`, `That’s ${g} ${c.one}s, so the number for one ${c.one}, ${times2}, is ${showFrac(R)}. It’s ${showFrac(B)}.`, `The start is ${t} ${c.one}${t === 1 ? '' : 's'} before the first count, so divide by ${showFrac(B)}${t === 1 ? '' : t === 2 ? ' twice' : ' three times'}.`, `${num(y)}${` ÷ ${by(B)}`.repeat(t)} = ${num(start)}.`],
+  }
+}
+
 // ---------- surveys, percents and averages ----------
 
 const SURVEYS = [
@@ -253,20 +324,22 @@ const SURVEYS = [
   { say: (T: string, G: string, s: number, p: number, e: number) => `A college has ${T} students, and ${G} of them live on campus. The cafeteria picks ${s} of the students on campus at random. Of the ones it picks, ${p}% say that they eat breakfast there. The margin of error is ${e} percentage points.`, who: 'students on campus', all: 'students', yes: 'eat breakfast there' },
   { say: (T: string, G: string, s: number, p: number, e: number) => `A club has ${T} members, and ${G} of them have been in it for over a year. An email goes to ${s} of those longtime members, picked at random, and all of them answer. ${p}% want a new logo. The margin of error is ${e} percentage points.`, who: 'longtime members', all: 'members', yes: 'want a new logo' },
 ] as const
-/** Whom a survey speaks for, and how far it can be off. */
+/** Whom a survey speaks for, and how far it can be off. One end is given, and the margin is what that many asked would give: about 1 over the root of it. */
 const giveOrTake: Make = (r) => {
-  const c = r.pick(SURVEYS), { T, G, s, p, e } = until(r, (q) => { const G = q.int(8, 90) * 100, T = G + q.int(6, 80) * 100, s = q.int(4, 16) * 25, p = q.int(22, 84), e = q.int(3, 8); return s * p % 100 === 0 && s < G / 2 && p + e !== 50 && p - e !== 50 ? { T, G, s, p, e } : null }), low = r.bool(), end = low ? p - e : p + e, sign = low ? '−' : '+'
+  const c = r.pick(SURVEYS), { T, G, s, p, e } = until(r, (q) => { const G = q.int(8, 90) * 100, T = G + q.int(6, 80) * 100, s = q.int(4, 16) * 25, p = q.int(22, 84), e = Math.round(100 / Math.sqrt(s)); return s * p % 100 === 0 && s < G / 2 && p + e !== 50 && p - e !== 50 && p + 2 * e < 100 ? { T, G, s, p, e } : null }), low = r.bool(), end = low ? p - e : p + e, other = low ? p + e : p - e, sign = low ? '−' : '+', way = low ? -1 : 1, given = num(G * other / 100)
   return {
-    text: [c.say(num(T), num(G), s, p, e)], ask: `Going by the survey, the number of ${c.who} who ${c.yes} is most likely between two numbers. What’s the ${low ? 'smaller' : 'larger'} one?`,
-    typed: typed(G * end / 100, [[G * p / 100, `That’s ${p}% on the dot. A survey can be off by its margin of error.`], [T * end / 100, `Only ${c.who} were asked, so it speaks for those ${num(G)} and not for all ${num(T)} ${c.all}.`], [f(s * end, 100), `That’s out of the ${s} who were asked. The question is about all ${num(G)}.`], [G * (low ? p + e : p - e) / 100, `That’s the ${low ? 'larger' : 'smaller'} one.`], [f(G * p * (100 + (low ? -e : e)), 10000), `The margin is ${e} points of the hundred, and not ${e}% of the ${p}%.`]]),
+    text: [c.say(num(T), num(G), s, p, e)], ask: `Based on the survey, the number of ${c.who} who ${c.yes} is plausibly between ${low ? `what number and ${given}` : `${given} and what number`}?`,
+    typed: typed(G * end / 100, [[G * p / 100, `That’s ${p}% on the dot. A survey can be off by its margin of error, to either side.`], [T * end / 100, `Only ${c.who} were asked, so it speaks for those ${num(G)} and not for all ${num(T)} ${c.all}.`], [f(G * p * (100 + way * e), 10000), `The margin is ${e} points of the hundred, and not ${e}% of the ${p}%.`], [G * (p + 2 * way * e) / 100, `That goes ${2 * e} points ${low ? 'down' : 'up'} from ${p}%. The margin is ${e} points to each side.`], [f(s * end, 100), `That’s out of the ${s} who were asked. The question is about all ${num(G)}.`]]),
     why: ['A survey speaks for the group it was picked from, give or take its margin.'],
-    steps: [`The margin counts both ways, so the percent is most likely from ${p - e}% to ${p + e}%.`, `Those asked were picked from the ${c.who}, so it speaks for all ${num(G)} of them, and for no one else.`, `The ${low ? 'smaller' : 'larger'} end is ${p} ${sign} ${e} = ${end}%, and ${end}% of ${num(G)} is ${num(G * end / 100)}.`],
+    steps: [`Those asked were picked from the ${c.who}, so it speaks for all ${num(G)} of them, and for no one else.`, `The margin counts both ways, so the percent is plausibly from ${p - e}% to ${p + e}%.`, `The ${given} is one end: ${other}% of ${num(G)}.`, `The other end is ${p} ${sign} ${e} = ${end}%, and ${end}% of ${num(G)} is ${num(G * end / 100)}.`],
   }
 }
+/** Only what’s on the right side of the end that’s given. */
+const giveOrTakePick: Make = (r) => pickOf((q) => { const b = giveOrTake(q), m = /between (what number and )?([\d,]+)/.exec(b.ask)!, given = Number(m[2].replace(/,/g, '')); return { ...b, typed: { ...b.typed!, slips: b.typed!.slips.filter(([x]) => { const v = Number(x.p) / Number(x.q); return m[1] ? v < given : v > given }) } } }, counted, 1n)(r)
 
 const NESTED = [
   { say: (a: number, b: number, N: string) => `At a school, ${a}% of the students are in at least one club. Of the students who are in a club, ${b}% are in two clubs or more. That leaves ${N} students who are in exactly one club.`, ask: 'How many students does the school have?', of: 'students in a club', all: 'students' },
-  { say: (a: number, b: number, N: string) => `In an orchard, ${a}% of the trees are apple trees. A late frost got ${b}% of the apple trees, and those gave no fruit this year. The other ${N} apple trees did. None of the other kinds of trees were touched by the frost.`, ask: 'How many trees does the orchard have?', of: 'apple trees', all: 'trees' },
+  { say: (a: number, b: number, N: string) => `In an orchard, ${a}% of the trees are apple trees. A late frost damaged ${b}% of the apple trees, and those gave no fruit this year. The other ${N} apple trees did. The frost didn’t damage any of the other kinds of trees.`, ask: 'How many trees does the orchard have?', of: 'apple trees', all: 'trees' },
   { say: (a: number, b: number, N: string) => `A theater sold every seat for a concert: ${a}% of the tickets online, and the rest at the door. Later, ${b}% of the online tickets were handed back for a refund. The other ${N} online tickets were used.`, ask: 'How many seats does the theater have?', of: 'online tickets', all: 'tickets' },
 ] as const
 /** A percent of a percent, from the part that's left back to the whole. */
@@ -338,7 +411,7 @@ const across: Make = (r) => {
 const roundSlice: Make = (r) => {
   const { p, q, rad } = until(r, (z) => { const q = z.pick([1, 2, 3, 4, 5]), p = z.int(1, 4 * q), rad = z.int(2, 16); return gcd(p, q) === 1 && p / q > 0.4 && p / q !== 2 && p * rad % q === 0 && 2 % parts(rad * rad * p, 2 * q) === 0 ? { p, q, rad } : null }), arc = p * rad / q, P = 2 * rad + arc, area = (x: Frac) => f(Number(x.p * x.p) * p, Number(x.q * x.q) * 2 * q)
   return {
-    text: [`A slice is cut from a circle, from the center out. Its angle at the center is ${A(p === 1 && q === 1 ? '1' : S(p, q))} radian${p <= q ? '' : 's'}. All the way around the slice, along its two straight edges and its curved one, is ${P} inches.`], ask: 'What’s the area of the slice, in square inches?', drawn: true,
+    text: [`A slice is cut from a circle, from the center out. Its angle at the center is ${A(p === 1 && q === 1 ? '1' : S(p, q))} radian${p <= q ? '' : 's'}. The perimeter of the slice (its two straight edges and its curved edge) is ${P} inches.`], ask: 'What’s the area of the slice, in square inches?', drawn: true,
     typed: typed(f(rad * rad * p, 2 * q), [[f(rad * rad * p, q), 'Take half of that. A whole circle is 2π radians, and its area is π times the radius squared.'], [area(f(P * q, p)), `The ${P} has the two straight edges in it too, not only the curved one.`], [area(f(P * q, p + q)), 'There are two straight edges, each as long as the radius.'], [arc, 'That’s how long the curved edge is.'], [rad, 'That’s the radius. Go on to the area.']]),
     why: ['An angle in radians says how many times the radius fits along the curved edge.'],
     steps: [`In radians, a curved edge is the radius times the angle: ${A(of(p, q, 'r'))}.`, `All the way around: ${A(`2r + ${of(p, q, 'r')} = ${P}`)}.`, `That’s ${A(`${of(2 * q + p, q, 'r')} = ${P}`)}, so r = ${rad}.`, `The area is half of the radius squared times the angle: ${S(1, 2)} × ${rad * rad}${p === q ? '' : ` × ${S(p, q)}`} = ${S(rad * rad * p, 2 * q)}.`],
@@ -349,12 +422,19 @@ const roundSlice: Make = (r) => {
 const toNinety: Make = (r) => {
   const { a, b, c, d, x, one, two } = until(r, (q) => { const a = q.int(2, 9), c = q.int(2, 9), x = q.int(4, 24), one = q.int(12, 78), two = 90 - one, b = one - a * x, d = two - c * x; return a !== c && one !== two && b !== 0 && d !== 0 && Math.abs(b) < 45 && Math.abs(d) < 45 && Math.abs(one - two) > 3 ? { a, b, c, d, x, one, two } : null }), big = r.bool(), right = big ? Math.max(one, two) : Math.min(one, two), alike = (d - b) / (a - c), E = (m: number, k: number) => `${times(m)}${plus(k)}`
   return {
-    text: [A(`sin((${E(a, b)})°) = cos((${E(c, d)})°)`), 'Both angles are between 0° and 90°.'], ask: `How many degrees is the ${big ? 'bigger' : 'smaller'} of the two angles?`, drawn: true,
-    typed: typed(right, [[90 - right, `That’s the ${big ? 'smaller' : 'bigger'} one.`], [x, 'That’s x. Put it into the two angles.'], [f(a * (d - b) + b * (a - c), a - c), 'That has the two angles equal. A sine and a cosine match when the angles add up to 90°.'], ...(alike > 0 ? [[f(d - b, a - c), 'That has the two angles equal, and it’s x.'] as const] : []), [f(a * (180 - b - d) + b * (a + c), a + c), 'The two angles add up to 90°, not to 180°.']], '°'),
+    text: [A(`sin((${E(a, b)})°) = cos((${E(c, d)})°)`), 'Both angles are between 0° and 90°.'], ask: `What is the measure of the ${big ? 'larger' : 'smaller'} angle?`, drawn: true,
+    typed: typed(right, [[90 - right, `That’s the ${big ? 'smaller' : 'larger'} one.`], [x, 'That’s x. Put it into the two angles.'], [f(a * (d - b) + b * (a - c), a - c), 'That has the two angles equal. A sine and a cosine match when the angles add up to 90°.'], ...(alike > 0 ? [[f(d - b, a - c), 'That has the two angles equal, and it’s x.'] as const] : []), [f(a * (180 - b - d) + b * (a + c), a + c), 'The two angles add up to 90°, not to 180°.']], '°'),
     why: ['The sine of an angle is the cosine of what’s left to 90°. So the two angles add up to 90°.'],
-    steps: [`Add the two angles: ${times(a + c)}${plus(b + d)} = 90, so x = ${x}.`, `The angles are ${a} × ${x}${plus(b)} = ${one} and ${c} × ${x}${plus(d)} = ${two}.`, `The ${big ? 'bigger' : 'smaller'} is ${right}°.`],
+    steps: [`Add the two angles: ${times(a + c)}${plus(b + d)} = 90, so x = ${x}.`, `The angles are ${a} × ${x}${plus(b)} = ${one} and ${c} × ${x}${plus(d)} = ${two}.`, `The ${big ? 'larger' : 'smaller'} is ${right}°.`],
   }
 }
+
+/** To pick from: two pairs that each add up to 90, so that no one of them stands out. In half of them the right one is at an end, and in half it isn’t. */
+const toNinetyPick: Make = (r) => { const end = r.bool(); return until(r, (q) => {
+  const { typed: t, ...b } = toNinety(q), right = Number(t!.value.p), [other, ...slips] = t!.slips, fair = slips.filter(([x]) => x.q === 1n && x.p > 0n && x.p < 90n && x.p !== 45n); if (!fair.length) return null
+  const [u, why] = q.pick(fair), at = Number(u.p), all = [right, 90 - right, at, 90 - at], most = /larger/.test(b.ask) ? Math.max(...all) : Math.min(...all)
+  return (right === most) === end ? { ...b, options: fourOf(`${right}°`, [[`${90 - right}°`, other[1]], [`${at}°`, why], [`${90 - at}°`, `That’s what ${at}° leaves of 90°, and neither angle is ${at}°.`]])! } : null
+}) }
 
 /** The height onto the longest side cuts a right triangle into two more of the same shape. */
 const dropped: Make = (r) => {
@@ -369,12 +449,23 @@ const dropped: Make = (r) => {
   return { text: [`In triangle ABC, the angle at C is a right angle. AC is ${p} and BC is ${A('k')}. D is on AB, and CD is at a right angle to AB.`], ask: `${by.ask} ${A('k')}?`, drawn: true, options: lettered(by.right, by.wrong), why: ['The two small triangles have the same angles as the big one. So their sides all go by the same ratio.'], steps: by.steps }
 }
 
+/** A circle that only touches an axis: its radius is how far the center is from there. */
+const axisTouch: Make = (r) => {
+  const { h, k, onX, left } = until(r, (q) => { const h = not0(q, -11, 11), k = not0(q, -11, 11); return Math.abs(h) !== Math.abs(k) && Math.abs(h) > 1 && Math.abs(k) > 1 ? { h, k, onX: q.bool(), left: q.bool(0.6) } : null }), rad = Math.abs(onX ? k : h), H = h * h, K = k * k, end = onX ? H : K, s = left ? 1 : -1, right = s * end
+  return {
+    text: [`A circle has the equation ${A(`x^2 + y^2${more(-2 * h, 'x')}${more(-2 * k, 'y')}${left ? ' + c = 0' : ' = c'}`)}, and ${A('c')} is a constant. The circle touches the ${onX ? 'x' : 'y'}-axis at exactly one point.`], ask: 'What’s c?', drawn: true,
+    typed: typed(right, [[s * (onX ? K : H), `That’s for a circle that touches the ${onX ? 'y' : 'x'}-axis.`], [-right, `Check the sign: the radius squared has to come to ${rad * rad}.`], [s * (H + K - rad), `The radius is ${rad}. It’s the radius squared that’s on the other side of the equation.`], [s * (H + K), 'With that c, the radius is 0.'], [rad, 'That’s the radius. Go on to c.'], [s * (4 * H + 4 * K - 4 * rad * rad), 'Take half of the number beside each letter before you square it.']]),
+    why: [`The circle only touches the ${onX ? 'x' : 'y'}-axis, so its radius is as long as the center is far from that axis.`],
+    steps: [`Complete both squares: ${A(`(x${plus(-h)})^2 + (y${plus(-k)})^2 = ${left ? `${H + K} − c` : `c + ${H + K}`}`)}.`, `The center is (${n(h)}, ${n(k)}), and that’s ${rad} from the ${onX ? 'x' : 'y'}-axis. So the radius is ${rad}.`, `The right side is the radius squared: ${A(left ? `${H + K} − c = ${rad * rad}` : `c + ${H + K} = ${rad * rad}`)}.`, `So c = ${n(right)}.`],
+  }
+}
+
 const slipsThat = (ok: (x: Frac) => boolean) => (make: Make): Make => (r) => { const b = make(r); return { ...b, typed: { ...b.typed!, slips: b.typed!.slips.filter(([x]) => ok(x)) } } }
 /** Only slips that are whole or a short decimal, to have choices that look alike. */
 const short = slipsThat((x) => 4n % x.q === 0n)
-/** An angle that couldn't be acute rules itself out. */
-const acute = slipsThat((x) => x.p > 0n && x.p < 90n * x.q)
-const decimal = (x: Frac): string => num(Number(x.p) / Number(x.q)), degrees = (x: Frac): string => `${showFrac(x)}°`, counted = (x: Frac): string => num(Number(x.p))
+/** How many there are is never 0 or less. */
+const countable = slipsThat((x) => x.p > 0n)
+const decimal = (x: Frac): string => num(Number(x.p) / Number(x.q)), counted = (x: Frac): string => num(Number(x.p))
 const top = (x: Item): Item => ({ ...x, deep: true, top: true })
 /** To pick from, in letters. */
 const pick = (name: string, lesson: string, area: Area, make: Make): Item => top(item(name, lesson, area, 3, false, make))
@@ -387,6 +478,7 @@ export const TOP: readonly Item[] = [
   ...both('same-road', 'linear', 'algebra', sameRoad, pickOf(short(sameRoad), decimal, 4n)),
   ...both('refill', 'systems', 'algebra', refill, pickOf(short(refill), decimal, 4n)),
   pick('after-that', 'linear', 'algebra', afterThat),
+  ...both('threaded', 'linear', 'algebra', threaded, spread(threaded)),
   ...both('three-of', 'quadratics', 'advanced', threeOf),
   pick('end-in-a', 'quadratics', 'advanced', endInA),
   pick('two-roots', 'quadratics', 'advanced', twoRoots),
@@ -395,13 +487,18 @@ export const TOP: readonly Item[] = [
   pick('root-powers', 'growth', 'advanced', rootPowers),
   pick('every-so', 'growth', 'advanced', everySo),
   ...both('twice-over', 'functions', 'advanced', twiceOver),
-  ...both('give-or-take', 'data', 'data', giveOrTake, pickOf(giveOrTake, counted, 1n)),
+  ...both('one-touch', 'quadratics', 'advanced', oneTouch, spread(oneTouch)),
+  ...both('far-apart', 'quadratics', 'advanced', farApart, spread(farApart, showFrac, 1n)),
+  ...both('matched', 'functions', 'advanced', matched, spread(matched)),
+  ...both('two-times', 'growth', 'advanced', twoTimes, spread(countable(twoTimes), counted, 1n)),
+  ...both('give-or-take', 'data', 'data', giveOrTake, giveOrTakePick),
   ...both('back-to-all', 'percents', 'data', backToAll, pickOf(backToAll, counted, 1n)),
   pick('pulled', 'data', 'data', pulled),
   pick('in-letters', 'ratios', 'data', inLetters),
   ...both('touching', 'shapes', 'figures', touching),
   pick('across', 'shapes', 'figures', across),
   ...both('round-slice', 'shapes', 'figures', roundSlice),
-  ...both('to-ninety', 'shapes', 'figures', toNinety, pickOf(acute(toNinety), degrees, 1n)),
+  ...both('to-ninety', 'shapes', 'figures', toNinety, toNinetyPick),
+  ...both('axis-touch', 'shapes', 'figures', axisTouch, spread(axisTouch)),
   pick('dropped', 'shapes', 'figures', dropped),
 ]

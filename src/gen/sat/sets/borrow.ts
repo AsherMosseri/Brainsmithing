@@ -146,6 +146,8 @@ export function couldBe(story: string, ask: string): (x: number) => boolean {
   if (/^How many (?:hours did|pounds of|liters of)/.test(ask) && all) return (x) => x <= N(all[1])
   if (/before the digits are swapped/.test(ask)) return (x) => x > 9 && x < 100
   if (/ (?:is one|is an adult|is a pound|does one|are in a|is one gem) /.test(`${ask} `)) { const sums = [...story.matchAll(/(?:cost|for|pays|carry|hold|take|worth) \$?(\d[\d,]*)(?! (?:big|small|scales?|songs?|gems?|stars?|glue|paint|pounds? of))/g)].map((m) => N(m[1])); return (x) => x < Math.min(...sums) }
+  // A sine is one side over the longest, so it’s never over 1.
+  if (/What is (?:sin|cos) [A-Z]\b/.test(ask)) return (x) => x > 0 && x < 1
   return () => true
 }
 /** What's typed has a value, and no kind of rounding asked for. */
@@ -194,7 +196,7 @@ function picked(p: MathProblem, g: Maths): Partial<Body> | null {
   }
   const v = valueOf(p)
   if (!v) return null
-  const told = storyParts(p), could = told ? couldBe(told.story, told.ask) : () => true
+  const told = storyParts(p), could = couldBe(told?.story ?? '', told?.ask ?? p.prompt)
   const text = asChoice(v, v), all = apart(v, (g.slips?.(p) ?? []).map((s) => [s.value, s.note] as const)).filter(([x]) => !(x.p <= 0n && v.p > 0n && !/−/.test(p.prompt)) && could(Number(x.p) / Number(x.q))).flatMap(([x, why]) => { const t = asChoice(x, v); return t ? [[t, why] as const] : [] })
   const options = text ? fourOf(text, all) : null
   return options && { options: laid(options, r) }
