@@ -43,6 +43,7 @@ export function Failed({ name }: { name: string }) {
 
 const programs = () => import('../programs/Programs.tsx'), lessons = () => import('./List.tsx'), over = () => import('./Over.tsx')
 const aloud = () => import('../aloud/Aloud.tsx'), hand = () => import('../hand/Hand.tsx'), guesses = () => import('../Guesses.tsx')
+const satSets = () => import('../sat/Sets.tsx')
 const saySpanish = () => import('../sayit/Spanish.tsx'), sayItalian = () => import('../sayit/Italian.tsx')
 export const JavaScreen = () => <Door name="Java" load={LOAD.java} />
 /** Not a lesson: whole programs to write, beside Java. */
@@ -68,6 +69,8 @@ export const GeographyScreen = () => <Door name="Geography" load={LOAD.geography
 export const HistoryScreen = () => <Door name="History" load={LOAD.history} />
 export const EarthScreen = () => <Door name="Earth and space" load={LOAD.earth} />
 export const EngineeringScreen = () => <Door name="Engineering" load={LOAD.engineering} />
+/** Not a lesson: ten questions at a time from all of them, opened from the SAT page. */
+export const SatSetsScreen = () => <Door name="The mixed sets" load={satSets} />
 export const SatScreen = () => <Door name="SAT" load={LOAD.sat} />
 export const SourcesScreen = () => <Door name="Sources and short answers" load={LOAD.sources} />
 export const ItalianScreen = () => <Door name="Italian" load={LOAD.italian} />

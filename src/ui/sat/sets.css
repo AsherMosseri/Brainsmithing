@@ -1,0 +1,35 @@
+/* Mixed sets (src/ui/sat): what they add to the lesson pages' styles and the plain subjects'. */
+
+.st-about > :first-child { margin-top: 4px; }
+.st-title { font-weight: 600; }
+.st .prompt.jv-ask { margin-top: 18px; }
+.st .st-went .pn-text { font-size: 1.05rem; }
+.st-clock { color: var(--mute); font-size: .92rem; font-variant-numeric: tabular-nums; text-align: right; }
+.st-row { align-items: center; margin-top: 14px; }
+.st-go { align-items: center; }
+.st-go .secondary { width: auto; min-height: 48px; padding: 8px 18px; }
+.st-said { margin-top: 12px; }
+.st-note { margin-top: 28px; }
+
+/* On or off: a box beside the words, with a tick in it once it's on. */
+.st-later { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; background: none; border: 0; color: inherit; text-align: left; }
+.st-later::before { content: ''; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--mute); border-radius: 5px; font-size: 14px; line-height: 1; }
+.st-later[aria-pressed='true']::before { content: '✓'; content: '✓' / ''; border-color: var(--accent); color: var(--accent); }
+
+/* A long question goes on under itself, and never under its number. */
+.st-n { flex: none; min-width: 1.4em; color: var(--mute); font-variant-numeric: tabular-nums; }
+.st-all { padding: 0; list-style: none; }
+.st-all button { justify-content: flex-start; }
+.st-all .k { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.st-all .v { max-width: 40%; text-align: right; }
+
+.st-went summary { align-items: baseline; }
+.st-asked { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.st-went .v { white-space: nowrap; }
+.st-open { padding-bottom: 18px; }
+.st-choices { display: grid; gap: 6px; max-width: 40em; margin: 14px 0 0; padding: 0; list-style: none; }
+.st-choices li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; line-height: 1.4; }
+.st-choices .is-right { border-color: var(--right); }
+.st-choices .is-mine { border-color: var(--wrong); }
+.st-choices .pn-o { flex: 1 1 12em; }
+.st-tag { flex: none; font-size: .92rem; }
