@@ -8,6 +8,9 @@ import { toLesson } from './one-lesson'
 // for the unit tests, and how a real Pencil and palm feel is for a real iPad
 // (docs/scratch.md).
 
+// Each one first gets to a lesson, and some then have axe read the page three times.
+test.describe.configure({ timeout: 90_000 })
+
 const SKILL = 'ma.s1.05'
 const opener = (page: Page) => page.getByRole('button', { name: 'Scratch pad', exact: true })
 const pad = (page: Page) => page.getByRole('region', { name: 'Scratch pad' })
@@ -53,7 +56,7 @@ test('closed at first; then paper to draw on, and the digits still go to the ans
   await draw(page, [30, 30], [150, 30])
   const one = await inked(page)
   expect(one).toBeGreaterThan(40)
-  await expect(paper(page)).toHaveAccessibleName(/with your working on it/)
+  await expect(paper(page)).toHaveAccessibleName(/with your work on it/)
   await draw(page, [30, 90], [150, 90])
   expect(await inked(page)).toBeGreaterThan(one)
 
@@ -160,6 +163,17 @@ test('from the keyboard: opened, cleared, made longer and closed, and focus is n
   await expect(opener(page)).toBeFocused()
 })
 
+test('a double tap opens it once, and closes it once, and presses nothing that comes up under it', async ({ page }) => {
+  await question(page)
+  await opener(page).dblclick()
+  await expect(canvas(page)).toBeVisible()
+  await expect(opener(page)).toHaveAttribute('aria-expanded', 'true')
+  await tool(page, 'Close the pad').dblclick()
+  await expect(pad(page)).toHaveCount(0)
+  await expect(answer(page)).toHaveText('')
+  await expect(page.locator('.verdict')).toHaveCount(0)
+})
+
 test('once a pen has drawn, a hand draws nothing, until a finger is let in', async ({ page }) => {
   await question(page)
   await opener(page).click()
@@ -174,11 +188,12 @@ test('once a pen has drawn, a hand draws nothing, until a finger is let in', asy
   const pen = await inked(page)
   expect(pen).toBeGreaterThan(20)
   await expect(tool(page, 'Draw with a finger')).toHaveAttribute('aria-pressed', 'false')
-  await expect(canvas(page)).toHaveCSS('touch-action', /pan-y/)
+  const says = await page.evaluate(() => CSS.supports('touch-action', 'pan-y pinch-zoom'))
+  if (says) await expect(canvas(page)).toHaveCSS('touch-action', /pan-y/)
   await line('touch', 23, 110)
   expect(await inked(page)).toBe(pen)
   await tool(page, 'Draw with a finger').click()
-  await expect(canvas(page)).toHaveCSS('touch-action', 'none')
+  if (says) await expect(canvas(page)).toHaveCSS('touch-action', 'none')
   await line('touch', 24, 110)
   expect(await inked(page)).toBeGreaterThan(pen)
 })
@@ -277,8 +292,9 @@ for (const c of [
 
   test('a math question with its pad: all of it fits, and the keys and Check are in reach', async ({ page }) => {
     await question(page)
-    const head = (await page.locator('.sess-head').boundingBox())!.height
-    expect(head, 'the button makes the head no taller').toBeLessThanOrEqual(64)
+    const [head, out] = [(await page.locator('.sess-head').boundingBox())!, (await page.getByRole('button', { name: /^Pause/ }).boundingBox())!]
+    // The head is as tall as its way out, and 8 px over and under that.
+    expect(head.height, 'the button makes the head no taller').toBeLessThanOrEqual(out.height + 16.5)
     await look(page, 'closed')
     await opener(page).click()
     await expect(canvas(page)).toBeVisible()
@@ -291,6 +307,7 @@ for (const c of [
     if (wide) {
       const [q, p] = [(await page.locator('.item').boundingBox())!, (await paper(page).boundingBox())!]
       expect(p.x, 'the paper is beside the question').toBeGreaterThanOrEqual(q.x + q.width)
+      expect((await page.locator('.keypad').boundingBox())!.width, 'the keys are as wide as their column').toBeGreaterThanOrEqual(p.width - 1)
       await expect(page.locator('h1.prompt')).toBeInViewport({ ratio: 1 })
     } else {
       const [q, p] = [(await answer(page).boundingBox())!, (await paper(page).boundingBox())!]
@@ -301,8 +318,10 @@ for (const c of [
     // Typing brings the answer back into view.
     await pressAll(page, '7')
     await expect(answer(page)).toBeInViewport({ ratio: 1 })
+    // Checked from down at the paper, what came of it is brought into view too.
+    await tool(page, 'Close the pad').scrollIntoViewIfNeeded()
     await page.keyboard.press('Enter')
-    await expect(page.locator('.verdict')).toBeVisible()
+    await expect(page.locator('.verdict')).toBeInViewport({ ratio: 1 })
     await look(page, 'answered')
   })
 

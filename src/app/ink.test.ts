@@ -155,6 +155,12 @@ describe('the eraser', () => {
     p.cancel({ pointerId: 2, timeStamp: 660 }); expect(p.strokes).toHaveLength(2)
     expect(p.down(ev('touch', 3, 30, 80, 9000), place)).toBe(false); expect(p.strokes).toHaveLength(2)
   })
+  it('Undo in the middle of a rub takes back the rub, and Clear there loses nothing it took', () => {
+    const p = three(), was = p.strokes
+    p.down(ev('pen', 1, 30, 80, 500), place); expect(p.strokes).toHaveLength(2); p.undo(); expect(p.strokes).toBe(was)
+    expect(p.up(ev('pen', 1, 30, 80, 520), place)).toBe(false); expect(p.strokes).toBe(was)
+    p.down(ev('pen', 1, 30, 80, 600), place); p.clear(); expect(p.strokes).toEqual([]); p.undo(); expect(p.strokes).toBe(was)
+  })
   it('put away, it’s a pen again', () => { const p = three(); p.setEraser(0); stroke(p, 'mouse', 1, 900); expect(p.strokes).toHaveLength(4) })
   it('knows a line by its middle and by where the two cross, and a dot by its place', () => {
     const line: Dab[] = [[0, 0, 0.5], [100, 0, 0.5]]

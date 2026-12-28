@@ -45,7 +45,8 @@ export function useInk(canvas: RefObject<HTMLCanvasElement | null>, pad: InkPad,
 }): readonly InkStroke[] {
   const strokes = useSyncExternalStore(pad.subscribe, pad.read, pad.read)
   const [layer] = useState(() => new InkLayer())
-  useLayoutEffect(() => () => layer.free(), [layer])
+  // Both canvases give their memory back at once, since each question has its own, and a long one is some 20 MB on an iPad.
+  useLayoutEffect(() => { const c = canvas.current; return () => { layer.free(); if (c) { c.width = 0; c.height = 0 } } }, [canvas, layer])
   const draw = useCallback(() => { if (canvas.current && unit) layer.show(canvas.current, pad, { px, height, ratio, unit, theme, above }) }, [canvas, layer, pad, unit, px, height, ratio, theme, above])
   useLayoutEffect(draw, [draw, strokes])
 
@@ -58,10 +59,12 @@ export function useInk(canvas: RefObject<HTMLCanvasElement | null>, pad: InkPad,
     let ctx = pad.live ? begin(c, unit, ratio, above) : null, drawn = pad.live?.dabs.length ?? 0
     const more = () => { const d = pad.live?.dabs; if (!d || !ctx) return; lay(ctx, d, unit, drawn, false); drawn = d.length }
     const down = (e: PointerEvent) => {
-      const had = pad.pen
+      const had = pad.pen, cut = pad.live
       if (!pad.down(e as PenEvent, place)) return
       if (e.pointerType === 'pen' && !had) onPen?.()
       onDown?.()
+      // A pen that takes over from a hand: what the hand had begun goes.
+      if (cut) draw()
       e.preventDefault()
       // Held to the paper, so a line that runs off the edge ends there and not under a button. A pointer that has gone already can't be held.
       try { c.setPointerCapture(e.pointerId) } catch { /* it draws all the same */ }
@@ -69,7 +72,7 @@ export function useInk(canvas: RefObject<HTMLCanvasElement | null>, pad: InkPad,
     }
     const move = (e: PointerEvent) => { if (pad.move(e as PenEvent, place)) more() }
     const up = (e: PointerEvent) => { pad.up(e as PenEvent, place) }
-    const gone = (e: PointerEvent) => { pad.cancel(e) }
+    const gone = (e: PointerEvent) => { if (pad.cancel(e)) draw() } // A finger's line that's dropped isn't one of the strokes, so nothing else would wipe it off.
     const stop = (e: Event) => { if (e.cancelable && !(scrolls && pad.scrolls(fingers(e), e.timeStamp))) e.preventDefault() }
     c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up)
     // After "up" the capture is let go as well, and by then there's no line to end.
@@ -81,6 +84,6 @@ export function useInk(canvas: RefObject<HTMLCanvasElement | null>, pad: InkPad,
       c.removeEventListener('pointercancel', gone); c.removeEventListener('lostpointercapture', gone)
       for (const t of TOUCHES) c.removeEventListener(t, stop)
     }
-  }, [canvas, pad, placeOn, unit, ratio, above, still, scrolls, onPen, onDown])
+  }, [canvas, pad, draw, placeOn, unit, ratio, above, still, scrolls, onPen, onDown])
   return strokes
 }

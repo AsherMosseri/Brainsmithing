@@ -20,6 +20,15 @@ export function dropSecondHalf(last: number | null, e: { detail: number; prevent
   if (e.detail > 0 && isSecondHalf(last, now, e.detail)) { e.preventDefault(); e.stopPropagation() }
 }
 
+/** Where and when a tap did something. */
+export interface Tap { at: number; x: number; y: number }
+/** Two taps further apart than this, in px, are for two different things. */
+const APART = 40
+/** The same, for a tap that made what's under it move away: only a press in that same place is its second half, and one on anything else counts, however soon. */
+export function dropSamePlace(last: Tap | null, e: Parameters<typeof dropSecondHalf>[1] & { clientX: number; clientY: number }, now: number = performance.now()): void {
+  if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < APART) dropSecondHalf(last.at, e, now)
+}
+
 /** Runs one thing at a time: a tap while it's still going, or right after it worked, is dropped. `what` says whether it worked. */
 export function oneAtATime(clock: () => number = () => performance.now()): (what: () => Promise<boolean>) => Promise<void> {
   let busy = false, worked: number | null = null

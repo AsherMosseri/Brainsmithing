@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dropSecondHalf, isSecondHalf, oneAtATime, TWICE_MS } from './tap.ts'
+import { dropSamePlace, dropSecondHalf, isSecondHalf, oneAtATime, TWICE_MS } from './tap.ts'
 
 describe('the second half of a double tap', () => {
   it('is one that comes right after, or a slower one the system still counts as a pair', () => {
@@ -20,6 +20,13 @@ describe('dropping the second half', () => {
     expect(press(1000, 1000 + TWICE_MS, 1)).toEqual([]); expect(press(null, 1100, 1)).toEqual([]); expect(press(1000, 9000, 2)).toEqual([])
   })
   it('never drops a key’s click, however soon', () => { expect(press(1000, 1001, 0)).toEqual([]) })
+})
+
+it('where a tap moves what’s under it, only a press in the same place is its second half', () => {
+  const press = (x: number, now: number, detail = 1) => { let dropped = false; dropSamePlace({ at: 1000, x: 300, y: 30 }, { detail, clientX: x, clientY: 30, preventDefault: () => { dropped = true }, stopPropagation: () => undefined }, now); return dropped }
+  expect(press(305, 1100)).toBe(true); expect(press(305, 1500, 2)).toBe(true)
+  expect(press(100, 1100)).toBe(false); expect(press(305, 1500)).toBe(false); expect(press(0, 1001, 0)).toBe(false)
+  dropSamePlace(null, { detail: 1, clientX: 0, clientY: 0, preventDefault: () => { throw new Error('dropped') }, stopPropagation: () => undefined }, 5)
 })
 
 describe('one at a time', () => {
