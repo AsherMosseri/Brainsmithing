@@ -10,7 +10,7 @@ import type { Letter } from '../../gen/cartas/kit.ts'
 import { LONGEST, type Rate } from '../../subjects/cartas/catalog.ts'
 import type { KeptCarta } from '../../sync/cartas.ts'
 import { arrive } from '../focus.ts'
-import { typeInto } from '../lessons/field.ts'
+import { touched, typeInto } from '../lessons/field.ts'
 import { KeyRow } from '../lessons/Keys.tsx'
 import { useKeys } from '../play/keys.ts'
 import { useDropsSecond } from '../sayit/drops.ts'
@@ -44,7 +44,7 @@ function Came({ letter }: { letter: Letter }) {
   )
 }
 
-export function LetterView({ letter, kept, unkept, onOut, onWrite, onClear }: Shared & { kept: KeptCarta | undefined; unkept: boolean; onWrite: () => void; onClear: () => Promise<boolean> }) {
+export function LetterView({ letter, kept, unkept, again = false, onOut, onWrite, onClear }: Shared & { kept: KeptCarta | undefined; unkept: boolean; /** Missed on another day, so it's to write on and not only to read. */ again?: boolean; onWrite: () => void; onClear: () => Promise<boolean> }) {
   const h = useHeading(), has = kept !== undefined && kept.text.trim() !== '', [sure, setSure] = useState(false), [msg, setMsg] = useState(''), ask = useRef<HTMLParagraphElement>(null), clear = useRef<HTMLButtonElement>(null)
   useDropsSecond(`letter ${sure}`)
   useEffect(() => { if (sure) ask.current?.focus() }, [sure])
@@ -69,13 +69,13 @@ export function LetterView({ letter, kept, unkept, onOut, onWrite, onClear }: Sh
         <p role="status" className="jv-under">{msg}</p>
         <NotKept on={unkept} />
       </div>
-      <div className="actionbar"><button type="button" className="primary" onClick={onWrite}>{!has ? 'Write back' : kept.done ? 'Open your answer' : 'Go on with your answer'}<Hint k="Enter" /></button></div>
+      <div className="actionbar"><button type="button" className="primary" onClick={onWrite}>{!has ? 'Write back' : kept.done && !again ? 'Open your answer' : 'Go on with your answer'}<Hint k="Enter" /></button></div>
     </div>
   )
 }
 
 export function WriteView({ letter, text, unkept, onOut, onType, onNext }: Shared & { text: string; unkept: boolean; onType: (s: string) => void; onNext: () => void }) {
-  const screen = useRef<HTMLDivElement>(null), room = useRoom(screen), page = useRef<HTMLTextAreaElement>(null), [peek, setPeek] = useState(false), body = useId(), note = useId(), ready = text.trim() !== ''
+  const screen = useRef<HTMLDivElement>(null), room = useRoom(screen), page = useRef<HTMLTextAreaElement>(null), [peek, setPeek] = useState(false), [typed] = useState(() => !touched()), body = useId(), note = useId(), ready = text.trim() !== ''
   useDropsSecond('write')
   useLayoutEffect(() => { const el = page.current; if (!el) return; el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length) }, [])
   useKeys((k) => { if (k === 'Escape') { onOut(); return true } })
@@ -93,10 +93,10 @@ export function WriteView({ letter, text, unkept, onOut, onType, onNext }: Share
       <div className="peek-row"><button type="button" className="linkish" aria-expanded={peek} aria-controls={peek ? body : undefined} onClick={() => setPeek(!peek)}>{peek ? 'Hide the letter' : 'See the letter'}</button></div>
       {peek && <div id={body} className="peek" tabIndex={0} role="group" aria-label="The letter, and what your answer has to do"><Came letter={letter} /></div>}
       <textarea ref={page} lang="es" className="page" aria-label="Your answer, in Spanish" aria-describedby={note} value={text} maxLength={LONGEST} autoComplete="off" autoCorrect="off" autoCapitalize="sentences" spellCheck={false}
-        onChange={(e) => onType(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) { e.preventDefault(); onOut() } else accents(e) }} />
-      <p id={note} className="lead kept">{unkept ? '' : 'Kept on this device as you type.'}</p>
+        onChange={(e) => onType(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) { e.preventDefault(); onOut() } else accents(e, true) }} />
+      <p id={note} className="lead kept">{unkept ? '' : 'Kept on this device as you type.'}{typed ? ' Type ’ right after a letter for its accent: a’ makes á, and n~ makes ñ.' : ''}</p>
       <NotKept on={unkept} />
-      <KeyRow keys={KEYS} label="Letters to type" into={into} />
+      <KeyRow keys={KEYS} label="Letters to type" into={into} always />
       <div className="actionbar write-bar"><button type="button" className="primary" disabled={!ready} onClick={onNext}>Look it over</button></div>
     </div>
   )

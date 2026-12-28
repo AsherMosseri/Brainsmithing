@@ -15,10 +15,13 @@ const WITH: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 /** The letter this key makes with the one before it, if any. A curly or an acute mark counts as the plain one. */
 export const accented = (before: string, key: string): string | undefined => WITH[key === '’' || key === '´' ? "'" : key]?.[before]
 
-export function accents(e: KeyboardEvent<Field>): void {
+/** The same, from everything before the cursor. In a letter ü comes only after a g, as in all of Spanish, since one opens with "Hola, Manu:". */
+export const accentedAfter = (before: string, key: string, letter = false): string | undefined => (letter && key === ':' && !/gu$/i.test(before) ? undefined : accented(before.slice(-1), key))
+
+export function accents(e: KeyboardEvent<Field>, inLetter = false): void {
   const el = e.currentTarget, at = el.selectionStart
   if (e.metaKey || e.ctrlKey || e.nativeEvent.isComposing || el.readOnly || !at || at !== el.selectionEnd) return
-  const letter = accented(el.value[at - 1], e.key)
+  const letter = accentedAfter(el.value.slice(Math.max(0, at - 2), at), e.key, inLetter)
   if (!letter) return
   e.preventDefault()
   el.setSelectionRange(at - 1, at)

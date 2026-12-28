@@ -1885,9 +1885,9 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 **571. A harder word tells its meaning in its line when it's pressed.** The Spanish page has "Word by word" under a sentence, which would be a table under a text. Here the meaning comes right after the word, in brackets, so nothing covers the text on a small phone and a screen reader reads it where it stands. No text has more than sixteen, and one word tells one meaning: the one it has there.
 
 **572. The app grades no letter, and says so once.** The learner looks for a few things in their own words, sees one answer, and says how it went, as in Say it. Code says three things at most, under "Worth a second look": a question with no ¿, a `tú` beside an `usted`, and a word that's missing an accent it can't do without.
-- **Each is narrow on purpose.** `Numero`, `practico` and `ultimo` are words without their accents, so the check on accents says nothing of them, though it's usually a slip. A flag on a right sentence would cost more than ten that were missed.
+- **Each is narrow on purpose.** `Numero`, `practico` and `ultimo` are words without their accents, so the check on accents says nothing of them, though it's usually a slip. It goes by a list and not by an ending: `televicion` needs more than an accent. A flag on a right sentence would cost more than ten that were missed.
 - **None says "wrong".** The ¿ is often left out in messages, and `tú` and `usted` both stay if they're for two people. The flag says that.
-- **76 right sentences,** written to trip it, have to come through with nothing said, and so does every line on the two pages.
+- **125 right sentences,** written to trip it, have to come through with nothing said, and so does every line on the two pages.
 - **The right "you" is told after, and not before.** Choosing it is part of the answer.
 
 **573. An answer to a letter stays on its device, and isn't synced or backed up.** Drafts in Writing stay on the device too, and only finished pieces go to the learner's account, to be read again. A reply to a made-up landlady isn't one of those. It's kept until it's cleared, one to a letter, in a database of its own. The log hears that a letter was answered or missed, and never a word of it.

@@ -19,7 +19,7 @@ import { spanishSittings as sit, type Sitting } from '../../subjects/spanish/cou
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { Ctx } from '../ctx.tsx'
-import { accented } from './accents.ts'
+import { accented, accentedAfter } from './accents.ts'
 import { toldOf } from './order.ts'
 import { Question } from './Question.tsx'
 import Spanish from './Spanish.tsx'
@@ -185,6 +185,8 @@ describe('a lesson’s example', () => {
 describe('accents from any keyboard', () => {
   it('come from the letter before and a sign after it, and from nothing else', () => {
     for (const [a, sign, b] of [['a', "'", 'á'], ['e', '’', 'é'], ['O', '´', 'Ó'], ['n', '~', 'ñ'], ['N', '~', 'Ñ'], ['u', ':', 'ü'], ['u', "'", 'ú']]) expect(accented(a, sign)).toBe(b)
+    // In a letter, "Hola, Manu:" keeps its colon.
+    expect(accentedAfter('pingu', ':', true)).toBe('ü'); expect(accentedAfter('GU', ':', true)).toBe('Ü'); expect(accentedAfter('Manu', ':', true)).toBeUndefined(); expect(accentedAfter('u', ':')).toBe('ü'); expect(accentedAfter('Mama', "'", true)).toBe('á'); expect(accentedAfter('', "'", true)).toBeUndefined()
     for (const [a, k] of [['b', "'"], ['á', "'"], ['a', ':'], ['a', 'n'], [' ', '~'], ['a', '~']]) expect(accented(a, k)).toBeUndefined()
   })
 })

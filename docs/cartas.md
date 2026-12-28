@@ -39,9 +39,9 @@ The reads are a file of 59 KB (23 compressed), the letters one of 38 KB (14), an
 ## A letter
 
 1. **The letter,** what's so on your side, and two or three things the answer has to do. "Pick the ‘you’ that fits" is all it says about `tú` and `usted`.
-2. **A page to write on,** with the row of accents on a phone, a then ' for á on a keyboard, and the letter a press away. The device's own corrections are off, since a phone set to English would change Spanish words.
+2. **A page to write on,** with the row of accents, the letter a press away, and on a computer a line that says a then ' makes á. A u and a colon make ü only after a g here, so "Hola, Manu:" keeps its colon. The row is there on a computer too, since most keyboards have no ¿. The device's own corrections are off, since a phone set to English would change Spanish words.
 3. **Look it over.** A few things to look for in one's own words, the right "you" with why, and what code can see, if there's anything.
-4. **One way to answer,** beside one's own, with three phrases worth keeping. Then Got it, Close or Missed, as in Say it. A missed one is offered again on another day.
+4. **One way to answer,** beside one's own, with three phrases worth keeping. Then Got it, Close or Missed, as in Say it. A missed one is offered again on another day, and opens on the page to write on. Any other that's done opens beside the model.
 
 **Nothing is graded.** The page says so once: "You're the judge. The app gives no grade here."
 
@@ -51,11 +51,11 @@ A right sentence is never called wrong. Each flag is narrow on purpose, it stand
 
 | Flag | When | What it leaves alone |
 |---|---|---|
-| A question with no ¿ | A ? with neither ¿ nor ¡ anywhere before it since the last one closed | A question that opened lines up, `(?)`, web addresses, `¡…?` |
-| `tú` and `usted` together | A word that can only be `tú` and one that can only be `usted` | `Su`, `le` and verbs that could be someone else's; `ustedes`; anything in quotation marks; "de tú", "de usted" |
-| A missing accent | A word from a list of about 160, or one that ends in -cion or -sion | Words that are also words without it (`numero`, `practico`, `esta`, `ingles`), two right spellings (`futbol`, `video`), names, addresses, `vos` forms (`avisame`) |
+| A question with no ¿ | A ? with neither ¿ nor ¡ anywhere before it since the last one closed | A question that opened lines up, `(?)`, web addresses, `¡…?`, a shout inside a question |
+| `tú` and `usted` together | A word that can only be `tú` and one that can only be `usted` | `Su`, `le` and verbs that could be someone else's; `ustedes`; "de tú", "de usted"; `te` where it could be tea; names (`Dame Judi`) |
+| A missing accent | A word from a list: about 160, and as many again that end in -cion or -sion | Words that are also words without it (`numero`, `practico`, `esta`, `ingles`), two right spellings (`futbol`, `video`), names (`Vivian`, `Nina`), addresses, tags, `vos` forms (`avisame`), and a word that needs more than an accent (`televicion`) |
 
-The first says that plenty of people leave the ¿ out in quick messages, and the second that both can stay if they're for two people. `flags.test.ts` has 76 right sentences, traps and all, that must come through with nothing said, and so must every letter, answer and text on the two pages.
+Nothing in quotation marks counts for any of the three. The first says that plenty of people leave the ¿ out in quick messages, and the second that both can stay if they're for two people. `flags.test.ts` has 125 right sentences, traps and all, that must come through with nothing said, and so must every letter, answer and text on the two pages.
 
 **What it misses is left missed:** a wrong ending, `ser` for `estar`, a word that isn't Spanish. Finding those surely would take more than code has, and a wrong guess costs more.
 

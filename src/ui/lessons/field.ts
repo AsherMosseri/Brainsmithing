@@ -9,6 +9,8 @@ export const indentOf = (line: string): number => /^ */.exec(line)![0].length
 export type Field = HTMLInputElement | HTMLTextAreaElement
 const isField = (x: Element | null): x is Field => x instanceof HTMLInputElement || x instanceof HTMLTextAreaElement
 
+/** A screen that's touched, or no mouse. */
+export const touched = (): boolean => 'ontouchstart' in window || !matchMedia('(hover: hover) and (pointer: fine)').matches
 /** The class of a box for several lines of code (ui/java/CodeBox.tsx). */
 export const LONG = 'jv-long'
 /** Two steps in, taken back when a } is typed at the start of a line: from where to where it goes. Null where there's nothing to take back. */

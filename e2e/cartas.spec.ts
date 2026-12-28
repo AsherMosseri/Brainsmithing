@@ -77,7 +77,7 @@ test('just reading is a whole way through, and the next text is waiting', async 
   await tap(button(page, 'Just reading, all done'))
   await expect(headingOf(page)).toHaveText('That’s a whole text in Spanish.')
   await expect(page.getByText(/right\./)).toHaveCount(0)
-  expect(await mine(page)).toMatchObject([{ k: 'mk', skill: READS[0].id, mark: 'placed' }])
+  await expect.poll(async () => (await mine(page)).map((e) => [e.k, e.skill, e.mark])).toEqual([['mk', READS[0].id, 'placed']])
   await tap(button(page, `Next: ${READS[1].title}`))
   await expect(headingOf(page)).toHaveText(READS[1].title)
   await tap(button(page, /^Back/))
@@ -204,6 +204,10 @@ test('a missed one comes back another day', async ({ page }) => {
   await expect(headingOf(page)).toHaveText('Write back')
   await expect(page.getByRole('heading', { name: 'Once more' })).toBeVisible()
   await expect(page.locator('.jv-up')).toHaveText(LETTERS[0].title)
+  // It opens on the page to write on, with what was there, and not beside the model.
+  await tap(button(page, 'Open it'))
+  await tap(button(page, /^Go on with your answer/))
+  await expect(box(page)).toHaveValue('No sé')
 })
 
 test('a double tap is one: the second half does nothing on the screen that comes up', async ({ page }) => {
@@ -232,7 +236,8 @@ for (const c of [
     await look(page, `Longer reads${how}`)
     for (const title of ['Estoy en la entrada', 'Cómo armar su librero', 'Entrevista: la buzo del club']) {
       await pick(page, title)
-      await page.locator('.ct-word').first().click()
+      await tap(page.locator('.ct-word').first())
+      await expect(page.locator('.ct-word').first()).toHaveAttribute('aria-expanded', 'true')
       await look(page, `${title}${how}`)
       if (phone) await tap(button(page, 'Four questions on it'))
       await tap(page.getByRole('group', { name: 'Your answer' }).getByRole('button').first())

@@ -100,11 +100,16 @@ describe('a letter to answer', () => {
   })
   it('goes on with an answer that’s there, and can clear it', () => {
     expect(plain(letter(0, kept({ text: 'Hola' })))).toMatch(/Clear what I wrote.*Go on with your answer/); expect(plain(letter(0, kept({ text: 'Hola', done: true })))).toContain('Open your answer')
+    // One missed on another day is to be written again.
+    expect(plain(draw(<LetterView letter={LETTERS[0]} kept={kept({ text: 'Hola', done: true })} again unkept={false} onOut={nothing} onWrite={nothing} onClear={() => Promise.resolve(true)} />))).toContain('Go on with your answer')
     expect(plain(letter(0, kept({ text: '  ' })))).not.toContain('Clear'); expect(plain(letter(0, undefined, true))).toContain(NOT_KEPT)
   })
   it('has a page to write on in Spanish, with nothing put right as it’s typed', () => {
     const at = (text: string) => draw(<WriteView letter={LETTERS[0]} text={text} unkept={false} onOut={nothing} onType={nothing} onNext={nothing} />), html = at('')
     sound(html, 'writing'); expect(html).toMatch(/<textarea[^>]*lang="es"/); expect(html).toMatch(/<textarea[^>]*autoCorrect="off"/i); expect(html).toMatch(/<textarea[^>]*spellCheck="false"/i)
+    // Its letters are there on a computer too, where nothing else types a ¿, and it says how to make an accent.
+    vi.stubGlobal('matchMedia', () => ({ matches: true })); const mac = at(''); vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    expect(mac).toContain('aria-label="opening question mark"'); expect(plain(mac)).toContain('a’ makes á'); expect(plain(html)).not.toContain('a’ makes á')
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Look it over/); expect(at('Hola')).not.toMatch(/disabled=""/); expect(plain(html)).toContain('See the letter')
   })
   it('looks back with things to look for, the right “you”, and flags only where there’s something to see', () => {
