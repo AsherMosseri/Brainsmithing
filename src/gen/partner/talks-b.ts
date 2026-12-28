@@ -107,7 +107,7 @@ export const INES: Talk = {
       l('Don’t worry about our auto. It’s not that much.', 'It still moves, though. I’d worry a little.', 'end'),
     ],
     order: [
-      l('We’ll wait till you’re clear, and then add our four.', 'We’re out about fifteen seconds in, so you’ll have time.', 'end', { auto: ['In auto, Ines’s tips twice. After about fifteen seconds, yours goes in and adds its four.', 'In auto, you tip twice, and after fifteen seconds we add our four.'] }),
+      l('We’ll wait till you’re clear, then add our four pollen.', 'We’re out about fifteen seconds in, so you’ll have time.', 'end', { auto: ['In auto, Ines’s tips twice. After about fifteen seconds, yours goes in and adds its four pollen.', 'In auto, you tip twice, and after fifteen seconds we add our four pollen.'] }),
       l('Ours can’t wait yet. What if we just park this time?', 'That works. No crash, and we both get the park.', 'end', { auto: ['In auto, Ines’s has the hive and yours just parks.', 'In auto, the hive’s yours and we just park.'] }),
       l('Couldn’t you just hurry up a little in auto?', 'Not really. It runs the way it runs.', 'end'),
     ],

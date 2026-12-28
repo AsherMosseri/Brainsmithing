@@ -215,9 +215,9 @@ export const BLAIR: Talk = {
       l('Do you want ours to sit still while you run your auto?', 'Yeah. That’d be great. Just don’t move.', 'end', { auto: ['In auto, yours sits still while Blair’s runs.', 'In auto, we sit still and you run yours.'] }),
     ],
     fit: [
-      l('What if we wait till you’ve tipped, then add our pollen?', 'How would you even know? Okay, wait ten seconds. We’re done by then.', 'end', { auto: ['In auto, Blair’s tips first. Yours waits ten seconds, then adds its four pollen.', 'In auto, you tip first, and after ten seconds we add our four pollen.'] }),
+      l('What if we wait till you tip, then add our four pollen?', 'How would you even know? Okay, wait ten seconds. We’re done by then.', 'end', { auto: ['In auto, Blair’s tips first. Yours waits ten seconds, then adds its four pollen.', 'In auto, you tip first, and after ten seconds we add our four pollen.'] }),
       l('Then we’ll just drive out on the far side and park.', 'Fine by me. Nobody gets hit.', 'end', { auto: ['In auto, Blair’s takes the hive, and yours drives out on the far side and parks.', 'In auto, you take the hive and we drive out on the far side and park.'] }),
-      l('Ours goes there, too. We’ll see who gets there first.', 'No. We’re first. That’s the whole point.', 'end'),
+      l('Ours goes there, too. We’ll just see who gets there first.', 'No. We’re first. That’s the whole point.', 'end'),
     ],
     end: [
       l('Who should go in to park first at the end, you or us?', 'Us, on the right. You come in after, on the left.', 'broke', { end: ['At the end, Blair’s parks first, on the right. Yours comes in after, on the left.', 'At the end, you park first, on the right, and we come in after, on the left.'] }),
@@ -240,7 +240,7 @@ export const BLAIR: Talk = {
   gaps: {
     auto: ['Mostly. You left out auto. We go straight in from the audience side.',
       g('Then we’ll stay on the far side till you’re done.', 'Good. That’s all I wanted.', { auto: 'In auto, Blair’s goes in from the audience side and yours stays on the far side.' }),
-      g('We’ll wait ten seconds, and then add our pollen.', 'Ten’s enough. We’ll be gone.', { auto: 'In auto, Blair’s goes first. Yours waits ten seconds, then adds its four pollen.' }),
+      g('We’ll wait ten seconds, and then add our four pollen.', 'Ten’s enough. We’ll be gone.', { auto: 'In auto, Blair’s goes first. Yours waits ten seconds, then adds its four pollen.' }),
       g('I didn’t forget. I just figured you had it handled.', 'We have ours handled. I don’t know about yours.')],
     end: ['Mostly. What about the end? I don’t want a traffic jam.',
       g('You park right, and we’ll park left.', 'Thank you. Yes. That.', { end: 'At the end, Blair’s parks right and yours parks left.' }),
