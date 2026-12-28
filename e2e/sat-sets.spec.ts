@@ -94,6 +94,13 @@ test('reading and writing goes on after a reload, and changes are kept till the 
   await page.reload()
   await expect(headingOf(page)).toHaveText('Mixed sets')
   await expect(page.getByText('You left one part-way, with 2 of ten answered.')).toBeVisible()
+  // Ten new ones would drop those two answers, so it asks, and nothing is dropped yet.
+  await tap(button(page, 'Ten new ones instead'))
+  const sure = page.getByRole('group', { name: 'Start ten new ones?' })
+  await expect(sure).toContainText('with the 2 answers in it')
+  await tap(sure.getByRole('button', { name: 'Keep it' }))
+  await expect(sure).toHaveCount(0)
+  await expect(button(page, 'Ten new ones instead')).toBeFocused()
   await tap(button(page, 'Go on with it'))
   await expect(count(page)).toHaveText('2 of 10')
   await expect(page.locator('#st-ask')).toHaveText(asked!)

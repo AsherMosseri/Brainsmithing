@@ -7,6 +7,7 @@ import type { Derived } from '../../engine/fold.ts'
 import { hash32, rng, type Rng } from '../../engine/rng.ts'
 import { askItem, HALVES, PACE, SHARE, TEN, type Area, type Half, type Item, type Level, type Question } from '../../gen/sat/sets/kit.ts'
 import type { Shelf } from '../../gen/sat/sets/index.ts'
+import { PAIRS } from '../../gen/sat/sets/notes.ts'
 import { plainText } from '../../gen/math/alg/expr.ts'
 import { numText } from '../../gen/plain/problem.ts'
 import { judgeTyped, valueText } from '../../gen/sat/sets/typed.ts'
@@ -39,48 +40,112 @@ export function areasOf(half: Half, r: Rng): Area[] {
   const out = r.int(1, 10), without = out <= 2 ? 'craft' : out <= 6 ? 'ideas' : 'rules'
   return SHARE.words.flatMap(([a]) => Array<Area>(a === 'shape' || a === without ? 2 : 3).fill(a))
 }
-/** Made here, and all but the same as one of math's. */
-const TWINS: Readonly<Record<string, string>> = { 'new.same-line': 'ma.9.04', 'new.square': 'ma.8.09', 'new.the-angle': 'ma.17.04', 'new.touches': 'ma.11.05', 'les.sat.quadratics.just-one': 'ma.11.05', 'new.two-rows': 'ma.13.01' }
 /** The same question asked another way counts as one: "ma.8.11.3.types" and ".picks", or a rule of grammar at two tiers. */
-function kin(from: string): string { const x = from.replace(/(?:\.types|\.picks|\.pick|-pick)$/, '').replace(/^((?:ma\.\d+|gr)\.[a-z\d]+|new\.notes-[a-z-]+)\.\d+$/, '$1'); return TWINS[x] ?? x }
-/** How often each kind has come up in the sets, as the log has it. */
-function timesUp(d: Pick<Derived, 'items'>): ReadonlyMap<string, number> {
-  const n = new Map<string, number>()
-  for (const [key, { n: times }] of Object.entries(d.items)) { const from = /^sat\.set\.(.+)@/.exec(key)?.[1]; if (from) n.set(kin(from), (n.get(kin(from)) ?? 0) + times) }
-  return n
+const kin = (from: string): string => from.replace(/(?:\.types|\.picks|\.pick|-pick)$/, '').replace(/^((?:ma\.\d+|gr)\.[a-z\d]+|new\.notes-[a-z-]+|les\.sat\.transitions\.link)\.\d+$/, '$1')
+/** Kinds that turn on one idea, a line each. A set never has two from a line: f(g(4)) and f(g(x)) are one thing to know. */
+export const IDEAS: readonly string[] = `
+  sat.functions.inside-first ma.12.06
+  new.same-line ma.9.04 ma.7.03 sat.linear.never
+  new.square ma.8.09
+  new.crossing ma.8.08 ma.8.04 ma.8.11 sat.functions.go-on sat.functions.rule new.stride
+  new.at-most new.in-words sat.linear.how-many-times
+  sat.systems.straight-to-sum new.swapped
+  sat.systems.tickets ma.9.05
+  ma.9.06 new.peak new.in-both ma.8.12
+  new.touches new.twice-k new.misses ma.11.05 sat.quadratics.just-one
+  new.highest new.arch sat.quadratics.halfway
+  ma.11.06 ma.19.08 new.reach sat.quadratics.top sat.shapes.circle-equation
+  ma.11.08 sat.quadratics.same-as sat.quadratics.larger-root new.a-factor
+  new.every-few new.one-step sat.growth.doubling
+  new.two-rows ma.13.01 sat.growth.read-off sat.growth.which-rule
+  new.chain new.undo sat.percents.one-after-another sat.percents.of-of
+  sat.percents.change ma.2.20
+  sat.data.fifth-score ma.22.17 new.balance sat.ratios.there-and-back
+  sat.data.chance sat.data.of-those ma.22.08 ma.23.08 new.turned
+  new.per-one new.best-line ma.22.10
+  sat.shapes.bigger-copy new.stretched sat.ratios.square-units ma.18.10 new.part-of
+  sat.shapes.ratio sat.shapes.sin-cos ma.20.02 new.tan-area
+  sat.shapes.slice new.wedge
+  new.the-angle ma.17.04
+  gr.k13 sat.transitions.link
+  gr.h07 gr.h08 sat.pronouns.owl sat.pronouns.blocks
+  gr.h10 sat.pronouns.like-with-like
+  gr.d01 gr.d02 gr.d03 gr.d07 gr.d09
+  gr.c05 gr.c06 sat.inside.shells-verb
+  gr.c07 gr.c08 gr.c09 sat.inside.navigator
+  gr.c12 sat.inside.one-thing
+  gr.g16 gr.g18 sat.verbs.reached
+  gr.i01 sat.verbs.geese
+  gr.g05 sat.verbs.by-the-time
+  gr.b08 sat.ends.although
+  gr.b09 sat.ends.however`.trim().split('\n').map((l) => l.trim())
+const IDEA: ReadonlyMap<string, string> = new Map(IDEAS.flatMap((l) => l.split(' ').map((x, _, all) => [x.replace(/^sat\./, 'les.sat.'), all[0]] as const)))
+/** What a kind of question turns on. */
+export const ideaOf = (from: string): string => IDEA.get(kin(from)) ?? kin(from)
+/** The written text under a question, from its name: two questions on a passage share one, and so do four goals for one table of notes. The rest are their own. */
+export const textOf = (mark: string): string => mark.replace(/^(rd\..+)\.\d+$/, '$1').replace(/^new\.notes-[a-z-]+\.(\d+)$/, 'notes.$1')
+/** How often each question has come up in the sets, and each kind, and each written text, as the log has it. What the last sets on this device asked is there even if the log isn't up to date. */
+function metOf(d: Pick<Derived, 'items'>, before: readonly Pick<Asked, 'from' | 'gen'>[]) {
+  const asked = new Map<string, number>(), kinds = new Map<string, number>(), texts = new Map<string, number>(), nameOf = (gen: string) => /^sat\.set\.(.+)@/.exec(gen)?.[1]
+  for (const [key, { n }] of Object.entries(d.items)) { const x = nameOf(key); if (x) asked.set(x, (asked.get(x) ?? 0) + n) }
+  for (const { gen } of before) { const x = nameOf(gen); if (x && !asked.has(x)) asked.set(x, 1) }
+  for (const [x, n] of asked) { kinds.set(kin(x), (kinds.get(kin(x)) ?? 0) + n); texts.set(textOf(x), (texts.get(textOf(x)) ?? 0) + n) }
+  return { asked, kinds, texts }
+}
+/** How many of the ten in math are of the kind that turns on an idea, by step. */
+export const DEEP: Readonly<Record<Step, number>> = { 0: 0, 1: 1, 2: 3, 3: 5 }
+/** Which places those get: no part of the test gets more than two, and the small ones one. */
+function deepOf(areas: readonly Area[], step: Step, r: Rng): Set<number> {
+  const out = new Set<number>(), n = new Map<Area, number>()
+  for (const i of r.shuffle(areas.map((_, i) => i))) { const a = areas[i], had = n.get(a) ?? 0; if (out.size < DEEP[step] && had < (a === 'algebra' || a === 'advanced' ? 2 : 1)) { out.add(i); n.set(a, had + 1) } }
+  return out
 }
 
-/** Ten to ask. What the learner has met is left for last, what's been up least goes before the rest, and so does a lesson that isn't in the set yet. `before` is what the sets on this device just asked. */
-export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>, before: readonly Pick<Asked, 'from'>[] = []): Question[] {
-  const r = rng(`sat.set:${name}`), areas = areasOf(half, r), levels = r.shuffle(MIX[step].flatMap((n, i) => Array<Level>(n).fill((i + 1) as Level)))
+/** For each time a text has been read, and past any difference in level: it waits until every other has been read as often. */
+const READ = 1000
+/** Ten to ask. A written text the learner has met waits until all the others have been read, and a kind that's been up least goes before the rest. So does a lesson that isn't in the set yet. `before` is what the sets on this device just asked. */
+export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>, before: readonly Pick<Asked, 'from' | 'gen'>[] = []): Question[] {
+  const r = rng(`sat.set:${name}`), areas = areasOf(half, r), deep = half === 'math' ? deepOf(areas, step, r) : new Set<number>()
+  // The deep ones are all at the top level, so they come out of its share.
+  const rest = r.shuffle(MIX[step].flatMap((n, i) => Array<Level>(i === 2 ? n - deep.size : n).fill((i + 1) as Level))), levels = areas.map((_, i): Level => (deep.has(i) ? 3 : rest.pop()!))
   // A quarter of the test's math is typed.
   const typed = new Set(half === 'math' ? r.shuffle(areas.map((_, i) => i)).slice(0, r.int(2, 3)) : [])
-  const had = new Set<string>(), of = new Set<string>(), times = new Map<string, number>(), up = timesUp(d), most = 1 + Math.max(0, ...up.values()), out: Question[] = []
-  const froms = new Set(before.map((a) => a.from)), kinds = new Set([...froms].map(kin)), texts = new Set(items.filter((x) => x.of && froms.has(x.from)).map((x) => x.of))
-  const seen = (gen: string, level: Level) => d.items[`${gen}:${level}`] !== undefined
+  const had = new Set<string>(), here = new Set<string>(), times = new Map<string, number>(), met = metOf(d, before), most = 1 + Math.max(0, ...met.kinds.values()), out: Question[] = []
+  const last = new Set(before.map((a) => ideaOf(a.from))), lastTexts = new Set(before.map((a) => textOf(a.gen.replace(/^sat\.set\.|@.*$/g, '')))), read = (text: string) => met.texts.get(text) ?? 0, markOf = (q: Question) => q.mark ?? q.from
+  // There are few notes and hundreds of sentences to link. The notes wait for each other alone, or there'd be none for months.
+  const notes = Math.min(...items.flatMap((x) => (x.lesson === 'sat.notes' && x.same ? [read(textOf(x.from))] : [])), ...PAIRS.map((_, i) => read(`notes.${i}`))), reads = (mark: string, x: Item) => read(textOf(mark)) - (x.lesson === 'sat.notes' ? notes : 0)
+  /** Made from many sentences or tables, and how often the one read least has been. */
+  const dry = new Map<string, number>()
   areas.forEach((area, i) => {
-    let best: Item[] = [], least = Infinity
-    for (const x of items) {
-      if (x.area !== area || x.types !== typed.has(i) || had.has(kin(x.from)) || (x.of && of.has(x.of))) continue
-      // One that's written is the same every time, so it had better be new. The rest have new numbers, and take turns.
-      const met = x.same ? seen(askItem(x, 1).gen, x.level) || (x.met === true && d.cards[x.lesson] !== undefined) : false
-      const often = (up.get(kin(x.from)) ?? 0) / most, just = kinds.has(kin(x.from)) || texts.has(x.of)
-      const cost = Math.abs(x.level - levels[i]) * 100 + (met ? 150 : 0) + (times.get(x.lesson) ?? 0) * 30 + often * (x.same ? 60 : 25) + (just ? (x.same ? 60 : 25) : 0)
-      if (cost < least) { least = cost; best = [x] } else if (cost === least) best.push(x)
+    const cost = (x: Item): number => {
+      const often = (met.kinds.get(kin(x.from)) ?? 0) / most, just = last.has(ideaOf(x.from)), base = Math.abs(x.level - levels[i]) * 100 + ((x.deep === true) === deep.has(i) ? 0 : 200) + (times.get(x.lesson) ?? 0) * 30
+      if (!x.same) return base + often * 25 + (just ? 70 : 0) + (dry.get(x.from) ?? 0) * READ
+      // One that's written is the same every time.
+      const n = Math.max(reads(x.from, x), x.met === true && d.cards[x.lesson] !== undefined ? 1 : 0)
+      return base + n * READ + (met.asked.has(x.from) ? 150 : 0) + (lastTexts.has(textOf(x.from)) ? 60 : 0)
     }
-    if (!best.length) throw new Error(`nothing to ask: ${area}`)
-    const x = r.pick(best); had.add(kin(x.from)); if (x.of) of.add(x.of); times.set(x.lesson, (times.get(x.lesson) ?? 0) + 1)
-    // One sentence of many: many tries for one that hasn't been up.
-    let q = askItem(x, r.int(1, 1e9))
-    for (let k = 0; k < 40 && !x.same && q.mark && seen(q.gen, x.level); k++) q = askItem(x, r.int(1, 1e9))
-    out.push(q)
+    const all = items.filter((x) => x.area === area && x.types === typed.has(i) && !had.has(ideaOf(x.from)) && !(x.same && here.has(textOf(x.from)))).map((x) => [x, cost(x)] as const)
+    for (;;) {
+      if (!all.length) throw new Error(`nothing to ask: ${area}`)
+      const least = Math.min(...all.map(([, c]) => c)), at = all.indexOf(r.pick(all.filter(([, c]) => c === least))), x = all[at][0]
+      let q = askItem(x, r.int(1, 1e9))
+      // One sentence or table of many: many tries for one that hasn't been read, or else for the one read least.
+      if (!x.same && half === 'words') {
+        const wait = (y: Question) => (here.has(textOf(markOf(y))) ? 1e6 : reads(markOf(y), x) * 10 + (met.asked.has(markOf(y)) ? 1 : 0) + (lastTexts.has(textOf(markOf(y))) ? 5 : 0))
+        for (let k = 0; k < 60 && q.mark && wait(q); k++) { const y = askItem(x, r.int(1, 1e9)); if (wait(y) < wait(q)) q = y }
+        const n = reads(markOf(q), x)
+        if (n > (dry.get(x.from) ?? 0)) { all[at] = [x, all[at][1] + (n - (dry.get(x.from) ?? 0)) * READ]; dry.set(x.from, n); continue }
+      }
+      had.add(ideaOf(x.from)); here.add(textOf(markOf(q))); times.set(x.lesson, (times.get(x.lesson) ?? 0) + 1); out.push(q)
+      return
+    }
   })
   return inOrder(half, out)
 }
 /** As the test has them. Math goes from easy to hard, whatever it's about. Reading and writing goes part by part, like with like and easy to hard, and the rules of grammar only easy to hard. */
 function inOrder(half: Half, all: readonly Question[]): Question[] {
   const areas = SHARE[half].map(([a]) => a), least = (q: Question) => Math.min(...all.filter((x) => x.lesson === q.lesson).map((x) => x.level))
-  const by = (a: Question, b: Question): number => (half === 'math' ? a.level - b.level
+  const by = (a: Question, b: Question): number => (half === 'math' ? a.level - b.level || Number(a.deep ?? 0) - Number(b.deep ?? 0)
     : areas.indexOf(a.area) - areas.indexOf(b.area) || (a.area === 'rules' ? a.level - b.level : least(a) - least(b) || a.lesson.localeCompare(b.lesson) || a.level - b.level))
   return [...all].sort(by)
 }
@@ -164,13 +229,13 @@ export function printOf(q: Question, most = 400): string {
   const ask = flat(q, q.ask), about = [...q.text.map((t) => flat(q, t)), ...(q.rows ?? []).map((r) => r.filter(Boolean).join(': ')), ...(q.code ?? []), ...(q.chart ? [wordsOf({ diagram: q.chart })] : [])].join(' / '), room = most - ask.length - 3
   return (about ? `${about.length > room ? `${about.slice(0, room - 1).trimEnd()}…` : about} / ${ask}` : ask).slice(0, most)
 }
-const HARD: Readonly<Record<Level, number>> = { 1: -0.3, 2: 0.4, 3: 1.1 }
+const HARD: Readonly<Record<Level, number>> = { 1: -0.3, 2: 0.4, 3: 1.1 }, DEEPEST = 1.8
 export const BLANK = 'left blank'
 /** One answer each, and where the next set starts if that has moved. None is a review (`g` is null): a lesson comes back when it's due, whatever happens here. */
 export function eventsOf(s: Sat, questions: readonly Question[], inp: Input): NewEv[] {
   const came = questions.map((q, i) => cameOf(q, s.given[i])), to = stepAfter(s.step, came.filter((c) => c.right).length, came.filter((c) => c.blank).length)
   return [
-    ...questions.map((q, i): NewEv => ({ k: 'at', skill: q.lesson, gen: q.gen, seed: q.seed, tier: q.level, prompt: printOf(q), ans: flat(q, keyOf(q)).slice(0, 400), resp: (flat(q, s.given[i].trim()) || BLANK).slice(0, 400), ok: came[i].right, ms: s.ms[i], b: HARD[q.level], ...(q.typed ? {} : { c: 0.25 }), g: null, vis: !s.away[i], blk: 'set', inp })),
+    ...questions.map((q, i): NewEv => ({ k: 'at', skill: q.lesson, gen: q.gen, seed: q.seed, tier: q.level, prompt: printOf(q), ans: flat(q, keyOf(q)).slice(0, 400), resp: (flat(q, s.given[i].trim()) || BLANK).slice(0, 400), ok: came[i].right, ms: s.ms[i], b: q.deep ? DEEPEST : HARD[q.level], ...(q.typed ? {} : { c: 0.25 }), g: null, vis: !s.away[i], blk: 'set', inp })),
     ...(to === s.step ? [] : [{ k: 'st', key: stepKey(s.half), val: to } as NewEv]),
   ]
 }

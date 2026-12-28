@@ -1,7 +1,8 @@
 // "Mixed sets", opened from the SAT page: ten questions of one half of the
 // test, mixed. Its questions are fetched once a set is opened. docs/sat.md.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { flushSync } from 'react-dom'
 import { gamesOffered } from '../../games/catalog.ts'
 import { HALVES, TEN, type Half, type Question } from '../../gen/sat/sets/kit.ts'
 import { loadHalf } from '../../gen/sat/sets/index.ts'
@@ -89,10 +90,14 @@ const useLate = (): boolean => { const d = useDerived(), s = useSettings(), now 
 
 export function Page({ late, said, busy, unkept, onStart, onBack, onOut }: { late: boolean; said: string; busy: boolean; unkept: boolean; onStart: (h: Half) => void; onBack: (h: Half, k: 'going' | 'last') => void; onOut: () => void }) {
   const [kept, setKept] = useState(() => load(storage())), [was, setWas] = useState(said)
+  /** The half that's asked about: ten new ones would drop the answers in the one that's going. */
+  const [sure, setSure] = useState<Half | null>(null), ask = useRef<HTMLParagraphElement>(null), others = useRef<Partial<Record<Half, HTMLButtonElement | null>>>({})
+  useEffect(() => { if (sure) ask.current?.focus() }, [sure])
+  const leave = () => { const h = sure; flushSync(() => setSure(null)); if (h) others.current[h]?.focus() }
   // One that couldn't be opened is gone from here too.
   if (was !== said) { setWas(said); setKept(load(storage())) }
   useDropsSecond('page')
-  useKeys((k) => { if (k === 'Escape') { onOut(); return true } })
+  useKeys((k) => { if (k === 'Escape') { if (sure) leave(); else onOut(); return true } })
   return (
     <div className="screen jv-page st" aria-busy={busy || undefined}>
       <div className="sess-head"><button type="button" className="quiet" onClick={onOut}>SAT<Hint k="Esc" /></button></div>
@@ -102,16 +107,17 @@ export function Page({ late, said, busy, unkept, onStart, onBack, onOut }: { lat
       <Unkept on={unkept} />
       <p role="status" className={said ? 'note st-said' : 'visually-hidden'}>{said}</p>
       {HALVES.map((h) => {
-        const going = kept.going[h], last = kept.last[h]
+        const going = kept.going[h], last = kept.last[h], done = going ? going.given.filter((g) => g.trim()).length : 0
         return (
           <section key={h} className="section" aria-labelledby={`st-${h}`}>
             <h2 id={`st-${h}`}>{NAMES[h]}</h2>
-            <p className="lead">{going ? `You left one part-way, with ${going.given.filter((g) => g.trim()).length} of ten answered.` : WHAT[h]}</p>
+            <p className="lead">{going ? `You left one part-way, with ${done} of ten answered.` : WHAT[h]}</p>
             <div className="hint-row st-go">
               {going ? <button type="button" className="secondary" aria-describedby={`st-${h}`} onClick={() => onBack(h, 'going')}>Go on with it</button> : <button type="button" className="secondary" aria-describedby={`st-${h}`} disabled={late} onClick={() => onStart(h)}>Start a set</button>}
-              {going && !late && <button type="button" className="linkish" aria-describedby={`st-${h}`} onClick={() => onStart(h)}>Ten new ones instead</button>}
+              {going && !late && sure !== h && <button ref={(el) => { others.current[h] = el }} type="button" className="linkish" aria-describedby={`st-${h}`} onClick={() => { if (done) setSure(h); else onStart(h) }}>Ten new ones instead</button>}
               {last && <button type="button" className="linkish" aria-describedby={`st-${h}`} onClick={() => onBack(h, 'last')}>See the last one</button>}
             </div>
+            {going && !late && sure === h && <Instead done={done} at={ask} onStart={() => onStart(h)} onKeep={leave} />}
           </section>
         )
       })}
@@ -122,6 +128,19 @@ export function Page({ late, said, busy, unkept, onStart, onBack, onOut }: { lat
       </section>
       <p className="jv-under st-note">{NOTE}</p>
       <div className="spacer" />
+    </div>
+  )
+}
+
+/** Asked once, before answers are dropped. */
+export function Instead({ done, at, onStart, onKeep }: { done: number; at: Ref<HTMLParagraphElement>; onStart: () => void; onKeep: () => void }) {
+  return (
+    <div className="sure" role="group" aria-label="Start ten new ones?">
+      <p ref={at} tabIndex={-1}><b>Start ten new ones?</b> The set you left goes for good, with the {done === 1 ? 'answer' : `${done} answers`} in it.</p>
+      <div className="fb-actions">
+        <button type="button" className="secondary" onClick={onStart}>Start new ones</button>
+        <button type="button" className="quiet" onClick={onKeep}>Keep it</button>
+      </div>
     </div>
   )
 }

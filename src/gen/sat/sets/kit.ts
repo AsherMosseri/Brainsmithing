@@ -61,6 +61,8 @@ export interface Item {
   of?: string
   /** From the lesson itself: someone who has done it has seen it. */
   met?: true
+  /** The hardest of level 3: it turns on an idea. A set has more of these a step up. */
+  deep?: true
   make: (seed: number) => Body
 }
 export interface Question extends Body {
@@ -69,6 +71,7 @@ export interface Question extends Body {
   lesson: string
   area: Area
   level: Level
+  deep?: true
   /** Its name in the log: "sat.set.new.van@1". */
   gen: string
   text: readonly string[]
@@ -76,7 +79,7 @@ export interface Question extends Body {
 }
 export const askItem = (x: Item, seed: number): Question => {
   const b = x.make(seed)
-  return { ...b, text: b.text ?? [], options: b.options ?? [], from: x.from, seed, lesson: x.lesson, area: x.area, level: x.level, gen: `sat.set.${b.mark ?? x.from}@${x.v}` }
+  return { ...b, text: b.text ?? [], options: b.options ?? [], from: x.from, seed, lesson: x.lesson, area: x.area, level: x.level, ...(x.deep ? { deep: true as const } : {}), gen: `sat.set.${b.mark ?? x.from}@${x.v}` }
 }
 
 // ---------- small helps for the makers ----------

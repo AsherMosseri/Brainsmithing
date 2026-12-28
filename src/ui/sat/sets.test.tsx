@@ -23,7 +23,7 @@ import { drawn } from '../drawn.ts'
 import { End } from './End.tsx'
 import { All, One } from './One.tsx'
 import Sat from './Sat.tsx'
-import Sets, { Page } from './Sets.tsx'
+import Sets, { Instead, Page } from './Sets.tsx'
 import { NAMES, NOTE } from './words.ts'
 
 vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
@@ -65,6 +65,11 @@ describe('the way in', () => {
     const html = draw(<Sets />), text = plain(html)
     sound(html, 'the page'); for (const h of HALVES) expect(text).toContain(NAMES[h]); expect(html.match(/Start a set/g)).toHaveLength(2); expect(text).toContain(NOTE); expect(button(html, 'Show the time')).toContain('aria-pressed="false"'); expect(text).not.toMatch(CALM)
     expect(button(html, 'Go on with it')).toBeUndefined(); expect(button(html, 'See the last one')).toBeUndefined()
+  })
+  it('asks once before it drops a set with answers in it', () => {
+    const html = draw(<Instead done={4} at={null} onStart={nothing} onKeep={nothing} />)
+    expect(html).toContain('role="group" aria-label="Start ten new ones?"'); expect(plain(html)).toContain('The set you left goes for good, with the 4 answers in it.'); expect(buttons(html).map((b) => plain(b).trim())).toEqual(['Start new ones', 'Keep it'])
+    expect(plain(draw(<Instead done={1} at={null} onStart={nothing} onKeep={nothing} />))).toContain('with the answer in it.')
   })
   it('starts nothing new in the evening', () => {
     const html = draw(<Page late said="" busy={false} unkept={false} onStart={nothing} onBack={nothing} onOut={nothing} />)

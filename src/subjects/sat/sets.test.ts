@@ -9,7 +9,7 @@ import { valueText } from '../../gen/sat/sets/typed.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { GRAPH } from '../graph.ts'
-import { answer, answered, areasOf, begin, BLANK, cameOf, drop, elsewhere, eventsOf, finish, goTo, hold, keyOf, later, load, MIX, owe, owed, paceLine, pickSet, questionsOf, showTime, spent, stepAfter, stepKey, stepOf, timeOf, toGoOver, type Sat, type Step } from './sets.ts'
+import { DEEP, IDEAS, ideaOf, textOf, answer, answered, areasOf, begin, BLANK, cameOf, drop, elsewhere, eventsOf, finish, goTo, hold, keyOf, later, load, MIX, owe, owed, paceLine, pickSet, questionsOf, showTime, spent, stepAfter, stepKey, stepOf, timeOf, toGoOver, type Sat, type Step } from './sets.ts'
 
 beforeAll(async () => { await loadHalf('words'); await loadHalf('math') })
 const NEW = { items: {}, cards: {} }
@@ -58,6 +58,43 @@ describe('which ten', () => {
     const items: Record<string, { n: number; wrong: number; p: number }> = {}, had = new Set<string>(); let again = 0
     for (let i = 0; i < 9; i++) for (const q of set('words', 500 + i, 2, { items, cards: {} })) { const k = `${q.gen}:${q.level}`; if (had.has(k)) again++; had.add(k); items[k] = { n: 1, wrong: 0, p: 0.5 } }
     expect(again).toBeLessThanOrEqual(2)
+  })
+  it('has none of a text again while there’s another in its part of the test, whichever question it’s for', () => {
+    const { items: shelf } = shelfOf('words'), all = shelf.filter((x) => x.same && x.lesson !== 'sat.notes')
+    for (const step of [1, 3] as const) {
+      const items: Record<string, { n: number; wrong: number; p: number }> = {}, had = new Set<string>(), again: string[] = []; let before: Question[] = []
+      for (let i = 0; i < 24; i++) {
+        const qs = pickSet(shelfOf('words'), 'words', step, `text${step}.${i}`, { items, cards: {} }, before), here = qs.map((q) => textOf(q.mark ?? q.from))
+        expect(new Set(here).size, here.join()).toBe(TEN)
+        // Before this set, or by it.
+        for (const [k, q] of qs.entries()) if (q.lesson !== 'sat.notes' && had.has(here[k]) && all.some((x) => x.area === q.area && !had.has(textOf(x.from)) && !here.includes(textOf(x.from)))) again.push(`${i}: ${here[k]}`)
+        for (const x of here) had.add(x)
+        for (const q of qs) { const k = `${q.gen}:${q.level}`; items[k] = { n: (items[k]?.n ?? 0) + 1, wrong: 0, p: 0.5 } }
+        before = qs
+      }
+      expect(again).toEqual([])
+    }
+  })
+  it('shows a table of notes again only once all of them have been up', () => {
+    const items: Record<string, { n: number; wrong: number; p: number }> = {}, up = new Map<string, number>()
+    for (let i = 0; i < 30; i++) for (const q of pickSet(shelfOf('words'), 'words', 1, `notes${i}`, { items, cards: {} })) {
+      const k = `${q.gen}:${q.level}`; items[k] = { n: (items[k]?.n ?? 0) + 1, wrong: 0, p: 0.5 }
+      if (q.lesson === 'sat.notes') { const t = textOf(q.mark ?? q.from); up.set(t, (up.get(t) ?? 0) + 1) }
+    }
+    expect(up.size).toBe(10); expect(Math.max(...up.values()) - Math.min(...up.values())).toBeLessThanOrEqual(1)
+  })
+  it('never asks two things in one set that turn on the same idea', () => {
+    const froms = new Set(HALVES.flatMap((h) => shelfOf(h).items.map((x) => x.from.replace(/(?:\.types|\.picks|\.pick|-pick)$/, '').replace(/^((?:ma\.\d+|gr)\.[a-z\d]+)\.\d$/, '$1').replace(/^les\./, ''))))
+    const named = IDEAS.flatMap((l) => l.split(' ')); expect(named.filter((x) => !froms.has(x))).toEqual([]); expect(new Set(named).size).toBe(named.length)
+    expect(ideaOf('les.sat.functions.inside-first.pick')).toBe(ideaOf('ma.12.06.3.types')); expect(ideaOf('new.touches-pick')).toBe(ideaOf('les.sat.quadratics.just-one'))
+    for (const half of HALVES) for (let i = 0; i < 200; i++) { const ideas = set(half, 900 + i, (i % 4) as Step).map((q) => ideaOf(q.from)); expect(new Set(ideas).size, ideas.join()).toBe(TEN) }
+  })
+  it('gives math at the top step five that turn on an idea, and the others fewer', () => {
+    for (const step of [0, 1, 2, 3] as const) for (let i = 0; i < 100; i++) {
+      const qs = set('math', 1200 + i, step), deep = qs.filter((q) => q.deep); expect(deep, `step ${step}`).toHaveLength(DEEP[step]); expect(deep.every((q) => q.level === 3)).toBe(true)
+      expect(qs.slice(TEN - deep.length).every((q) => q.deep)).toBe(true); expect(new Set(deep.map((q) => q.area)).size).toBeGreaterThanOrEqual(Math.min(deep.length, step === 3 ? 3 : 1))
+    }
+    expect(DEEP[3]).toBeGreaterThanOrEqual(4)
   })
   it('asks nothing written again soon, even once all of it has been met', () => {
     for (const half of HALVES) {

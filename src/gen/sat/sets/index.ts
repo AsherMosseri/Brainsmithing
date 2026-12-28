@@ -6,6 +6,7 @@ import { loadEnglish } from '../../english/english.ts'
 import { loadStories } from '../../math/story.ts'
 import { loadReading } from '../../reading/reading.ts'
 import { grammarItems, lessonItems, mathItems, readingItems } from './borrow.ts'
+import { DEEP } from './hard.ts'
 import type { Half, Item } from './kit.ts'
 import { SHARE } from './kit.ts'
 import { MADE } from './made.ts'
@@ -25,7 +26,7 @@ export function loadHalf(half: Half): Promise<Shelf> {
 export function shelfOf(half: Half): Shelf {
   const areas = new Set(SHARE[half].map(([a]) => a))
   return (shelves[half] ??= (() => {
-    const items = [...lessonItems(), ...(half === 'math' ? [...MADE, ...mathItems()] : [...TEXT_ITEMS, ...NOTES, ...readingItems(), ...grammarItems()])].filter((x) => areas.has(x.area))
+    const items = [...lessonItems(), ...(half === 'math' ? [...MADE, ...DEEP, ...mathItems()] : [...TEXT_ITEMS, ...NOTES, ...readingItems(), ...grammarItems()])].filter((x) => areas.has(x.area))
     return { items, byFrom: new Map(items.map((x) => [x.from, x])) }
   })())
 }

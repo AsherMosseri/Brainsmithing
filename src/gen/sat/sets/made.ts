@@ -10,8 +10,8 @@ import { good, num, opt, type Option } from '../../plain/kit.ts'
 import { line, n, plus, square, times, until } from '../help.ts'
 import { fourOf, laid, typed, type Area, type Body, type Item, type Level } from './kit.ts'
 
-type Make = (r: Rng) => Body
-const item = (name: string, lesson: string, area: Area, level: Level, types: boolean, make: Make): Item =>
+export type Make = (r: Rng) => Body
+export const item = (name: string, lesson: string, area: Area, level: Level, types: boolean, make: Make): Item =>
   ({ from: `new.${name}`, lesson: `sat.${lesson}`, area, level, types, same: false, v: 1, make: (seed) => { const r = rng(`sat.set.${name}:${seed}`), b = make(r); return b.options ? { ...b, options: laid(b.options, r) } : b } })
 /** Algebra, to be drawn. */
 const A = (s: string): string => `\`${s}\``
@@ -99,9 +99,9 @@ const square1: Make = (r) => {
 const sameLine: Make = (r) => {
   const { a, b, d, c, e } = until(r, (q) => { const a = q.pick([4, 6, 8, 10]), d = q.pick([3, 5, 6, 7, 9, 10, 14, 15]), b = q.int(3, 11), t = q.int(1, 4), c = a * t / 2, e = d * t / 2; return a !== d && b !== a && c !== a && Number.isInteger(c) && Number.isInteger(e) && b * d % a !== 0 && f(d, a).q > 1n ? { a, b, d, c, e } : null })
   return {
-    text: [A(`${a}x + ${b}y = ${c}`), A(`${d}x + ky = ${e}`)], ask: 'For which k does every point on one line fit the other too?', drawn: true,
+    text: [A(`${a}x + ${b}y = ${c}`), A(`${d}x + ky = ${e}`)], ask: 'For which value of k does the system have infinitely many solutions?', drawn: true,
     typed: typed(f(b * d, a), [[b, `The y parts don’t have to match. The second line is ${showFrac(f(d, a))} of the first, all the way through.`], [b + d - a, `From ${a}x to ${d}x is times ${showFrac(f(d, a))}, not a matter of adding.`], [f(b * a, d), 'That goes from the second line to the first. Turn the fraction over.']]),
-    why: ['The two have to be the same line, so one equation is the other times some number.', `${d} ÷ ${a} = ${showFrac(f(d, a))}, and ${e} ÷ ${c} is the same.`, `So k = ${b} × ${showFrac(f(d, a))} = ${showFrac(f(b * d, a))}.`],
+    why: ['Infinitely many solutions means that the two are the same line: every point on one is on the other. So one equation is the other times some number.', `${d} ÷ ${a} = ${showFrac(f(d, a))}, and ${e} ÷ ${c} is the same.`, `So k = ${b} × ${showFrac(f(d, a))} = ${showFrac(f(b * d, a))}.`],
   }
 }
 
@@ -117,14 +117,14 @@ const touches: Make = (r) => {
 }
 
 const EVERY = [
-  { say: (s: string, m: string, k: number) => `A forum starts with ${s} members. Every ${k} months, it has ${m} times as many.`, ask: 'How many members does it have', unit: 'months' },
-  { say: (s: string, m: string, k: number) => `A dish starts with ${s} cells. Every ${k} hours, there are ${m} times as many.`, ask: 'How many cells are there', unit: 'hours' },
-  { say: (s: string, m: string, k: number) => `A rumor starts with ${s} people. Every ${k} days, ${m} times as many have heard it.`, ask: 'How many people have heard it', unit: 'days' },
+  { say: (s: string, m: string, k: number) => `A forum starts with ${s} members. Every ${k} months, the number of members ${m}.`, ask: 'How many members does it have', unit: 'months' },
+  { say: (s: string, m: string, k: number) => `A dish starts with ${s} cells. Every ${k} hours, the number of cells ${m}.`, ask: 'How many cells are there', unit: 'hours' },
+  { say: (s: string, m: string, k: number) => `A rumor starts with ${s} people. Every ${k} days, the number who have heard it ${m}.`, ask: 'How many people have heard it', unit: 'days' },
 ] as const
 const everyFew: Make = (r) => {
   const c = r.pick(EVERY), k = r.int(2, 6), start = r.int(2, 9) * 40, m = r.pick(['1.5', '2.5', '1.2', '3', '4']), more = Number(m) - 1, add = Math.round(start * more)
   return {
-    text: [c.say(num(start), m, k)], ask: `${c.ask} after t ${c.unit}?`, drawn: true,
+    text: [c.say(num(start), m === '3' ? 'triples' : `is multiplied by ${m}`, k)], ask: `${c.ask} after t ${c.unit}?`, drawn: true,
     options: [good(A(`${start}(${m})^(t/${k})`)), opt(A(`${start}(${m})^(${k}t)`), `At t = ${k}, that has multiplied ${k * k} times. It should have multiplied once.`), opt(A(`${start}(${m})^t`), `That grows every ${c.unit.slice(0, -1)}. It takes ${k} ${c.unit}.`), opt(A(`${start} + ${add}(t/${k})`), `That adds ${num(add)} each time. Here it multiplies.`)],
     why: [`In t ${c.unit} there are t ÷ ${k} steps, and each multiplies by ${m}.`, `Try t = ${k}: one step, so ${num(start)} × ${m}.`],
   }
@@ -239,7 +239,7 @@ const stretched: Make = (r) => {
 }
 
 /** The same question with four numbers to choose from, where there are three slips that are easy to read: cut into no more than `parts`. Another seed is tried until there are. */
-const pickOf = (make: Make, show: (x: Frac) => string = showFrac, parts = 12n): Make => (r) => until(r, (q) => {
+export const pickOf = (make: Make, show: (x: Frac) => string = showFrac, parts = 12n): Make => (r) => until(r, (q) => {
   const { typed: t, ...b } = make(q), slips = t!.slips.filter(([x]) => x.q <= parts)
   const options: Option[] | null = fourOf(show(t!.value), slips.map(([x, why]) => [show(x), why]))
   return options && t!.value.q <= 12n ? { ...b, options } : null

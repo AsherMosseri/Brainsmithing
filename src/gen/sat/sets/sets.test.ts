@@ -9,7 +9,7 @@ import { verify } from '../../math/verify.ts'
 import { HE, STRAIGHT, VOICE } from '../../plain/check/checks.ts'
 import { CHECK_SAT } from '../check.ts'
 import { SAT } from '../index.ts'
-import { mathId, mathProblem } from './borrow.ts'
+import { couldBe, mathId, mathProblem } from './borrow.ts'
 import { CHECK_SETS, seen, untrue } from './check.ts'
 import { loadHalf, shelfOf } from './index.ts'
 import { askItem, HALVES, SHARE, type Item, type Question } from './kit.ts'
@@ -122,6 +122,19 @@ describe('every question a set can ask', () => {
   })
   it('has whole degrees to choose from, so the one fraction isn’t plainly wrong', () => {
     for (const q of each(items().find((x) => x.from === 'new.the-angle-pick')!)) for (const o of q.options) expect(o.text).toMatch(/^\d+°$/)
+  })
+  it('asks which one, where there are four, and never says to write it', () => {
+    for (const x of from('ma.')) if (!x.types) for (const q of each(x, 60)) expect(q.ask, x.from).not.toMatch(/\bWrite\b|^Solve|Answer as|the edges of/)
+  })
+  it('has no choice that can’t be, going by the story: more ferns than plants, half a van, a taco for more than the order', () => {
+    expect([14, 45, 12.5].map(couldBe('Kofi buys 44 plants for $238. Ferns cost $7 each and herbs cost $2 each.', 'How many of the plants are herbs?'))).toEqual([true, false, false])
+    expect([5, 24, 16, 15].map(couldBe('Four tacos and 2 drinks cost $24. Two tacos and 3 drinks cost $16.', 'How much is one taco, in dollars?'))).toEqual([true, false, false, true])
+    for (const x of from('ma.9.05')) if (!x.types) for (const q of each(x, 300)) { const could = couldBe(q.text[0], q.ask); for (const o of q.options) expect(could(Number(o.text.replace(/,/g, ''))), `${q.text[0]} ${o.text}`).toBe(true) }
+  })
+  it('has six kinds or more that turn on an idea, both typed and with choices, in every part of math', () => {
+    const deep = shelfOf('math').items.filter((x) => x.deep); expect(deep.length).toBeGreaterThanOrEqual(12)
+    for (const [area] of SHARE.math) for (const types of [true, false]) expect(deep.filter((x) => x.area === area && x.types === types).length, area).toBeGreaterThanOrEqual(3)
+    for (const x of deep) expect(x.level).toBe(3)
   })
   it('comes from every part of the test, and typed only in math', () => {
     for (const h of HALVES) { for (const [area, n] of SHARE[h]) { expect(n).toBeGreaterThan(0); for (const level of [2, 3]) expect(shelfOf(h).items.filter((x) => x.area === area && x.level === level).length, `${area} ${level}`).toBeGreaterThanOrEqual(3) } expect(SHARE[h].reduce((t, [, n]) => t + n, 0)).toBe(100) }

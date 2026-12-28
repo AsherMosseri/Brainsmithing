@@ -57,7 +57,7 @@ Most of this happened downstream of the dams, not in the ponds behind them. A vi
 > The effect is under the ground and away from the pond. Someone could stand right on it and not know.
 
 @ lights|two-texts|craft|3|own
-Text 1. Our town turned off half its streetlights to save money, and people feared the worst. A year later, there were no more crashes at night than before. The lights, it seems, were never doing much.
+Text 1. Our town turned off half its streetlights to save money, and people feared the worst. A year later, the count of crashes at night hadn’t gone up. The lights, it seems, were never doing much.
 Text 2. Drivers who can’t see far slow down. So a dark road can have as few crashes as a bright one. But a count of crashes has no line for the people who used to walk there after dinner, and now stay in.
 ? How would the writer of Text 2 most likely answer the end of Text 1?
 = The lights may have done something that crash numbers don’t show
