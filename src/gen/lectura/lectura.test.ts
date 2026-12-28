@@ -67,6 +67,10 @@ describe('its two languages', () => {
     const rows = scenes.flatMap(({ of, scene }) => (scene.rows ?? []).flat().filter((c) => (c.match(/¿/g) ?? []).length !== (c.match(/\?/g) ?? []).length || (c.match(/¡/g) ?? []).length !== (c.match(/!/g) ?? []).length).map((c) => `${of}: ${c}`))
     expect([...new Set([...off, ...rows])]).toEqual([])
   })
+  it('have their stops after a closing quotation mark, as Spanish has them, and also after “¿…?”', () => {
+    const texts = [...scenes.flatMap(({ scene }) => (scene.rows ?? []).flat()), ...some.flatMap((p) => p.options.map((o) => o.text).filter((t) => isSpanish(t)))]
+    expect([...new Set(texts)].filter((t) => /[.,]”|[?!…]”(?=$|\s+[¿¡“\p{Lu}])/u.test(t))).toEqual([])
+  })
 })
 
 describe('its everyday words', () => {

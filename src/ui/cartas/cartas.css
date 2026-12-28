@@ -25,6 +25,9 @@
 .ct-sign { font-style: italic; }
 .ct-sign + .ct-sign { margin-top: 0; }
 
+/* The color of a note by hand, or of a meaning, is too pale on what's marked. */
+.ct-text mark.line, .ct-text mark.line .ct-means { color: var(--ink); }
+
 /* A word that tells its meaning. The press reaches past the word, and takes no room for it. */
 .ct-word { display: inline-block; min-width: 44px; max-width: 100%; min-height: 44px; margin: -12px -4px; padding: 6px 4px; background: none; border: 0; color: inherit; font: inherit; line-height: inherit; text-align: center; text-decoration: underline dotted; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; touch-action: manipulation; }
 .ct-word[aria-expanded='true'] { text-decoration-style: solid; }
@@ -35,9 +38,15 @@
 .ct .ct-turn:has(.secondary) { position: static; }
 @media (min-width: 900px) { .ct-to-ask { display: none; } .ct .ct-turn .secondary { justify-self: start; padding: 0 20px; } .ct .ct-turn:not(:has(.secondary)) { display: none; } }
 
+.ct .prompt { overflow-wrap: break-word; }
+
 /* The letter that came. */
 .ct-came .ct-text { margin-top: 0; }
 .ct .toggle small { margin-top: 4px; }
+
+/* With the text much larger, the page to write on needs more than a small phone has. Then all of it scrolls, and nothing at the bottom is out of reach. */
+.ct.editing { overflow-y: auto; overscroll-behavior: contain; }
+.ct .peek { min-height: 3em; }
 
 /* Three in a row, and with much larger text two and then one: none is ever narrower than its word. */
 .ct-how { font-weight: 600; }

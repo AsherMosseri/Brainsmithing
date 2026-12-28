@@ -8,7 +8,7 @@ import { studyDay } from '../../engine/day.ts'
 import { gamesOffered } from '../../games/catalog.ts'
 import { LEVELS as ORDER, type Letter, type Level } from '../../gen/cartas/kit.ts'
 import { LETTERS } from '../../gen/cartas/letters.ts'
-import { begun, blankCarta, lastDone, nextLetter, ratedEvent, type Rate } from '../../subjects/cartas/catalog.ts'
+import { begun, blankCarta, comesBack, lastDone, nextLetter, ratedEvent, type Rate } from '../../subjects/cartas/catalog.ts'
 import { CartaStore, type KeptCarta } from '../../sync/cartas.ts'
 import { useApp, useDerived, useNow, useSettings } from '../ctx.tsx'
 import { useKeys } from '../play/keys.ts'
@@ -34,7 +34,7 @@ export default function Letters() {
 type At = { k: 'page' } | { k: 'letter' | 'answer'; id: string } | { k: 'end'; rate: Rate }
 export function Shop({ store: kept }: { store: CartaStore }) {
   const { router, booted: { store: log } } = useApp(), all = useSyncExternalStore(kept.subscribe, kept.read, kept.read), [at, setAt] = useState<At>({ k: 'page' })
-  const letter = at.k === 'letter' || at.k === 'answer' ? LETTERS.find((l) => l.id === at.id) : undefined, x = letter && all.get(letter.id), stage = at.k === 'answer' ? x?.stage ?? 'write' : ''
+  const letter = at.k === 'letter' || at.k === 'answer' ? LETTERS.find((l) => l.id === at.id) : undefined, x = letter && all.get(letter.id), today = studyDay(useNow()), stage = at.k === 'answer' ? x?.stage ?? 'write' : ''
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [at.k, stage])
   // Another tab may have gone on with it, and a phone may have closed the database under the app.
   useEffect(() => {
@@ -55,7 +55,9 @@ export function Shop({ store: kept }: { store: CartaStore }) {
     /** At once, from the tap itself: a phone opens its keyboard only straight after one. */
     const write = () => flushSync(() => change({ stage: 'write', done: false }))
     const shared = { letter, unkept: kept.failing, text: x?.text ?? '', onOut: leave }
-    if (at.k === 'letter') return <LetterView key={id} {...shared} kept={x} onOut={page} onWrite={() => flushSync(() => { if (x?.done) change({ stage: 'model' }); setAt({ k: 'answer', id }) })} onClear={() => kept.remove(id).then(() => true, () => false)} />
+    /** One that was missed is there to be written again, and not beside the model. */
+    const again = comesBack(log.derived, id, today)
+    if (at.k === 'letter') return <LetterView key={id} {...shared} kept={x} again={again} onOut={page} onWrite={() => flushSync(() => { if (x?.done) change(again ? { stage: 'write', done: false, ticks: [] } : { stage: 'model' }); setAt({ k: 'answer', id }) })} onClear={() => kept.remove(id).then(() => true, () => false)} />
     if (stage === 'look') return <LookView {...shared} ticks={x!.ticks} onTick={(i, on) => { const was = kept.all.get(id)?.ticks ?? []; change({ ticks: on ? [...was.filter((n) => n !== i), i] : was.filter((n) => n !== i) }) }} onBack={write} onNext={() => change({ stage: 'model' })} />
     if (stage === 'model') {
       return (
@@ -88,7 +90,7 @@ export function Page({ all, failing, onOpen, onOut }: { all: ReadonlyMap<string,
     <div className="screen jv-page ct">
       <div className="sess-head"><button type="button" className="quiet" onClick={onOut}>Spanish<Hint k="Esc" /></button></div>
       <Ask on="letters">{LETTERS_NAME}</Ask>
-      <p className="lead" role="status">{late ? LATE : 'Someone has written to you in Spanish, and there’s a reason to answer.'}</p>
+      <p className="lead" role="status">{late ? LATE : 'Someone wrote to you in Spanish. Answer in your own words.'}</p>
       <p className="jv-under jv-note">{JUDGE}</p>
       <p className="jv-under">{failing ? NOT_KEPT : KEPT}</p>
       {up && (

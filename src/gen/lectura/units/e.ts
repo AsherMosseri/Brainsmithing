@@ -66,7 +66,7 @@ const PAULA = `| Paula: ¿Te gustó la comida de mi tía?
 | Nico: Oye, ¡qué bonitos platos tiene!`
 const MUDANZA = `| Las cajas llegaban hasta el techo. En la pared quedaba un cuadrado más claro, donde antes estaba el calendario.
 | La abuela pasó la mano por la mesa, aunque ya no había mesa.
-| “Bueno”, dijo. “Las plantas van conmigo en el carro.”`
+| “Bueno”, dijo. “Las plantas van conmigo en el carro”.`
 
 export const STORY: Unit = { title: 'Following a story', skills: [
   skill({

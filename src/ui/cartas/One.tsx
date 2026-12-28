@@ -21,24 +21,34 @@ import { TextView } from './Text.tsx'
 const sideBySide = () => matchMedia('(min-width: 900px)').matches
 const now = () => performance.now()
 
-export function One({ read, seed, unkept, onAnswer, onFix, onOut, onRead }: {
+/** Where a text was left: the question, what was answered to it, and how the ones so far went. */
+export interface Place { q: number; sent: string | null; fixed: 'right' | 'report' | null; oks: readonly boolean[] }
+
+export function One({ read, seed, from, unkept, onAnswer, onFix, onPlace, onOut, onRead }: {
   read: Read
   /** For the order of the choices. */
   seed: number
+  /** Where it was left, if it was left part-way. */
+  from?: Place
   unkept: boolean
   onAnswer: (q: number, resp: string, ms: number, vis: boolean) => void
   onFix: (q: number, fix: 'right' | 'report') => void
+  /** Once there's a place to go back to, and whenever it moves. */
+  onPlace: (at: Place) => void
   onOut: () => void
   /** Read to the end: with how many were right, or null for just reading. */
   onRead: (right: number | null) => void
 }) {
-  const [show, setShow] = useState<'text' | 'ask'>('text'), [q, setQ] = useState(0), [picked, setPicked] = useState<string | null>(null), [sent, setSent] = useState<string | null>(null)
-  const [fixed, setFixed] = useState<'right' | 'report' | null>(null), [oks, setOks] = useState<readonly boolean[]>([])
+  const [show, setShow] = useState<'text' | 'ask'>('text'), [q, setQ] = useState(from?.q ?? 0), [picked, setPicked] = useState<string | null>(from?.sent ?? null), [sent, setSent] = useState<string | null>(from?.sent ?? null)
+  const [fixed, setFixed] = useState<'right' | 'report' | null>(from?.fixed ?? null), [oks, setOks] = useState<readonly boolean[]>(from?.oks ?? [])
   const x = read.questions[q], choices = choicesOf(read.id, q, x, seed), last = q === read.questions.length - 1, over = sent !== null, mine = choices.find((c) => c.text === sent), right = choices.find((c) => c.ok)!
   const ask = useRef<HTMLHeadingElement>(null), text = useRef<HTMLElement>(null), title = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null)
   const scrolled = useRef({ text: 0, ask: 0 }), t0 = useRef<number | null>(null), away = useRef(false)
   useDropsSecond(`${show} ${q} ${over}`)
   useEffect(() => { arrive(title.current) }, [])
+  const moved = useRef(onPlace)
+  useEffect(() => { moved.current = onPlace })
+  useEffect(() => { if (oks.length) moved.current({ q, sent, fixed, oks }) }, [q, sent, fixed, oks])
   useEffect(() => watchAway(window, document, () => { away.current = true }), [])
   // A question's time begins when it's first on the screen.
   useLayoutEffect(() => { t0.current = null; away.current = false }, [q])

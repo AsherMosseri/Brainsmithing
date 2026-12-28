@@ -45,6 +45,14 @@ it('puts the choices in another order each time, and the same one for the same s
   const x = READS[0].questions[0], orders = new Set(Array.from({ length: 40 }, (_, i) => choicesOf(READS[0].id, 0, x, i).findIndex((c) => c.ok)))
   expect(orders).toEqual(new Set([0, 1, 2])); expect(choicesOf(READS[0].id, 0, x, 7)).toEqual(choicesOf(READS[0].id, 0, x, 7)); expect(nextLetter({ marks: {} } as never, LETTERS, NONE, 1)!.why).toBe('new')
 })
+it('never has the right choice in one place for three of a text’s four questions, and still has it anywhere', () => {
+  for (const r of READS) {
+    const all = Array.from({ length: 60 }, (_, seed) => r.questions.map((x, q) => choicesOf(r.id, q, x, seed).findIndex((c) => c.ok)))
+    for (const at of all) for (const n of [0, 1, 2]) expect(at.filter((x) => x === n).length, `${r.id}: ${at.join()}`).toBeLessThan(3)
+    for (const q of [0, 1, 2, 3]) expect(new Set(all.map((at) => at[q])), r.id).toEqual(new Set([0, 1, 2]))
+    r.questions.forEach((x, q) => { expect([...choicesOf(r.id, q, x, 5)].sort((a, b) => (a.text < b.text ? -1 : 1))).toEqual([...x.choices].sort((a, b) => (a.text < b.text ? -1 : 1))) })
+  }
+})
 it('an answer about a text is in the log with no grade, and changes no card, no session that’s waiting and no day away', async () => {
   const { store, clock, today } = await world(), before = store.derived, key = sessionKey(before), read = READS[7], right = read.questions[1].choices.find((c) => c.ok)!.text, wrong = read.questions[1].choices.find((c) => !c.ok)!.text, o = { seed: 3, ms: 9000, vis: true, inp: 'pad' } as const
   expect(answerEvent(read, 1, right, o)).toMatchObject({ k: 'at', skill: read.id, gen: `${read.id}.q2@1`, ok: true, g: null, c: 1 / 3, tier: 2, resp: right, ans: right })

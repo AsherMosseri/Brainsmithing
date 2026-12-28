@@ -12,10 +12,10 @@ import { settle, tap } from './say-it'
 
 async function openFromSpanish(page: Page, name: 'Longer reads' | 'Write back') {
   await afterASession(page, MONDAY(17))
-  await page.getByRole('button', { name: 'Lessons', exact: true }).click()
-  await page.getByRole('button', { name: 'Spanish', exact: true }).click()
+  await tap(page.getByRole('button', { name: 'Lessons', exact: true }))
+  await tap(page.getByRole('button', { name: 'Spanish', exact: true }))
   await expect(headingOf(page)).toHaveText('Spanish')
-  await page.getByRole('button', { name, exact: true }).click()
+  await tap(page.getByRole('button', { name, exact: true }))
   await expect(headingOf(page)).toHaveText(name)
 }
 const mine = async (page: Page) => (await logOf(page)).filter((e) => e.skill?.startsWith('cartas.')) as unknown as { k: string; skill: string; mark?: string; ok?: boolean; g?: null; resp?: string }[]
@@ -28,10 +28,10 @@ const onDevice = (page: Page) => page.evaluate(() => new Promise<{ id: string; t
 const right = (r: number, q: number) => READS[r].questions[q].choices.find((c) => c.ok)!.text
 const box = (page: Page) => page.getByRole('textbox', { name: 'Your answer, in Spanish' })
 const choice = (page: Page, text: string) => page.getByRole('group', { name: 'Your answer' }).getByRole('button').filter({ hasText: text })
-/** Unfolds the level it's in, if it's folded, and opens it. A button in a closed fold has no role. */
+/** Unfolds the level it's in, if it's folded, and opens it. A button in a closed fold has no role. Each is a tap by itself: one right after a page opens is dropped. */
 async function pick(page: Page, title: string) {
   const fold = page.locator('details.jv-unit').filter({ hasText: title })
-  if (!(await fold.evaluate((e) => (e as HTMLDetailsElement).open))) await fold.locator('summary').click()
+  if (!(await fold.evaluate((e) => (e as HTMLDetailsElement).open))) await tap(fold.locator('summary'))
   await tap(fold.getByRole('button', { name: new RegExp(`^${title}`) }))
   await expect(headingOf(page)).toHaveText(title)
 }
@@ -77,12 +77,38 @@ test('just reading is a whole way through, and the next text is waiting', async 
   await tap(button(page, 'Just reading, all done'))
   await expect(headingOf(page)).toHaveText('That’s a whole text in Spanish.')
   await expect(page.getByText(/right\./)).toHaveCount(0)
-  expect(await mine(page)).toMatchObject([{ k: 'mk', skill: READS[0].id, mark: 'placed' }])
+  await expect.poll(async () => (await mine(page)).map((e) => [e.k, e.skill, e.mark])).toEqual([['mk', READS[0].id, 'placed']])
   await tap(button(page, `Next: ${READS[1].title}`))
   await expect(headingOf(page)).toHaveText(READS[1].title)
   await tap(button(page, /^Back/))
   await expect(headingOf(page)).toHaveText('Longer reads')
   await expect(page.locator('details[open] .v')).toHaveText(['read'])
+})
+
+test('left part-way, a text goes on from where it was', async ({ page }) => {
+  await openFromSpanish(page, 'Longer reads')
+  await pick(page, READS[1].title)
+  const wide = await page.evaluate(() => matchMedia('(min-width: 900px)').matches)
+  if (!wide) await tap(button(page, 'Four questions on it'))
+  await tap(choice(page, right(1, 0)))
+  await tap(button(page, /^Check/))
+  await tap(button(page, /^Next/))
+  await expect(page.getByText('Question 2 of 4')).toBeVisible()
+  await tap(button(page, /^Back(?! to)/))
+  await expect(page.getByRole('heading', { name: 'Go on with' })).toBeVisible()
+  await expect(page.locator('.jv-up')).toHaveText(READS[1].title)
+  await tap(button(page, 'Read it'))
+  await expect(headingOf(page)).toHaveText(READS[1].title)
+  if (!wide) await tap(button(page, 'Back to the question'))
+  for (let q = 1; q < 4; q++) {
+    await expect(page.getByText(`Question ${q + 1} of 4`)).toBeVisible()
+    await tap(choice(page, right(1, q)))
+    await tap(button(page, /^Check/))
+    await tap(button(page, q === 3 ? /^Finish/ : /^Next/))
+  }
+  await expect(page.getByText('All 4 right.')).toBeVisible()
+  await tap(button(page, 'All the texts'))
+  await expect(page.getByRole('heading', { name: 'Go on with' })).toHaveCount(0)
 })
 
 test.describe('on a phone', () => {
@@ -149,6 +175,7 @@ test('a letter: written, left, gone on with after a reload, looked over, compare
   const found = page.getByRole('region', { name: 'Worth a second look' })
   await expect(found.getByRole('listitem')).toHaveCount(3)
   await expect(found).toContainText('Usted tiene un perro?'); await expect(found).toContainText('autobús and sábado')
+  await settle(page)
   await page.getByRole('checkbox').first().check()
   await tap(button(page, /^See one answer/))
   await expect(headingOf(page)).toHaveText('One way to answer')
@@ -204,6 +231,10 @@ test('a missed one comes back another day', async ({ page }) => {
   await expect(headingOf(page)).toHaveText('Write back')
   await expect(page.getByRole('heading', { name: 'Once more' })).toBeVisible()
   await expect(page.locator('.jv-up')).toHaveText(LETTERS[0].title)
+  // It opens on the page to write on, with what was there, and not beside the model.
+  await tap(button(page, 'Open it'))
+  await tap(button(page, /^Go on with your answer/))
+  await expect(box(page)).toHaveValue('No sé')
 })
 
 test('a double tap is one: the second half does nothing on the screen that comes up', async ({ page }) => {
@@ -232,7 +263,8 @@ for (const c of [
     await look(page, `Longer reads${how}`)
     for (const title of ['Estoy en la entrada', 'Cómo armar su librero', 'Entrevista: la buzo del club']) {
       await pick(page, title)
-      await page.locator('.ct-word').first().click()
+      await tap(page.locator('.ct-word').first())
+      await expect(page.locator('.ct-word').first()).toHaveAttribute('aria-expanded', 'true')
       await look(page, `${title}${how}`)
       if (phone) await tap(button(page, 'Four questions on it'))
       await tap(page.getByRole('group', { name: 'Your answer' }).getByRole('button').first())

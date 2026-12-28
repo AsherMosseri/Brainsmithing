@@ -35,8 +35,20 @@ export function nextLetter(d: Derived, all: readonly Letter[], kept: ReadonlyMap
   return fresh ? { letter: fresh, why: 'new' } : null
 }
 
+/** Where the right choice stands in each of a text's four questions. Never in one place for three of them, since that looks like a pattern. */
+function placesOf(id: string, seed: number): number[] {
+  const r = rng(`${id}:${seed}`)
+  for (;;) {
+    const at = Array.from({ length: 4 }, () => r.int(0, 2))
+    if ([0, 1, 2].every((n) => at.filter((x) => x === n).length < 3)) return at
+  }
+}
 /** The choices, in an order of their own each time. */
-export const choicesOf = (id: string, q: number, x: Question, seed: number): Choice[] => rng(`${id}.${q}:${seed}`).shuffle([...x.choices])
+export function choicesOf(id: string, q: number, x: Question, seed: number): Choice[] {
+  const out = rng(`${id}.${q}:${seed}`).shuffle(x.choices.filter((c) => !c.ok))
+  out.splice(placesOf(id, seed)[q], 0, x.choices.find((c) => c.ok)!)
+  return out
+}
 const HARD: Readonly<Record<Level, number>> = { 1: -0.3, 2: 0.4, 3: 1.1 }
 export function answerEvent(read: Read, q: number, resp: string, o: { seed: number; ms: number; vis: boolean; inp: Input }): NewEv {
   const x = read.questions[q], right = x.choices.find((c) => c.ok)!.text, name = `${read.id}.q${q + 1}`

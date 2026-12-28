@@ -1759,6 +1759,6 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D566: The first hundred read again: 47 questions no longer say what their word means, or ask about one that another part asked about. 37 parts went up a version. Nobody but their writer has answered the new or changed ones yet.
 - D570: Longer reads and Write back, two pages under Practice on the Spanish page: 16 texts of 150 to 250 words, from the present to the subjunctive, with four questions each or just reading, and 12 emails and messages to answer.
 - D571: A harder word in a text tells its meaning in its line when it's pressed, right after itself. Sixteen a text at most.
-- D572: No letter is graded, and the page says so once. Code flags three things it can truly see (no opening ¿, `tú` beside `usted`, an accent a word can't do without), never as wrong. 76 right sentences must come through clean.
+- D572: No letter is graded, and the page says so once. Code flags three things it can truly see (no opening ¿, `tú` beside `usted`, an accent a word can't do without), never as wrong. 125 right sentences must come through clean.
 - D573: Answers to letters stay on the device, one to a letter, until they're cleared: no sync, no backup. The log hears marks, and the reading questions as attempts with no grade. FOLD_VERSION stays 19.
 - D574: Read twice by their writer, with doubtful usage looked up at the Real Academia. Nobody who grew up with Spanish has read them, and nobody has used them on a real device. Their browser tests were written without being run.

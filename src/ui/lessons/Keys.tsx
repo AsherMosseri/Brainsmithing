@@ -1,16 +1,15 @@
 // What a phone's keyboard keeps out of reach, in a row above it that types into
 // the box being filled in: Java's signs, Spanish's accents. Not there on a
-// computer with no touch screen.
+// computer with no touch screen, unless the page asks for it.
 
 import { useRef, useState, type KeyboardEvent } from 'react'
+import { touched } from './field.ts'
 
 /** What it types, and its name for a screen reader. One of more than a sign is as wide as its word. */
 export type Key = readonly [string, string]
-/** A screen that's touched, or no mouse. */
-const touched = (): boolean => 'ontouchstart' in window || !matchMedia('(hover: hover) and (pointer: fine)').matches
 
-export function KeyRow({ keys, label, into }: { keys: readonly Key[]; label: string; into: (text: string) => boolean }) {
-  const [at, setAt] = useState(0), [shown] = useState(touched)
+export function KeyRow({ keys, label, into, always = false }: { keys: readonly Key[]; label: string; into: (text: string) => boolean; /** On a computer too. */ always?: boolean }) {
+  const [at, setAt] = useState(0), [shown] = useState(() => always || touched())
   const row = useRef<HTMLDivElement>(null)
   // One tab stop; the arrows go along the row.
   const onKey = (e: KeyboardEvent) => {

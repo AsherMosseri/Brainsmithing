@@ -21,7 +21,7 @@ import { Ctx } from '../ctx.tsx'
 import SpanishPage from '../spanish/Spanish.tsx'
 import { LetterView, LookView, ModelView, WriteView } from './Answer.tsx'
 import { End as LettersEnd, Page as LettersPage, Shop } from './Letters.tsx'
-import { One } from './One.tsx'
+import { One, type Place } from './One.tsx'
 import { End as ReadsEnd, Page as ReadsPage } from './Reads.tsx'
 import { TextView } from './Text.tsx'
 import { JUDGE, KEPT, LATE, NOT_KEPT } from './words.ts'
@@ -51,7 +51,7 @@ function sound(html: string, where: string) {
 const CALM = /\bpoints\b|streak|\blevel\b|great job|well done|awesome|\bAI\b|\bshould\b|percent|mistake|incorrect|\berrors?\b/i
 
 describe('a longer read', () => {
-  const one = (i: number) => draw(<One read={READS[i]} seed={1} unkept={false} onAnswer={nothing} onFix={nothing} onOut={nothing} onRead={nothing} />)
+  const one = (i: number, from?: Place) => draw(<One read={READS[i]} seed={1} from={from} unkept={false} onAnswer={nothing} onFix={nothing} onPlace={nothing} onOut={nothing} onRead={nothing} />)
   it('opens on the text, marked as Spanish, with two ways on: its questions, or just reading', () => {
     READS.forEach((r, i) => {
       const html = one(i)
@@ -61,6 +61,16 @@ describe('a longer read', () => {
       expect(html, r.id).not.toContain('<mark'); expect(html).not.toContain('Right.'); expect(html).not.toMatch(/class="right"/)
       expect(plain(html).replace(/Longer reads.*?Question 1/, ''), r.id).not.toMatch(CALM)
     })
+  })
+  it('opens again where it was left: on the next question, or on what was said about the last answer', () => {
+    READS.forEach((r, i) => {
+      const { choices } = r.questions[1], ok = choices.find((c) => c.ok)!.text, no = choices.find((c) => !c.ok)!.text
+      const asks = one(i, { q: 2, sent: null, fixed: null, oks: [true, false] }), said = one(i, { q: 1, sent: no, fixed: 'report', oks: [true, false] })
+      sound(asks, r.id); expect(plain(asks)).toContain('Question 3 of 4'); expect(plain(asks)).toContain('Back to the question'); expect(plain(asks)).not.toContain('Just reading'); expect(asks).not.toContain('class="right"')
+      sound(said, r.id); expect(plain(said)).toContain('Question 2 of 4'); expect(plain(said)).toContain('Not quite.'); expect(plain(said)).toContain('Reported'); expect(said).toContain('<mark'); expect(plain(said)).toContain(ok)
+    })
+    const page = draw(<ReadsPage unkept={false} begun={READS[4]} onOpen={nothing} onOut={nothing} />)
+    sound(page, 'the page'); expect(plain(page)).toContain(`Go on with ${READS[4].title}`)
   })
   it('has each harder word as a button that’s closed, with a place for its meaning beside it', () => {
     for (const r of READS) {
@@ -100,11 +110,16 @@ describe('a letter to answer', () => {
   })
   it('goes on with an answer that’s there, and can clear it', () => {
     expect(plain(letter(0, kept({ text: 'Hola' })))).toMatch(/Clear what I wrote.*Go on with your answer/); expect(plain(letter(0, kept({ text: 'Hola', done: true })))).toContain('Open your answer')
+    // One missed on another day is to be written again.
+    expect(plain(draw(<LetterView letter={LETTERS[0]} kept={kept({ text: 'Hola', done: true })} again unkept={false} onOut={nothing} onWrite={nothing} onClear={() => Promise.resolve(true)} />))).toContain('Go on with your answer')
     expect(plain(letter(0, kept({ text: '  ' })))).not.toContain('Clear'); expect(plain(letter(0, undefined, true))).toContain(NOT_KEPT)
   })
   it('has a page to write on in Spanish, with nothing put right as it’s typed', () => {
     const at = (text: string) => draw(<WriteView letter={LETTERS[0]} text={text} unkept={false} onOut={nothing} onType={nothing} onNext={nothing} />), html = at('')
     sound(html, 'writing'); expect(html).toMatch(/<textarea[^>]*lang="es"/); expect(html).toMatch(/<textarea[^>]*autoCorrect="off"/i); expect(html).toMatch(/<textarea[^>]*spellCheck="false"/i)
+    // Its letters are there on a computer too, where nothing else types a ¿, and it says how to make an accent.
+    vi.stubGlobal('matchMedia', () => ({ matches: true })); const mac = at(''); vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    expect(mac).toContain('aria-label="opening question mark"'); expect(plain(mac)).toContain('a’ makes á'); expect(plain(html)).not.toContain('a’ makes á')
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Look it over/); expect(at('Hola')).not.toMatch(/disabled=""/); expect(plain(html)).toContain('See the letter')
   })
   it('looks back with things to look for, the right “you”, and flags only where there’s something to see', () => {
