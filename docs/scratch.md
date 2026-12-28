@@ -14,15 +14,16 @@ Paper to work a problem out on, by finger, Pencil or mouse. It opens from "Scrat
 | `src/ui/scratch/Scratch.tsx` | The button, and the pad's place on a question. In the main file |
 | `src/ui/scratch/Pad.tsx`, `paper.ts`, `scratch.css` | The paper and its tools. Fetched when it's first opened |
 
-The main file grew by 3.8 KB (1.5 compressed). The pad is 3.7 KB (1.7), its styles 2.3 (0.9), and the ink that Handwriting uses too 8.7 (3.4). All of it is saved for offline use with the rest of the app.
+The main file grew by 3.8 KB (1.5 compressed). The pad is 3.8 KB (1.7), its styles 2.4 (0.9), and the ink that Handwriting uses too 8.8 (3.5). All of it is saved for offline use with the rest of the app.
 
 ## How it works
 
-- **A phone and an upright tablet** have the paper under the question. The keypad stays at the bottom of the screen while the pad is open, over the page if it has to, and typing brings the answer line back into view.
+- **A phone and an upright tablet** have the paper under the question. The keypad stays at the bottom of the screen while the pad is open, over the page if it has to, and typing brings the answer line back into view. So does the verdict, when Check is pressed from down at the paper. On a screen under 540 px tall, as with a phone on its side, the keypad is under the paper instead.
 - **From 900 px across** the question is on the left, and on the right the paper stands over the keys. That column stays put, and long paper scrolls inside it.
 - **More room** adds a strip of paper, six times at most. On a touch screen there's a strip about 44 px wide beside the paper to scroll by.
 - **Erase** takes a whole line at a tap, and everything it goes over in a rub. One rub is one Undo, and so is Clear.
 - **Once a pen has drawn, only the pen draws,** here on later visits too. Then a finger on the paper scrolls. A wide touch, or one while the pen is down or has just lifted, does neither: that's the hand that holds it. "Draw with a finger" lets a finger draw.
+- **A double tap** on the button that opens or closes it counts once. Its second half, in the same place, is dropped, since a key or Next may have come up there.
 - **Its buttons never keep the focus from a press,** so Enter still checks. Digits go to the answer wherever the focus is, which is why its switches are buttons and not checkboxes.
 
 ## What's kept
@@ -32,7 +33,7 @@ The main file grew by 3.8 KB (1.5 compressed). The pad is 3.7 KB (1.7), its styl
 | What's drawn | This page's memory, one question at a time | The question is gone on from, or the app is closed |
 | Open, grid, a pen seen, a finger let in | `brainsmithing.scratch` on this device | It's changed |
 
-Nothing is synced, logged or in a backup. A test reads the files for any way out. A paused question, and one left for a moment to look at its lesson, still has its working.
+Nothing is synced, logged or in a backup. A test reads the files for any way out. A paused question, and one left for a moment to look at its lesson or at a subject with no pad, still has its work. Another math question takes its place.
 
 ## What only a real device can show
 

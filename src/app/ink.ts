@@ -22,7 +22,7 @@ export type Place = (clientX: number, clientY: number) => { x: number; y: number
 
 /** A hand comes down a moment before its pen does. */
 const PALM_MS = 700
-/** A touch this many px across is the side of a hand, and no fingertip. */
+/** A touch whose radius is this many px, or more, is the side of a hand, and no fingertip. */
 const PALM_PX = 34
 /** Nearer than this to the last point, in units, and it adds nothing. */
 const NEAR = 0.7
@@ -159,8 +159,17 @@ export class InkPad {
   }
   get canUndo(): boolean { return this.past.length > 0 }
   /** The last stroke, or a clearing, taken back. */
-  undo(): void { const was = this.past.pop(); if (!was) return; this.live = null; this.rub = null; this.strokes = was; if (!was.length) this.began = null; this.tell() }
-  clear(): void { if (!this.strokes.length && !this.live) return; this.live = null; this.rub = null; this.past.push(this.strokes); this.strokes = []; this.began = null; this.ended = null; this.tell() }
+  undo(): void {
+    // In the middle of a rub, it's the rub that's taken back.
+    if (this.rub && this.rub.was !== this.strokes) { this.unrub(); return }
+    const was = this.past.pop(); if (!was) return; this.live = null; this.rub = null; this.strokes = was; if (!was.length) this.began = null; this.tell()
+  }
+  clear(): void {
+    // What a rub that's still going has taken comes back with the rest.
+    const was = this.rub?.was ?? this.strokes
+    if (!was.length && !this.live) return
+    this.live = null; this.rub = null; this.past.push(was); this.strokes = []; this.began = null; this.ended = null; this.tell()
+  }
   /** A new sheet: nothing on it, and nothing to take back. */
   fresh(strokes: readonly InkStroke[] = []): void { this.live = null; this.rub = null; this.past = []; this.strokes = strokes; this.began = null; this.ended = null; this.tell() }
   setFinger(on: boolean): void { this.finger = on; this.tell() }

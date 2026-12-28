@@ -2,8 +2,9 @@
 // Nothing here looks at what's drawn, and nothing keeps it (desk.ts). The rules
 // for who draws are app/ink.ts's, and the canvas is Handwriting's (ui/pen).
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
 import { isTextEntry } from '../../app/shortcuts.ts'
+import { clearOfPad } from '../dock.ts'
 import { useInk, useScreen } from '../pen/useInk.ts'
 import { heightFor, MOST, Page, placeOn, reachFor, SQUARE, startFor, unitFor } from './paper.ts'
 import { desk } from './Scratch.tsx'
@@ -15,7 +16,7 @@ export interface PadProps {
   keys: boolean
   /** It was opened just now, and wasn't open already when the question came up. */
   byHand: boolean
-  onClose: () => void
+  onClose: (e: MouseEvent) => void
 }
 const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
 /** Drawing puts a phone's keyboard away. A key typed after that still finds its box. */
@@ -31,7 +32,7 @@ export default function Pad({ of, keys, byHand, onClose }: PadProps) {
   // Looked up when the paper's width changes, not as a phone's address bar comes and goes.
   // oxlint-disable-next-line react/exhaustive-deps
   const start = useMemo(() => (px ? startFor(window.innerHeight, { wide: matchMedia('(min-width: 900px)').matches, keys }) : 0), [px, keys])
-  const unit = px ? unitFor(px, page.wide) : 0, height = unit ? heightFor(start, rooms, unit, page.tall) : 0
+  const unit = px ? unitFor(px, page.wide) : 0, height = unit ? heightFor(start, rooms, unit, page.tall, page.had) : 0
   const strokes = useInk(canvas, pad, { px, height, ratio, unit, theme }, { place: placeOn, scrolls: true, onPen: sawPen, onDown: putKeysAway }), any = strokes.length > 0
 
   // As big as it was when it was drawn on, so that a window that gets smaller cuts nothing off. That's how big it is now, so nothing moves.
@@ -44,7 +45,10 @@ export default function Pad({ of, keys, byHand, onClose }: PadProps) {
   const show = useRef<'paper' | 'end' | null>(byHand ? 'paper' : null)
   useEffect(() => {
     if (!height || !show.current) return
-    (show.current === 'paper' ? box : end).current?.scrollIntoView({ block: 'nearest' })
+    const el = (show.current === 'paper' ? box : end).current
+    el?.scrollIntoView({ block: 'nearest' })
+    // Algebra's keys can be taller than the page's own scroll-padding allows for.
+    clearOfPad(el)
     show.current = null
   }, [height])
   const more = () => { if (!page.longer()) return; show.current = 'end'; setRooms(page.rooms); setSaid('The paper is longer.') }
@@ -61,7 +65,7 @@ export default function Pad({ of, keys, byHand, onClose }: PadProps) {
         {pen && <button type="button" className="secondary" aria-pressed={finger} onClick={() => { pad.setFinger(!finger); desk.set({ finger: !finger }) }}>Draw with a finger</button>}
       </div>
       <p role="status" className="visually-hidden">{said}</p>
-      <div ref={box} role="img" aria-label={`${any ? 'Scratch paper, with your working on it' : 'Scratch paper, clean'}. Drawing here needs a pen, a finger or a mouse.`}
+      <div ref={box} role="img" aria-label={`${any ? 'Scratch paper, with your work on it' : 'Scratch paper, clean'}. Drawing here needs a pen, a finger or a mouse.`}
         className={`scratch-paper${plain ? '' : ' grid'}${erasing ? ' erasing' : ''}${pen && !finger ? ' pen' : ''}`} style={{ height: height || undefined, backgroundSize: `${SQUARE * unit}px ${SQUARE * unit}px` }}>
         <canvas ref={canvas} aria-hidden="true" style={{ width: px, height }} />
       </div>

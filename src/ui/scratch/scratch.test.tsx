@@ -85,6 +85,13 @@ describe('the paper', () => {
     for (let i = 1; i <= MOST; i++) { expect(p.longer()).toBe(true); expect(heightFor(200, p.rooms, UNIT, 0)).toBe(200 + i * ROOM) }
     expect(p.longer()).toBe(false); expect(p.rooms).toBe(MOST)
   })
+  it('paper that’s taller than this window starts with still grows at the first press, and drawing on it doesn’t', () => {
+    const p = new Page(nobody), tall = () => heightFor(226, p.rooms, UNIT, p.tall, p.had)
+    draw(p); p.drawn(600, 560, UNIT); expect(tall()).toBe(560)
+    p.longer(); expect(tall()).toBe(560 + ROOM)
+    p.drawn(600, tall(), UNIT); expect(tall()).toBe(560 + ROOM); p.longer(); expect(tall()).toBe(560 + 2 * ROOM)
+    for (let h = 190; h < 1740; h++) expect(heightFor(100, 0, UNIT, h / UNIT)).toBe(h)
+  })
   it('a narrower window makes the ink smaller and cuts nothing off; it comes back when there’s room, and clean paper forgets', () => {
     const p = new Page(nobody)
     p.drawn(600, 400, UNIT); expect([p.wide, p.tall]).toEqual([0, 0])
@@ -126,7 +133,7 @@ describe('on the screen', () => {
   it('with working on it, it says so, and with a pen in use a finger can be let in', () => {
     draw(desk.page('q', () => new Page(nobody))); desk.set({ pen: true, plain: true })
     const x = html(<Pad of="q" keys byHand={false} onClose={nothing} />)
-    expect(x).toContain('with your working on it'); expect(buttons(x)[0]).not.toContain('aria-disabled'); expect(words(x)).toContain('Draw with a finger'); expect(x).toContain('scratch-paper pen')
+    expect(x).toContain('with your work on it'); expect(buttons(x)[0]).not.toContain('aria-disabled'); expect(words(x)).toContain('Draw with a finger'); expect(x).toContain('scratch-paper pen')
   })
 })
 

@@ -386,6 +386,10 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // Paper to work it out on, for math and mental math. Not against a clock: the countdown, or the first check, which sets the times that later ones are held to.
   const scratch = useScratch(`${slot.tech}:${served.seed}:${view.n}`, { offered: scratchOffered({ worked: math || byId.has(slot.tech), timed, block: view.block }), keys: onKeypad(problem.answer) })
 
+  // Checked from down at the paper, what came of it is above the top of the screen.
+  const worked = scratch?.open === true
+  useEffect(() => { if (fb && worked) screen.current?.querySelector('.verdict')?.scrollIntoView({ block: 'nearest' }) }, [fb]) // oxlint-disable-line react/exhaustive-deps -- as the answer comes, and not when the pad is opened
+
   // Feedback that shows the answer: "I haven’t learned this" doesn't.
   const seen = fb?.never ? null : fb
   const steps = stepsOf(served)
