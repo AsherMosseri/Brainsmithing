@@ -8,9 +8,9 @@ import { n, NO_MINUS, plus, until, whole } from '../help.ts'
 const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [6, 8, 10], [9, 12, 15], [12, 16, 20], [10, 24, 26]] as const
 /** Two groups sorted two ways: what the rows are, and what the columns are. */
 const TABLES = [
-  { rows: ['Walk', 'Ride'], cols: ['Early', 'Late'], ofRow: ['those who walk', 'those who ride'], ofCol: ['those who come early', 'those who come late'], isRow: ['walk', 'ride'], isCol: ['come early', 'come late'], many: 'students' },
-  { rows: ['Cats', 'Dogs'], cols: ['Young', 'Old'], ofRow: ['the cats', 'the dogs'], ofCol: ['the young animals', 'the old animals'], isRow: ['are cats', 'are dogs'], isCol: ['are young', 'are old'], many: 'animals in a shelter' },
-  { rows: ['Paper', 'Screen'], cols: ['Day', 'Night'], ofRow: ['those who read on paper', 'those who read on a screen'], ofCol: ['those who read by day', 'those who read at night'], isRow: ['read on paper', 'read on a screen'], isCol: ['read by day', 'read at night'], many: 'readers' },
+  { rows: ['Walk', 'Ride'], cols: ['Early', 'Late'], ofRow: ['those who walk', 'those who ride'], ofCol: ['those who come early', 'those who come late'], isRow: ['walk', 'ride'], isCol: ['come early', 'come late'], oneIs: ['comes early', 'comes late'], many: 'students' },
+  { rows: ['Cats', 'Dogs'], cols: ['Young', 'Old'], ofRow: ['the cats', 'the dogs'], ofCol: ['the young animals', 'the old animals'], isRow: ['are cats', 'are dogs'], isCol: ['are young', 'are old'], oneIs: ['is young', 'is old'], many: 'animals in a shelter' },
+  { rows: ['Paper', 'Screen'], cols: ['Day', 'Night'], ofRow: ['those who read on paper', 'those who read on a screen'], ofCol: ['those who read by day', 'those who read at night'], isRow: ['read on paper', 'read on a screen'], isCol: ['read by day', 'read at night'], oneIs: ['reads by day', 'reads at night'], many: 'readers' },
 ] as const
 const mean = (v: readonly number[]): number => v.reduce((a, b) => a + b, 0) / v.length
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
@@ -172,7 +172,7 @@ In a class of 30, 40% rode the bus last year, and 50% ride it now. It’s still 
         ['chance', (r) => {
           const t = r.pick(TABLES), i = r.int(0, 1), j = r.int(0, 1), { v } = until(r, (q) => { const v = [[q.int(3, 30), q.int(3, 30)], [q.int(3, 30), q.int(3, 30)]], a = v[i][0] + v[i][1], b = v[0][j] + v[1][j], all = v[0][0] + v[0][1] + v[1][0] + v[1][1]; return new Set([a, b, all, v[i][1 - j]]).size === 4 && a !== b ? { v } : null })
           const row = v[i][0] + v[i][1], col = v[0][j] + v[1][j], all = v[0][0] + v[0][1] + v[1][0] + v[1][1], x = v[i][j]
-          return { scene: { text: [`Some ${t.many}, counted:`], rows: [['', ...t.cols], ...t.rows.map((s, k) => [s, String(v[k][0]), String(v[k][1])])] }, ask: `One is picked by chance out of ${t.ofRow[i]}. What’s the chance that it’s one of ${t.ofCol[j]}?`, options: [good(`${x}/${row}`), opt(`${x}/${all}`, `That’s a pick out of all ${all}. Here it’s only out of ${t.ofRow[i]}.`), opt(`${x}/${col}`, `That’s a pick out of ${t.ofCol[j]}. It’s the other way around.`), opt(`${row}/${all}`, `That’s the chance of picking one of ${t.ofRow[i]} in the first place.`)], why: `The pick is out of ${t.ofRow[i]}, so ${v[i][0]} + ${v[i][1]} = ${row} goes on the bottom. ${x} of those fit.` }
+          return { scene: { text: [`Some ${t.many}, counted:`], rows: [['', ...t.cols], ...t.rows.map((s, k) => [s, String(v[k][0]), String(v[k][1])])] }, ask: `One of ${t.ofRow[i]} is picked at random. What’s the chance that this one ${t.oneIs[j]}?`, options: [good(`${x}/${row}`), opt(`${x}/${all}`, `That’s a pick out of all ${all}. Here it’s only out of ${t.ofRow[i]}.`), opt(`${x}/${col}`, `That’s a pick out of ${t.ofCol[j]}. It’s the other way around.`), opt(`${row}/${all}`, `That’s the chance of picking one of ${t.ofRow[i]} in the first place.`)], why: `The pick is out of ${t.ofRow[i]}, so ${v[i][0]} + ${v[i][1]} = ${row} goes on the bottom. ${x} of those fit.` }
         }],
       ],
       predict: [

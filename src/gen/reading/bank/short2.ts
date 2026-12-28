@@ -98,7 +98,7 @@ Its scales are covered with ridges too small for an ordinary microscope to show,
 @ noon-shadow|s2|history|Measuring the world with a stick
 More than two thousand years ago, a librarian in Egypt named Eratosthenes heard about a well in the southern town of Syene. At noon on the longest day of the year, the sun shone straight down to its bottom. A stick in the ground there would have cast no shadow. In Alexandria, far to the north, a stick did cast one at that same hour.
 
-He saw what that meant. If the world were flat, the shadows would match. The slant in Alexandria was one-fiftieth of a full circle, so the distance between the two towns had to be one-fiftieth of the way around the world. Surveyors had put that distance at 5,000 stadia. The rest was multiplication. We don’t know exactly how long his stadia were, but on one good guess he missed the true figure by less than one percent.
+He saw what that meant. If the world were flat, the shadows would match. The slant in Alexandria was one-fiftieth of a full circle, so the distance between the two towns had to be one-fiftieth of the way around the world. Surveyors had put that distance at 5,000 stadia. The rest was multiplication. We don’t know exactly how long his stadia were, but on one good guess he missed the true figure by less than two percent.
 ? infer|Which two things did Eratosthenes get from other people, according to the passage?
 = The news of the well and the distance between the towns
 > He “heard about a well,” and “Surveyors had put that distance at 5,000 stadia.”
@@ -222,13 +222,13 @@ Look closer. A tardigrade crawling about in wet moss is easy to kill. What it ca
 - They’re hard to harm, though less so than posters say ~half: The writer does doubt the posters, but says an active one is easy to kill.
 - They’re tough in space but weak in heat and dry places ~reversed: They wait out drought in a dry barrel, and strong light in space killed most of them.
 - They’re as tough as hot-spring bacteria but much slower ~reversed: Those bacteria thrive in terrible places. “The tardigrade doesn’t thrive there.”
-? detail|What does the passage say about the strong ultraviolet light in space?
-= It killed most of the tardigrades that were tested
-> Even curled up, “strong ultraviolet light in space still killed most of the ones tested.”
-* strong ultraviolet light in space still killed most of the ones tested
-- It did no harm to them as long as they stayed curled up ~reversed: The ones it killed were in that state.
-- It woke them from the dried state before there was water ~absent: Water wakes them. The light isn’t said to.
-- It left them alive but too weak to go on once they woke ~absent: The passage says that most were killed, not weakened.
+? infer|Suppose that a tardigrade still crawling in wet moss were put straight into space. What does the passage suggest?
+= It would probably die, since it hadn’t shut down first
+> A crawling one “is easy to kill.” It’s only as a dry barrel, “in that state,” that it can wait out “the airlessness of space.”
+* A tardigrade crawling about in wet moss is easy to kill.
+- It would be safe there if the strong light were kept off ~half: That may be so for one that has shut down. This one is still crawling.
+- It would do as well as one that had dried up before the trip ~reversed: Drying up is what lets one “wait out” space.
+- It would feel at home, as bacteria do in their hot springs ~reversed: Those bacteria thrive in terrible places. “The tardigrade doesn’t thrive there.”
 
 @ glazier|s2|letter|What the first month taught me
 Dear Aunt Pilar,

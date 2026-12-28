@@ -7,9 +7,9 @@ import type { Diagram } from '../../../diagram/types.ts'
 
 /** Two ways to do a thing, tried by three groups, in minutes. The numbers are dealt, so a name says nothing of who’s quick. */
 const TRIALS = [
-  { thing: 'to get to school', old: 'Bus', fresh: 'Bike', groups: ['Hill Street', 'Mill Lane', 'Park Road'], who: (g: string) => `students on ${g}` },
-  { thing: 'to fold 50 boxes', old: 'By hand', fresh: 'With a jig', groups: ['Kim', 'Leo', 'Ana'], who: (g: string) => g },
-  { thing: 'to solve a puzzle', old: 'Alone', fresh: 'In pairs', groups: ['Puzzle A', 'Puzzle B', 'Puzzle C'], who: (g: string) => `people with ${g}` },
+  { thing: 'to get to school', old: 'Bus', fresh: 'Bike', by: ['by bus', 'by bike'], groups: ['Hill Street', 'Mill Lane', 'Park Road'], who: (g: string) => `students on ${g}` },
+  { thing: 'to fold 50 boxes', old: 'By hand', fresh: 'With a jig', by: ['by hand', 'with a jig'], groups: ['Kim', 'Leo', 'Ana'], who: (g: string) => g },
+  { thing: 'to solve a puzzle', old: 'Alone', fresh: 'In pairs', by: ['alone', 'in pairs'], groups: ['Puzzle A', 'Puzzle B', 'Puzzle C'], who: (g: string) => `people with ${g}` },
 ] as const
 
 export const SHOWS: Unit = { title: 'What a text shows', skills: [
@@ -146,9 +146,9 @@ The claim: the cat likes the blue bowl better than the red one.
             ask: 'Which sentence uses the table to back the claim?',
             options: [
               good(`${cap(W(at))} saved ${cuts[at]} minutes, and the others saved ${Math.min(cuts[other], cuts[third])} and ${Math.max(cuts[other], cuts[third])}.`),
-              opt(`${cap(W(at))} took ${news[at]} minutes the new way, and the others took ${Math.min(news[other], news[third])} and ${Math.max(news[other], news[third])}.`, 'That’s in the table, but it’s about who’s quick, not about who was helped.'),
+              opt(`${cap(W(at))} took ${news[at]} minutes ${t.by[1]}, and the others took ${Math.min(news[other], news[third])} and ${Math.max(news[other], news[third])}.`, 'That’s in the table, but it’s about who’s quick, not about who was helped.'),
               opt(`${cap(W(other))} saved ${cuts[at]} minutes, and the others saved ${Math.min(cuts[other], cuts[third])} and ${Math.max(cuts[other], cuts[third])}.`, `Look at that row again: ${olds[other]} − ${news[other]} is ${cuts[other]}.`),
-              opt(`${cap(W(third))} took ${olds[third]} minutes the old way, and ${news[third]} the new way.`, 'That’s true. But it’s about a row that the claim doesn’t name.'),
+              opt(`${cap(W(third))} took ${olds[third]} minutes ${t.by[0]}, and ${news[third]} ${t.by[1]}.`, 'That’s true. But it’s about a row that the claim doesn’t name.'),
             ],
             why: `“The most” needs a saving from every row: ${t.groups.map((g, i) => `${g} ${cuts[i]}`).join(', ')}. So take new from old three times, then compare.`,
           }

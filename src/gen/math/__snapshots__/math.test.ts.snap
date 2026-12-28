@@ -2639,7 +2639,7 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "A laptop’s battery runs down at a steady rate. It was at 80 percent after 1 hour and at 50 percent after 4 hours. How many percent does it lose each hour? = 10",
     "The price in dollars for sending a package that travels x zones is y = 5x + 14. How much does each zone add, in dollars? = 5",
     "A printer’s ink level, in percent, after x hundred pages is y = −5x + 85. How many percent does it drop for every hundred pages? = 5",
-    "An oven heats up at a steady rate. Two minutes after it’s turned on, it’s at 108 degrees. After 4 minutes it’s at 144 degrees. The bread bakes for 16 minutes. What was its temperature when it was turned on, in degrees? = 72",
+    "An oven heats up at a steady rate. Two minutes after it’s turned on, it’s at 108 degrees. After 4 minutes it’s at 144 degrees. The bread bakes for 16 minutes. What was the oven’s temperature when it was turned on, in degrees? = 72",
     "A bakery makes rolls at a steady rate, on top of some left from yesterday. It has 37 after 1 hour and 61 after 3 hours. The bakery has 5 ovens. How many will it have after 6 hours, if none are sold? = 97",
   ],
   "ma.s8.12@1": [
