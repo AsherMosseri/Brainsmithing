@@ -1811,3 +1811,24 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 - **The eraser takes whole lines.** Cutting one in two needs a finer hand than a fingertip, and a redrawn digit is quicker than a mended one.
 - **Once a pen draws, a finger on this paper scrolls,** since the paper can be longer than the screen. On Handwriting's it still does nothing. Which touch is a palm goes by its width and by when the pen last lifted, and both numbers are guesses.
 - **What hasn't been seen.** Nobody has used it on a real phone or iPad, or with a real screen reader, and its browser tests were written without being run. What to try is at the end of `docs/scratch.md`.
+
+## Mixed sets for the SAT
+
+**560. The SAT page has mixed sets: ten questions of one half, in the test's own mix.** A line under Practice opens them. How they work is in `docs/sat.md`.
+- **The mix is the makers' published one.** Two questions for each part and a draw for the rest come to 28, 26, 26 and 20 of a hundred in reading and writing, and 35, 35, 15 and 15 in math. The order is the test's too: math from easy to hard, and reading and writing part by part.
+- **Most of it was in the app already,** and is borrowed with its key and its reasons. New are the math the lessons don't have, notes put to a goal, and 11 longer texts. Every question of grammar is asked the same way, since telling which rule it's about is the point.
+- **Every question belongs to one of the page's lessons,** so there's always something to go over. Parallel lines go under shapes and inequalities under lines, though those lessons don't teach them yet.
+- **No old poem or novel,** since the app has none, and none was fetched for this.
+
+**561. A set starts in the middle and moves with how the last one went.** Someone quick is bored by easy questions, and the lessons have enough of those. Four steps, one up at eight right and one down at four. The step is a setting in the log, so another device knows it, and the page never says that there is one: a step would be read as a score.
+- **What's been met comes last.** The log knows which written questions have come up, and how often each made kind has. That was there already, and nothing had to be added to the fold.
+- **The levels are a judgment,** made question by question and tier by tier. No one has been timed on them. The log has the level of each answer, so they can be put right later.
+
+**562. Ten answers in the log, none of them a review, and FOLD_VERSION stays 19.** They go in together, at "See how it went", as the same event that a lesson's answers use, with no grade. A set mixes on purpose, so a miss may be a misread question and not a forgotten lesson. Moving a review for it would punish trying. The lesson is named at the end, to open or not.
+- **A blank counts as missed,** as on the test, and is in the log as "left blank".
+- **A set that's going is on this device alone.** It's kept as names and seeds, and made again from them. If a new version of the app would ask something else, it's dropped, and the page says so.
+
+**563. No clock unless it's asked for, and no score.** "7 of 10", what to go over, and why. The page has no percent, no rank, no level, and nothing about the test's own score, since nobody has checked these questions against it. The time counts up in gray, and the test's pace is said once at the end. Nothing runs out.
+- **The mark for coming back is a box with a tick,** not a flag in a color, and the list says it in words.
+
+**564. What's been checked, and what hasn't.** Code works out every made question a second way, 200 seeds of each. No right answer among what's made here stands out by its length, and one kind that did was mended. The 11 texts and the borrowed passages have been read only by whoever wrote them or by earlier readers, so twelve sets are written out for a fresh one. Nobody has used this on a real device, and its browser tests were written without being run.

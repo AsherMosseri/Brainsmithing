@@ -32,8 +32,8 @@ const PLACE: Readonly<Record<string, Area>> = {
 export const areaOf = (lesson: string): Area => PLACE[lesson]
 /** The lessons' questions that ask for more than one look, and the few that ask for the most. The rest are a start. */
 const HARDER = new Set(['momentous', 'offset', 'qualify', 'more-than', 'first-job', 'stamp', 'drift', 'score', 'plants', 'saguaro-detail', 'face', 'month', 'luck', 'backs', 'small-shell', 'signs', 'navigator', 'shells-verb', 'reached', 'by-the-time', 'blocks', 'like-with-like', 'link', 'old-new', 'medicine', 'meet-owney', 'likeness',
-  'both-sides', 'straight-to-it', 'tickets', 'straight-to-sum', 'drop-y', 'inside-first', 'rule', 'halfway', 'top', 'larger-root', 'same-as', 'read-off', 'which-rule', 'square-units', 'before', 'of-of', 'of-those', 'fifth-score', 'median-table', 'chance', 'circle-equation', 'bigger-copy'])
-const HARDEST = new Set(['never', 'just-one', 'there-and-back', 'one-after-another'])
+  'never', 'just-one', 'straight-to-it', 'tickets', 'straight-to-sum', 'inside-first', 'halfway', 'top', 'larger-root', 'same-as', 'read-off', 'square-units', 'before', 'of-of', 'of-those', 'fifth-score', 'median-table', 'chance', 'circle-equation', 'bigger-copy'])
+const HARDEST = new Set(['there-and-back', 'one-after-another'])
 /** Typed as whole numbers of dollars and cents, which the test never asks for. */
 const NOT_HERE = new Set(['two-years'])
 const plainBody = (p: Problem): Body => ({
@@ -68,9 +68,9 @@ const picks = (id: string, name: string): boolean => PICKS.has(`${id}/${name}`)
 /** A grammar skill, the lesson it goes with, the tier it's asked at, and how hard that is here. */
 const GRAMMAR: readonly (readonly [skill: string, lesson: string, tier: 1 | 2 | 3, level: Level])[] = [
   ['b05', 'ends', 2, 1], ['b06', 'ends', 2, 2], ['b10', 'ends', 3, 2], ['b08', 'ends', 3, 3], ['b09', 'ends', 3, 3], ['b11', 'ends', 3, 3],
-  ['c03', 'inside', 2, 1], ['c05', 'inside', 3, 2], ['c06', 'inside', 3, 2], ['c12', 'inside', 3, 2], ['c09', 'inside', 3, 2], ['f04', 'inside', 3, 2], ['c02', 'inside', 3, 3], ['c07', 'inside', 3, 3], ['c08', 'inside', 3, 3], ['c11', 'inside', 3, 3], ['c15', 'inside', 3, 3],
+  ['c03', 'inside', 2, 1], ['c05', 'inside', 3, 2], ['c06', 'inside', 3, 2], ['c12', 'inside', 3, 2], ['c09', 'inside', 3, 2], ['f04', 'inside', 3, 1], ['c02', 'inside', 3, 3], ['c07', 'inside', 3, 3], ['c08', 'inside', 3, 3], ['c11', 'inside', 3, 3], ['c15', 'inside', 3, 3],
   ['d01', 'verbs', 2, 1], ['d02', 'verbs', 3, 2], ['d03', 'verbs', 3, 2], ['g04', 'verbs', 3, 2], ['g16', 'verbs', 3, 2], ['i01', 'verbs', 3, 2], ['d07', 'verbs', 3, 3], ['d09', 'verbs', 3, 3], ['g05', 'verbs', 3, 3], ['g17', 'verbs', 3, 3], ['g18', 'verbs', 3, 3],
-  ['e04', 'pronouns', 2, 1], ['d10', 'pronouns', 3, 2], ['h07', 'pronouns', 3, 2], ['e03', 'pronouns', 3, 3], ['h08', 'pronouns', 3, 3], ['h10', 'pronouns', 3, 3], ['i03', 'pronouns', 3, 3],
+  ['e04', 'pronouns', 2, 1], ['d10', 'pronouns', 3, 1], ['h07', 'pronouns', 3, 2], ['e03', 'pronouns', 3, 3], ['h08', 'pronouns', 3, 3], ['h10', 'pronouns', 3, 3], ['i03', 'pronouns', 3, 3],
   ['k13', 'transitions', 2, 2], ['k13', 'transitions', 3, 3], ['k14', 'transitions', 3, 3],
 ]
 /** One way of asking for every rule, as on the test: which rule it is, is the question. */
@@ -103,10 +103,10 @@ export const readingItems = (): Item[] => allPassages().filter((p) => p.size ===
 type Way = 'types' | 'picks' | 'both'
 /** A math skill, the lesson it goes with, its tier, how hard that is here, and whether it's typed, picked or either. */
 const MATHS: readonly (readonly [skill: string, lesson: string, tier: 2 | 3, level: Level, way: Way])[] = [
-  ['7.03', 'linear', 2, 2, 'types'], ['7.05', 'linear', 3, 2, 'picks'], ['8.04', 'linear', 3, 1, 'types'], ['8.08', 'linear', 3, 2, 'picks'], ['8.09', 'linear', 3, 3, 'picks'], ['8.12', 'linear', 2, 1, 'picks'], ['8.11', 'linear', 3, 2, 'both'],
+  ['7.03', 'linear', 2, 2, 'types'], ['7.05', 'linear', 3, 1, 'picks'], ['8.04', 'linear', 3, 1, 'types'], ['8.08', 'linear', 3, 2, 'picks'], ['8.09', 'linear', 3, 3, 'picks'], ['8.12', 'linear', 2, 1, 'picks'], ['8.11', 'linear', 3, 2, 'both'],
   ['9.04', 'systems', 2, 3, 'both'], ['9.05', 'systems', 3, 3, 'both'], ['9.06', 'systems', 2, 3, 'picks'],
   ['11.05', 'quadratics', 3, 3, 'types'], ['11.06', 'quadratics', 3, 3, 'picks'], ['11.08', 'quadratics', 2, 1, 'picks'], ['11.08', 'quadratics', 3, 3, 'picks'], ['11.09', 'quadratics', 3, 3, 'types'], ['11.11', 'quadratics', 2, 3, 'both'],
-  ['12.06', 'functions', 2, 3, 'picks'], ['12.06', 'functions', 3, 3, 'types'], ['13.01', 'growth', 3, 2, 'picks'],
+  ['12.06', 'functions', 2, 3, 'picks'], ['12.06', 'functions', 3, 3, 'types'], ['13.01', 'growth', 3, 3, 'picks'],
   ['2.20', 'percents', 3, 2, 'types'], ['22.08', 'data', 2, 2, 'both'], ['22.08', 'data', 3, 3, 'types'], ['22.10', 'data', 2, 2, 'both'], ['22.10', 'data', 3, 3, 'both'], ['22.15', 'data', 3, 3, 'types'], ['22.17', 'data', 3, 3, 'both'], ['23.08', 'data', 2, 2, 'types'],
   ['17.04', 'shapes', 3, 2, 'types'], ['17.05', 'shapes', 3, 2, 'both'], ['17.13', 'shapes', 3, 2, 'both'], ['18.10', 'shapes', 3, 3, 'both'], ['19.08', 'shapes', 2, 2, 'picks'], ['19.08', 'shapes', 3, 3, 'picks'], ['20.02', 'shapes', 2, 1, 'picks'], ['20.02', 'shapes', 3, 3, 'both'], ['20.07', 'shapes', 3, 3, 'types'],
 ]

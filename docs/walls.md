@@ -15,7 +15,7 @@ For each page it gives the words before the first thing to press or answer, the 
 
 ## What it reads
 
-- **Screens**, drawn to markup the way the unit tests draw them: Today in three states, the bedtime question, Settings, Stats, Coach and its parts, About, Words, Writing, A longer read, every game with its rules, every subject's page, Out loud, Handwriting and Small programs.
+- **Screens**, drawn to markup the way the unit tests draw them: Today in three states, the bedtime question, Settings, Stats, Coach and its parts, About, Words, Writing, A longer read, every game with its rules, every subject's page, the SAT's mixed sets, Out loud, Handwriting and Small programs.
 - **The banks**: the first page of every lesson, trick and math skill, and every idea, hint, question, reason and note.
 - **As they're set.** A lesson's idea and a situation are read in the short paragraphs that `src/ui/format.ts` makes of them, and a math story apart from its question.
 

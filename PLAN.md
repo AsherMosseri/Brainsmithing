@@ -748,6 +748,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - Items carry `skill` and `subSkill` fields.
   - Each frequent math skill gets 8–15 template families, with exact student-produced-response answer rules.
   - Desmos is a link-out.
+- **Mixed sets are in the app now** (D560 to D564; `docs/sat.md`): ten questions of one half in the test's own mix, with no clock unless it's asked for and no score. They aren't the deep dives below, and nothing in the daily session depends on them.
 - **SAT formats enter through English first** (D21): from phase 2, words-in-context and reading items use the SAT's question types. Only the junior-year PSAT counts for National Merit; any earlier sitting is treated as a rehearsal.
 - **No FSRS cards.** In the sim, carding one SAT skill a day costs about 15 review minutes a day.
   - Instead: one SAT deep dive a week in the year before the scored tests, and more in the 10–12 weeks before a booked test.
@@ -1262,7 +1263,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - AP social-science prep, geography and history. A first part, a page of 24 lessons each for geography and history, is in the app already (D345), and so are maps and flags, 24 more (D364). Practice in the exam's own format isn't in it.
 - Engineering. A first part, a page of 24 lessons, is in the app already (D345). It isn't aligned to a course, and statics worked out bar by bar isn't in it.
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).
-- SAT/PSAT. A first part, a page of 24 lessons, is in the app already (D354). It has no practice test, no scores and no clock, and its deep dives aren't in it.
+- SAT/PSAT. A first part, a page of 24 lessons, is in the app already (D354), and so are mixed sets of ten (D560). It has no practice test, no scores and no clock unless it's asked for, and its deep dives aren't in it.
 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key. Handwriting has a page already, without a paid reader (D460).
 
@@ -1748,3 +1749,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D551: What's drawn is in the page's memory, one question at a time, and goes when the question is gone on from. After a miss it's still there beside the steps. Only the choices (open, grid, pen, finger) stay on the device.
 - D552: Opening it is thinking time like any other. The answer's clock goes on, nothing records that it was open, and FOLD_VERSION stays 19.
 - D553: Handwriting and the pad share one ink, now in `src/ui/pen`. It gained an eraser that takes whole lines, and a finger that scrolls once a pen draws. Nobody has used the pad on a real device. Its browser tests were written without being run.
+- D560: Mixed sets on the SAT page: ten questions of one half, in the shares the makers publish and in the test's order. Most are borrowed from the app's own subjects. New are typed fractions, inequalities, a scatter plot, parallel lines, notes put to a goal, and 11 texts.
+- D561: A set leans to the middle and upper end. Eight right moves the next one up a step, and four or fewer moves it down. The step is a setting in the log, and the page never mentions it.
+- D562: Ten answers go in the log at the end, with no grade, so no review moves. A set that's going is kept on the device as names and seeds. FOLD_VERSION stays 19.
+- D563: "7 of 10", what to go over, and why: no percent, no rank, and nothing about the test's score. The time shows only if it's asked for, counts up, and the test's pace is said once.
+- D564: Every made question is worked out a second way by code, 200 seeds of each. The texts still need a fresh reader, and nobody has used it on a real device. Its browser tests were written without being run.

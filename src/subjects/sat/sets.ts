@@ -41,29 +41,35 @@ export function areasOf(half: Half, r: Rng): Area[] {
 /** Made here, and all but the same as one of math's. */
 const TWINS: Readonly<Record<string, string>> = { 'new.same-line': 'ma.9.04', 'new.square': 'ma.8.09', 'new.the-angle': 'ma.17.04', 'new.touches': 'ma.11.05', 'les.sat.quadratics.just-one': 'ma.11.05', 'new.two-rows': 'ma.13.01' }
 /** The same question asked another way counts as one: "ma.8.11.3.types" and ".picks", or a rule of grammar at two tiers. */
-function kin(from: string): string { const x = from.replace(/(?:\.types|\.picks|\.pick|-pick)$/, '').replace(/^((?:ma\.\d+|gr)\.[a-z\d]+)\.\d$/, '$1'); return TWINS[x] ?? x }
+function kin(from: string): string { const x = from.replace(/(?:\.types|\.picks|\.pick|-pick)$/, '').replace(/^((?:ma\.\d+|gr)\.[a-z\d]+|new\.notes-[a-z-]+)\.\d+$/, '$1'); return TWINS[x] ?? x }
+/** How often each kind has come up in the sets, as the log has it. */
+function timesUp(d: Pick<Derived, 'items'>): ReadonlyMap<string, number> {
+  const n = new Map<string, number>()
+  for (const [key, { n: times }] of Object.entries(d.items)) { const from = /^sat\.set\.(.+)@/.exec(key)?.[1]; if (from) n.set(kin(from), (n.get(kin(from)) ?? 0) + times) }
+  return n
+}
 
 /** Ten to ask. What the learner has met is left for last, and so is a lesson that's in the set already. */
 export function pickSet({ items }: Pick<Shelf, 'items'>, half: Half, step: Step, name: string, d: Pick<Derived, 'items' | 'cards'>): Question[] {
   const r = rng(`sat.set:${name}`), areas = areasOf(half, r), levels = r.shuffle(MIX[step].flatMap((n, i) => Array<Level>(n).fill((i + 1) as Level)))
   // A quarter of the test's math is typed.
   const typed = new Set(half === 'math' ? r.shuffle(areas.map((_, i) => i)).slice(0, r.int(2, 3)) : [])
-  const had = new Set<string>(), of = new Set<string>(), times = new Map<string, number>(), out: Question[] = []
+  const had = new Set<string>(), of = new Set<string>(), times = new Map<string, number>(), up = timesUp(d), out: Question[] = []
   const seen = (gen: string, level: Level) => d.items[`${gen}:${level}`] !== undefined
   areas.forEach((area, i) => {
     let best: Item[] = [], least = Infinity
     for (const x of items) {
       if (x.area !== area || x.types !== typed.has(i) || had.has(kin(x.from)) || (x.of && of.has(x.of))) continue
-      // One that's written is the same every time, so it had better be new. The rest have new numbers.
-      const met = x.same ? seen(askItem(x, 1).gen, x.level) || (x.met === true && d.cards[x.lesson] !== undefined) : false, tired = !x.same && seen(`sat.set.${x.from}@${x.v}`, x.level)
-      const cost = Math.abs(x.level - levels[i]) * 100 + (met ? 150 : 0) + (times.get(x.lesson) ?? 0) * 30 + (tired ? 10 : 0)
+      // One that's written is the same every time, so it had better be new. The rest have new numbers, and take turns.
+      const met = x.same ? seen(askItem(x, 1).gen, x.level) || (x.met === true && d.cards[x.lesson] !== undefined) : false
+      const cost = Math.abs(x.level - levels[i]) * 100 + (met ? 150 : 0) + (times.get(x.lesson) ?? 0) * 30 + (x.same ? 0 : Math.min(15, up.get(kin(x.from)) ?? 0) * 6)
       if (cost < least) { least = cost; best = [x] } else if (cost === least) best.push(x)
     }
     if (!best.length) throw new Error(`nothing to ask: ${area}`)
     const x = r.pick(best); had.add(kin(x.from)); if (x.of) of.add(x.of); times.set(x.lesson, (times.get(x.lesson) ?? 0) + 1)
-    // One sentence of many: a few tries for one that hasn't been up.
+    // One sentence of many: many tries for one that hasn't been up.
     let q = askItem(x, r.int(1, 1e9))
-    for (let k = 0; k < 8 && !x.same && q.mark && seen(q.gen, x.level); k++) q = askItem(x, r.int(1, 1e9))
+    for (let k = 0; k < 40 && !x.same && q.mark && seen(q.gen, x.level); k++) q = askItem(x, r.int(1, 1e9))
     out.push(q)
   })
   return inOrder(half, out)

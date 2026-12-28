@@ -2,7 +2,7 @@
 
 Paper to work a problem out on, by finger, Pencil or mouse. It opens from "Scratch pad" at the top right of a question, and it's closed until then. Nothing on it is graded or read.
 
-**Where it is:** math questions, mental math's, and SAT's math half (also when one of those comes up in "Go over a few"). Not while a countdown shows, not in the first check, and not in Sprint or a game. The longer questions in lettered parts (`/sources`) are another component and don't have it.
+**Where it is:** math questions, mental math's, and SAT's math half (also in its mixed sets, and when one of those comes up in "Go over a few"). Not while a countdown shows, not in the first check, and not in Sprint or a game. The longer questions in lettered parts (`/sources`) are another component and don't have it.
 
 ## The files
 
@@ -32,7 +32,7 @@ The main file grew by 3.8 KB (1.5 compressed). The pad is 3.7 KB (1.7), its styl
 | What's drawn | This page's memory, one question at a time | The question is gone on from, or the app is closed |
 | Open, grid, a pen seen, a finger let in | `brainsmithing.scratch` on this device | It's changed |
 
-Nothing is synced, logged or in a backup. A test reads the files for any way out. A paused question, and one left for a moment to look at its lesson, still has its working.
+Nothing is synced, logged or in a backup. A test reads the files for any way out. A paused question, and one left for a moment to look at its lesson, still has its working. In a mixed set, going back to an earlier question starts a clean page.
 
 ## What only a real device can show
 

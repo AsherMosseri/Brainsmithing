@@ -15,7 +15,52 @@
 
 - **No question is from a real test, a book or a site,** and none is made to look like one. The questions are asked in our own words, not in the test's.
 - **It says nothing about a score.** Our questions have never been tried on thousands of people, so a percent here isn't an SAT score. The makers' free practice tests are for that.
-- **No clock, and no hurry.** It's years of time, and one skill at a time.
+- **No clock, and no hurry.** It's years of time, and one skill at a time. A mixed set can show the time, if it's asked to.
+
+## Mixed sets
+
+"Mixed sets", under Practice (`/sat-sets`): ten questions of one half, mixed the way the test mixes them. Working out what each one wants is part of it, so nothing on the screen says which lesson a question is from.
+
+**How it goes**
+- Questions can be answered in any order. "Come back to this" marks one, and "See all ten" lists them. Any answer can be changed until "See how it went".
+- After that: "7 of 10", which lessons to go over, and each question with what was answered, what that mistake was, and why the right one is right. No percent, and nothing about the test's own score.
+- **No clock.** "Show the time" counts up, and at the end the test's own pace is said once: about 12 minutes for ten in reading and writing, 16 in math. Time with the page out of sight isn't counted.
+- The math half has the scratch pad. What's drawn goes with its question, so it isn't there after going back to one.
+
+**Which ten.** The makers publish what share of the test each part has (`specs` in `data/lessons/sat.json`), and `SHARE` in `src/gen/sat/sets/kit.ts` has the same numbers.
+
+| Half | Of ten questions, on average | In what order |
+|---|---|---|
+| Reading and writing | 2.8 on words, purpose and two texts; 2.6 on main points and evidence; 2.6 on the rules of writing; 2 on links and notes | In that order, like with like, easy to hard |
+| Math | 3.5 algebra, 3.5 curves and growth, 1.5 data, 1.5 shapes. Two or three are typed | Easy to hard, whatever they're about |
+
+**How hard.** Each question has a level from 1 to 3. Even the first set has one easy question, five in the middle and four hard ones. Eight right or more moves the next set up a step, and four or fewer moves it down. There are four steps for each half, and the page never mentions them.
+
+**Where the questions come from** (`src/gen/sat/sets`)
+
+| File | What's in it |
+|---|---|
+| `borrow.ts` | The lessons' own questions, 38 places in grammar, the short reading passages, and 36 places in math. Their keys and reasons are the ones they have at home |
+| `made.ts` | Math made for the sets: inequalities in words and as a pair, fractions and decimals to type, a scatter plot and its line, percents one after another, angles between parallel lines |
+| `notes.ts` | Notes in a table, four true sentences, and one goal |
+| `texts.ts` | 11 texts of 60 to 120 words with a question each. Three are true and name their source, and eight are plainly made up |
+| `typed.ts` | Reads 3.5, 7/2 and 14/4 as the same number. 2/3 wants three decimals, or the fraction |
+
+**What's kept**
+
+| What | Where |
+|---|---|
+| The set that's going, and the last one that's done, for each half; whether the time shows | `sat.sets` on this device |
+| Ten answers, once the set is done | The log, as `at` events with `blk: 'set'` and no grade, so no review moves |
+| The step, when it changes | The log, as the settings `sat.step.words` and `sat.step.math` |
+
+**Checked by:** `sets/check.ts`, which works every made question out again from the words on the screen, 200 seeds of each. Math's borrowed questions go through math's own checker, every wrong choice too. A written question's key can't be worked out by code: `scripts/satsets-packets.ts` writes twelve sets out for a reader who hasn't seen the answers.
+
+**What only a real device can show.** Nobody has used this on a phone, and its browser tests were written without being run.
+- Whether a text and four choices are comfortable on a small phone, and whether "Next" is where a thumb expects it.
+- Whether the keyboard leaves room for a scatter plot and the box under it, and whether "/" and "−" are quick enough to find.
+- What VoiceOver says on going from one question to the next, and at "Come back to this".
+- Whether a set is still there after the phone has thrown the page out in the middle of it.
 
 ## Easy to get wrong
 
@@ -38,4 +83,4 @@
 
 ## What it leaves out
 
-The test takes a fraction as a typed answer. Here a typed answer is always a whole number, since the kit reads no fractions. Not covered either: poems and old novels, a scatter plot drawn as a picture, radians, angles between parallel lines, and inequalities. Apostrophes come up in lines to choose from, never to type, since the page's judge doesn't look at them.
+In a lesson a typed answer is always a whole number, since the kit reads no fractions. The mixed sets take fractions and decimals, and have inequalities, a scatter plot and angles between parallel lines. No lesson teaches those yet. Not covered at all: poems and old novels, and radians. Apostrophes come up in lines to choose from, never to type, since the page's judge doesn't look at them.

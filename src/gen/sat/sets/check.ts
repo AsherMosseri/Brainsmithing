@@ -126,6 +126,6 @@ export function untrue(q: Seen): string[] {
 
 /** By the name after "new.". */
 export const CHECK_SETS: Readonly<Record<string, Check>> = {
-  'at-most': atMost, 'in-words': inWords, 'in-both': inBoth, crossing, square, 'same-line': sameLine, touches, 'touches-pick': picked(touches), 'every-few': everyFew, moved, highest, 'highest-pick': picked(highest), 'two-rows': twoRows,
+  'at-most': atMost, 'in-words': inWords, 'in-both': inBoth, crossing, 'crossing-pick': picked(crossing), square, 'square-pick': picked(square), 'same-line': sameLine, 'same-line-pick': picked(sameLine), touches, 'touches-pick': picked(touches), 'every-few': everyFew, moved, highest, 'highest-pick': picked(highest), 'two-rows': twoRows, 'two-rows-pick': picked(twoRows),
   'per-one': perOne, 'best-line': bestLine, chain, 'chain-pick': chain, 'the-angle': theAngle, 'the-angle-pick': picked(theAngle), stretched, 'stretched-pick': picked(stretched), ...NOTES,
 }
