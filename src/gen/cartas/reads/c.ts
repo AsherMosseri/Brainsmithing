@@ -26,7 +26,7 @@ Y no le digas que me escribiste, a menos que quieras recibir un mensaje de veint
 ? Según Remedios, ¿por qué manda la amiga mensajes tan largos?
 * No creo que tu amiga sepa cuánto duran sus mensajes.
 + No se da cuenta del tiempo. ~ \`No creo que tu amiga sepa\`: she doesn’t know how long they are. \`Para ella son un minuto\`.
-- No sabe escribir rápido. ~ Remedios says nothing about how she writes. It’s about what eleven minutes feel like to her.
+- No sabe escribir rápido. ~ Nothing says so. It’s about how long eleven minutes feel: \`Para ella son un minuto\`.
 - Quiere que le contesten con mensajes largos. ~ The long answer is Remedios’s own \`experimento\`. The friend only talks.
 ? “Si pasa lo segundo, ya sabes cuál es su queja.” ¿Cuál es?
 * “¡Por fin me cuentas algo!”
@@ -66,7 +66,7 @@ Es para la {boda=wedding} de mi hermana, el día 15. Están todos invitados, par
 ? ¿Qué le molesta a 2C?
 * Lo que me molesta es que toque siempre la misma canción.
 + Oír una sola canción todos los días ~ \`Siempre la misma canción\`. The trumpet itself is fine: \`A mí me gusta\`.
-- Oír música tan temprano ~ That’s 3B, on Monday. 2C likes the trumpet and minds the song.
+- Oír música tan temprano ~ That’s 3B, on Monday, who writes \`que toque más tarde\`. 2C minds the song and not the hour.
 - Oír errores en la canción ~ It’s 4D who brings those up: \`siempre se equivoca en el mismo lugar\`.
 ? “…esperando que la termine bien.” ¿Qué nos dice esto de 4D?
 * esperando que la termine bien
@@ -127,13 +127,13 @@ Vamos a cambiar un {tubo=pipe} que tiene ochenta años. Mientras trabajemos, no 
 @ ernesto|3|story|es.g.when-so-that|Una semana con Ernesto|A note from an aunt, and who it’s about
 ~ A very short story.
 Mi tía se fue de viaje y me dejó las llaves, comida y una nota:
-“Gracias por quedarte con Ernesto. Es muy tranquilo, pero tiene sus {costumbres=habits}.
-Sale de su {rincón=corner} a las diez. No le hables antes: todavía no está despierto.
-Le molesta que haya ropa en el piso. Si encuentra un {calcetín=sock}, se pone nervioso y da vueltas.
-No dejes que {se acerque=go near} a la {escalera=stairs}. En marzo se cayó y estuvo dos días sin moverse.
-Es posible que te siga. No te asustes: es curioso.
-Por la tarde se cansa y vuelve solo a su rincón. No lo despiertes hasta que descanse.
-Y no te rías de él. Hace lo que puede”.
+% Gracias por quedarte con Ernesto. Es muy tranquilo, pero tiene sus {costumbres=habits}.
+% Sale de su {rincón=corner} a las diez. No le hables antes: todavía no está despierto.
+% Le molesta que haya ropa en el piso. Si encuentra un {calcetín=sock}, se pone nervioso y da vueltas.
+% No dejes que {se acerque=go near} a la {escalera=stairs}. En marzo se cayó y estuvo dos días sin moverse.
+% Es posible que te siga. No te asustes: es curioso.
+% Por la tarde se cansa y vuelve solo a su rincón. No lo despiertes hasta que descanse.
+% Y no te rías de él. Hace lo que puede.
 Leí la nota dos veces. Luego fui a buscarlo a la cocina. Esperaba encontrar un gato viejo, o a un tío que yo no conocía.
 Ernesto era {redondo=round}, blanco y {plano=flat}. Tenía una luz verde.
 A las diez en punto dijo, con voz de señora: “Empieza la {limpieza=cleaning}”.
@@ -145,7 +145,7 @@ El viernes llamó mi tía.
 * Por la tarde se cansa y vuelve solo a su rincón.
 + Se le acaba la batería. ~ Knowing what he is, a round thing with \`ruedas\` and \`una luz verde\`, \`se cansa\` is a low battery, and his corner is where he charges.
 - Ya caminó mucho, porque es un gato viejo. ~ A cat is what the narrator expected: \`Esperaba encontrar un gato viejo\`. What was there was round, white and flat.
-- Se enferma si trabaja todo el día. ~ That’s how the aunt puts it, as if he were a person. A light and wheels say otherwise.
+- Se enferma si trabaja todo el día. ~ He isn’t ill. \`Se cansa\` is how the aunt puts it, and \`las ruedas\` and the green light say what he is.
 ? ¿Por qué se pone nervioso Ernesto con un calcetín?
 * le quité tres calcetines de las ruedas
 + Se le mete en las ruedas. ~ The narrator takes three socks out of \`las ruedas\`. That’s why he \`da vueltas\`, goes round and round.
@@ -155,10 +155,10 @@ El viernes llamó mi tía.
 * Ernesto era redondo, blanco y plano. Tenía una luz verde.
 + Ernesto es una máquina que limpia. ~ Round, white, flat, with a light, and at ten it says \`Empieza la limpieza\`.
 - Hay una señora en la casa. ~ It’s Ernesto who speaks, \`con voz de señora\`. There’s nobody else.
-- Ernesto ya no está. ~ He’s in the kitchen, where the note said. He just isn’t what anyone would expect.
+- Ernesto ya no está. ~ He’s right there: \`Ernesto era redondo, blanco y plano\`. He just isn’t what anyone would expect.
 ? “Baja la voz, que está descansando.” ¿Qué cambió?
 * “Baja la voz, que está descansando”.
-+ Ahora habla de Ernesto como su tía. ~ The note talked about him as if he were someone. By Friday, so does the narrator.
++ Ahora habla de Ernesto como su tía. ~ The aunt wrote \`No lo despiertes\`, as if he were someone. By Friday the narrator says \`está descansando\`.
 - Ernesto ya no funciona. ~ He’s only resting, \`está descansando\`, as he does every afternoon.
 - Está enojada con su tía. ~ \`¿Cómo que sin nadie?\` is standing up for Ernesto, with a smile. Nobody’s angry.
 `

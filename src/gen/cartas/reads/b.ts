@@ -96,17 +96,17 @@ Ella contestó que no estaba en venta.
 ? ¿Por qué usaron los tornillos equivocados?
 * No leímos hasta el final de la línea.
 + Leyeron solo una parte del paso 4. ~ \`No use los cortos\` is the last thing on the line, and they \`no leyeron hasta el final\`.
-- No había tornillos largos en la caja. ~ Nothing was missing. There was even one part too many. They stopped reading.
+- No había tornillos largos en la caja. ~ The sheet says \`No use los cortos\`, so both kinds were there. They just stopped reading.
 - Beto dijo que los cortos eran mejores. ~ What Beto had a view on was \`el lado bonito\`. About the screws they say \`No leímos hasta el final\`.
 ? ¿De dónde salió la pieza trece?
 * No se preocupe: es un regalo de la fábrica.
 + La puso la fábrica en la caja. ~ Step 8 calls it \`un regalo de la fábrica\`, and they write \`¡Era la trece!\`
 - La trajo Beto. ~ Beto brought \`una pizza\`. The extra part was there when they first counted: \`Contamos trece\`.
-- No existía: contaron mal. ~ They counted right. Step 8 knows that there’s one more.
+- No existía: contaron mal. ~ They counted right. Step 8 knows about it: \`¿Le sobró una pieza?\`
 ? En el paso 6, “estaba al revés”. ¿Qué pasaba?
 * lo que iba arriba estaba abajo
 + La parte de arriba estaba abajo. ~ The note says it itself: \`lo que iba arriba estaba abajo\`. That’s why it made such a good table.
-- Le faltaban partes. ~ Nothing was missing. It was all there, the other way up.
+- Le faltaban partes. ~ Nothing was missing: \`lo que iba arriba\` was all there, only at the bottom.
 - Era demasiado grande para el cuarto. ~ It’s \`muy alto\` the next day, but in step 6 the trouble is which way up it is.
 ? “Pero extraño la mesa.” ¿Qué quiere decir?
 * Pero extraño la mesa.
@@ -135,8 +135,8 @@ Ella contestó que no estaba en venta.
 > Marisol|Me lo contó hace un mes: el anillo era de {plástico=plastic}. Me costó no reírme. Pero no les diga nada a los del club. El lunes bajo otra vez.
 ? ¿Qué pasó primero?
 * Un día se me cayó el anillo de mi mamá en el lago del club.
-+ Marisol perdió un anillo. ~ The ring fell in, she \`bajó a buscarlo\`, and only then did she find the balls.
-- El club le pagó a Marisol. ~ The club paid for the balls, and she found those while she was looking for the ring.
++ Marisol perdió un anillo. ~ \`Se me cayó el anillo\` comes first. She went down for it, and only then did she find the balls.
+- El club le pagó a Marisol. ~ \`El club me pagó las pelotas\`, and she found those while she was looking for the ring.
 - Marisol encontró cientos de pelotas. ~ She found them because she went down \`a buscarlo\`: the ring was already in the lake.
 ? “Alguien tuvo un mal día.” ¿Qué piensa Marisol que pasó?
 * Alguien tuvo un mal día.
@@ -150,7 +150,7 @@ Ella contestó que no estaba en venta.
 - El club ~ The sentence before it is \`Las pelotas son mi trabajo\`, and that’s where \`lo\` points. The club only comes up at the end.
 ? El anillo era de plástico. ¿Qué nos dice entonces “El lunes bajo otra vez”?
 * El lunes bajo otra vez.
-+ Baja porque le gusta. ~ The ring is worth nothing now, and she goes on all the same. That’s also why the club isn’t to know.
++ Baja porque le gusta. ~ The ring is only plastic, and still \`bajo otra vez\`. That’s also why the club isn’t to know.
 - No le cree a su mamá. ~ She takes it as true: \`Me costó no reírme\`, it was hard not to laugh.
 - Quiere encontrarlo para venderlo. ~ A plastic ring won’t sell for much, and she has just learned that it’s \`de plástico\`.
 
@@ -219,7 +219,7 @@ Esa noche, por primera vez, las dos ventanas estaban oscuras a las diez.
 * Tenía tierra en los zapatos.
 + Es la persona que regaba las plantas. ~ It’s a clue, a line before she says who she is: the shadow \`regaba unas plantas\`.
 - Venía de un viaje largo. ~ She lives \`enfrente\`, across the street. The dirt goes with the plants.
-- La panadería estaba sucia. ~ The dirt is on her shoes, and only hers. It goes with the plants on the fifth floor.
+- La panadería estaba sucia. ~ The dirt is \`en los zapatos\`, on hers alone. It goes with the plants on the fifth floor.
 ? “Usted es la ventana del cuarto piso.” ¿Qué quiere decir la señora?
 * Usted es la ventana del cuarto piso
 + Usted vive detrás de la ventana que yo miro. ~ She only knows the person by their window, so that’s what she calls them. And she’s \`el quinto de enfrente\`.
@@ -227,7 +227,7 @@ Esa noche, por primera vez, las dos ventanas estaban oscuras a las diez.
 - Usted y yo vivimos en el mismo edificio. ~ She’s \`el quinto de enfrente\`, across the street.
 ? ¿Por qué estaban oscuras las dos ventanas esa noche?
 * las dos ventanas estaban oscuras a las diez
-+ Ya sabían que la otra persona estaba bien. ~ Each light was on for the other person. Once they’d talked, nobody needed it.
++ Ya sabían que la otra persona estaba bien. ~ Each light was on for the other person: \`Por eso dejo la mía prendida\`. Once they’d talked, nobody needed it.
 - La luz era muy cara. ~ The bill did go up, \`subió bastante\`, but for four months that changed nothing. Meeting did.
 - La señora se mudó. ~ It’s the same night: \`Esa noche\`. She has only just said hello.
 `

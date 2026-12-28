@@ -201,7 +201,7 @@ Tenemos perros, gatos y una cabra que sabe abrir puertas.
 " Atentamente :: A formal close, like “Sincerely.” \`Saludos\` is a step less formal, and never wrong here.
 
 @ llave|3|email|usted|The landlord and the kitchen tap
-~ The kitchen tap drips day and night. There’s a pot under it. Someone’s home on Friday from two o’clock on.
+~ The tap in your kitchen drips day and night. There’s a pot under it. Someone’s home on Friday from two o’clock on.
 Buenas tardes:
 Ya hablé con el {plomero=plumber}. Puede ir el miércoles por la mañana o el viernes por la tarde. ¿Cuándo hay alguien en casa?
 Dígame también cómo está la {llave=tap}. ¿{Gotea=is it dripping} todo el tiempo, o solo cuando la abren? Es para que el plomero lleve las piezas correctas.
@@ -266,7 +266,7 @@ Y otra cosa. La abuela sospecha algo. Es posible que te llame para preguntarte q
 = ¡Hola, Abril! Claro que sí, llego a las cinco.
 = Prefiero llevar los globos. No creo que el pastel llegue entero si viene conmigo en el autobús.
 = Si la abuela me llama, le digo que tengo que estudiar todo el día. No quiero que sospeche más, así que mi sábado va a sonar muy aburrido.
-= ¡Nos vemos el sábado!
+= Te aviso cuando salga de casa. ¡Nos vemos el sábado!
 " Prefiero llevar los globos :: Abril writes \`traer\`, because she’s where the party is. You aren’t there yet, so you answer with \`llevar\`.
 " No creo que el pastel llegue entero :: “I don’t think the cake will get there in one piece.” After \`no creo que\` comes the subjunctive: \`llegue\`.
 " Claro que sí :: “Of course.” It’s a yes with no doubt in it.

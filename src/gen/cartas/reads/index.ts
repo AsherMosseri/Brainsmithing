@@ -7,5 +7,3 @@ import { PAST } from './b.ts'
 import { WISHES } from './c.ts'
 
 export const READS: readonly Read[] = [FIRST, PAST, WISHES].flatMap(readReads)
-/** Raised when a text's questions change after it has shipped. */
-export const READS_VERSION = 1

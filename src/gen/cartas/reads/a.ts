@@ -112,7 +112,7 @@ Si queda un poco, al día siguiente los fideos ya no nadan. Son una cosa gorda y
 * Calentar el aceite en una olla grande y poner los fideos.
 + The oil, and then the noodles ~ Step 2: heat the oil in the pot \`y poner los fideos\`.
 - The tomato, onion and garlic ~ They’re blended first, but they wait. They go into the pot in step 4: \`Agregar el tomate\`.
-- The broth ~ It’s step 5, after the noodles and the tomato.
+- The broth ~ That’s step 5, \`agregar el caldo\`, after the noodles and the tomato.
 ? The next day, \`los fideos ya no nadan\`. What has happened?
 * al día siguiente los fideos ya no nadan
 + They’ve soaked up the broth. ~ No swimming, because \`no hay caldo\`, and now they’re \`una cosa gorda\`.
@@ -177,7 +177,7 @@ Entonces el paraguas es suyo y puede llevárselo hoy. Solo tiene que decirnos de
 ? Why do the umbrellas stay at the station, when most things don’t?
 * Porque nadie busca un paraguas cuando hace sol.
 + Once the rain stops, nobody thinks of them. ~ The label asks \`¿Por qué?\` and answers it: nobody looks for one \`cuando hace sol\`.
-- They’re broken by then. ~ This one has a hole, but that’s one umbrella. The reason given for all of them is the sun.
+- They’re broken by then. ~ This one has a hole, but that’s one umbrella. For all of them, the reason is \`cuando hace sol\`.
 - They all look alike. ~ It’s \`el objeto más común\`, so that would make sense. But the label’s own answer is \`cuando hace sol\`.
 ? \`Casi todas vuelven a casa.\` What does that mean here?
 * Casi todas vuelven a casa.
@@ -195,7 +195,7 @@ Entonces el paraguas es suyo y puede llevárselo hoy. Solo tiene que decirnos de
 - Because it’s in poor shape ~ It’s the umbrella that has a hole. The ribbon is only \`guardada\`, put away.
 - Because someone has taken it ~ They have it: \`La tenemos guardada\`.
 
-@ reloj|1|review|es.g.negatives|Funciona demasiado bien|An alarm clock on wheels
+@ reloj|1|review|es.g.routine|Funciona demasiado bien|An alarm clock on wheels
 ~ From a shop’s page.
 # Despertador con ruedas
 Tres estrellas de cinco.
@@ -214,13 +214,13 @@ No quiero devolverlo. De hecho, voy a comprar otro. Es para mi hermana.
 ? The title is \`Funciona demasiado bien\`. What’s the complaint?
 * Corre muy bien.
 + The clock does just what the box promises. ~ It rings, jumps and runs, and \`Eso promete la caja\`. Under \`Lo malo\` there’s only \`Corre muy bien\`.
-- The alarm is too loud. ~ The review never says how loud it is. The trouble is where it runs to.
+- The alarm is too loud. ~ How loud it is never comes up. Under \`Lo malo\` there’s only \`Corre muy bien\`.
 - It breaks if it falls off the table. ~ It \`salta de la mesa\` every morning and goes right on.
 ? \`Los lunes gana el perro.\` What does the dog do on Mondays?
 * Los lunes gana el perro.
-+ It catches the clock. ~ \`Ganar\` is also “to win.” The dog thinks the clock is an animal, and on Mondays the dog wins.
++ It catches the clock. ~ \`Ganar\` is “to win” here. The dog thinks \`que el reloj es un animal\`, chases it, and on Mondays gets it.
 - It gets something for its work. ~ \`Ganar\` can be “to earn.” But on the other days \`gana el reloj\`, and nobody pays a clock.
-- It wakes everyone up first. ~ That’s the clock’s job. The line before is about the dog taking it for an animal.
+- It wakes everyone up first. ~ That’s the clock’s job. The dog is only after the clock: it thinks \`que el reloj es un animal\`.
 ? \`Normalmente eso es bueno.\` What does the reviewer wish?
 * Normalmente eso es bueno.
 + That the battery would finally run out ~ A battery that lasts is good \`normalmente\`, so not in this case.
@@ -230,5 +230,5 @@ No quiero devolverlo. De hecho, voy a comprar otro. Es para mi hermana.
 * Mi hermana dice que es su parte favorita del día.
 + It’s her turn to be on the floor with a broom. ~ She laughs every morning: \`su parte favorita del día\`. The last line is a small revenge.
 - She’s late for school. ~ The review asks \`¿Llego tarde?\`, “am I late,” and that’s about the writer.
-- She has a low bed. ~ That’s who it’s perfect for, but nothing says what her bed is like.
+- She has a low bed. ~ The clock is perfect for people with \`una cama muy baja\`, but nothing says what hers is like.
 `

@@ -26,6 +26,8 @@
 // {word=meaning} is a harder word, which tells its meaning when it's pressed.
 // Spanish inside English stands between backticks.
 
+import { READ, WRITE } from './cartas.ts'
+
 export type Level = 1 | 2 | 3
 export const LEVELS: readonly Level[] = [1, 2, 3]
 export type ReadKind = 'sign' | 'notice' | 'recipe' | 'messages' | 'label' | 'review' | 'news' | 'match' | 'instructions' | 'interview' | 'story' | 'column' | 'notes'
@@ -80,10 +82,6 @@ export interface Letter {
   model: readonly Part[]
   phrases: readonly Phrase[]
 }
-
-export const READ = 'cartas.lee.', WRITE = 'cartas.escribe.'
-/** Whether a name in the log is one of these. */
-export const isCarta = (id: string): boolean => id.startsWith('cartas.')
 
 export const inkOf = (s: string): Ink[] => s.split(/(\{[^}]+\})/).filter(Boolean).map((x) => { const m = /^\{([^=}]+)=([^}]+)\}$/.exec(x); return m ? { text: m[1], means: m[2] } : { text: x } })
 export const textOf = (p: Pick<Part, 'ink'>): string => p.ink.map((x) => x.text).join('')
