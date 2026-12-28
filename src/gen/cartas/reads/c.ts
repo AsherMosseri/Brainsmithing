@@ -6,7 +6,7 @@ export const WISHES = `
 ~ An advice column. People write in, and Remedios answers.
 # La carta
 Querida Remedios:
-Mi mejor amiga me manda mensajes de voz de once minutos. No exagero. Todos empiezan con “te cuento rápido”. Habla mientras cocina, mientras camina y, una vez, mientras se lavaba los dientes.
+Mi mejor amiga me manda mensajes de voz de once minutos. No exagero. Todos empiezan con “te cuento rápido”. Habla mientras cocina, mientras camina y, una vez, habló mientras se lavaba los dientes.
 Quiero que me escriba, pero no quiero que se enoje. ¿Qué hago?
 ^ Oídos Cansados
 # La respuesta
@@ -87,11 +87,11 @@ Es para la {boda=wedding} de mi hermana, el día 15. Están todos invitados, par
 @ agua|3|notice|es.g.when-so-that|Mañana no hay agua|What to do before, during and after
 ~ A notice from a water company, put under every door on the street.
 # Aviso: corte de agua
-Mañana, jueves 14, de las 9:00 a las 17:00, en la calle Olmo.
+Mañana, jueves 14, de 9:00 a 17:00, en la calle Olmo.
 Vamos a cambiar un {tubo=pipe} que tiene ochenta años. Mientras trabajemos, no va a haber agua en su casa. Siga estos pasos.
 # Hoy
 - Llene una {cubeta=bucket} para el baño y una {jarra=pitcher} para beber.
-- {Riegue=water} sus plantas. No es justo que ellas paguen por el tubo.
+- {Riegue=water, give water to} sus plantas. No es justo que ellas paguen por el tubo.
 - Hable con el vecino que nunca lee los avisos. Siempre hay uno.
 # Mañana, durante el corte
 - Deje cerradas todas las llaves. El año pasado, alguien dejó una abierta y se fue al trabajo. A las cinco volvió el agua. A las seis, el {sofá=couch} {flotaba=was floating}.
@@ -128,7 +128,7 @@ Vamos a cambiar un {tubo=pipe} que tiene ochenta años. Mientras trabajemos, no 
 ~ A very short story.
 Mi tía se fue de viaje y me dejó las llaves, comida y una nota:
 % Gracias por quedarte con Ernesto. Es muy tranquilo, pero tiene sus {costumbres=habits}.
-% Sale de su {rincón=corner} a las diez. No le hables antes: todavía no está despierto.
+% Su {rincón=corner} está en la cocina. Sale a las diez. No le hables antes: todavía no está despierto.
 % Le molesta que haya ropa en el piso. Si encuentra un {calcetín=sock}, se pone nervioso y da vueltas.
 % No dejes que {se acerque=go near} a la {escalera=stairs}. En marzo se cayó y estuvo dos días sin moverse.
 % Es posible que te siga. No te asustes: es curioso.
@@ -158,7 +158,7 @@ El viernes llamó mi tía.
 - Ernesto ya no está. ~ He’s right there: \`Ernesto era redondo, blanco y plano\`. He just isn’t what anyone would expect.
 ? “Baja la voz, que está descansando.” ¿Qué cambió?
 * “Baja la voz, que está descansando”.
-+ Ahora habla de Ernesto como su tía. ~ The aunt wrote \`No lo despiertes\`, as if he were someone. By Friday the narrator says \`está descansando\`.
++ Ahora habla de Ernesto igual que su tía. ~ The aunt wrote \`No lo despiertes\`, as if he were someone. By Friday the narrator says \`está descansando\`.
 - Ernesto ya no funciona. ~ He’s only resting, \`está descansando\`, as he does every afternoon.
 - Está enojada con su tía. ~ \`¿Cómo que sin nadie?\` is standing up for Ernesto, with a smile. Nobody’s angry.
 `

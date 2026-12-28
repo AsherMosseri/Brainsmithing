@@ -92,7 +92,7 @@ Gracias por comprar en nuestra tienda.
 ? Could a stranger tell from it what you ordered and what you got?
 ? Is it clear which of the two you want?
 ? Does it ask about the fins?
-? Is it polite, though it’s their mistake? Something like \`Buenas tardes:\` at the top and \`Saludos\` at the end is enough.
+? Is it polite, though the mix-up is theirs? Something like \`Buenas tardes:\` at the top and \`Saludos\` at the end is enough.
 = Buenas tardes:
 = Ayer llegó mi pedido, número 4471. Pedí una mochila verde, pero recibí unas aletas. Son verdes, pero mis libros no {caben=fit} ahí.
 = Prefiero recibir la mochila, por favor. ¿Cuándo puede llegar?
@@ -264,7 +264,7 @@ Y otra cosa. La abuela sospecha algo. Es posible que te llame para preguntarte q
 ? Is there a story for your grandmother?
 ? Does it sound like family?
 = ¡Hola, Abril! Claro que sí, llego a las cinco.
-= Prefiero llevar los globos. No creo que el pastel llegue entero si viene conmigo en el autobús.
+= Prefiero llevar los globos. No creo que el pastel llegue entero si va conmigo en el autobús.
 = Si la abuela me llama, le digo que tengo que estudiar todo el día. No quiero que sospeche más, así que mi sábado va a sonar muy aburrido.
 = Te aviso cuando salga de casa. ¡Nos vemos el sábado!
 " Prefiero llevar los globos :: Abril writes \`traer\`, because she’s where the party is. You aren’t there yet, so you answer with \`llevar\`.

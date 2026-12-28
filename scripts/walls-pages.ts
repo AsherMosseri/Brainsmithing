@@ -173,6 +173,8 @@ export async function bankPages(load: Load): Promise<Page[]> {
   // What there is to say, write by hand and program.
   for (const t of (await load('/src/gen/aloud/bank.ts')).SAY_TASKS) add('Out loud task', t.id, [t.title, ...t.ask.flatMap(paragraphs), t.tip], true, t.show?.of)
   for (const half of ['words', 'math']) for (const x of (await (await load('/src/gen/sat/sets/index.ts')).loadHalf(half)).items) if (/^new\./.test(x.from)) { const q = x.make(1); add('Mixed sets', x.from, [q.ask], true, q.text); add('Mixed sets, why', x.from, q.why) }
+  for (const r of (await load('/src/gen/cartas/reads/index.ts')).READS) { add('Longer reads in Spanish', r.id, [r.title, r.from], true, r.parts.map((p: { ink: { text: string }[] }) => p.ink.map((x) => x.text).join(''))); for (const q of r.questions) add('Longer reads in Spanish, a question', r.id, [q.ask, ...q.choices.flatMap((c: { text: string; why: string }) => [c.text, c.why])]) }
+  for (const l of (await load('/src/gen/cartas/letters.ts')).LETTERS) add('Write back in Spanish', l.id, [l.title, l.scene, l.why, ...l.todo, ...l.checks, ...l.phrases.flatMap((p: { es: string; why: string }) => [p.es, p.why])], true, [...l.parts, ...l.model].map((p: { ink: { text: string }[] }) => p.ink.map((x) => x.text).join('')))
   for (const bank of [(await load('/src/gen/sayit/es.ts')).DILO, (await load('/src/gen/sayit/it.ts')).DICO]) for (const x of bank.items) for (const t of x.turns) add('Say it', x.id, [x.title, x.scene, t.ask, ...t.models.flatMap((m: { say: string; en: string; note?: { text: string } }) => [m.say, m.en, m.note?.text ?? ''])].filter(Boolean))
   const hand = await load('/src/gen/hand/bank.ts')
   for (const l of hand.LETTERS) add('Letter to write', l.id, sentences(l.steps))
@@ -280,6 +282,12 @@ export async function screenPages(load: Load): Promise<Page[]> {
     page('Say it', kind, sayView.SayView, { ...shared, state: { at: 'idle' }, able: true, ms: 0, homeScreen: false, onHeard: nothing, onShow: nothing, onTalk: nothing, onPress: nothing, onSaid: nothing })
     page('Say it', `${kind}, after`, sayView.LookView, { ...shared, look: { ...LOOK, stage: 'look', take }, last: item.turns.length === 1, onHush: nothing, onAgain: nothing, onNext: nothing, onRate: nothing })
   }
+
+  const reads = await ui('cartas/Reads.tsx'), { One } = await ui('cartas/One.tsx'), letters = await ui('cartas/Letters.tsx'), answer = await ui('cartas/Answer.tsx'), { READS } = await load('/src/gen/cartas/reads/index.ts'), { LETTERS: CARTAS } = await load('/src/gen/cartas/letters.ts'), carta = { letter: CARTAS[2], text: 'Hola', unkept: false, onOut: nothing }
+  page('Longer reads in Spanish', 'the page', reads.Page, { unkept: false, onOpen: nothing, onOut: nothing }); page('Longer reads in Spanish', 'the end', reads.End, { read: READS[0], right: 3, unkept: false, onMore: nothing, onPage: nothing, onHome: nothing })
+  page('Longer reads in Spanish', 'a text', One, { read: READS[1], seed: 1, unkept: false, onAnswer: nothing, onFix: nothing, onOut: nothing, onRead: nothing })
+  page('Write back in Spanish', 'the page', letters.Page, { all: new Map(), failing: false, onOpen: nothing, onOut: nothing }); page('Write back in Spanish', 'a letter', answer.LetterView, { ...carta, kept: undefined, onWrite: nothing, onClear: nothing })
+  page('Write back in Spanish', 'looking it over', answer.LookView, { ...carta, ticks: [], onTick: nothing, onBack: nothing, onNext: nothing }); page('Write back in Spanish', 'one answer', answer.ModelView, { ...carta, onBack: nothing, onRate: nothing })
 
   const hand = await ui('hand/Hand.tsx'), practice = await ui('hand/Practice.tsx'), { letterById, nextLetter } = { ...await load('/src/gen/hand/bank.ts'), ...await load('/src/subjects/hand/catalog.ts') }, { InkPad } = await load('/src/app/ink.ts'), { loadPrefs } = await ui('hand/paper.ts')
   const prefs = loadPrefs(null, true), letter = letterById('hand.c.a'), pad = new InkPad({ pen: true, finger: false })

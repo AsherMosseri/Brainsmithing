@@ -5,7 +5,7 @@ export const FIRST = `
 @ alberca|1|sign|es.g.going-to|Reglas de la alberca|A hotel pool that has seen a few things
 ~ On a board beside a hotel pool.
 # Reglas de la {alberca=swimming pool}
-Abierta de las 8:00 a las 20:00.
+Abierta de 8:00 a 20:00.
 1. Hay que {ducharse=take a shower} antes de entrar al agua.
 2. No correr. El piso está {mojado=wet} y muy {resbaloso=slippery}.
 3. No se permite comida en el agua. La sopa también es comida.
@@ -53,7 +53,8 @@ Es el jueves a las seis, en el patio del número 8. Vamos a decidir tres cosas:
 - quién le da el desayuno;
 - cuánto come;
 - cómo se llama.
-Esta semana, por favor, un solo desayuno al día entre todos. Sé que es difícil. Él mira la puerta con ojos muy tristes. Es puro teatro. Acaba de comer.
+Esta semana, por favor, un solo desayuno al día entre todos. Sé que es difícil.
+Él mira la puerta con ojos muy tristes. Es puro teatro. Acaba de comer.
 En la reunión hay café y {galletas=cookies}. Para el gato no hay nada.
 ^ Elena, número 8
 ? Why does Elena think there’s only one cat?

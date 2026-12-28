@@ -87,7 +87,7 @@ export function One({ read, seed, unkept, onAnswer, onFix, onOut, onRead }: {
       <SessHead label="Longer reads" out="Back" onPause={onOut} />
       <h1 ref={title} tabIndex={-1} lang="es" className="page-title">{read.title}</h1>
       <section ref={text} className="read-text" tabIndex={0} aria-label="The text">
-        <p className="lead">{read.from}</p>
+        <p className="lead">{mixed(read.from)}</p>
         <TextView parts={read.parts} line={over ? x.line : undefined} />
         <div className="actionbar ct-turn">
           <button type="button" className="primary ct-to-ask" onClick={() => turn('ask')}>{first ? 'Four questions on it' : 'Back to the question'}<Hint k="Enter" /></button>

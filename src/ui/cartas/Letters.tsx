@@ -3,6 +3,7 @@
 // everything only it needs is fetched when the page first opens. docs/cartas.md.
 
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { studyDay } from '../../engine/day.ts'
 import { gamesOffered } from '../../games/catalog.ts'
 import { LEVELS as ORDER, type Letter, type Level } from '../../gen/cartas/kit.ts'
@@ -51,12 +52,14 @@ export function Shop({ store: kept }: { store: CartaStore }) {
     const change = (to: Partial<KeptCarta>) => { kept.keep({ ...kept.all.get(id) ?? blankCarta(id), ...to, id }) }
     /** An answer with nothing in it isn't worth a place on the device. */
     const leave = () => { if (kept.all.get(id)?.text.trim() === '') void kept.remove(id).catch(() => undefined); setAt({ k: 'letter', id }) }
+    /** At once, from the tap itself: a phone opens its keyboard only straight after one. */
+    const write = () => flushSync(() => change({ stage: 'write', done: false }))
     const shared = { letter, unkept: kept.failing, text: x?.text ?? '', onOut: leave }
-    if (at.k === 'letter') return <LetterView key={id} {...shared} kept={x} onOut={page} onWrite={() => { if (x?.done) change({ stage: 'model' }); setAt({ k: 'answer', id }) }} onClear={() => kept.remove(id).then(() => true, () => false)} />
-    if (stage === 'look') return <LookView {...shared} ticks={x!.ticks} onTick={(i, on) => { const was = kept.all.get(id)?.ticks ?? []; change({ ticks: on ? [...was.filter((n) => n !== i), i] : was.filter((n) => n !== i) }) }} onBack={() => change({ stage: 'write' })} onNext={() => change({ stage: 'model' })} />
+    if (at.k === 'letter') return <LetterView key={id} {...shared} kept={x} onOut={page} onWrite={() => flushSync(() => { if (x?.done) change({ stage: 'model' }); setAt({ k: 'answer', id }) })} onClear={() => kept.remove(id).then(() => true, () => false)} />
+    if (stage === 'look') return <LookView {...shared} ticks={x!.ticks} onTick={(i, on) => { const was = kept.all.get(id)?.ticks ?? []; change({ ticks: on ? [...was.filter((n) => n !== i), i] : was.filter((n) => n !== i) }) }} onBack={write} onNext={() => change({ stage: 'model' })} />
     if (stage === 'model') {
       return (
-        <ModelView {...shared} onBack={() => change({ stage: 'write', done: false })} onRate={(rate) => {
+        <ModelView {...shared} onBack={write} onRate={(rate) => {
           change({ done: true })
           // It's been answered, whether or not the log could take it.
           void log.record(ratedEvent(log.derived, id, rate)).catch(() => undefined)

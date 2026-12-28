@@ -3,7 +3,7 @@
 // answered. Nothing here is graded. What's written is kept on this device at
 // every change, so any screen can be left at any moment.
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { flagsOf } from '../../gen/cartas/flags.ts'
 import type { Letter } from '../../gen/cartas/kit.ts'
@@ -33,7 +33,7 @@ const NotKept = ({ on }: { on: boolean }) => <p role="status" className={on ? 'n
 function Came({ letter }: { letter: Letter }) {
   return (
     <>
-      <p className="lead">{letter.scene}</p>
+      <p className="lead">{mixed(letter.scene)}</p>
       <div className="source ct-came"><h2>{BY[letter.by]}</h2><TextView parts={letter.parts} /></div>
       <div className="source">
         <h2>Your answer has to</h2>
@@ -77,7 +77,7 @@ export function LetterView({ letter, kept, unkept, onOut, onWrite, onClear }: Sh
 export function WriteView({ letter, text, unkept, onOut, onType, onNext }: Shared & { text: string; unkept: boolean; onType: (s: string) => void; onNext: () => void }) {
   const screen = useRef<HTMLDivElement>(null), room = useRoom(screen), page = useRef<HTMLTextAreaElement>(null), [peek, setPeek] = useState(false), body = useId(), note = useId(), ready = text.trim() !== ''
   useDropsSecond('write')
-  useEffect(() => { const el = page.current; if (!el) return; el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length) }, [])
+  useLayoutEffect(() => { const el = page.current; if (!el) return; el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length) }, [])
   useKeys((k) => { if (k === 'Escape') { onOut(); return true } })
   const into = (s: string): boolean => {
     const el = page.current
