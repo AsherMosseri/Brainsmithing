@@ -1,0 +1,157 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import raw from '../../../../data/lessons/sat.json?raw'
+import { verifyEnglish } from '../../english/check/verify.ts'
+import { makeEnglish } from '../../english/english.ts'
+import { frac, type Frac } from '../../frac.ts'
+import { CHECKERS } from '../../math/check/index.ts'
+import { mathById } from '../../math/index.ts'
+import { verify } from '../../math/verify.ts'
+import { HE, STRAIGHT, VOICE } from '../../plain/check/checks.ts'
+import { CHECK_SAT } from '../check.ts'
+import { SAT } from '../index.ts'
+import { mathId, mathProblem } from './borrow.ts'
+import { CHECK_SETS, seen, untrue } from './check.ts'
+import { loadHalf, shelfOf } from './index.ts'
+import { askItem, HALVES, SHARE, type Item, type Question } from './kit.ts'
+import { TEXTS } from './texts.ts'
+import { judgeTyped, readTyped, valueText } from './typed.ts'
+
+beforeAll(async () => { await loadHalf('words'); await loadHalf('math') })
+/** What's made here gets 200 of each. What's borrowed has its own tests at home, so fewer do. */
+const SEEDS = 200, OTHERS = 60
+const items = (): Item[] => HALVES.flatMap((h) => shelfOf(h).items)
+const from = (start: string): Item[] => items().filter((x) => x.from.startsWith(start))
+const each = (x: Item, n = SEEDS): Question[] => Array.from({ length: x.same ? 4 : n }, (_, s) => askItem(x, s * 7919 + 3))
+const num = (x: Frac): number => Number(x.p) / Number(x.q)
+const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b))
+const key = (q: Question): string => q.options.find((o) => o.right)!.text
+
+describe('what’s made for the mixed sets', () => {
+  it('is worked out again by a checker of its own, 200 seeds each', () => {
+    const off: string[] = [], names = new Set(from('new.').filter((x) => !x.same).map((x) => x.from.slice(4)))
+    expect([...names].sort()).toEqual(Object.keys(CHECK_SETS).sort())
+    for (const x of from('new.')) if (!x.same) for (const q of each(x)) {
+      try {
+        const s = seen(q), got = CHECK_SETS[x.from.slice(4)](s)
+        if (q.typed ? !near(got as number, num(q.typed.value)) : got !== key(q)) off.push(`${x.from} ${q.seed}: ${got}, not ${q.typed ? valueText(q.typed.value) : key(q)}`)
+        if (x.lesson === 'sat.notes') off.push(...untrue(s))
+      } catch (e) { off.push(`${x.from} ${q.seed}: ${(e as Error).message}`) }
+    }
+    expect(off.slice(0, 20)).toEqual([])
+  })
+  it('comes out in many ways', () => {
+    for (const x of from('new.')) if (!x.same && x.lesson !== 'sat.notes') expect(new Set(each(x).map((q) => JSON.stringify([q.text, q.rows, q.ask, q.chart]))).size, x.from).toBeGreaterThan(x.from.includes('stretched') ? 8 : 60)
+  })
+  it('gives no right answer away by its length', () => {
+    for (const x of from('new.')) if (!x.same && !x.types) {
+      const all = each(x), L = (t: string) => t.replace(/`/g, '').length
+      const most = all.filter((q) => q.options.every((o) => o.right || L(o.text) < L(key(q)))).length, least = all.filter((q) => q.options.every((o) => o.right || L(o.text) > L(key(q)))).length
+      expect(most / all.length, `${x.from}, longest`).toBeLessThan(0.55); expect(least / all.length, `${x.from}, shortest`).toBeLessThan(0.7)
+    }
+    const longest = TEXTS.filter((t) => t.options.every((o) => o.right || o.text.length < t.options.find((r) => r.right)!.text.length)).length
+    expect(longest / TEXTS.length).toBeLessThan(0.4)
+    for (const t of TEXTS) { const n = t.options.map((o) => o.text.length); if (Math.max(...n) > 16) expect(Math.max(...n) / Math.min(...n), t.name).toBeLessThan(1.6) }
+  })
+  it('has 8 to 12 texts of 60 to 120 words, each standing on a fact or plainly made up', () => {
+    const facts = Object.keys((JSON.parse(raw) as { facts: object }).facts)
+    expect(TEXTS.length).toBeGreaterThanOrEqual(8); expect(TEXTS.length).toBeLessThanOrEqual(12)
+    for (const t of TEXTS) {
+      const n = [...t.text, ...t.after].join(' ').split(/\s+/).length; expect(n, t.name).toBeGreaterThanOrEqual(60); expect(n, t.name).toBeLessThanOrEqual(120)
+      expect(t.facts.length, t.name).toBeGreaterThan(0); for (const f of t.facts) if (f !== 'own') expect(facts, t.name).toContain(f)
+    }
+  })
+})
+
+describe('what’s borrowed', () => {
+  it('keeps the SAT lessons’ keys', () => {
+    const off: string[] = []
+    for (const x of from('les.')) {
+      const id = `${x.lesson}/${x.from.split('.')[3]}`, check = CHECK_SAT[id]
+      if (!check) { expect(x.same, x.from).toBe(true); continue }
+      for (const q of each(x, OTHERS)) {
+        const s = seen(q), all = [...q.text, ...(q.rows ?? []).map((r) => r.join(' ')), ...(q.code ?? []), ...(s.picture ? [s.picture] : []), q.ask].join('\n')
+        const got = check({ all, rows: s.rows, code: q.code ?? [], options: s.options, nums: numbers(all), row: (starts) => numbers(s.rows.find((r) => r[0].startsWith(starts))!.slice(1).join(' ')) })
+        if (q.typed ? !near(got as number, num(q.typed.value)) : typeof got === 'number' ? !near(got, Number(key(q).replace(/[^\d.−]/g, '').replace('−', '-'))) : got !== key(q)) off.push(`${x.from} ${q.seed}: ${got}`)
+      }
+    }
+    expect(off.slice(0, 20)).toEqual([])
+  })
+  it('keeps grammar’s keys', () => {
+    const off: string[] = []
+    for (const x of from('gr.')) { const [, skill, tier] = x.from.split('.'); for (const q of each(x, OTHERS)) { const p = makeEnglish(`en.g.${skill}`, q.seed, Number(tier) as 1); off.push(...verifyEnglish(p)); if (p.answer.text !== key(q)) off.push(`${x.from} ${q.seed}`) } }
+    expect(off.slice(0, 20)).toEqual([])
+  })
+  // Two halves, so no one test runs long.
+  for (const half of [0, 1]) it(`keeps math’s keys, and rules every wrong choice out with math’s own checker (${half + 1} of 2)`, () => {
+    const off: string[] = []
+    for (const [i, x] of from('ma.').entries()) if (i % 2 === half) {
+      const id = mathId(x.from), tier = Number(x.from.split('.')[3]) as 2 | 3, g = mathById.get(id)!
+      for (const q of each(x, OTHERS)) {
+        const { p } = mathProblem(id, tier, !x.types, q.seed), a = p.answer
+        off.push(...verify(g, p, CHECKERS[id], { steps: false }))
+        const truth = CHECKERS[id](p.prompt, seen(q).picture, a.kind === 'choice' ? a.options.map((o) => o.text) : undefined)
+        if (q.typed) { if (typeof truth === 'function' ? !truth(valueText(q.typed.value).split(',')[0]) : !near(num(truth as Frac), num(q.typed.value))) off.push(`${x.from} ${q.seed}: typed`) }
+        else for (const o of q.options) { const t = o.text.replace(/`/g, ''), ok = typeof truth === 'function' ? truth(t) : typeof truth === 'string' ? truth === o.text : near(num(truth as Frac), numberOf(t)); if (ok !== !!o.right) off.push(`${x.from} ${q.seed}: ${t} is ${ok}`) }
+      }
+    }
+    expect(off.slice(0, 20)).toEqual([])
+  }, 60_000)
+})
+const numbers = (s: string): number[] => [...s.matchAll(/(−)?\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g)].map((m) => Number(m[2].replace(/,/g, '')) * (m[1] ? -1 : 1))
+const numberOf = (s: string): number => { const [a, b = '1'] = s.replace('−', '-').replace(/,/g, '').split('/'); return Number(a) / Number(b) }
+
+describe('every question a set can ask', () => {
+  it('has one right choice of four and a reason against each of the others, or a number and slips that aren’t it', () => {
+    const off: string[] = []
+    for (const x of items()) for (const q of each(x, 60)) {
+      const where = `${x.from} ${q.seed}`, right = q.options.filter((o) => o.right)
+      if (!!q.typed === q.options.length > 0 || !!q.typed !== x.types) off.push(`${where}: neither or both`)
+      if (q.typed) { if (q.typed.slips.some(([s]) => near(num(s), num(q.typed!.value)))) off.push(`${where}: a slip is right`); if (!judgeTyped(q.typed, valueText(q.typed.value).split(', or ')[0]).right) off.push(`${where}: ${valueText(q.typed.value)} isn’t read as right`) }
+      else {
+        if (q.options.length !== 4 || right.length !== 1) off.push(`${where}: ${right.length} right of ${q.options.length}`)
+        if (new Set(q.options.map((o) => o.text)).size !== 4) off.push(`${where}: two alike`)
+        for (const o of q.options) if (!o.right && !o.why) off.push(`${where}: no reason against ${o.text}`)
+      }
+      if (!q.why.length || !q.ask) off.push(`${where}: no reason, or nothing asked`)
+      if (!SAT.skillOf(q.lesson)) off.push(`${where}: no lesson ${q.lesson}`)
+    }
+    expect(off.slice(0, 20)).toEqual([])
+  })
+  it('can be asked the same again from its name and its seed', () => {
+    for (const h of HALVES) { const { items, byFrom } = shelfOf(h); expect(byFrom.size).toBe(items.length); for (const x of items) expect(askItem(byFrom.get(x.from)!, 12), x.from).toEqual(askItem(x, 12)) }
+  })
+  it('comes from every part of the test, and typed only in math', () => {
+    for (const h of HALVES) { for (const [area, n] of SHARE[h]) { expect(n).toBeGreaterThan(0); for (const level of [2, 3]) expect(shelfOf(h).items.filter((x) => x.area === area && x.level === level).length, `${area} ${level}`).toBeGreaterThanOrEqual(3) } expect(SHARE[h].reduce((t, [, n]) => t + n, 0)).toBe(100) }
+    expect(shelfOf('words').items.some((x) => x.types)).toBe(false)
+  })
+  it('speaks plainly, in short sentences, and is no wall of text', () => {
+    const off = new Set<string>()
+    for (const x of items().filter((x) => x.from.startsWith('new.'))) for (const q of each(x, 40)) {
+      for (const t of [...q.text, q.ask, ...q.why, ...q.options.flatMap((o) => [o.text, o.why ?? '']), ...(q.typed?.slips ?? []).map(([, w]) => w)]) {
+        for (const [name, re] of [['voice', VOICE], ['pronoun', HE], ['straight quote', STRAIGHT], ['broken', /NaN|undefined|Infinity|\+ −|\d\.\d{5}/]] as const) { const m = re.exec(t.replace(/`/g, '')); if (m) off.add(`${x.from}: ${name} “${m[0]}” in “${t.slice(0, 70)}”`) }
+      }
+      for (const o of q.options) if ((o.why ?? '').length > 130) off.add(`${x.from}: a long reason, ${o.why}`)
+      if (q.why.length > 3 || q.why.some((w) => w.length > 175)) off.add(`${x.from}: a long why`)
+    }
+    expect([...off]).toEqual([])
+  })
+})
+
+describe('a number that’s typed', () => {
+  const T = (v: Frac) => ({ value: v, unit: '', slips: [[frac(2, 7), 'upside down']] as const })
+  it('can be whole, a decimal or a fraction, in any terms', () => {
+    for (const s of ['3.5', '7/2', '14/4', ' 3.50 ', '$3.5', '7 / 2', '3,500/1000']) expect(judgeTyped(T(frac(7, 2)), s).right, s).toBe(true)
+    for (const s of ['−1/2', '-1/2', '-.5', '−0.5', '– 0.5']) expect(judgeTyped(T(frac(-1, 2)), s).right, s).toBe(true)
+    expect(judgeTyped(T(frac(1200)), '1,200').right).toBe(true); expect(judgeTyped(T(frac(1200)), '12,00').right).toBe(false)
+  })
+  it('that never ends needs three decimals, cut off or rounded', () => {
+    for (const s of ['.666', '0.667', '0.6667', '2/3']) expect(judgeTyped(T(frac(2, 3)), s).right, s).toBe(true)
+    for (const s of ['0.67', '.66']) expect(judgeTyped(T(frac(2, 3)), s), s).toEqual({ right: false, note: 'That’s cut too short. Give at least three decimals, or the fraction.' })
+    expect(judgeTyped(T(frac(40, 3)), '13.33').right).toBe(true); expect(judgeTyped(T(frac(2, 3)), '0.665').right).toBe(false)
+  })
+  it('isn’t guessed at', () => {
+    for (const s of ['', 'x', '1 1/2', '3/0', '1/2/3', '..5', '5-', '1e3']) expect(readTyped(s), s).toBeNull()
+    expect(judgeTyped(T(frac(7, 2)), '4/14').note).toBe('upside down')
+    expect(valueText(frac(7, 2))).toBe('7/2, or 3.5'); expect(valueText(frac(2, 3))).toBe('2/3'); expect(valueText(frac(-4))).toBe('−4')
+  })
+})
