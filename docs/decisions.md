@@ -1868,3 +1868,25 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 - **98 of the first hundred parts are one version up from what's live** (`SAID` in `words.ts`), once for this and decision 566 together. The last fifty haven't gone live, so theirs stays at 1.
 - **Left alone:** antidote, which the word list also teaches, and a few sentences that lean a little but leave two choices standing (vision, chronic, the diplomat).
 - **Nobody new has answered these yet.**
+
+## Longer reads and letters in Spanish
+
+**570. Two pages under Practice on the Spanish page: sixteen texts to read, and twelve emails to answer.** How they work is in `docs/cartas.md`.
+- **Under Practice, beside Say it,** and not on the Spanish reading page. The texts there are lessons about one habit each. These use what the whole Spanish page teaches.
+- **Things people meet:** rules by a pool, a notice, a recipe, a group chat, a label, a match report, notes in an elevator. They go from the present to the past to the subjunctive, and each names the latest lesson it needs.
+- **Just reading is a whole way through.** Its button stands beside the questions', and the text counts as read either way. Someone tired of being asked things can still read.
+- **Three choices to a question, and not four.** A third wrong choice that nobody would pick only makes the page longer.
+- **Questions are in English for the first six and in Spanish after.** Reasons are always English and quote the line.
+
+**571. A harder word tells its meaning in its line when it's pressed.** The Spanish page has "Word by word" under a sentence, which would be a table under a text. Here the meaning comes right after the word, in brackets, so nothing covers the text on a small phone and a screen reader reads it where it stands. No text has more than sixteen, and one word tells one meaning: the one it has there.
+
+**572. The app grades no letter, and says so once.** The learner looks for a few things in their own words, sees one answer, and says how it went, as in Say it. Code says three things at most, under "Worth a second look": a question with no ¿, a `tú` beside an `usted`, and a word that's missing an accent it can't do without.
+- **Each is narrow on purpose.** `Numero`, `practico` and `ultimo` are words without their accents, so the check on accents says nothing of them, though it's usually a slip. A flag on a right sentence would cost more than ten that were missed.
+- **None says "wrong".** The ¿ is often left out in messages, and `tú` and `usted` both stay if they're for two people. The flag says that.
+- **76 right sentences,** written to trip it, have to come through with nothing said, and so does every line on the two pages.
+- **The right "you" is told after, and not before.** Choosing it is part of the answer.
+
+**573. An answer to a letter stays on its device, and isn't synced or backed up.** Drafts in Writing stay on the device too, and only finished pieces go to the learner's account, to be read again. A reply to a made-up landlady isn't one of those. It's kept until it's cleared, one to a letter, in a database of its own. The log hears that a letter was answered or missed, and never a word of it.
+- **Reading questions are in the log as attempts with no grade,** so nothing comes due, and a question that goes wrong can be reported and found. FOLD_VERSION stays 19. A session that's waiting isn't changed by any of it, and a day with only these isn't a day studied, as with reading.
+
+**574. What's been checked, and what hasn't.** Every line of Spanish was read twice by whoever wrote it, and doubtful usage was looked up, mostly at the Real Academia (`data/lessons/cartas.json`). That turned up one: a diver is `la buzo`, and `buza` is another word. Code checks marks, accents and spelling, that no form comes before its lesson, that each question rests on one line, and that each letter's answer keeps to its "you". No one who grew up with Spanish has read it yet, nobody new has answered the questions, and nobody has used it on a real device. Its browser tests were written without being run. The packets for a reader come from `scripts/cartas-packets.ts`.
