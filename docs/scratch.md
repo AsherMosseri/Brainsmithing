@@ -14,7 +14,7 @@ Paper to work a problem out on, by finger, Pencil or mouse. It opens from "Scrat
 | `src/ui/scratch/Scratch.tsx` | The button, and the pad's place on a question. In the main file |
 | `src/ui/scratch/Pad.tsx`, `paper.ts`, `scratch.css` | The paper and its tools. Fetched when it's first opened |
 
-The main file grew by 3.8 KB (1.5 compressed). The pad is 3.7 KB (1.7), its styles 2.3 (0.9), and the ink that Handwriting uses too 8.7 (3.4). All of it is saved for offline use with the rest of the app.
+The main file grew by 3.8 KB (1.5 compressed). The pad is 3.8 KB (1.7), its styles 2.4 (0.9), and the ink that Handwriting uses too 8.8 (3.5). All of it is saved for offline use with the rest of the app.
 
 ## How it works
 
