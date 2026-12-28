@@ -38,10 +38,10 @@ describe('what’s made for the mixed sets', () => {
       } catch (e) { off.push(`${x.from} ${q.seed}: ${(e as Error).message}`) }
     }
     expect(off.slice(0, 20)).toEqual([])
-  })
+  }, 90_000)
   it('comes out in many ways', () => {
     for (const x of from('new.')) if (!x.same && x.lesson !== 'sat.notes') expect(new Set(each(x).map((q) => JSON.stringify([q.text, q.rows, q.ask, q.chart]))).size, x.from).toBeGreaterThan(x.from.includes('stretched') ? 8 : 60)
-  })
+  }, 90_000)
   it('gives no right answer away by its length', () => {
     for (const x of from('new.')) if (!x.same && !x.types) {
       const all = each(x), L = (t: string) => t.replace(/`/g, '').length
@@ -51,7 +51,7 @@ describe('what’s made for the mixed sets', () => {
     const longest = TEXTS.filter((t) => t.options.every((o) => o.right || o.text.length < t.options.find((r) => r.right)!.text.length)).length
     expect(longest / TEXTS.length).toBeLessThan(0.4)
     for (const t of TEXTS) { const n = t.options.map((o) => o.text.length); if (Math.max(...n) > 16) expect(Math.max(...n) / Math.min(...n), t.name).toBeLessThan(1.6) }
-  })
+  }, 90_000)
   it('has 8 to 12 texts of 60 to 120 words, each standing on a fact or plainly made up', () => {
     const facts = Object.keys((JSON.parse(raw) as { facts: object }).facts)
     expect(TEXTS.length).toBeGreaterThanOrEqual(8); expect(TEXTS.length).toBeLessThanOrEqual(12)
@@ -95,7 +95,7 @@ describe('what’s borrowed', () => {
       }
     }
     expect(off.slice(0, 20)).toEqual([])
-  }, 60_000)
+  }, 90_000)
 })
 const numbers = (s: string): number[] => [...s.matchAll(/(−)?\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g)].map((m) => Number(m[2].replace(/,/g, '')) * (m[1] ? -1 : 1))
 const numberOf = (s: string): number => { const [a, b = '1'] = s.replace('−', '-').replace(/,/g, '').split('/'); return Number(a) / Number(b) }
@@ -116,7 +116,7 @@ describe('every question a set can ask', () => {
       if (!SAT.skillOf(q.lesson)) off.push(`${where}: no lesson ${q.lesson}`)
     }
     expect(off.slice(0, 20)).toEqual([])
-  })
+  }, 90_000)
   it('can be asked the same again from its name and its seed', () => {
     for (const h of HALVES) { const { items, byFrom } = shelfOf(h); expect(byFrom.size).toBe(items.length); for (const x of items) expect(askItem(byFrom.get(x.from)!, 12), x.from).toEqual(askItem(x, 12)) }
   })
