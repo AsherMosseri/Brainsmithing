@@ -98,7 +98,7 @@ Para cuatro personas, o para dos muy tristes. Tiempo: treinta minutos.
 6. Servir con {limón=lime, or lemon} y queso.
 # Una nota
 Mi abuela dice que esta sopa no arregla nada. Pero también dice que es difícil estar triste y comer sopa al mismo tiempo.
-Si queda un poco, al día siguiente los fideos ya no nadan. Son una cosa gorda y roja, y no hay caldo. También es muy rica así, fría, a las once de la noche.
+Si queda un poco, al día siguiente los fideos ya no nadan. Son una cosa gorda y roja, y no hay caldo. También está muy rica así, fría, a las once de la noche.
 ? Why does the writer always buy two packs of noodles?
 * Por eso siempre compro dos paquetes.
 + The first ones sometimes burn. ~ \`Por eso\`, “that’s why,” comes right after black noodles and starting over.
@@ -117,7 +117,7 @@ Si queda un poco, al día siguiente los fideos ya no nadan. Son una cosa gorda y
 ? The next day, \`los fideos ya no nadan\`. What has happened?
 * al día siguiente los fideos ya no nadan
 + They’ve soaked up the broth. ~ No swimming, because \`no hay caldo\`, and now they’re \`una cosa gorda\`.
-- They’ve gone bad. ~ The writer likes them that way: \`También es muy rica así\`.
+- They’ve gone bad. ~ The writer likes them that way: \`También está muy rica así\`.
 - They’ve sunk to the bottom. ~ There’s nothing to sink in: \`no hay caldo\`.
 
 @ cine|1|messages|es.g.doing|Estoy en la entrada|Three friends, one movie
@@ -168,10 +168,10 @@ Si queda un poco, al día siguiente los fideos ya no nadan. Son una cosa gorda y
 ~ A label on the wall of a museum of lost things.
 # Paraguas negro
 Objeto 212. {Tela=cloth}, metal y madera. Viene de la estación de autobuses.
-Este {paraguas=umbrella} es el objeto más común del museo. También es nuestro favorito.
+El {paraguas=umbrella} es el objeto más común del museo. Este es nuestro favorito.
 Cada año, la gente olvida cientos de cosas en la estación: {guantes=gloves}, lentes, libros y, una vez al año, un violín. Casi todas vuelven a casa. Los paraguas, no.
 ¿Por qué? Porque nadie busca un paraguas cuando hace sol.
-En el {mango=handle} hay unas letras pequeñas: “Para Inés. Va a llover”. No sabemos quién es Inés. Tampoco sabemos quién escribe la nota. Pero sabemos dos cosas: esa persona la quiere mucho, y esa persona siempre mira las {nubes=clouds}.
+En el {mango=handle} hay unas letras pequeñas: “Para Inés. Va a llover”. No sabemos quién es Inés. Tampoco sabemos de quién es la nota. Pero sabemos dos cosas: esa persona la quiere mucho, y esa persona siempre mira las {nubes=clouds}.
 El paraguas está abierto para mostrar el {agujero=hole}. Es pequeño y está justo en el centro. Cuando llueve, el agua cae exactamente en la {nariz=nose}.
 # ¿Es usted Inés?
 Entonces el paraguas es suyo y puede llevárselo hoy. Solo tiene que decirnos de qué color es la {cinta=ribbon}. No está aquí. La tenemos guardada en la oficina.
@@ -189,7 +189,7 @@ Entonces el paraguas es suyo y puede llevárselo hoy. Solo tiene que decirnos de
 * “Para Inés. Va a llover”.
 + They looked out for Inés. ~ They saw rain coming and thought of her. The label says it too: \`esa persona la quiere mucho\`.
 - They knew she’d lose it. ~ The note is about the rain, \`Va a llover\`, and says nothing about losing things.
-- They worked at the bus station. ~ The umbrella was left there. Nothing says who wrote on it: \`Tampoco sabemos quién\`.
+- They worked at the bus station. ~ The umbrella was left there. Nothing says who wrote on it: \`Tampoco sabemos de quién es la nota\`.
 ? Why isn’t the ribbon on show?
 * La tenemos guardada en la oficina.
 + So that only the real Inés can say what color it is ~ She has to tell them \`de qué color es la cinta\`. If it were on the wall, anyone could.
@@ -198,10 +198,10 @@ Entonces el paraguas es suyo y puede llevárselo hoy. Solo tiene que decirnos de
 
 @ reloj|1|review|es.g.routine|Funciona demasiado bien|An alarm clock on wheels
 ~ From a shop’s page.
-# Despertador con ruedas
+# Despertador con {ruedas=wheels}
 Tres estrellas de cinco.
 # Lo bueno
-Este {despertador=alarm clock} suena a la hora, {salta=jumps} de la mesa y corre por el cuarto. Para apagarlo hay que levantarse. Eso promete la caja, y es verdad.
+Este {despertador=alarm clock} suena a su hora, {salta=jumps} de la mesa y corre por el cuarto. Para apagarlo hay que levantarse. Eso promete la caja, y es verdad.
 # Lo malo
 Corre muy bien.
 Mi cuarto es pequeño, pero mi cama es grande. El reloj siempre termina debajo de la cama, justo en el centro, y mi brazo no llega.
@@ -211,7 +211,7 @@ Además, la {pila=battery} dura mucho. La caja dice “un mes”, pero ya lleva 
 # ¿Lo recomiendo?
 ¿Llego tarde a la escuela? No, nunca. ¿Estoy feliz? Tampoco.
 Es perfecto para personas que duermen mucho y que tienen una cama muy baja.
-No quiero devolverlo. De hecho, voy a comprar otro. Es para mi hermana.
+No quiero devolverlo. De hecho, voy a comprar otro. Es para mi hermana. La escoba también.
 ? The title is \`Funciona demasiado bien\`. What’s the complaint?
 * Corre muy bien.
 + The clock does just what the box promises. ~ It rings, jumps and runs, and \`Eso promete la caja\`. Under \`Lo malo\` there’s only \`Corre muy bien\`.
@@ -228,8 +228,8 @@ No quiero devolverlo. De hecho, voy a comprar otro. Es para mi hermana.
 - That the box had the right number on it ~ The box is wrong, \`un mes\` and not three. But a right number wouldn’t stop the clock.
 - That the battery were easier to change ~ It hasn’t been changed yet. \`Eso\` is that it \`dura mucho\`.
 ? Why does the sister get one too?
-* Mi hermana dice que es su parte favorita del día.
-+ It’s her turn to be on the floor with a broom. ~ She laughs every morning: \`su parte favorita del día\`. The last line is a small revenge.
+* Es para mi hermana. La escoba también.
++ It’s her turn to be on the floor with a broom. ~ She gets the broom as well: \`La escoba también\`. Watching was \`su parte favorita del día\`, so it’s a small revenge.
 - She’s late for school. ~ The review asks \`¿Llego tarde?\`, “am I late,” and that’s about the writer.
-- She has a low bed. ~ The clock is perfect for people with \`una cama muy baja\`, but nothing says what hers is like.
+- She has a low bed. ~ The clock is perfect for people with \`una cama muy baja\`, but nothing says what hers is like. What she gets with it is a broom.
 `

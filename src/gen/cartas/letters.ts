@@ -30,7 +30,7 @@ Puedes hablarme de tú. En esta casa nadie es muy formal.
 " Como casi de todo :: “I eat nearly everything.” Said first, it makes the one thing you don’t like sound small.
 " Nos vemos el sábado :: “See you Saturday.” Spanish uses the present for a plan that’s settled.
 
-@ planes|1|message|tú|A friend moves tomorrow
+@ planes|1|message|tú|A change of plans
 ~ You and Dani were going to the park tomorrow. On Sunday you’re free, but only after three. You aren’t in a hurry for the book.
 ¡Hola! Oye, mañana no puedo ir al parque. Mi hermano tiene un partido y toda la familia va a verlo. ¿Puedes el domingo? ¿A qué hora?
 Otra cosa: tengo tu libro. ¿Lo necesitas ya, o te lo doy el domingo?
@@ -84,7 +84,7 @@ Buenos días:
 Su {pedido=order} número 4471 llegó ayer. ¿Está todo bien?
 Si hay algún problema, conteste este correo. Díganos qué pidió y qué recibió. Díganos también qué prefiere: otro {envío=shipment} o la {devolución=refund} de su dinero.
 Gracias por comprar en nuestra tienda.
-^ Atención al cliente,|Tienda Montaña
+^ Atención al cliente|Tienda Montaña
 ! Say what you ordered, and what came.
 ! Choose: the backpack, or your money back.
 ! Ask what to do with the fins.
@@ -102,13 +102,13 @@ Gracias por comprar en nuestra tienda.
 = Sam Rey
 " Pedí…, pero recibí… :: “I ordered…, but I got….” Two finished things in the past, side by side, and the whole problem is said.
 " quisiera saber :: “I’d like to know.” It’s softer than \`quiero saber\`, and good for any shop or office.
-" ¿Se las mando? :: “Shall I send them to you?” \`Les\` turns into \`se\` before \`las\`, and the present tense offers to do something.
+" ¿Se las mando? :: “Shall I send them to you?” \`Le\`, or \`les\` to several people, turns into \`se\` before \`las\`. The present tense offers to do something.
 
 @ club|2|email|ustedes|The photo club wants to know
 ~ You left your name on a list at the library. You take pictures with your phone. This Thursday you’re busy, and next Thursday you’re free.
 ¡Hola!
 Somos el club de fotografía de la biblioteca. Vimos tu nombre en la lista y nos dio mucho gusto. Nos vemos todos los jueves a las cinco.
-¿Vienes este jueves? ¿Tienes cámara, o usas el teléfono? Las dos cosas están bien. La semana pasada, la mejor foto fue de un teléfono, y era de un zapato.
+¿Vienes este jueves? ¿Tienes cámara, o usas el teléfono? Las dos cosas están bien. La semana pasada, la mejor foto se tomó con un teléfono, y era de un zapato.
 Cuéntanos también qué te gusta fotografiar.
 ^ ¡Hasta pronto!|Ana, Teo y los demás
 ! Say whether you’re coming this Thursday, and if not, when.
@@ -120,7 +120,7 @@ Cuéntanos también qué te gusta fotografiar.
 ? Does it say what you like to photograph?
 ? Does it greet all of them, like \`¡Hola a todos!\`, and end in the same light tone as theirs?
 = ¡Hola a todos!
-= Gracias por escribirme. Este jueves no puedo, pero voy el próximo.
+= Gracias por su mensaje. Este jueves no puedo, pero voy el próximo.
 = No tengo cámara, así que uso el teléfono. Me gusta sacar fotos de puertas viejas. La semana pasada encontré una azul con tres números diferentes.
 = ¿Tengo que llevar algo? ¡Nos vemos pronto!
 = Sam
@@ -159,7 +159,7 @@ Muchas gracias.
 ! Say that you’ve returned it.
 ! Say when, and where you left it.
 ! Ask them to look for it again.
-& A library writing to someone it doesn’t know: \`usted todavía tiene\`. The answer is to a person there, or to all of them, with \`ustedes\`.
+& A library writing to someone it doesn’t know: \`usted todavía tiene\`. Whoever reads the answer is \`usted\` too. If you write to everyone there, it’s \`ustedes\`, and that’s right as well.
 ? Is it plain in the first lines that you don’t have the book?
 ? Does it give the day and the place?
 ? Does it ask them to do something, politely?
@@ -167,12 +167,12 @@ Muchas gracias.
 = Buenas tardes:
 = Recibí su mensaje sobre el libro “Volcanes de América”. Ya no lo tengo. Lo devolví el lunes pasado, por la noche.
 = La biblioteca estaba cerrada, así que lo dejé en el buzón de la entrada. Es un libro grande y rojo, y no cabía muy bien.
-= ¿Podrían buscarlo otra vez, por favor? Quizás todavía está ahí.
+= ¿Podría buscarlo otra vez, por favor? Quizás todavía está ahí.
 = Gracias por su ayuda.
 = Saludos,
 = Sam Rey
 " Lo devolví el lunes pasado :: “I returned it last Monday.” One finished thing on one day, so it’s the preterite. The closed library is how things were: \`estaba cerrada\`.
-" ¿Podrían buscarlo otra vez? :: “Could you look for it again?” \`Podrían\` asks where \`busquen\` would order.
+" ¿Podría buscarlo otra vez? :: “Could you look for it again?” \`Podría\` asks where \`busque\` would order.
 " no cabía muy bien :: “It didn’t fit very well.” \`Caber\` is to fit in a space.
 
 @ refugio|2|email|usted|Helping at an animal shelter
@@ -192,7 +192,7 @@ Tenemos perros, gatos y una cabra que sabe abrir puertas.
 ? Does it open like \`Estimada señora Núñez:\` and close like \`Atentamente\` or \`Saludos\`?
 = Estimada señora Núñez:
 = Gracias por su respuesta. Puedo ir los martes y los sábados por la mañana.
-= Nunca he trabajado con animales, pero el verano pasado cuidé al perro de una vecina. Era muy viejo y muy {terco=stubborn}, y al final fuimos buenos amigos.
+= Nunca he trabajado con animales, pero el verano pasado cuidé al perro de una vecina. Era muy viejo y muy {terco=stubborn}, y al final nos hicimos buenos amigos.
 = ¿A qué hora empiezan? También me gustaría saber qué hacen con la cabra.
 = Atentamente,
 = Sam Rey
@@ -204,7 +204,7 @@ Tenemos perros, gatos y una cabra que sabe abrir puertas.
 ~ The tap in your kitchen drips day and night. There’s a pot under it. Someone’s home on Friday from two o’clock on.
 Buenas tardes:
 Ya hablé con el {plomero=plumber}. Puede ir el miércoles por la mañana o el viernes por la tarde. ¿Cuándo hay alguien en casa?
-Dígame también cómo está la {llave=tap}. ¿{Gotea=is it dripping} todo el tiempo, o solo cuando la abren? Es para que el plomero lleve las piezas correctas.
+Dígame también cómo está la {llave=tap}. ¿{Gotea=drips, is dripping} todo el tiempo, o solo cuando la abren? Es para que el plomero lleve las piezas correctas.
 ^ Saludos,|Rogelio Salas
 ! Pick a day, and say from what time.
 ! Say what the tap does.
@@ -220,7 +220,7 @@ Dígame también cómo está la {llave=tap}. ¿{Gotea=is it dripping} todo el ti
 = ¿Sabe cuánto tiempo va a tardar el plomero? Es para que alguien se quede en casa.
 = Saludos,
 = Sam Rey
-" Gracias por avisarme :: “Thanks for letting me know.” \`Avisar\` is to tell someone in time. After \`por\` the verb stays as it is.
+" Gracias por avisarme :: “Thanks for letting me know.” \`Avisar\` is to tell someone in time. After \`por\` the verb is in the infinitive.
 " a partir de las dos :: “From two o’clock on.” It works with days and prices too.
 " para que alguien se quede en casa :: “So that someone stays home.” After \`para que\` the verb is always in the subjunctive: \`quede\`.
 

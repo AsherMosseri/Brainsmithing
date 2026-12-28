@@ -8,7 +8,7 @@ export const PAST = `
 Villa Robles, 12 de mayo. Durante tres semanas, los alumnos de la escuela El Roble contaron la misma historia: por las noches sonaba el piano del salón de música.
 La escuela estaba cerrada y las luces estaban apagadas. “Primero pensé que era una {broma=joke, prank}”, dijo la directora, Carmen Solís. “Después empecé a dormir mal”.
 # Dos maestros y una raqueta
-El martes pasado, dos maestros se quedaron en la escuela hasta tarde. A las nueve y diez escucharon las primeras notas. Subieron la {escalera=stairs} muy despacio. Uno de ellos llevaba una {raqueta=racket} de tenis, por si acaso.
+El martes pasado, dos maestros se quedaron en la escuela hasta tarde. Era casi medianoche cuando escucharon las primeras notas. Subieron la {escalera=stairs} muy despacio. Uno de ellos llevaba una {raqueta=racket} de tenis, por si acaso.
 No había nadie sentado al piano. Sobre las {teclas=keys} caminaba un {mapache=raccoon}.
 El animal entraba por una ventana rota y buscaba unas galletas. Alguien las guardaba encima del piano. La maestra de música, Irma Paz, admitió que eran suyas.
 # Final feliz
@@ -18,7 +18,7 @@ El próximo concierto es el viernes a las seis. El mapache no está en el progra
 ? El martes por la noche, ¿qué pasó primero?
 * dos maestros se quedaron en la escuela hasta tarde
 + Dos maestros se quedaron en la escuela. ~ The line starts with them staying \`hasta tarde\`. The notes and the stairs come after.
-- Sonaron las primeras notas. ~ That was \`a las nueve y diez\`, and the teachers were there already.
+- Sonaron las primeras notas. ~ By then it was \`casi medianoche\`, and the teachers were there already.
 - Los maestros subieron la escalera. ~ They went up because they \`escucharon las primeras notas\`, so that’s the last of the three.
 ? ¿Por qué entraba el mapache a la escuela?
 * El animal entraba por una ventana rota y buscaba unas galletas.
@@ -46,7 +46,7 @@ Diez minutos después {empataron=tied it} Los Búhos. La pelota cayó en un {cha
 # Segundo tiempo
 El campo ya parecía un lago. Laguna metió otro gol en el minuto 60. Faltaban diez minutos cuando la pelota salió del campo y se fue por el río. Era la única.
 Mientras todos {discutían=were arguing}, una niña que miraba el partido con su abuelo ofreció la suya. Era rosa y tenía {unicornios=unicorns}.
-En el último minuto, Los Búhos tuvieron un {tiro de esquina=corner kick}. Subió hasta el portero. Y fue él, Tomás Rey, quien metió el gol con la cabeza.
+En el último minuto, Los Búhos tuvieron un {tiro de esquina=corner kick}. Hasta el portero subió. Y fue él, Tomás Rey, quien metió el gol con la cabeza.
 Al final, el {entrenador=coach} de Los Búhos se acercó a la niña. “¿Cuánto quieres por esa pelota?”, le preguntó.
 Ella contestó que no estaba en venta.
 ? ¿En qué orden metieron los goles?
@@ -54,7 +54,7 @@ Ella contestó que no estaba en venta.
 + Laguna, Los Búhos, Laguna, Los Búhos ~ Laguna in minute 15, a tie ten minutes later, \`Laguna metió otro gol\`, and Rey at the very end.
 - Laguna, Laguna, Los Búhos, Los Búhos ~ Los Búhos had tied it, \`empataron\`, before Laguna’s second.
 - Los Búhos, Laguna, Los Búhos, Laguna ~ \`Laguna metió el primer gol\`, and the last one is Tomás Rey’s, for Los Búhos.
-? La respuesta de Rey fue “un momento muy caro”. ¿Por qué?
+? El periódico dice que fue un momento “muy caro”. ¿Por qué?
 * Fue un momento muy honesto y muy caro.
 + Con su respuesta le dio un gol al otro equipo. ~ The referee hadn’t seen it. Rey \`dijo que sí\`, and it counted against his own team.
 - Tuvo que pagar algo. ~ \`Caro\` is “expensive,” but what it cost was a goal. No money comes into it.
@@ -74,7 +74,7 @@ Ella contestó que no estaba en venta.
 ~ An instruction sheet. Someone has written on it by hand.
 # {Librero=bookcase} “Alto”. Instrucciones
 1. Abra la caja. Cuente las {piezas=parts}: son doce.
-% Contamos trece.
+% Conté trece.
 2. Ponga de pie las piezas A y B.
 % Se cayeron.
 3. Pídale ayuda a un amigo.
@@ -101,14 +101,14 @@ Ella contestó que no estaba en venta.
 ? ¿De dónde salió la pieza trece?
 * No se preocupe: es un regalo de la fábrica.
 + La puso la fábrica en la caja. ~ Step 8 calls it \`un regalo de la fábrica\`, and they write \`¡Era la trece!\`
-- La trajo Beto. ~ Beto brought \`una pizza\`. The extra part was there when they first counted: \`Contamos trece\`.
-- No existía: contaron mal. ~ They counted right. Step 8 knows about it: \`¿Le sobró una pieza?\`
+- La trajo Beto. ~ Beto brought \`una pizza\`. The extra part was there from the first count, before he came: \`Conté trece\`.
+- No existía: contó mal. ~ The count was right. Step 8 knows about it: \`¿Le sobró una pieza?\`
 ? En el paso 6, “estaba al revés”. ¿Qué pasaba?
 * lo que iba arriba estaba abajo
 + La parte de arriba estaba abajo. ~ The note says it itself: \`lo que iba arriba estaba abajo\`. That’s why it made such a good table.
 - Le faltaban partes. ~ Nothing was missing: \`lo que iba arriba\` was all there, only at the bottom.
 - Era demasiado grande para el cuarto. ~ It’s \`muy alto\` the next day, but in step 6 the trouble is which way up it is.
-? “Pero extraño la mesa.” ¿Qué quiere decir?
+? “Pero extraño la mesa”. ¿Qué quiere decir?
 * Pero extraño la mesa.
 + Le gustaba más lo que hicieron mal. ~ \`Extrañar\` is to miss something. The bookcase is right, and what they had by mistake was more fun.
 - La mesa le parece rara. ~ \`Extraño\` can be “strange,” but here it’s a verb: \`extraño la mesa\`, “I miss the table.”
@@ -138,12 +138,12 @@ Ella contestó que no estaba en venta.
 + Marisol perdió un anillo. ~ \`Se me cayó el anillo\` comes first. She went down for it, and only then did she find the balls.
 - El club le pagó a Marisol. ~ \`El club me pagó las pelotas\`, and she found those while she was looking for the ring.
 - Marisol encontró cientos de pelotas. ~ She found them because she went down \`a buscarlo\`: the ring was already in the lake.
-? “Alguien tuvo un mal día.” ¿Qué piensa Marisol que pasó?
+? “Alguien tuvo un mal día”. ¿Qué piensa Marisol que pasó?
 * Alguien tuvo un mal día.
 + Un jugador enojado tiró sus palos al agua. ~ A whole bag doesn’t slip out of anyone’s hands. \`Un mal día\` is a kind way to say that someone lost their temper.
 - Un buzo perdió sus cosas. ~ It was \`una bolsa completa de palos de golf\`. That’s a player’s, and not a diver’s.
 - Ella no encontró pelotas ese día. ~ Her bad days are \`un zapato\`. Here it’s \`alguien\`, somebody else.
-? “El anillo es la razón por la que no lo dejo.” ¿Qué es lo que no deja?
+? “El anillo es la razón por la que no lo dejo”. ¿Qué es lo que no deja?
 * El anillo es la razón por la que no lo dejo.
 + El trabajo ~ \`Lo\` is \`mi trabajo\`, from the sentence before. \`Dejar un trabajo\` is to quit it.
 - El anillo ~ The ring is the reason, \`la razón\`. What she doesn’t quit is \`mi trabajo\`.
@@ -181,12 +181,12 @@ Ella contestó que no estaba en venta.
 + Era casi igual a la suya. ~ Both are blue, and both had a red ribbon: \`La mía también\`.
 - Buscaba el número de Julián. ~ She found the number later, once she’d opened it. She took it \`por error\`.
 - No encontró la suya en el aeropuerto. ~ She thought that it was hers: \`Tomé la suya por error\`.
-? “Mire mis pies.” ¿Por qué?
+? “Mire mis pies”. ¿Por qué?
 * Mire mis pies.
 + Va a llevar calcetines diferentes. ~ She asks how she’ll know him, and she has seen his \`dieciséis calcetines, todos diferentes\`.
 - Va a poner la maleta en el piso. ~ He’s bringing it, but the feet are his answer to \`¿Cómo lo voy a reconocer?\`, and she knows about the socks.
 - Va a llegar sin zapatos. ~ His shoes aren’t in it. What she has seen in his suitcase is \`dieciséis calcetines\`.
-? “¿Cómo salió la función?” ¿Qué quiere saber Julián?
+? “¿Cómo salió la función?”. ¿Qué quiere saber Julián?
 * ¿Cómo salió la función?
 + Si todo estuvo bien en el teatro ~ \`Salir bien\` or \`mal\` is how something turns out. Olga answers \`Muy bien, gracias\`.
 - A qué hora terminó ~ That would be \`¿A qué hora?\` He asks \`¿Cómo?\`, and she says \`Muy bien\`.
@@ -207,7 +207,7 @@ Así pasaron cuatro meses. La {cuenta de la luz=electric bill} subió bastante.
 Un sábado, en la panadería, una señora me miró un momento. Tenía {tierra=dirt, soil} en los zapatos.
 “Usted es la ventana del cuarto piso”, me dijo. “Yo soy el quinto de enfrente”.
 Nos reímos. Me invitó a un chocolate.
-“¿Puedo preguntarle algo?”, le dije. “¿Por qué no duerme?”
+“¿Puedo preguntarle algo?”, le dije. “¿Por qué no duerme?”.
 “Yo duermo muy bien”, contestó. “Me acuesto a las nueve. Pero siempre veía luz en su cocina y pensé: esa persona está sola. Por eso dejo la mía prendida”.
 Esa noche, por primera vez, las dos ventanas estaban oscuras a las diez.
 ? ¿Por qué seguía prendida la lámpara de la cocina después de las once?
@@ -215,12 +215,12 @@ Esa noche, por primera vez, las dos ventanas estaban oscuras a las diez.
 + Para darle compañía a otra persona ~ It’s there \`para acompañar a la otra\`, the light across the street.
 - Para estudiar un poco más ~ At first, yes. But by then \`me acostaba a las once\`, and the lamp stayed on.
 - Por miedo a la oscuridad ~ Nobody says that they’re afraid. The reason is in the line: \`para acompañar a la otra\`.
-? “Tenía tierra en los zapatos.” ¿Por qué nos lo cuentan?
+? “Tenía tierra en los zapatos”. ¿Por qué nos lo cuentan?
 * Tenía tierra en los zapatos.
 + Es la persona que regaba las plantas. ~ It’s a clue, a line before she says who she is: the shadow \`regaba unas plantas\`.
 - Venía de un viaje largo. ~ She lives \`enfrente\`, across the street. The dirt goes with the plants.
 - La panadería estaba sucia. ~ The dirt is \`en los zapatos\`, on hers alone. It goes with the plants on the fifth floor.
-? “Usted es la ventana del cuarto piso.” ¿Qué quiere decir la señora?
+? “Usted es la ventana del cuarto piso”. ¿Qué quiere decir la señora?
 * Usted es la ventana del cuarto piso
 + Usted vive detrás de la ventana que yo miro. ~ She only knows the person by their window, so that’s what she calls them. And she’s \`el quinto de enfrente\`.
 - Usted tiene que cerrar su ventana. ~ She isn’t asking for anything. \`Usted es la ventana\` is how she knows who this is.
