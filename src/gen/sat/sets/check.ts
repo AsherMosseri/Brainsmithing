@@ -152,7 +152,7 @@ const picked = (f: Check): Check => (q) => { const v = f(q) as number; return on
 // ---------- notes ----------
 
 /** Which row each goal is about, typed again. */
-const ABOUT: readonly (readonly [RegExp, string])[] = [[/watered/, 'Watered'], [/beds/, 'Beds'], [/sound/, 'Sound'], [/longer.*film/, 'Minutes'], [/get around/, 'Moves on'], [/heavier/, 'Pounds'], [/learn a song/, 'Learns songs'], [/bigger/, 'Singers'], [/surface/, 'Surface'], [/longer.*trail/, 'Miles'], [/known for/, 'Known for'], [/serve/, 'Buyers a day']]
+const ABOUT: readonly (readonly [RegExp, string])[] = [[/watered/, 'Watered'], [/beds/, 'Beds'], [/sound/, 'Sound'], [/film is longer/, 'Minutes'], [/get around/, 'Moves on'], [/heavier/, 'Pounds'], [/learn a song/, 'Learns songs'], [/bigger/, 'Singers'], [/surface/, 'Surface'], [/trail is longer/, 'Miles'], [/known for/, 'Known for'], [/serve/, 'Buyers a day']]
 const rowFor = (q: Seen): readonly string[] => { const names = ABOUT.filter(([re]) => re.test(q.all)).map(([, n]) => n), row = q.rows.find((r) => names.includes(r[0])); if (!row) throw new Error(`no row for ${q.all}`); return row }
 const has = (o: string, cell: string): boolean => new RegExp(`(?<![\\w])${cell}(?![\\w])`).test(o)
 const NOTES: Readonly<Record<string, Check>> = {

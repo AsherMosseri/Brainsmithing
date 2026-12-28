@@ -130,7 +130,7 @@ const oneStep: Make = (r) => {
 
 const ARCHES = [
   { say: (w: number, h: number) => `A stone arch is a parabola. It’s ${w} feet wide at the ground, and ${h} feet tall in the middle.`, ask: (t: number) => `How many feet tall is it ${t} ${t === 1 ? 'foot' : 'feet'} in from one end?` },
-  { say: (w: number, h: number) => `Water from a fountain follows a parabola. It lands ${w} feet from where it starts, and it’s ${h} feet up at its highest.`, ask: (t: number) => `How many feet up is it when it has gone ${t} ${t === 1 ? 'foot' : 'feet'} across?` },
+  { say: (w: number, h: number) => `Water from a fountain follows a parabola. It lands ${w} feet from where it starts, at the same height, and it’s ${h} feet above that at its highest.`, ask: (t: number) => `How many feet above its start is it when it has gone ${t} ${t === 1 ? 'foot' : 'feet'} across?` },
   { say: (w: number, h: number) => `The opening of a tunnel is a parabola. It’s ${w} feet across at the road, and ${h} feet high in the middle.`, ask: (t: number) => `How many feet high is it ${t} ${t === 1 ? 'foot' : 'feet'} from one side?` },
 ] as const
 /** A parabola from its zeros and its top. */

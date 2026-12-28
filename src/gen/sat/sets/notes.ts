@@ -19,27 +19,27 @@ export const PAIRS: readonly Pair[] = [
   { a: 'the north garden', b: 'the south garden', heads: ['North garden', 'South garden'], both: 'both gardens',
     shared: { row: 'Started by', cells: ['students, in 2019', 'students, in 2021'], one: ['was started by students in 2019', 'was started by students in 2021'], both: 'were started by students' },
     differ: { of: 'how they’re watered', row: 'Watered', cells: ['by hand', 'by a timer'], one: ['is watered by hand', 'is watered by a timer'] },
-    count: { of: 'how many beds they have', row: 'Beds', n: [8, 24], has: 'has', what: 'beds', times: 'three times', goal: 'how many more beds the south garden has', more: 'has more beds than', mixed: 'The north garden has 8 beds watered by hand, and the south garden has 24 watered by a timer.' } },
+    count: { of: 'how many beds they have', row: 'Beds', n: [8, 24], has: 'has', what: 'beds', times: 'three times', goal: 'that the south garden has more beds', more: 'has more beds than', mixed: 'The north garden has 8 beds watered by hand, and the south garden has 24 watered by a timer.' } },
   { a: 'the lake film', b: 'the bridge film', heads: ['Lake film', 'Bridge film'], both: 'both films',
     shared: { row: 'Shot in', cells: ['one weekend, in May', 'one weekend, in July'], one: ['was shot in one weekend in May', 'was shot in one weekend in July'], both: 'were shot in one weekend' },
     differ: { of: 'their sound', row: 'Sound', cells: ['no talking', 'talking from start to end'], one: ['has no talking', 'has talking from start to end'] },
-    count: { of: 'their length', row: 'Minutes', n: [18, 9], has: 'runs for', what: 'minutes', times: 'twice', goal: 'how much longer the lake film is', more: 'runs longer than', mixed: 'The lake film is 18 minutes with no talking, and the bridge film is 9 with talking from start to end.' } },
+    count: { of: 'their length', row: 'Minutes', n: [18, 9], has: 'runs for', what: 'minutes', times: 'twice', goal: 'that the lake film is longer', more: 'runs longer than', mixed: 'The lake film is 18 minutes with no talking, and the bridge film is 9 with talking from start to end.' } },
   { a: 'the red robot', b: 'the blue robot', heads: ['Red robot', 'Blue robot'], both: 'both robots',
     shared: { row: 'Built from', cells: ['an old printer', 'an old printer and a fan'], one: ['was built from an old printer', 'was built from an old printer and a fan'], both: 'were built from old printers' },
     differ: { of: 'how they get around', row: 'Moves on', cells: ['four wheels', 'two legs'], one: ['moves on four wheels', 'moves on two legs'] },
-    count: { of: 'how heavy they are', row: 'Pounds', n: [12, 6], has: 'weighs', what: 'pounds', times: 'twice', goal: 'how much heavier the red robot is', more: 'is heavier than', mixed: 'The red robot moves its 12 pounds on four wheels, and the blue robot moves its 6 on two legs.' } },
+    count: { of: 'how heavy they are', row: 'Pounds', n: [12, 6], has: 'weighs', what: 'pounds', times: 'twice', goal: 'that the red robot is heavier', more: 'is heavier than', mixed: 'The red robot moves its 12 pounds on four wheels, and the blue robot moves its 6 on two legs.' } },
   { a: 'the morning choir', b: 'the evening choir', heads: ['Morning choir', 'Evening choir'], both: 'both choirs',
     shared: { row: 'Meets in', cells: ['the library, on Mondays', 'the library, on Fridays'], one: ['meets in the library on Mondays', 'meets in the library on Fridays'], both: 'meet in the library' },
     differ: { of: 'how they learn a song', row: 'Learns songs', cells: ['by ear', 'from sheet music'], one: ['learns songs by ear', 'learns songs from sheet music'] },
-    count: { of: 'their size', row: 'Singers', n: [20, 60], has: 'has', what: 'singers', times: 'three times', goal: 'how much bigger the evening choir is', more: 'has more singers than', mixed: 'The morning choir has 20 singers who learn by ear, and the evening choir has 60 who learn from sheet music.' } },
+    count: { of: 'their size', row: 'Singers', n: [20, 60], has: 'has', what: 'singers', times: 'three times', goal: 'that the evening choir is bigger', more: 'has more singers than', mixed: 'The morning choir has 20 singers who learn by ear, and the evening choir has 60 who learn from sheet music.' } },
   { a: 'the hill trail', b: 'the shore trail', heads: ['Hill trail', 'Shore trail'], both: 'both trails',
     shared: { row: 'Opens', cells: ['at sunrise, all year', 'at sunrise, in summer'], one: ['opens at sunrise all year', 'opens at sunrise in summer'], both: 'open at sunrise' },
     differ: { of: 'their surface', row: 'Surface', cells: ['loose stones', 'wooden planks'], one: ['runs over loose stones', 'runs over wooden planks'] },
-    count: { of: 'their length', row: 'Miles', n: [2, 8], has: 'is', what: 'miles long', times: 'four times', goal: 'how much longer the shore trail is', more: 'is longer than', mixed: 'The hill trail is 2 miles of loose stones, and the shore trail is 8 miles of wooden planks.' } },
+    count: { of: 'their length', row: 'Miles', n: [2, 8], has: 'is', what: 'miles long', times: 'four times', goal: 'that the shore trail is longer', more: 'is longer than', mixed: 'The hill trail is 2 miles of loose stones, and the shore trail is 8 miles of wooden planks.' } },
   { a: 'the corner bakery', b: 'the station bakery', heads: ['Corner bakery', 'Station bakery'], both: 'both bakeries',
     shared: { row: 'Bakes at', cells: ['4 a.m., in a brick oven', '5 a.m., in a brick oven'], one: ['bakes in a brick oven at 4 a.m.', 'bakes in a brick oven at 5 a.m.'], both: 'bake in brick ovens' },
     differ: { of: 'what they’re known for', row: 'Known for', cells: ['dark bread', 'lemon buns'], one: ['is known for dark bread', 'is known for lemon buns'] },
-    count: { of: 'how many people they serve', row: 'Buyers a day', n: [300, 150], has: 'serves', what: 'people a day', times: 'twice', goal: 'how many more people the corner bakery serves', more: 'serves more people than', mixed: 'The corner bakery serves dark bread to 300 people a day, and the station bakery serves lemon buns to 150.' } },
+    count: { of: 'how many people they serve', row: 'Buyers a day', n: [300, 150], has: 'serves', what: 'people a day', times: 'twice', goal: 'that the corner bakery serves more people', more: 'serves more people than', mixed: 'The corner bakery serves dark bread to 300 people a day, and the station bakery serves lemon buns to 150.' } },
 ] as const
 /** The period of “4 a.m.” ends the sentence too. */
 const stop = (s: string): string => (s.endsWith('.') ? s : `${s}.`)
@@ -72,7 +72,7 @@ const likeness: Goal = (p, r) => {
 }
 const howMuch: Goal = (p, r) => {
   const s = says(p), i = r.int(0, 1) as 0 | 1
-  return body(p, `use numbers to show ${p.count.goal}`, [good(s.times), opt(p.count.mixed, 'Both numbers are there, but it never sets one against the other.'), opt(s.vague, 'That says which has more. It gives no numbers.'), opt(alone(p, i), 'That has one of the numbers. To compare, it takes two.')], '“How much more” sets one number against the other. The sentence has to have both, and say how they compare.')
+  return body(p, `use numbers to compare the two, and show ${p.count.goal}`, [good(s.times), opt(p.count.mixed, 'Both numbers are there, but it never sets one against the other.'), opt(s.vague, 'That says which has more. It gives no numbers.'), opt(alone(p, i), 'That has one of the numbers. To compare, it takes two.')], '“How much more” sets one number against the other. The sentence has to have both, and say how they compare.')
 }
 const bothHalves: Goal = (p) => {
   const both = up(p.both), [x, y] = p.count.n

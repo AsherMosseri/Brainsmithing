@@ -421,7 +421,7 @@ meter|root|meter, metr|measure|Greek metron
 
 path|root|path|feeling, suffering|Greek pathos
 *sympathy:feeling with someone;apathy:lack of feeling;telepathy:feeling another’s thoughts from afar;pathos:power to stir pity
-?The two cats have a deep [antipathy].|strong dislike;close and lasting friendship;family resemblance;hunger
+?There’s a deep [antipathy] between the two cats.|strong dislike;close and lasting friendship;family resemblance;difference in age
 ?The dog let out a [pathetic] whine.|causing pity;angry;faint;musical, like a song
 ?The new nurse is [empathetic].|good at sharing others’ feelings;strict about the rules;well paid;quick to finish every job on the list
 !The crowd was {sympathetic} and cheered when the singer began again.|sympathy,sympathize,sympathetically

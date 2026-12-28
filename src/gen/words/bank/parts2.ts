@@ -11,7 +11,7 @@ ad|prefix|ad-, ac-, af-, at-|to, toward|Latin
 per|prefix|per-|through, thoroughly|Latin
 *pervade:spread all through;perforate:make holes through;persist:keep on through trouble;perspire:sweat through the skin
 ?The garden is full of [perennial] flowers.|lasting through the years;blooming for a single day;brightly colored;grown under glass
-?The water [percolated] slowly.|passed through;cooled down;turned to ice;bubbled up
+?The water [percolated] slowly.|passed through;cooled down;turned to ice;splashed out
 ?The guard didn’t [perceive] the problem.|become aware of;talk to anyone about;cause;solve
 !Learning the trumpet takes {persistence}.|persist,persistent,persistently
 
@@ -128,7 +128,7 @@ gen|root|gen|birth, kind, produce|Latin genus, Greek genos
 *generate:produce;genius:a rare gift that someone is born with;generation:people born around the same time;hydrogen:a gas that makes water when it burns
 ?The farmer is proud of the old tree’s [progeny].|offspring;shade;height;sweet fruit
 ?Some lizards can [regenerate] a tail.|grow again;hide;drop;do without
-?My aunt’s hobby is [genealogy].|the study of family history;collecting rocks;drawing maps of old neighborhoods;repairing old clocks
+?My aunt’s hobby is [genealogy].|studying family history;collecting rocks;drawing maps of old neighborhoods;repairing old clocks
 !The dam was built for the {generation} of power.|generate,generated,generative
 
 grad|root|grad, gress|step, go|Latin gradi
@@ -226,7 +226,7 @@ nym|root|nym, onym|name|Greek onyma
 *synonym:a word that means the same as another;antonym:a word with the opposite meaning;anonymous:without a name;homonym:a word with the same name but another meaning
 ?We soon learned that it was a [pseudonym].|false name;false tooth;copied painting;stolen car
 ?“Scuba” is an [acronym].|word made from first letters;word from the Greek for “sea”;brand of swimsuit;joke among divers
-?The diner’s [eponymous] owner makes the pies.|that it’s named for;retired;hardworking;known for being kind
+?The diner’s [eponymous] owner makes the pies.|giving the place its name;retired;hardworking;known for being kind
 !The money was given {anonymously}, and we never learned by whom.|anonymous,anonymity,unnamed
 
 hydr|root|hydr|water|Greek hydor
