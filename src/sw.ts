@@ -16,7 +16,7 @@ precacheAndRoute(self.__WB_MANIFEST)
 // run; nothing serves it in production.
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), {
-    denylist: [/^\/__\//, /^\/api\//, /^\/bank\//, /^\/diag/, /^\/samples/, /^\/widget\.json/, /^\/emulator\//],
+    denylist: [/^\/__\//, /^\/api\//, /^\/bank\//, /^\/diag/, /^\/samples/, /^\/widget(-trivia)?\.json/, /^\/emulator\//],
   }),
 )
 

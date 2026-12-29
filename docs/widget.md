@@ -18,6 +18,10 @@ A `word` is as the app shows it when it's met: `word`, `pos` ("verb", "noun", "a
 
 It's about 40 KB (12 compressed), and never over 48.
 
+## Its trivia
+
+`/widget-trivia.json` has every trivia question in the app, for the widget's Next button: `v`, `subject`, `url` and `questions`, each with its `id`, `prompt`, 2 to 4 `choices`, `answer` and `why`. They're in one mixed order, the same at every build. It's about 120 KB, so the widget keeps 40 at a time, notes which ids it has shown, and comes back for more. A day's question in `/widget.json` is still one of the 200 or so short facts, for a widget that only reads that file.
+
 ## How the days go
 
 - **They start the day before the build,** in UTC, so there's one for wherever the reader is. The reader looks up its own date.
@@ -42,7 +46,8 @@ The 24 game, the sprint and word parts aren't subjects of their own here.
 | `src/widget/shape.ts` | The file's shape, its limits, and what's checked before it's written |
 | `src/widget/make.ts` | The file, from the banks and a date |
 | `src/widget/subjects.ts`, `news.ts` | Each subject's line and count; the news |
+| `src/widget/trivia.ts` | The trivia file, its limits and its checks |
 | `src/widget/index.ts` | Loads the banks. Only the build runs it: the app never imports it |
-| `scripts/vite-widget.ts` | Writes the file at build, and serves a fresh one in `vite dev` |
+| `scripts/vite-widget.ts` | Writes both files at build, and serves fresh ones in `vite dev` |
 
-If a bank is empty, or something is missing or too long, the build stops and says what. The service worker neither keeps the file nor answers for it, so it's always the one on the server.
+If a bank is empty, or something is missing or too long, the build stops and says what. The service worker neither keeps the files nor answers for them, so they're always the ones on the server.

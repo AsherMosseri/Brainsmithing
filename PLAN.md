@@ -1762,3 +1762,4 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D572: No letter is graded, and the page says so once. Code flags three things it can truly see (no opening ¿, `tú` beside `usted`, an accent a word can't do without), never as wrong. 125 right sentences must come through clean.
 - D573: Answers to letters stay on the device, one to a letter, until they're cleared: no sync, no backup. The log hears marks, and the reading questions as attempts with no grade. FOLD_VERSION stays 19.
 - D574: Read twice by their writer, with doubtful usage looked up at the Real Academia. Nobody who grew up with Spanish has read them, and nobody has used them on a real device. Their browser tests were written without being run.
+- D600: The widget's Next button goes through every trivia question, from a file of its own.

@@ -14,3 +14,12 @@ test('/widget.json is served as JSON, with today in it', async ({ request }) => 
   expect(today?.word.word).toBeTruthy()
   expect(today?.question.prompt).toBeTruthy()
 })
+
+test('/widget-trivia.json is served as JSON, with every question', async ({ request }) => {
+  const res = await request.get('/widget-trivia.json')
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('application/json')
+  const t = await res.json() as { v: number; questions: { prompt: string }[] }
+  expect(t.v).toBe(1)
+  expect(t.questions.length).toBeGreaterThanOrEqual(400)
+})

@@ -18,6 +18,6 @@ sent anywhere. There are whole programs to write in Java, too, to run and make y
 
 Device checks: `/diag`.
 
-For a phone's widget: `/widget.json`, written by every build (`docs/widget.md`).
+For a phone's widget: `/widget.json` and `/widget-trivia.json`, written by every build (`docs/widget.md`).
 
 Code is MIT. Question-bank content is CC BY-SA 4.0.
